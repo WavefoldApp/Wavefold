@@ -1840,4 +1840,8 @@
     <string name="anniversary_continue">जारी रखें</string>
     <string name="anniversary_celebrations">वर्षगाँठ का जश्न</string>
     <string name="anniversary_use_both">थीम और आइकन इस्तेमाल करें</string>
+    <string name="addon_import_json">.json आयात करें</string>
+    <string name="addon_import_json_invalid">ऐड-ऑन JSON अमान्य है। 256 KB तक की पता फ़ाइल चुनें।</string>
+    <string name="addon_import_json_missing">JSON में url, baseUrl या manifestUrl में पता होना चाहिए।</string>
+    <string name="addon_import_json_review">पता आयात हुआ। जाँचें, फिर परीक्षण करें या सहेजें।</string>
 </resources>

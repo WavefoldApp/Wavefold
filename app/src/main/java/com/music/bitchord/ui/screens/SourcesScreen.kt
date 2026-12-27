@@ -76,6 +76,7 @@ import com.music.bitchord.data.smb.SmbRepository
 import com.music.bitchord.data.webdav.WebDavRepository
 import com.music.bitchord.data.settings.AudioQuality
 import com.music.bitchord.data.sources.AddonSource
+import com.music.bitchord.data.sources.addon.AddonFileImport
 import com.music.bitchord.data.sources.SourceConfig
 import com.music.bitchord.data.sources.SourceHealth
 import com.music.bitchord.data.sources.SourceKind
@@ -1138,6 +1139,46 @@ internal fun SourceEditorAlert(
     val unreadable = stringResource(R.string.source_unrecognised)
     val alreadyAdded = stringResource(R.string.source_already_added)
 
+    val context = LocalContext.current
+    val importScope = rememberCoroutineScope()
+    val importInvalid = stringResource(R.string.addon_import_json_invalid)
+    val importMissing = stringResource(R.string.addon_import_json_missing)
+    val importReview = stringResource(R.string.addon_import_json_review)
+    var importedFromFile by remember { mutableStateOf(false) }
+    val filePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null && !busy) {
+            busy = true
+            status = null
+            importScope.launch {
+                val outcome = withContext(Dispatchers.IO) {
+                    runCatching {
+                        context.contentResolver.openInputStream(uri)?.use(AddonFileImport::read)
+                            ?: AddonFileImport.Outcome.Invalid
+                    }.getOrDefault(AddonFileImport.Outcome.Invalid)
+                }
+                when (outcome) {
+                    is AddonFileImport.Outcome.Address -> {
+                        // Only populate the address. No server calls, auth,
+                        // settings mutation or module execution on selection.
+                        baseUrl = outcome.url
+                        importedFromFile = true
+                        status = importReview
+                        statusIsGood = true
+                    }
+                    AddonFileImport.Outcome.MissingAddress -> {
+                        status = importMissing
+                        statusIsGood = false
+                    }
+                    AddonFileImport.Outcome.Invalid -> {
+                        status = importInvalid
+                        statusIsGood = false
+                    }
+                }
+                busy = false
+            }
+        }
+    }
+
     /**
      * Identify what is at the URL, then say so.
      *
@@ -1158,6 +1199,15 @@ internal fun SourceEditorAlert(
             if (found == null) {
                 statusIsGood = false
                 status = identified.exceptionOrNull()?.message ?: unreadable
+                busy = false
+                return@launch
+            }
+
+            // A file import is restricted to HTTP addons, not remote executable
+            // module indexes. Check before probeCandidate or saving anything.
+            if (importedFromFile && found.kind != SourceKind.ADDON) {
+                statusIsGood = false
+                status = importInvalid
                 busy = false
                 return@launch
             }
@@ -1241,5 +1291,16 @@ internal fun SourceEditorAlert(
         onSave = { run(thenSave = true) },
         onRemove = if (isNew) null else onDelete,
         onDismiss = onDismiss,
+        onImportJson = if (isNew || config.kind == SourceKind.ADDON) {
+            {
+                runCatching {
+                    filePicker.launch(arrayOf("application/json", "text/json", "text/plain", "application/octet-stream"))
+                }.onFailure {
+                    status = importInvalid
+                    statusIsGood = false
+                }
+                Unit
+            }
+        } else null,
     )
 }

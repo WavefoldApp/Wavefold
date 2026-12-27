@@ -1840,4 +1840,8 @@
     <string name="anniversary_continue">Weiter</string>
     <string name="anniversary_celebrations">Jubiläumsfeier</string>
     <string name="anniversary_use_both">Design und Symbol verwenden</string>
+    <string name="addon_import_json">.json importieren</string>
+    <string name="addon_import_json_invalid">Ungültige Add-on-JSON. Wähle eine Adressdatei bis 256 KB.</string>
+    <string name="addon_import_json_missing">Die JSON-Datei benötigt eine Adresse in url, baseUrl oder manifestUrl.</string>
+    <string name="addon_import_json_review">Adresse importiert. Prüfe sie und wähle Testen oder Speichern.</string>
 </resources>

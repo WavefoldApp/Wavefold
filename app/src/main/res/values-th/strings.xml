@@ -1817,4 +1817,8 @@
     <string name="anniversary_continue">ดำเนินการต่อ</string>
     <string name="anniversary_celebrations">การฉลองวันครบรอบ</string>
     <string name="anniversary_use_both">ใช้ธีมและไอคอน</string>
+    <string name="addon_import_json">นำเข้า .json</string>
+    <string name="addon_import_json_invalid">JSON ของส่วนเสริมไม่ถูกต้อง เลือกไฟล์ที่อยู่ขนาดไม่เกิน 256 KB</string>
+    <string name="addon_import_json_missing">JSON ต้องมีที่อยู่ใน url, baseUrl หรือ manifestUrl</string>
+    <string name="addon_import_json_review">นำเข้าที่อยู่แล้ว ตรวจสอบแล้วทดสอบหรือบันทึก</string>
 </resources>

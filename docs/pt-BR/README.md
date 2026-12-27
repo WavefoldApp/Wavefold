@@ -53,7 +53,7 @@ A linha atual não inclui YouTube Music, Spotify, Ouvir Junto ou Conectar ao PC.
 
 **Atualizações:** escolha Estável (apenas versões estáveis) ou Beta (versões estáveis e pré-lançamentos beta). A escolha fica salva localmente; a troca nunca oferece uma versão anterior.
 
-**Complementos:** complementos compatíveis e opcionais usam a identidade do Wavefold. Complementos abertos continuam podendo ser importados pelos endereços existentes. A autenticação exclusiva do BitChord não é suportada; complementos protegidos exigem um serviço de verificação Wavefold configurado explicitamente (não incluído no build público).
+**Complementos:** complementos compatíveis e opcionais usam a identidade do Wavefold. Complementos abertos continuam podendo ser importados pelos endereços existentes. No editor de complementos, escolha **Importar .json** para abrir um arquivo UTF-8 de endereço (até 256 KB), por exemplo `{"url":"https://addon.example.com"}`. As chaves `baseUrl` e `manifestUrl` também são aceitas. Confira o endereço e toque em Testar ou Salvar; o JSON local não instala código executável nem altera configurações de autenticação. Um manifesto sem endereço precisa da URL do servidor. A autenticação exclusiva do BitChord não é suportada; complementos protegidos exigem um serviço de verificação Wavefold configurado explicitamente (não incluído no build público).
 
 O build normal de código aberto funciona sem o SDK proprietário do Discord. Para um build de teste autorizado com SDK, consulte [Configuração do Discord Rich Presence](DISCORD.md).
 

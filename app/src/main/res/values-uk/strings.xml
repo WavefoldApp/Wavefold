@@ -371,4 +371,8 @@
     <string name="anniversary_continue">Продовжити</string>
     <string name="anniversary_celebrations">Святкування річниці</string>
     <string name="anniversary_use_both">Використати тему та значок</string>
+    <string name="addon_import_json">Імпортувати .json</string>
+    <string name="addon_import_json_invalid">Неприпустимий JSON доповнення. Виберіть файл адреси до 256 КБ.</string>
+    <string name="addon_import_json_missing">JSON має містити адресу в url, baseUrl або manifestUrl.</string>
+    <string name="addon_import_json_review">Адресу імпортовано. Перевірте її, потім протестуйте або збережіть.</string>
 </resources>

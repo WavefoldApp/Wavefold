@@ -1609,4 +1609,8 @@
     <string name="anniversary_continue">ادامه</string>
     <string name="anniversary_celebrations">جشن سالگرد</string>
     <string name="anniversary_use_both">استفاده از پوسته و نماد</string>
+    <string name="addon_import_json">وارد کردن .json</string>
+    <string name="addon_import_json_invalid">JSON افزونه نامعتبر است. فایل نشانی حداکثر ۲۵۶ کیلوبایت را انتخاب کنید.</string>
+    <string name="addon_import_json_missing">JSON باید نشانی را در url، baseUrl یا manifestUrl داشته باشد.</string>
+    <string name="addon_import_json_review">نشانی وارد شد. آن را بررسی و سپس آزمایش یا ذخیره کنید.</string>
 </resources>

@@ -1850,4 +1850,8 @@
     <string name="anniversary_continue">המשך</string>
     <string name="anniversary_celebrations">חגיגות יום השנה</string>
     <string name="anniversary_use_both">שימוש בעיצוב ובסמל</string>
+    <string name="addon_import_json">ייבוא .json</string>
+    <string name="addon_import_json_invalid">JSON של תוסף אינו תקין. יש לבחור קובץ כתובת עד 256 KB.</string>
+    <string name="addon_import_json_missing">נדרשת כתובת ב-url, baseUrl או manifestUrl.</string>
+    <string name="addon_import_json_review">הכתובת יובאה. יש לבדוק אותה ואז לבדוק חיבור או לשמור.</string>
 </resources>

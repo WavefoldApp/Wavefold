@@ -1811,4 +1811,8 @@
     <string name="anniversary_continue">Lanjutkan</string>
     <string name="anniversary_celebrations">Perayaan hari jadi</string>
     <string name="anniversary_use_both">Gunakan tema dan ikon</string>
+    <string name="addon_import_json">Impor .json</string>
+    <string name="addon_import_json_invalid">JSON add-on tidak valid. Pilih berkas alamat hingga 256 KB.</string>
+    <string name="addon_import_json_missing">JSON harus memiliki alamat di url, baseUrl, atau manifestUrl.</string>
+    <string name="addon_import_json_review">Alamat diimpor. Periksa lalu uji atau simpan.</string>
 </resources>

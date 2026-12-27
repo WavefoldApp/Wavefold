@@ -1898,4 +1898,8 @@
     <string name="anniversary_continue">Continuar</string>
     <string name="anniversary_celebrations">Comemorações de aniversário</string>
     <string name="anniversary_use_both">Usar tema e ícone</string>
+    <string name="addon_import_json">Importar .json</string>
+    <string name="addon_import_json_invalid">JSON de complemento inválido. Escolha um arquivo de endereço de até 256 KB.</string>
+    <string name="addon_import_json_missing">O JSON precisa de um endereço em url, baseUrl ou manifestUrl.</string>
+    <string name="addon_import_json_review">Endereço importado. Confira e toque em Testar ou Salvar.</string>
 </resources>

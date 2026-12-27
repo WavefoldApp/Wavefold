@@ -361,4 +361,8 @@
     <string name="anniversary_continue">Doorgaan</string>
     <string name="anniversary_celebrations">Jubileumvieringen</string>
     <string name="anniversary_use_both">Thema en pictogram gebruiken</string>
+    <string name="addon_import_json">.json importeren</string>
+    <string name="addon_import_json_invalid">Ongeldige add-on-JSON. Kies een adresbestand van maximaal 256 KB.</string>
+    <string name="addon_import_json_missing">De JSON heeft een adres in url, baseUrl of manifestUrl nodig.</string>
+    <string name="addon_import_json_review">Adres geïmporteerd. Controleer het en kies Testen of Opslaan.</string>
 </resources>

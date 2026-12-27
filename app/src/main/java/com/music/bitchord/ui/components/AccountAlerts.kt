@@ -482,6 +482,7 @@ fun ServerEditorAlert(
     /** Offered only when there is something stored to remove. */
     onRemove: (() -> Unit)? = null,
     onDismiss: () -> Unit,
+    onImportJson: (() -> Unit)? = null,
 ) {
     AlertScaffold(hazeState = hazeState, onDismiss = { if (!testing) onDismiss() }) {
         Column(
@@ -524,6 +525,15 @@ fun ServerEditorAlert(
                     ),
                 )
             }
+        }
+        if (onImportJson != null) {
+            AlertRule()
+            AlertAction(
+                label = stringResource(R.string.addon_import_json),
+                emphasised = false,
+                onClick = onImportJson,
+                enabled = !testing,
+            )
         }
         AlertRule()
         // Above Save rather than beside it: an address is worth checking before
@@ -695,6 +705,7 @@ fun AddonEditorAlert(
      */
     removeLabel: String? = null,
     onDismiss: () -> Unit,
+    onImportJson: (() -> Unit)? = null,
 ) {
     ServerEditorAlert(
         hazeState = hazeState,
@@ -717,6 +728,7 @@ fun AddonEditorAlert(
         removeLabel = removeLabel ?: stringResource(R.string.remove_source),
         onRemove = onRemove,
         onDismiss = onDismiss,
+        onImportJson = onImportJson,
     )
 }
 

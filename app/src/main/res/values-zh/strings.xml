@@ -1811,4 +1811,8 @@
     <string name="anniversary_continue">继续</string>
     <string name="anniversary_celebrations">周年庆祝</string>
     <string name="anniversary_use_both">使用主题和图标</string>
+    <string name="addon_import_json">导入 .json</string>
+    <string name="addon_import_json_invalid">无效的插件 JSON。请选择不超过 256 KB 的地址文件。</string>
+    <string name="addon_import_json_missing">JSON 必须在 url、baseUrl 或 manifestUrl 中包含地址。</string>
+    <string name="addon_import_json_review">地址已导入。请检查，然后测试或保存。</string>
 </resources>

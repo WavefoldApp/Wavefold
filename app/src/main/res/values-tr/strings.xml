@@ -1797,4 +1797,8 @@
     <string name="anniversary_continue">Devam et</string>
     <string name="anniversary_celebrations">Yıl dönümü kutlamaları</string>
     <string name="anniversary_use_both">Temayı ve simgeyi kullan</string>
+    <string name="addon_import_json">.json içe aktar</string>
+    <string name="addon_import_json_invalid">Geçersiz eklenti JSON dosyası. En fazla 256 KB adres dosyası seçin.</string>
+    <string name="addon_import_json_missing">JSON içinde url, baseUrl veya manifestUrl adresi bulunmalıdır.</string>
+    <string name="addon_import_json_review">Adres içe aktarıldı. Kontrol edip test edin veya kaydedin.</string>
 </resources>

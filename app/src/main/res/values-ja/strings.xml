@@ -1812,4 +1812,8 @@
     <string name="anniversary_continue">続ける</string>
     <string name="anniversary_celebrations">記念日のお祝い</string>
     <string name="anniversary_use_both">テーマとアイコンを使う</string>
+    <string name="addon_import_json">.json をインポート</string>
+    <string name="addon_import_json_invalid">無効なアドオン JSON です。256 KB 以下のアドレスファイルを選択してください。</string>
+    <string name="addon_import_json_missing">JSON の url、baseUrl、manifestUrl のいずれかにアドレスが必要です。</string>
+    <string name="addon_import_json_review">アドレスをインポートしました。確認してからテストまたは保存してください。</string>
 </resources>
