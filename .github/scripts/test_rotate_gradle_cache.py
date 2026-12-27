@@ -57,3 +57,23 @@ class RotationTests(unittest.TestCase):
             with patch.object(rotation, "list_caches") as listing:
                 rotation.main()
                 listing.assert_not_called()
+
+    def test_published_tag_cleanup_is_limited_to_same_run_and_ref(self):
+        tag = "refs/tags/v2.0.1-beta"
+        entries = [entry(3, NEW, tag), entry(4, NEW.replace("-333-1", "-333-2"), tag),
+                   entry(5, OLD, tag), entry(6, NEW, DEV),
+                   entry(7, NEW, "refs/tags/v2.0.0-beta"),
+                   entry(8, NEW.replace("a" * 64, "b" * 64), tag)]
+        self.assertEqual(rotation.tag_cleanup_plan(entries, tag, NEW, "333"), [3, 4])
+        self.assertEqual(rotation.tag_cleanup_plan(entries, DEV, NEW, "333"), [])
+        self.assertEqual(rotation.tag_cleanup_plan(entries, tag, NEW, "222"), [])
+
+    def test_tag_cleanup_does_not_delete_branch_caches(self):
+        tag = "refs/tags/v2.0.1-beta"
+        with patch.dict("os.environ", {"GITHUB_REPOSITORY": rotation.REPO, "GITHUB_REF": tag,
+                                      "GITHUB_EVENT_NAME": "push", "CACHE_KEY": NEW, "GH_TOKEN": "fake",
+                                      "GITHUB_RUN_ID": "333", "CACHE_CLEANUP_MODE": "published-tag"}):
+            with patch.object(rotation, "list_caches", return_value=[entry(3, NEW, tag), entry(4, NEW, DEV)]), \
+                 patch.object(rotation, "request") as api:
+                rotation.main()
+                api.assert_called_once_with("/actions/caches/3", "fake", "DELETE")

@@ -201,6 +201,8 @@ import com.music.bitchord.ui.screens.WavefoldUpdatesScreen
 import com.music.bitchord.ui.screens.LibraryAuditScreen
 import com.music.bitchord.ui.screens.MetadataEditorScreen
 import com.music.bitchord.ui.screens.BatchMetadataEditorScreen
+import com.music.bitchord.ui.screens.AudioConverterScreen
+import com.music.bitchord.data.AudioConversionPolicy
 import com.music.bitchord.ui.screens.WearOsScreen
 import com.music.bitchord.ui.screens.DriveBackupScreen
 import com.music.bitchord.ui.screens.DriveDevicesScreen
@@ -3580,6 +3582,8 @@ private fun BitChordApp(
                             } else if (pageRoute is AppRoute.MetadataEditor) {
                                 MetadataEditorScreen(song = pageRoute.song, contentPadding = listPadding,
                                     onSaved = { viewModel.onLocalMetadataEdited(pageRoute.song) })
+                            } else if (pageRoute is AppRoute.AudioConverter) {
+                                AudioConverterScreen(pageRoute.songs, pageRoute.title, listPadding)
                             } else if (pageRoute is AppRoute.BatchMetadataEditor) {
                                 BatchMetadataEditorScreen(songs = pageRoute.songs, scopeTitle = pageRoute.title,
                                     contentPadding = listPadding, onSaved = viewModel::onLocalMetadataEditedBatch)
@@ -4414,6 +4418,7 @@ private fun BitChordApp(
                             AppRoute.Updates -> stringResource(R.string.wavefold_updates)
                             AppRoute.LibraryAudit -> stringResource(R.string.wavefold_audit_title)
                             is AppRoute.MetadataEditor -> stringResource(R.string.metadata_editor)
+                            is AppRoute.AudioConverter -> stringResource(R.string.wavefold_convert_audio)
                             is AppRoute.BatchMetadataEditor -> stringResource(R.string.metadata_batch_title)
                             is AppRoute.SettingsSection -> stringResource(route.category.title)
                             is AppRoute.SettingsChoice -> stringResource(route.choice.title)
@@ -5142,6 +5147,11 @@ private fun BitChordApp(
                     songActions = null
                     dismissPlayer()
                     navigator.push(AppRoute.MetadataEditor(song))
+                }) else null,
+                onConvertAudio = if (AudioConversionPolicy.localUri(song.localUri)) ({
+                    songActions = null
+                    dismissPlayer()
+                    navigator.push(AppRoute.AudioConverter(listOf(song), song.title))
                 }) else null,
                 albumDestination = LocalGroups.albumDestination(song, youtubeEnabled),
                 artistDestinations = LocalGroups.artistDestinations(song, LocalGroups.cachedKnownArtists((viewModel.localLibrarySongs.value as? UiState.Success)?.data)).ifEmpty { song.openableArtists() },
@@ -5980,6 +5990,11 @@ private fun BitChordApp(
                     browseMenuOrigin = null
                 },
                 startRenaming = browseRenameInSheet,
+                onConvertAudio = if (target.type == BrowseType.ALBUM && LocalGroups.isLocalAlbum(target.browseId)) act { rows ->
+                    val eligible = rows.filter { AudioConversionPolicy.localUri(it.localUri) }.distinctBy { it.localUri }
+                    if (eligible.isNotEmpty()) navigator.push(AppRoute.AudioConverter(eligible, target.title))
+                    else Toast.makeText(context, R.string.no_tracks_here, Toast.LENGTH_SHORT).show()
+                } else null,
                 onEditBatchMetadata = if (
                     target.browseId?.startsWith("local:") == true &&
                     target.browseId != "local:all" &&
