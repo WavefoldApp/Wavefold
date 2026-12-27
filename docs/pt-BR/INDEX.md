@@ -10,6 +10,5 @@ Guias técnicos de desenvolvimento, validação e recursos opcionais do Wavefold
 - [Rede e proxy](PROXY.md)
 - [Desenvolvimento e contribuições (inglês)](../../CONTRIBUTING.md)
 - [Companion Wear OS (inglês)](../../wearos/README.md)
-- [Status Android TV (inglês)](../../tv/README.md)
 - [Segurança e relatos (inglês)](../../SECURITY.md)
 - [Créditos e atribuição (inglês)](../../MAINTAINERS.md)

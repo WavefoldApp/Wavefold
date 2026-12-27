@@ -266,37 +266,6 @@ object AppUpdateChecker {
     }
 
     /**
-     * A release only carries the TV app when the TV app changed, so the latest
-     * release says nothing about it. This takes the highest-versioned TV APK
-     * among the recent releases instead, reading the version off the file's
-     * name (`BitChordTV-v1.11.apk`) rather than the release's tag, so an older
-     * TV build attached to a newer release is not offered as that newer one.
-     * Null when none of them has a TV APK for this device.
-     */
-    internal fun findTvUpdate(
-        releases: JsonArray,
-        supportedAbis: List<String>,
-        prefix: String,
-    ): Candidate? {
-        var best: Candidate? = null
-        for (release in releases.filterIsInstance<JsonObject>()) {
-            // What `releases/latest` leaves out on its own.
-            if (release["draft"]?.jsonPrimitive?.contentOrNull == "true") continue
-            if (release["prerelease"]?.jsonPrimitive?.contentOrNull == "true") continue
-            val asset = selectUpdateApk(release, supportedAbis, prefix) ?: continue
-            val version = asset.name.substring(prefix.length)
-                .dropLast(".apk".length)
-                .substringBefore('_')
-                .removePrefix("v")
-            if (version.firstOrNull()?.isDigit() != true) continue
-            if (best == null || isNewer(version, best.version)) {
-                best = Candidate(release, version, asset)
-            }
-        }
-        return best
-    }
-
-    /**
      * Wipes any APK left over from a previous run. Called once at cold start
      * so a downloaded update is only ever "Install Now" for the session that
      * downloaded it — the next launch starts clean rather than trying to work
@@ -315,21 +284,6 @@ object AppUpdateChecker {
         }
     }
 
-    /**
-     * One release carries the phone app and the TV app, each as a universal
-     * APK plus per-ABI splits:
-     *
-     *     BitChord-v1.8.apk     BitChord-v1.8_arm64-v8a.apk     ...
-     *     BitChordTV-v1.8.apk   BitChordTV-v1.8_arm64-v8a.apk   ...
-     *
-     * so this app's APKs are the ones named with its own
-     * [BuildConfig.UPDATE_APK_PREFIX] — "BitChord-" never matches a TV file,
-     * since the prefix ends at the hyphen. The universal build (no `_ABI`
-     * suffix) is taken first, as it installs anywhere; failing that, the split
-     * for this device's ABI. A release with neither leaves
-     * [UpdateInfo.apkUrl] null and the UI falls back to opening the releases
-     * page.
-     */
     /**
      * Pick this device's APK: its own ABI split first, then the universal file.
      * Every asset's published digest and size travel with it so the download
@@ -585,8 +539,6 @@ object AppUpdateChecker {
      * Sideloaded apps need the user's blessing per app ("install unknown apps");
      * without it the installer intent silently does nothing on most ROMs, so
      * the user is sent to that one switch first and taps Install again after.
-     * Some TV builds have no such settings screen; there the installer is
-     * launched anyway and shows its own "not allowed" prompt with a way in.
      */
     fun installApk(context: Context, file: File, expected: UpdateInfo) = synchronized(downloadStartLock) {
         // A sheet from a previous channel must not install another channel's offer,
@@ -609,8 +561,8 @@ object AppUpdateChecker {
         // that is a different package, which would otherwise hand the user a
         // silent failed install after a 100 MB download.
         //
-        // Reported through the download state, never thrown: both the phone
-        // and TV dialogs call this straight from a click handler, so an
+        // Reported through the download state, never thrown: the phone's
+        // update dialog calls this straight from a click handler, so an
         // exception here would crash the app (e.g. a dev build offered the
         // release package).
         val archive = runCatching { context.packageManager.getPackageArchiveInfo(file.absolutePath, 0) }.getOrNull()

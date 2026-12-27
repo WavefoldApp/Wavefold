@@ -4,7 +4,7 @@
 
 `dev` is for development commits and beta tags (for example, `v2.0.0-beta` or `v2.0.1-beta`). `main` receives reviewed pull requests and stable tags (for example, `v2.0.0`). Pushes and pull requests run tests and the development build. Before tagging, use a dedicated commit such as `chore(release): wavefold v2.0.0-beta` and wait for its pipeline to pass.
 
-The tag must match the version name and the corresponding branch history. Branch pushes and pull requests do not publish releases. Android releases include verified APKs and text-only release notes, without branding from the original project. Wear OS accompanies the phone build; TV releases remain unavailable until its identity is validated.
+The tag must match the version name and the corresponding branch history. Branch pushes and pull requests do not publish releases. Android releases include verified APKs and text-only release notes, without branding from the original project. Wear OS accompanies the phone build; the standalone Android TV app has been removed.
 
 ## Signing
 
@@ -28,7 +28,7 @@ Release publication is blocked if any required suite fails:
 - **SQLite catalog:** synthetic catalogs of 10,000 and 100,000 tracks in standard CI; one million for main pull requests, tags or the manual `full_catalog` run.
 - **Synthetic audio codecs and conversion:** generated AAC/ALAC fixtures, lossless PCM comparison, and MP3/FLAC conversion with embedded cover and metadata checks.
 - **Validate Android:** shared and shared UI JVM tests, Android unit tests, sorting, mixes, annual Recap and memory budgets, followed by a development APK build and production vital lint in one Gradle task graph.
-- **Production packaging parity (dev pushes and pull requests):** independent, parallel job builds all production APKs with a disposable key and performs the same packaging checks.
+- **Production packaging parity (dev/main pushes and pull requests):** independent, parallel job builds all production APKs with a disposable key and performs the same packaging checks.
 
 Static checks do not replace physical validation of audio, gestures and performance. Development APKs are CI artifacts, never public production releases.
 
@@ -40,7 +40,7 @@ The Android job restores the most recent Gradle generation compatible with the o
 
 The tag validation job saves a temporary, same-run Gradle cache for the signed job, avoiding a second cold dependency download. The signed job restores that cache but uses `--no-build-cache`; it never writes a cache, and its production APKs are built and verified with the protected key. Once publication succeeds, a separate job retires only the temporary caches of that tag and run. If signing or publishing fails, the cache is retained for retries. Pull requests remain restore-only. No project or signing files, credentials, or real signed task outputs are cached. Branch rotation remains isolated.
 
-Release channel validation runs in parallel, but the signing job depends on every required validation suite. The Android validation uses one Gradle invocation with three workers; production packaging parity is parallel on dev pushes and pull requests rather than serial. The SDK setup installs only missing pinned components, while verifying their presence. Check actual Actions step durations and restore/save results before claiming a measured speed improvement.
+Release channel validation runs in parallel, but the signing job depends on every required validation suite. The Android validation uses one Gradle invocation with three workers; production packaging parity is parallel on dev/main pushes and pull requests rather than serial. The SDK setup installs only missing pinned components, while verifying their presence. Check actual Actions step durations and restore/save results before claiming a measured speed improvement.
 
 
 ## Dependabot and pull requests
@@ -48,3 +48,5 @@ Release channel validation runs in parallel, but the signing job depends on ever
 The default-branch `.github/dependabot.yml` checks Gradle (the root multi-module project) and GitHub Actions weekly, opening version-update PRs against `dev`. Related Android Gradle plugins, Kotlin/Compose, Media3 and Kotlin libraries are grouped; routine minor/patch updates are grouped to reduce repeated CI. Other major updates stay separate for review. GitHub security updates are managed separately on the default branch; this configuration targets version updates only.
 
 Every PR to `dev` or `main`, including Dependabot, runs the same six validation suites, with production APK parity using a disposable key. The single **Pull request validation** check succeeds only if all suites succeed; it can be selected as a required status check in branch rules. PRs use a read-only token, don't save/rotate trusted Gradle caches, don't receive signing secrets, and never publish a release. No automatic merges are configured. Review dependency changes and wait for green CI before merging.
+
+Both branches use an identical pipeline, Gradle cache family and rotation policy. Until the first Wavefold code promotion, main still contains the upstream 1.12 app. A strictly allowlisted CI-configuration-only change on that legacy main runs the configuration tests rather than attempting to build or sign BitChord. Any application change on legacy main fails; a Wavefold PR runs every suite. Full pushes to both branches run parallel disposable production packaging, and only trusted successful pushes save/rotate caches.

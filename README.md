@@ -93,7 +93,6 @@ The test APK is located in `app/build/outputs/apk/dev/debug/`. The development a
 | [sharedUi/](sharedUi/) | Shared UI components, themes and tests |
 | [native/](native/) | Native components |
 | [wearos/](wearos/) | Wear OS companion |
-| [tv/](tv/) | Inherited TV codebase; separate distribution is not yet validated |
 | [tools/](tools/) | Tools and regression checks |
 | [.github/](.github/) | Pipeline, publishing policies and independent tests |
 

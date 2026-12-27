@@ -10,6 +10,5 @@ Technical guides for development, validation and optional Wavefold features.
 - [Network and proxy](PROXY.md)
 - [Development and contributing](../../CONTRIBUTING.md)
 - [Wear OS companion](../../wearos/README.md)
-- [Android TV status](../../tv/README.md)
 - [Security and reporting](../../SECURITY.md)
 - [Credits and attribution](../../MAINTAINERS.md)

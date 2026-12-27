@@ -537,15 +537,6 @@ object LocalMediaRepository {
     private fun String?.cleanTag(): String? =
         takeUnless { it.isNullOrBlank() || it == "<unknown>" }
 
-    /**
-     * A way for a build to look beyond MediaStore — the Android TV app reads USB
-     * drives MediaStore does not index. Handed what MediaStore found (nothing,
-     * without the storage permission) and returns the list to use. Null on the
-     * phone, where MediaStore is the whole story.
-     */
-    @Volatile
-    var extraLocalMusic: (suspend (Context, List<Song>) -> List<Song>)? = null
-
     private val mediaRevision = AtomicLong()
     private val localSongsCache =
         LocalLibrarySnapshotCache<ScanKey, List<Song>>(120_000L, SystemClock::elapsedRealtime)
@@ -615,13 +606,13 @@ object LocalMediaRepository {
         if (!hasStoragePermission(context)) {
             localSongsCache.clear()
             projectedSnapshot = null
-            return@withContext extraLocalMusic?.invoke(context, emptyList()) ?: emptyList()
+            return@withContext emptyList()
         }
         observeMediaChanges(context)
         val requestedFolder = AppSettings.localMusicFolderUri.value
         val requestedFilter = AppSettings.filterNonMusicAudio.value
         val tracks = localSongsCache.get({ scanKey(context) }) { key ->
-            val scopedProgress = onProgress?.takeIf { extraLocalMusic == null }?.let { notify ->
+            val scopedProgress = onProgress?.let { notify ->
                 { prefix: List<Song> -> if (scanKey(context) == key) notify(prefix) }
             }
             if (key.granted) readMediaStore(context, key, scopedProgress, forceScan) else null
@@ -630,16 +621,14 @@ object LocalMediaRepository {
             requestedFilter != AppSettings.filterNonMusicAudio.value) return@withContext null
         if (tracks == null && keepOnFailure) return@withContext null
         // Do not expose cached paths after the OS permission has been withdrawn.
-        val available = if (hasStoragePermission(context)) tracks.orEmpty() else emptyList()
-        // TV's live USB scan is intentionally outside the phone's MediaStore cache.
-        val raw = extraLocalMusic?.invoke(context, available) ?: available
+        val raw = if (hasStoragePermission(context)) tracks.orEmpty() else emptyList()
         // Even on a warm raw snapshot, let the initial UI show it before
         // decoding the separate persistent tag and artist-credit caches.
         if (onProgress != null && raw.isNotEmpty()) onProgress(raw)
         val projected = sharedProjection(context, raw)
         if (requestedFolder != AppSettings.localMusicFolderUri.value ||
             requestedFilter != AppSettings.filterNonMusicAudio.value ||
-            (!hasStoragePermission(context) && extraLocalMusic == null)) null else projected
+            !hasStoragePermission(context)) null else projected
     }
 
     private suspend fun readMediaStore(context: Context, key: ScanKey, onProgress: ((List<Song>) -> Unit)?, forceScan:Boolean=false): List<Song>? {
@@ -668,7 +657,7 @@ object LocalMediaRepository {
     /** Search the completed scoped index; legacy/USB devices retain the
      * existing exact local search fallback. */
     suspend fun searchLocalIndex(context: Context, query: String): List<Song>? = withContext(Dispatchers.IO) {
-        if (!hasStoragePermission(context) || extraLocalMusic != null || query.isBlank()) return@withContext null
+        if (!hasStoragePermission(context) || query.isBlank()) return@withContext null
         val key = scanKey(context)
         val token = LocalMediaDiskIndex.scope(context,key.treeUri,key.filterNonMusic,key.downloads) ?: return@withContext null
         val generation = runCatching { LocalMediaDiskIndex.generation(context,token) }.getOrNull() ?: return@withContext null
