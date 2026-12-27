@@ -63,7 +63,9 @@ extra["bitchordVersionName"] = "2.0.0"
  * the phone compares the watch's installed APK with the one it carries, so a
  * beta watch app shows "Update available" as soon as the phone has the release.
  */
-extra["bitchordBetaSuffix"] = ""
+extra["bitchordBetaSuffix"] = providers.gradleProperty("wavefold.versionSuffix").orElse("").get().also { suffix ->
+    require(suffix.isEmpty() || Regex("beta\\.[1-9][0-9]*").matches(suffix)) { "Invalid Wavefold release suffix" }
+}
 
 plugins {
     id("com.android.application") version "8.10.1" apply false

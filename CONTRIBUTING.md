@@ -22,9 +22,8 @@ When contributing:
 ## Development Setup
 The project requires the following tools:
 - **JDK**: Java Development Kit 17 (Eclipse Temurin 17 recommended).
-- **Android SDK**: `compileSdk = 36`, `targetSdk = 36`, `minSdk = 26`.
+- **Android SDK**: Android 37.0 and 36; targetSdk 36, minSdk 26.
 - **C/C++ NDK & CMake**: CMake 3.22.1+ and Android NDK (for native audio DSP components configured under `app/src/main/cpp`).
-- **Listen Together Backend (Optional)**: Go 1.22+ if developing or testing the party server (`backend/`).
 
 ## Build and Test Commands
 Run Gradle commands from the repository root.
@@ -73,3 +72,7 @@ All pull requests require review and approval by repository maintainers before m
 BitChord is licensed under the **GNU General Public License v3.0 (GPLv3)**.
 
 All contributed code and dependencies must be strictly compatible with GPLv3. Avoid introducing external dependencies unless strictly necessary; any new dependency must be evaluated for necessity, binary size, and license compliance.
+
+## Wavefold development workflow
+
+Use `dev` for development, PRs for integration into `main`, and follow the [pipeline and pre-commit cleanup policy](docs/PIPELINE.md).
