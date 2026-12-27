@@ -43,7 +43,7 @@ kotlin {
         compileSdk = 36
         minSdk = 26
         androidResources.enable = true
-        compilerOptions.configure {
+        compilerOptions {
             jvmTarget.set(JvmTarget.JVM_17)
         }
     }
