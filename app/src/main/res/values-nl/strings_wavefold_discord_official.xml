@@ -1,0 +1,7 @@
+<resources>
+    <string name="wavefold_discord_official_privacy">Deelt alleen titel, artiest en voortgang van het lokale nummer met de aangemelde Discord-app. Geen wachtwoord of persoonlijk token nodig.</string>
+    <string name="wavefold_discord_official_client">Open Discord en meld je daar aan.</string>
+    <string name="wavefold_discord_official_ready">Klaar om te delen tijdens het afspelen</string>
+    <string name="wavefold_discord_official_connecting">Rich Presence bijwerken…</string>
+    <string name="wavefold_discord_official_retry">Rich Presence kon niet worden bijgewerkt. Probeer opnieuw.</string>
+</resources>

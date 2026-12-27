@@ -138,3 +138,15 @@ if(BCHORD_BUILD_NATIVE_TESTS)
     target_compile_options(usb_stream_test PRIVATE -std=c++17 -Wall -Wextra)
     add_test(NAME usb_stream_test COMMAND usb_stream_test)
 endif()
+
+# Only the separately supplied official Discord Android SDK is supported.
+# No proprietary SDK binary or header is included in the repository.
+option(WAVEFOLD_DISCORD_SDK "Enable official Discord SDK prototype" OFF)
+if(WAVEFOLD_DISCORD_SDK)
+    find_package(discord_partner_sdk REQUIRED CONFIG)
+    add_library(wavefold_discord SHARED jni/discord_presence_jni.cpp)
+    set_target_properties(wavefold_discord PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON)
+    target_link_libraries(wavefold_discord PRIVATE discord_partner_sdk::discord_partner_sdk)
+    target_compile_options(wavefold_discord PRIVATE -O2 -fvisibility=hidden)
+    target_link_options(wavefold_discord PRIVATE "-Wl,-z,max-page-size=16384")
+endif()

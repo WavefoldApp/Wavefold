@@ -1,0 +1,7 @@
+<resources>
+    <string name="wavefold_discord_official_privacy">Shares only the playing local track title, artist and progress with the signed-in Discord app. No password or personal token is requested.</string>
+    <string name="wavefold_discord_official_client">Open Discord and sign in there.</string>
+    <string name="wavefold_discord_official_ready">Ready to share while playing</string>
+    <string name="wavefold_discord_official_connecting">Updating Rich Presence…</string>
+    <string name="wavefold_discord_official_retry">Could not update Rich Presence. Try again.</string>
+</resources>

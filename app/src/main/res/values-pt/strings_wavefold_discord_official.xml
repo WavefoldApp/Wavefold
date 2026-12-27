@@ -1,0 +1,7 @@
+<resources>
+    <string name="wavefold_discord_official_privacy">Compartilha apenas título, artista e progresso da faixa local que está tocando com o app Discord conectado. Não pede senha nem token pessoal.</string>
+    <string name="wavefold_discord_official_client">Abra o Discord e entre na sua conta por lá.</string>
+    <string name="wavefold_discord_official_ready">Pronto para compartilhar durante a reprodução</string>
+    <string name="wavefold_discord_official_connecting">Atualizando Rich Presence…</string>
+    <string name="wavefold_discord_official_retry">Não foi possível atualizar o Rich Presence. Tente novamente.</string>
+</resources>

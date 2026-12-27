@@ -65,3 +65,7 @@ AGENTS.md
 /release-output/
 __pycache__/
 *.pyc
+
+# Discord's separately licensed SDK is supplied by the authorized developer.
+discord_partner_sdk.aar
+discord-sdk-local/

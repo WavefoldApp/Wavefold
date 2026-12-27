@@ -1,0 +1,7 @@
+<resources>
+    <string name="wavefold_discord_official_privacy">再生中のローカル曲のタイトル、アーティスト、進行状況のみをログイン済みのDiscordに共有します。パスワードや個人トークンは不要です。</string>
+    <string name="wavefold_discord_official_client">Discordを開いてログインしてください。</string>
+    <string name="wavefold_discord_official_ready">再生中に共有できます</string>
+    <string name="wavefold_discord_official_connecting">Rich Presenceを更新中…</string>
+    <string name="wavefold_discord_official_retry">Rich Presenceを更新できませんでした。再試行してください。</string>
+</resources>

@@ -1,0 +1,7 @@
+<resources>
+    <string name="wavefold_discord_official_privacy">Hanya membagikan judul, artis, dan progres lagu lokal ke Discord yang sudah masuk. Tidak meminta sandi atau token pribadi.</string>
+    <string name="wavefold_discord_official_client">Buka Discord dan masuk di sana.</string>
+    <string name="wavefold_discord_official_ready">Siap berbagi saat memutar</string>
+    <string name="wavefold_discord_official_connecting">Memperbarui Rich Presence…</string>
+    <string name="wavefold_discord_official_retry">Gagal memperbarui Rich Presence. Coba lagi.</string>
+</resources>

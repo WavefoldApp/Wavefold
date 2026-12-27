@@ -1,0 +1,7 @@
+<resources>
+    <string name="wavefold_discord_official_privacy">فقط نام، هنرمند و پیشرفت آهنگ محلی در حال پخش را با Discord واردشده به اشتراک می‌گذارد. رمز عبور یا توکن شخصی نمی‌خواهد.</string>
+    <string name="wavefold_discord_official_client">Discord را باز کنید و وارد شوید.</string>
+    <string name="wavefold_discord_official_ready">آمادهٔ اشتراک‌گذاری هنگام پخش</string>
+    <string name="wavefold_discord_official_connecting">در حال به‌روزرسانی Rich Presence…</string>
+    <string name="wavefold_discord_official_retry">به‌روزرسانی Rich Presence ناموفق بود. دوباره تلاش کنید.</string>
+</resources>

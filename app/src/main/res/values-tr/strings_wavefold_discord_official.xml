@@ -1,0 +1,7 @@
+<resources>
+    <string name="wavefold_discord_official_privacy">Yerel parçanın yalnızca adı, sanatçısı ve ilerlemesi oturum açılmış Discord ile paylaşılır. Parola veya kişisel token istenmez.</string>
+    <string name="wavefold_discord_official_client">Discord uygulamasını açıp oturum açın.</string>
+    <string name="wavefold_discord_official_ready">Çalma sırasında paylaşmaya hazır</string>
+    <string name="wavefold_discord_official_connecting">Rich Presence güncelleniyor…</string>
+    <string name="wavefold_discord_official_retry">Rich Presence güncellenemedi. Tekrar deneyin.</string>
+</resources>

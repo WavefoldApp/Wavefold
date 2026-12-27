@@ -484,6 +484,7 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        com.music.bitchord.data.discord.WavefoldDiscordPresence.bindActivity(this)
         // Before composition for cold launches. Room invites are handled
         // first and never reach the widget or general-purpose music routers.
         dispatchIncomingIntent(intent)
@@ -3516,8 +3517,6 @@ private fun BitChordApp(
                                     song = player.song,
                                     positionMs = player.position.positionMs,
                                     durationMs = player.durationMs,
-                                    onOpenLogin = { showDiscordLogin = true },
-                                    onOpenDialog = { discordDialog = it },
                                     contentPadding = listPadding,
                                 )
                             } else if (pageRoute == AppRoute.AccountScrobbling) {

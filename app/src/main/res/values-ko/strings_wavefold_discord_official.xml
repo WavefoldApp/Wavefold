@@ -1,0 +1,7 @@
+<resources>
+    <string name="wavefold_discord_official_privacy">재생 중인 로컬 곡의 제목, 아티스트, 진행 상태만 로그인된 Discord에 공유합니다. 비밀번호나 개인 토큰은 요구하지 않습니다.</string>
+    <string name="wavefold_discord_official_client">Discord를 열고 로그인하세요.</string>
+    <string name="wavefold_discord_official_ready">재생 중 공유할 준비 완료</string>
+    <string name="wavefold_discord_official_connecting">Rich Presence 업데이트 중…</string>
+    <string name="wavefold_discord_official_retry">Rich Presence를 업데이트할 수 없습니다. 다시 시도하세요.</string>
+</resources>

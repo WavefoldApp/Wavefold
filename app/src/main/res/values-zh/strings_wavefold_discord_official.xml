@@ -1,0 +1,7 @@
+<resources>
+    <string name="wavefold_discord_official_privacy">仅向已登录的 Discord 分享正在播放的本地歌曲名称、艺人和进度。无需密码或个人令牌。</string>
+    <string name="wavefold_discord_official_client">打开 Discord 并登录。</string>
+    <string name="wavefold_discord_official_ready">播放时即可分享</string>
+    <string name="wavefold_discord_official_connecting">正在更新 Rich Presence…</string>
+    <string name="wavefold_discord_official_retry">无法更新 Rich Presence，请重试。</string>
+</resources>

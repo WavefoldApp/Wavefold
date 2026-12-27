@@ -111,6 +111,8 @@ android {
         // the updater installs the TV app here, never the phone app. See
         // AppUpdateChecker.apkAssetUrl.
         buildConfigField("String", "UPDATE_APK_PREFIX", "\"BitChordTV-\"")
+        // Phone-only official Discord SDK; TV shares phone Kotlin sources.
+        buildConfigField("boolean", "WAVEFOLD_DISCORD_SDK", "false")
     }
 
     splits {

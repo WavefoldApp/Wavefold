@@ -75,6 +75,30 @@ val privatePreview = providers.gradleProperty("wavefold.privatePreview").orNull 
 // Listen Together retired from the shipped app. 165 preserves the separate prototype.
 val privateRoomExperimental = false
 
+// The Discord SDK is a separately licensed developer-supplied AAR. Do not
+// vendor it into Git or the public GPL build. Opt-in for authorized local testing.
+val discordSdkFile = providers.gradleProperty("wavefold.discordSdkPath").orNull?.let { file(it) }
+val discordSdkIncluded = discordSdkFile != null
+if (discordSdkIncluded) require(discordSdkFile!!.isFile && discordSdkFile.extension == "aar") {
+    "wavefold.discordSdkPath must name the official Discord Android SDK AAR"
+}
+val discordSdkNotices = discordSdkFile?.let {
+    providers.gradleProperty("wavefold.discordSdkNoticesPath").orNull?.let { path -> file(path) }
+        ?: it.resolveSibling("License-Notices.txt")
+}
+if (discordSdkIncluded) require(discordSdkNotices!!.isFile) {
+    "The developer-supplied SDK License-Notices.txt is required"
+}
+val discordNoticesOutput = layout.buildDirectory.dir("generated/wavefoldDiscordNotices")
+if (discordSdkIncluded) {
+    val copyDiscordNotices = tasks.register<Copy>("copyDiscordNotices") {
+        from(discordSdkNotices!!)
+        into(discordNoticesOutput.map { it.dir("licenses/discord") })
+        rename { "License-Notices.txt" }
+    }
+    tasks.matching { it.name == "preBuild" }.configureEach { dependsOn(copyDiscordNotices) }
+}
+
 android {
     namespace = "com.music.bitchord"
     // InnerTubeX's AAR requires compiling against 37; targetSdk (runtime behaviour) stays 36.
@@ -91,6 +115,8 @@ android {
     defaultConfig {
         applicationId = "app.wavefold.player"
         buildConfigField("boolean", "PRIVATE_ROOM_EXPERIMENTAL", privateRoomExperimental.toString())
+        buildConfigField("boolean", "WAVEFOLD_DISCORD_SDK", discordSdkIncluded.toString())
+        externalNativeBuild { cmake { arguments += "-DWAVEFOLD_DISCORD_SDK=${if (discordSdkIncluded) "ON" else "OFF"}" } }
         manifestPlaceholders["wavefoldLauncherLabel"] = "@string/app_name"
         // 26 keeps reach wide; real-time blur (RenderEffect) kicks in on API 31+,
         // Haze falls back to a translucent scrim below that.
@@ -132,7 +158,10 @@ android {
     // The phone <-> watch protocol, one file shared with the watch app so the
     // two cannot drift. See wearos/protocol/.../WearProtocol.kt.
     sourceSets {
-        getByName("main") { java.srcDir("../wearos/protocol") }
+        getByName("main") {
+            java.srcDir("../wearos/protocol")
+            if (discordSdkIncluded) assets.srcDir(discordNoticesOutput)
+        }
     }
 
     externalNativeBuild {
@@ -248,6 +277,7 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
+        prefab = discordSdkIncluded
     }
     testOptions {
         unitTests {
@@ -269,6 +299,7 @@ kotlin {
 }
 
 dependencies {
+    if (discordSdkIncluded) implementation(files(discordSdkFile!!))
     // AndroidX Security uses this for encrypted local preferences; unrelated
     // to the retired native PQ room bridge. Keep the previously verified pin.
     implementation("com.google.crypto.tink:tink-android:1.24.0")
