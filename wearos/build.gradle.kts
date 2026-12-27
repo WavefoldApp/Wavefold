@@ -45,7 +45,7 @@ android {
 
     sourceSets {
         // The phone <-> watch protocol, shared with :app. See WearProtocol.
-        getByName("main") { kotlin.srcDir("protocol") }
+        getByName("main") { kotlin.directories.add("protocol") }
     }
 
     flavorDimensions += "env"

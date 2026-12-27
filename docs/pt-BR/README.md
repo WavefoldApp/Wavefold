@@ -70,10 +70,10 @@ git clone --branch dev https://github.com/WavefoldApp/Wavefold.git
 cd Wavefold
 ```
 
-Abra o projeto no Android Studio ou configure `ANDROID_HOME` (ou `sdk.dir` em um arquivo local `local.properties`). Instale os componentes do SDK:
+Abra o projeto no Android Studio ou configure `ANDROID_HOME` (ou `sdk.dir` em um arquivo local `local.properties`). Instale a [Android CLI oficial](https://developer.android.com/tools/agents/android-cli/download) e os componentes do SDK (ou use o gerenciador de SDK do Android Studio):
 
 ```bash
-sdkmanager "platforms;android-36" "platforms;android-37.0" "build-tools;35.0.0" "build-tools;37.0.0" "ndk;27.0.12077973" "cmake;3.22.1"
+android --no-metrics --sdk="$ANDROID_HOME" sdk install platforms/android-36 platforms/android-37.0 build-tools/35.0.0 build-tools/37.0.0 ndk/27.0.12077973 cmake/3.22.1
 ./gradlew :app:assembleDevDebug -Pbitchord.bundleWear=false
 ```
 

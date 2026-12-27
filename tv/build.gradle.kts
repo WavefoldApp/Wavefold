@@ -135,15 +135,15 @@ android {
      */
     sourceSets {
         getByName("main") {
-            java.srcDir("../app/src/main/java")
-            kotlin.srcDir("../app/src/main/java")
-            res.srcDir("../app/src/main/res")
-            assets.srcDir("../app/src/main/assets")
-            jniLibs.srcDir("../app/src/main/jniLibs")
+            java.directories.add("../app/src/main/java")
+            kotlin.directories.add("../app/src/main/java")
+            res.directories.add("../app/src/main/res")
+            assets.directories.add("../app/src/main/assets")
+            jniLibs.directories.add("../app/src/main/jniLibs")
         }
         getByName("debug") {
-            java.srcDir("../app/src/debug/java")
-            kotlin.srcDir("../app/src/debug/java")
+            java.directories.add("../app/src/debug/java")
+            kotlin.directories.add("../app/src/debug/java")
         }
         // Created later by the "dev" flavor below, so picked up when it appears.
         configureEach { if (name == "dev") manifest.srcFile("src/dev/AndroidManifest.xml") }
