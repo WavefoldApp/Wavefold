@@ -257,6 +257,13 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     packaging {
+        jniLibs {
+            // AARs such as QuickJS have x86 (32-bit) binaries, but Wavefold's
+            // FFmpeg and ONNX decoders only support ARM64, ARMv7 and x86_64.
+            // ABI splits choose per-ABI outputs, not every library in the
+            // universal APK. Exclude unsupported native payloads there too.
+            excludes += setOf("**/x86/**", "**/armeabi/**", "**/mips/**", "**/mips64/**", "**/riscv64/**")
+        }
         resources {
             // SMBJ's BouncyCastle and jspecify both ship this descriptor.
             excludes += "META-INF/versions/9/OSGI-INF/MANIFEST.MF"
