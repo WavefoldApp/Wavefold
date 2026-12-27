@@ -8,4 +8,6 @@
     <string name="wavefold_update_repository">官方儲存庫</string>
     <string name="wavefold_update_beta">測試版頻道</string>
     <string name="wavefold_update_stable">穩定版頻道</string>
+    <string name="wavefold_update_channel">更新頻道</string>
+    <string name="wavefold_update_channel_help">測試版頻道包含測試版與穩定版更新。穩定版頻道僅接收穩定版更新。變更頻道不會安裝較舊的版本。</string>
 </resources>

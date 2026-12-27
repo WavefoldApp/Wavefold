@@ -65,7 +65,9 @@ object AppUpdateChecker {
      * the app (or the window being recreated) no longer cancels it.
      */
     private val downloadScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    @Volatile
     private var downloadJob: Job? = null
+    private val downloadStartLock = Any()
 
     /** The request currently in flight, so a cancel can interrupt it mid-read. */
     @Volatile
@@ -92,7 +94,51 @@ object AppUpdateChecker {
 
     internal fun usesBetaChannel(version: String): Boolean =
         version.endsWith("-preview") || Regex("-beta(?:\\.?[1-9][0-9]*)?$").containsMatchIn(version)
-    val betaChannel: Boolean get() = usesBetaChannel(BuildConfig.VERSION_NAME)
+    enum class UpdateChannel { STABLE, BETA }
+
+    private const val CHANNEL_PREFS = "wavefold_updates"
+    private const val CHANNEL_KEY = "release_channel"
+
+    internal fun defaultChannel(version: String): UpdateChannel =
+        if (usesBetaChannel(version)) UpdateChannel.BETA else UpdateChannel.STABLE
+
+    internal fun resolveChannel(saved: String?, version: String): UpdateChannel =
+        UpdateChannel.entries.firstOrNull { it.name == saved } ?: defaultChannel(version)
+
+    private val _channel = MutableStateFlow(defaultChannel(BuildConfig.VERSION_NAME))
+    val channel = _channel.asStateFlow()
+
+    /** Restore the user's explicit selection before the automatic startup check. */
+    fun init(context: Context) {
+        val saved = context.getSharedPreferences(CHANNEL_PREFS, Context.MODE_PRIVATE)
+            .getString(CHANNEL_KEY, null)
+        _channel.value = resolveChannel(saved, BuildConfig.VERSION_NAME)
+    }
+
+    /** A channel change is not an installation and must never downgrade the app.
+     * Discard previous channel's offer (including its ready APK) before rechecking.
+     * An active download is allowed to finish or be cancelled first.
+     */
+    suspend fun selectChannel(context: Context, channel: UpdateChannel) = withContext(Dispatchers.IO) {
+        if (!supported || !checkLock.tryLock()) return@withContext
+        try {
+            synchronized(downloadStartLock) {
+                if (channel == _channel.value || downloadJob?.isCompleted == false ||
+                    _download.value is DownloadState.Downloading) return@withContext
+                _available.value = null
+                (_download.value as? DownloadState.Ready)?.file?.delete()
+                _download.value = DownloadState.Idle
+                _checkState.value = CheckState.Idle
+                context.getSharedPreferences(CHANNEL_PREFS, Context.MODE_PRIVATE)
+                    .edit().putString(CHANNEL_KEY, channel.name).apply()
+                _channel.value = channel
+            }
+            checkLocked()
+        } finally {
+            checkLock.unlock()
+        }
+    }
+
     val supported: Boolean get() = BuildConfig.APPLICATION_ID == PHONE_PACKAGE &&
         BuildConfig.UPDATE_APK_PREFIX == PHONE_PREFIX
 
@@ -126,21 +172,32 @@ object AppUpdateChecker {
     suspend fun check() = withContext(Dispatchers.IO) {
         if (!checkLock.tryLock()) return@withContext
         try {
+            checkLocked()
+        } finally {
+            checkLock.unlock()
+        }
+    }
+
+    /** Caller holds [checkLock], serializing checks and channel changes. */
+    private fun checkLocked() {
+        try {
             if (!supported) {
                 _available.value = null
                 _checkState.value = CheckState.Unsupported
-                return@withContext
+                return
             }
             // Preserve any download while refreshing; never substitute another APK mid-transfer.
-            if (downloadJob?.isActive == true || _download.value is DownloadState.Ready) return@withContext
-            _checkState.value = CheckState.Checking
+            synchronized(downloadStartLock) {
+                if (downloadJob?.isCompleted == false || _download.value is DownloadState.Ready) return
+                _checkState.value = CheckState.Checking
+            }
             val body = updateClient.newCall(Request.Builder().url(RELEASE_API)
                 .header("Accept", "application/vnd.github+json").build()).execute().use { response ->
                 if (!response.isSuccessful) throw IOException("Release check failed: HTTP ${response.code}")
                 response.body?.string() ?: throw IOException("Empty release response")
             }
             val parsed = json.parseToJsonElement(body) as? JsonArray ?: throw IOException("Invalid release response")
-            val candidate = findWavefoldUpdate(parsed, BuildConfig.VERSION_NAME, Build.SUPPORTED_ABIS.toList())
+            val candidate = findWavefoldUpdate(parsed, BuildConfig.VERSION_NAME, Build.SUPPORTED_ABIS.toList(), _channel.value)
             val asset = candidate?.asset
             _available.value = if (candidate != null && asset != null) UpdateInfo(
                 version = candidate.version,
@@ -157,15 +214,18 @@ object AppUpdateChecker {
         } catch (_: Exception) {
             _available.value = null
             _checkState.value = CheckState.Failed
-        } finally {
-            checkLock.unlock()
         }
     }
 
-    /** Only published Wavefold phone APKs from this repository and the installed release channel. */
-    internal fun findWavefoldUpdate(releases: JsonArray, current: String, abis: List<String>): Candidate? {
+    /** Only published Wavefold phone APKs from this repository and the selected release channel. */
+    internal fun findWavefoldUpdate(
+        releases: JsonArray,
+        current: String,
+        abis: List<String>,
+        channel: UpdateChannel = defaultChannel(current),
+    ): Candidate? {
         val releaseTag = Regex("v(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-beta(?:\\.[1-9][0-9]*)?)?")
-        val allowBeta = usesBetaChannel(current)
+        val allowBeta = channel == UpdateChannel.BETA
         return newest(releases.filterIsInstance<JsonObject>().mapNotNull { release ->
             val tag = release["tag_name"]?.jsonPrimitive?.contentOrNull ?: return@mapNotNull null
             if (!releaseTag.matches(tag) || release["draft"]?.jsonPrimitive?.contentOrNull != "false") return@mapNotNull null
@@ -311,8 +371,9 @@ object AppUpdateChecker {
      * the activity is closed or recreated. Does nothing if one is already
      * running.
      */
-    fun startDownload(context: Context) {
-        if (downloadJob?.isActive == true) return
+    fun startDownload(context: Context, expected: UpdateInfo) = synchronized(downloadStartLock) {
+        if (downloadJob?.isActive == true || _checkState.value != CheckState.Available ||
+            _available.value != expected) return@synchronized
         val appContext = context.applicationContext
         // A cancelled download is no longer "active" but may still be winding
         // down; let it finish first, or it would see downloadCancelled reset by
@@ -527,8 +588,11 @@ object AppUpdateChecker {
      * Some TV builds have no such settings screen; there the installer is
      * launched anyway and shows its own "not allowed" prompt with a way in.
      */
-    fun installApk(context: Context, file: File) {
-        if (!supported || _download.value != DownloadState.Ready(file)) return
+    fun installApk(context: Context, file: File, expected: UpdateInfo) = synchronized(downloadStartLock) {
+        // A sheet from a previous channel must not install another channel's offer,
+        // even if a stale click is dispatched before Compose redraws.
+        if (!supported || _available.value != expected ||
+            _download.value != DownloadState.Ready(file) || !file.isFile) return@synchronized
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
             !context.packageManager.canRequestPackageInstalls()
         ) {
@@ -539,7 +603,7 @@ object AppUpdateChecker {
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                 )
             }.isSuccess
-            if (opened) return
+            if (opened) return@synchronized
         }
         // Digest and size are checked before this point; also refuse an APK
         // that is a different package, which would otherwise hand the user a
@@ -553,7 +617,7 @@ object AppUpdateChecker {
         if (!isExpectedPackage(archive?.packageName, context.packageName)) {
             file.delete()
             _download.value = DownloadState.Failed("Downloaded APK is not ${context.packageName}")
-            return
+            return@synchronized
         }
         val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
         // Android's package installer handles ACTION_VIEW for this APK MIME
@@ -565,6 +629,7 @@ object AppUpdateChecker {
         runCatching { context.startActivity(intent) }.onFailure {
             _download.value = DownloadState.Failed("Unable to open the Android package installer")
         }
+        Unit
     }
 
     /** Refuse a foreign signer, package or version-code downgrade before offering Install. */

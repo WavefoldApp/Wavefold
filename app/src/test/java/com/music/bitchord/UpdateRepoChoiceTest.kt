@@ -1,6 +1,7 @@
 package com.music.bitchord
 
 import com.music.bitchord.data.AppUpdateChecker
+import com.music.bitchord.data.AppUpdateChecker.UpdateChannel
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
 import org.junit.Assert.*
@@ -19,6 +20,33 @@ class UpdateRepoChoiceTest {
     private fun choose(current: String, vararg releases: String) =
         AppUpdateChecker.findWavefoldUpdate(Json.parseToJsonElement(releases.joinToString(",", "[", "]")).jsonArray,
             current, listOf("arm64-v8a"))
+
+    private fun chooseChannel(current: String, channel: UpdateChannel, vararg releases: String) =
+        AppUpdateChecker.findWavefoldUpdate(Json.parseToJsonElement(releases.joinToString(",", "[", "]")).jsonArray,
+            current, listOf("arm64-v8a"), channel)
+
+    @Test fun explicitStableSelectionOverridesInstalledBetaWithoutDowngrading() {
+        assertNull(chooseChannel("2.1.0-beta.2", UpdateChannel.STABLE,
+            release("2.1.0-beta.3"), release("2.0.9")))
+        assertEquals("2.1.0", chooseChannel("2.1.0-beta.2", UpdateChannel.STABLE,
+            release("2.2.0-beta"), release("2.1.0"))?.version)
+    }
+
+    @Test fun explicitBetaSelectionAllowsPreviewFromStableButNotDowngrade() {
+        assertNull(chooseChannel("2.0.0", UpdateChannel.BETA, release("2.0.0-beta.10")))
+        assertEquals("2.0.1-beta", chooseChannel("2.0.0", UpdateChannel.BETA,
+            release("2.0.1-beta"), release("2.0.0"))?.version)
+        assertEquals("2.0.1", chooseChannel("2.0.0", UpdateChannel.BETA,
+            release("2.0.1-beta.10"), release("2.0.1"))?.version)
+    }
+
+    @Test fun persistedChoiceOverridesDefaultAndInvalidChoiceFallsBack() {
+        assertEquals(UpdateChannel.BETA, AppUpdateChecker.resolveChannel(null, "2.0.0-beta"))
+        assertEquals(UpdateChannel.STABLE, AppUpdateChecker.resolveChannel(null, "2.0.0"))
+        assertEquals(UpdateChannel.STABLE, AppUpdateChecker.resolveChannel("STABLE", "2.0.0-beta"))
+        assertEquals(UpdateChannel.BETA, AppUpdateChecker.resolveChannel("BETA", "2.0.0"))
+        assertEquals(UpdateChannel.BETA, AppUpdateChecker.resolveChannel("unknown", "2.0.0-preview"))
+    }
 
     @Test fun stableNeverReceivesBeta() {
         assertNull(choose("2.0.0", release("2.0.1-beta")))

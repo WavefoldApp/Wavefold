@@ -8,4 +8,6 @@
     <string name="wavefold_update_repository">आधिकारिक रिपॉज़िटरी</string>
     <string name="wavefold_update_beta">बीटा चैनल</string>
     <string name="wavefold_update_stable">स्थिर चैनल</string>
+    <string name="wavefold_update_channel">अपडेट चैनल</string>
+    <string name="wavefold_update_channel_help">बीटा में परीक्षण और स्थिर अपडेट शामिल हैं। स्थिर चैनल को केवल स्थिर अपडेट मिलते हैं। चैनल बदलने से कभी पुराना संस्करण इंस्टॉल नहीं होता।</string>
 </resources>

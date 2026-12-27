@@ -16,6 +16,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -31,7 +32,10 @@ import kotlinx.coroutines.launch
 fun WavefoldUpdatesScreen(contentPadding: PaddingValues, onOpenUpdate: () -> Unit) {
     val state by AppUpdateChecker.checkState.collectAsStateWithLifecycle()
     val update by AppUpdateChecker.available.collectAsStateWithLifecycle()
+    val channel by AppUpdateChecker.channel.collectAsStateWithLifecycle()
+    val download by AppUpdateChecker.download.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
     val uri = LocalUriHandler.current
 
     LaunchedEffect(Unit) {
@@ -44,7 +48,7 @@ fun WavefoldUpdatesScreen(contentPadding: PaddingValues, onOpenUpdate: () -> Uni
             Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Wavefold ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.titleLarge,
                     color = MaterialTheme.colorScheme.onSurface)
-                Text(stringResource(if (AppUpdateChecker.betaChannel) R.string.wavefold_update_beta else R.string.wavefold_update_stable),
+                Text(stringResource(if (channel == AppUpdateChecker.UpdateChannel.BETA) R.string.wavefold_update_beta else R.string.wavefold_update_stable),
                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 val status = when (state) {
                     AppUpdateChecker.CheckState.Idle -> stringResource(R.string.wavefold_update_check)
@@ -64,8 +68,28 @@ fun WavefoldUpdatesScreen(contentPadding: PaddingValues, onOpenUpdate: () -> Uni
             if (AppUpdateChecker.supported) {
                 RowDivider()
                 SettingsRow(icon = SfIcons.Cached, title = stringResource(R.string.wavefold_update_check),
-                    enabled = state != AppUpdateChecker.CheckState.Checking,
+                    enabled = state != AppUpdateChecker.CheckState.Checking &&
+                        download !is AppUpdateChecker.DownloadState.Downloading &&
+                        download !is AppUpdateChecker.DownloadState.Ready,
                     onClick = { scope.launch { AppUpdateChecker.check() } })
+            }
+        }
+        if (AppUpdateChecker.supported) {
+            ChoiceGroup(
+                header = stringResource(R.string.wavefold_update_channel),
+                options = AppUpdateChecker.UpdateChannel.entries,
+                selected = channel,
+                label = {
+                    stringResource(
+                        if (it == AppUpdateChecker.UpdateChannel.BETA) R.string.wavefold_update_beta
+                        else R.string.wavefold_update_stable,
+                    )
+                },
+                enabled = { state != AppUpdateChecker.CheckState.Checking &&
+                    download !is AppUpdateChecker.DownloadState.Downloading },
+                footer = stringResource(R.string.wavefold_update_channel_help),
+            ) { selected ->
+                scope.launch { AppUpdateChecker.selectChannel(context.applicationContext, selected) }
             }
         }
         SettingsGroup(header = "GitHub") {

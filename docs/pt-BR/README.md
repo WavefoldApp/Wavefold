@@ -49,6 +49,10 @@ A linha atual não inclui YouTube Music, Spotify, Ouvir Junto ou Conectar ao PC.
 - **Discord Rich Presence (Social SDK oficial):** compartilhamento opcional da faixa local atual, artista e progresso pelo app Discord instalado; qualidade de áudio e link do projeto opcionais. É um recurso em desenvolvimento para builds com SDK, ainda não validado em release pública.
 - **Last.fm e ListenBrainz:** scrobbling opcional com contas autorizadas pelo usuário, sem dependência para reprodução local.
 
+**Atualizações:** escolha Estável (apenas versões estáveis) ou Beta (versões estáveis e pré-lançamentos beta). A escolha fica salva localmente; a troca nunca oferece uma versão anterior.
+
+**Complementos:** complementos compatíveis e opcionais usam a identidade do Wavefold. Complementos abertos continuam podendo ser importados pelos endereços existentes. A autenticação exclusiva do BitChord não é suportada; complementos protegidos exigem um serviço de verificação Wavefold configurado explicitamente (não incluído no build público).
+
 O build normal de código aberto funciona sem o SDK proprietário do Discord. Para um build de teste autorizado com SDK, consulte [Configuração do Discord Rich Presence](DISCORD.md).
 
 ## Ambiente de desenvolvimento

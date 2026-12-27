@@ -11,19 +11,30 @@ assert 'verifyInstalledIdentity(context, target)' in checker
 assert 'digest != null && Regex("sha256:' in checker and 'url == "$RELEASES_URL/download/$tag/$name"' in checker
 assert 'BuildConfig.APPLICATION_ID == PHONE_PACKAGE' in checker
 assert 'AppUpdateChecker.check()' in (src/'ui/MainViewModel.kt').read_text()
+assert 'AppUpdateChecker.init(this)' in (src/'BitChordApplication.kt').read_text()
+assert '.getString(CHANNEL_KEY, null)' in checker and '.putString(CHANNEL_KEY, channel.name)' in checker
+assert 'channel == UpdateChannel.BETA' in checker
+assert 'Build.SUPPORTED_ABIS.toList(), _channel.value' in checker
+assert 'if (!isNewer(version, current))' in checker
 screen=(src/'ui/screens/WavefoldUpdatesScreen.kt').read_text()
 assert 'AppUpdateChecker.REPOSITORY_URL' in screen and 'AppUpdateChecker.RELEASES_URL' in screen
 assert 'scope.launch { AppUpdateChecker.check() }' in screen
 assert 'onOpenUpdate' in screen
+assert 'AppUpdateChecker.channel.collectAsStateWithLifecycle()' in screen
+assert 'ChoiceGroup(' in screen and 'options = AppUpdateChecker.UpdateChannel.entries' in screen
+assert 'AppUpdateChecker.selectChannel(context.applicationContext, selected)' in screen
 settings=(src/'ui/screens/SettingsSheet.kt').read_text()
 assert 'subtitle = stringResource(R.string.wavefold_update_source), onClick = onUpdates' in settings
 main=(src/'MainActivity.kt').read_text()
 assert 'onUpdates = { navigator.push(AppRoute.Updates) }' in main
 assert 'WavefoldUpdatesScreen(contentPadding = listPadding' in main
+assert 'AppUpdateChecker.startDownload(context, update)' in main
+assert 'AppUpdateChecker.installApk(context, it.file, update)' in main
+assert '_available.value != expected' in checker and '_download.value != DownloadState.Ready(file)' in checker
 base=E.parse(app/'res/values/strings_wavefold_updates.xml').getroot()
 keys={el.attrib['name'] for el in base}
 files=list((app/'res').glob('values*/strings_wavefold_updates.xml'))
-assert len(files)==25 and len(keys)==9
+assert len(files)==25 and len(keys)==11
 for f in files:
     assert {x.attrib['name'] for x in E.parse(f).getroot()}==keys,f
-print("PASS: official repository only, verified APK flow, navigation, auto/manual check, 25 localized resources")
+print("PASS: official repository only, verified APK flow, navigation, persisted Stable/Beta channels, auto/manual check, 25 localized resources")

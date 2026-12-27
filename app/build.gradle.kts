@@ -54,18 +54,17 @@ val listenTogetherServer: String = (
 
 /*
  * The service that checks this app's hardware key attestation and issues addon
- * tokens. See AddonAuth. Set ADDON_AUTH_SERVER in local.properties (CI: the
- * ADDON_AUTH_SERVER secret); left out, addons that ask for BitChord auth don't
- * work in the build. A fork that points this at its own server gains nothing:
- * addons only trust tokens signed by the official service's key.
+ * tokens. See AddonAuth. Set WAVEFOLD_ADDON_AUTH_SERVER in local.properties or the build environment.
+ * Leave blank until a Wavefold verification server is deployed. Legacy BitChord
+ * service addresses and tokens are not consumed by Wavefold.
  */
 val addonAuthServer: String = (
-    localProps.getProperty("ADDON_AUTH_SERVER")
-        ?: System.getenv("ADDON_AUTH_SERVER")
+    localProps.getProperty("WAVEFOLD_ADDON_AUTH_SERVER")
+        ?: System.getenv("WAVEFOLD_ADDON_AUTH_SERVER")
         ?: ""
     ).trim().trimEnd('/')
 if (addonAuthServer.isEmpty()) {
-    logger.warn("ADDON_AUTH_SERVER is not set (local.properties): addons that ask for BitChord auth won't work in this build.")
+    logger.warn("WAVEFOLD_ADDON_AUTH_SERVER is not set: protected Wavefold addons will not work in this build.")
 }
 
 // See the root build.gradle.kts: one version for the phone and its watch app.

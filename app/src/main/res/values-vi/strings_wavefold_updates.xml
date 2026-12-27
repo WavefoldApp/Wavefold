@@ -8,4 +8,6 @@
     <string name="wavefold_update_repository">Kho mã chính thức</string>
     <string name="wavefold_update_beta">Kênh beta</string>
     <string name="wavefold_update_stable">Kênh ổn định</string>
+    <string name="wavefold_update_channel">Kênh cập nhật</string>
+    <string name="wavefold_update_channel_help">Kênh beta gồm bản thử nghiệm và bản ổn định. Kênh ổn định chỉ nhận bản ổn định. Đổi kênh không bao giờ cài đặt phiên bản cũ hơn.</string>
 </resources>

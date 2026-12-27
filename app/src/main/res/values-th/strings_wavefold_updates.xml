@@ -8,4 +8,6 @@
     <string name="wavefold_update_repository">ที่เก็บโค้ดทางการ</string>
     <string name="wavefold_update_beta">ช่องเบต้า</string>
     <string name="wavefold_update_stable">ช่องเสถียร</string>
+    <string name="wavefold_update_channel">ช่องทางอัปเดต</string>
+    <string name="wavefold_update_channel_help">ช่องเบต้ารวมอัปเดตทดสอบและอัปเดตเสถียร ช่องเสถียรรับเฉพาะอัปเดตเสถียร การเปลี่ยนช่องทางจะไม่ติดตั้งเวอร์ชันเก่ากว่า</string>
 </resources>

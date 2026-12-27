@@ -8,4 +8,6 @@
     <string name="wavefold_update_repository">公式リポジトリ</string>
     <string name="wavefold_update_beta">ベータチャンネル</string>
     <string name="wavefold_update_stable">安定版チャンネル</string>
+    <string name="wavefold_update_channel">更新チャンネル</string>
+    <string name="wavefold_update_channel_help">ベータではプレリリース版と安定版の更新を受け取ります。安定版では安定版のみを受け取ります。チャンネルを変更しても古いバージョンには戻りません。</string>
 </resources>

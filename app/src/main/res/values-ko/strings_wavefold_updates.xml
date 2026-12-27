@@ -8,4 +8,6 @@
     <string name="wavefold_update_repository">공식 저장소</string>
     <string name="wavefold_update_beta">베타 채널</string>
     <string name="wavefold_update_stable">안정 채널</string>
+    <string name="wavefold_update_channel">업데이트 채널</string>
+    <string name="wavefold_update_channel_help">베타 채널에는 사전 출시 및 안정 업데이트가 포함됩니다. 안정 채널은 안정 업데이트만 받습니다. 채널을 변경해도 이전 버전이 설치되지 않습니다.</string>
 </resources>

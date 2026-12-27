@@ -34,5 +34,17 @@ vector = ET.parse(res / "drawable/ic_wavefold_integrations.xml").getroot()
 android = "{http://schemas.android.com/apk/res/android}"
 assert vector.attrib[android + "viewportWidth"] == "24" and vector.attrib[android + "viewportHeight"] == "24"
 paths = vector.findall(".//path")
-assert len(paths) == 2 and all(p.attrib[android + "strokeLineCap"] == "round" for p in paths)
+assert len(paths) == 1, "One unified connector path, not separated link segments"
+glyph = paths[0].attrib
+assert glyph[android + "strokeLineCap"] == glyph[android + "strokeLineJoin"] == "round"
+assert glyph[android + "fillColor"] == "#00000000"
+assert 1.5 <= float(glyph[android + "strokeWidth"]) <= 2.2
+# Control points and endpoints must fit inside the viewport including stroke.
+coordinates = [float(value) for value in re.findall(r"\d+(?:\.\d+)?", glyph[android + "pathData"])]
+assert len(coordinates) % 2 == 0
+xs, ys = coordinates[::2], coordinates[1::2]
+margin = float(glyph[android + "strokeWidth"]) / 2
+assert min(xs) >= margin and max(xs) <= 24 - margin
+assert min(ys) >= margin and max(ys) <= 24 - margin
+assert (min(xs) + max(xs)) / 2 == (min(ys) + max(ys)) / 2 == 12
 print(f"PASS: {len(labels)} localized Integrations labels, consistent routing, search services, and rounded connection icon")

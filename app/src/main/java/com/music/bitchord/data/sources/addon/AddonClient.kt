@@ -73,12 +73,15 @@ class AddonClient(rawBaseUrl: String, private val pickedQuality: String? = null)
      * Whether this addon only answers the genuine app, so every request has to
      * carry [AddonAuth]'s token and proof.
      *
-     * Learned rather than configured: the manifest declares `bitchordAuth`, or
-     * a request comes back `401` with `WWW-Authenticate: BitChord`. Until then
+     * Learned rather than configured: the manifest declares `wavefoldAuth`, or
+     * a request comes back `401` with `WWW-Authenticate: Wavefold`. Until then
      * nothing is sent, so an addon that never asked never sees a credential.
      */
     @Volatile
     private var authRequired = false
+
+    @Volatile
+    private var legacyAuthRequired = false
 
     // ── Manifest ──────────────────────────────────────────────────────────
 
@@ -103,9 +106,13 @@ class AddonClient(rawBaseUrl: String, private val pickedQuality: String? = null)
             }
             if (!manifest.isPlayable) {
                 val declared = manifest.resources.joinToString(", ")
-                throw AddonException("This addon declares $declared — BitChord needs search")
+                throw AddonException("This addon declares $declared — Wavefold needs search")
             }
-            if (manifest.requiresBitChordAuth) authRequired = true
+            if (manifest.requiresLegacyBitChordAuth && !manifest.requiresWavefoldAuth) {
+                legacyAuthRequired = true
+                throw AddonException(LEGACY_AUTH_REFUSAL)
+            }
+            if (manifest.requiresWavefoldAuth) authRequired = true
             manifest
         }.recoverCatching { failure ->
             // A manifest 404 is not "no such track", it is "no addon here" —
@@ -283,7 +290,7 @@ class AddonClient(rawBaseUrl: String, private val pickedQuality: String? = null)
      *
      * Without it an addon holding an Atmos mix has no way to know it may serve
      * one, so it takes its default branch and sends stereo. That is the whole
-     * of why BitChord never heard Atmos from an addon: not a detection bug —
+     * of why Wavefold never heard Atmos from an addon: not a detection bug —
      * [AddonStream.isDolbyAtmos] reads every spelling an addon sends — but a
      * question that was never asked.
      *
@@ -369,7 +376,7 @@ class AddonClient(rawBaseUrl: String, private val pickedQuality: String? = null)
      * is precisely the miss the caller is equipped to handle and not something
      * to log as a fault.
      *
-     * A `401` carrying `WWW-Authenticate: BitChord` is the addon asking for
+     * A `401` carrying `WWW-Authenticate: Wavefold` is the addon asking for
      * [AddonAuth]. The request is sent again at once with credentials. If an
      * addon reports the token `expired` or `invalid_token`, one fresh token is
      * fetched and the request tried once more. Any other refusal is final and
@@ -383,6 +390,7 @@ class AddonClient(rawBaseUrl: String, private val pickedQuality: String? = null)
         var authAllowed = true
         var rejectedToken: String? = null
         while (true) {
+            if (legacyAuthRequired) throw AddonException(LEGACY_AUTH_REFUSAL)
             while (true) {
                 val waitMs = quietUntilMs - System.currentTimeMillis()
                 if (waitMs <= 0) break
@@ -392,7 +400,7 @@ class AddonClient(rawBaseUrl: String, private val pickedQuality: String? = null)
                 // failing like any other rate limit lets the caller move on to
                 // another source, and the cooldown still keeps every request
                 // off this addon until it ends.
-                if (waitMs > MAX_CALL_WAIT_MS) throw AddonUnavailable("This addon is rate limiting BitChord")
+                if (waitMs > MAX_CALL_WAIT_MS) throw AddonUnavailable("This addon is rate limiting Wavefold")
                 delay(waitMs)
             }
 
@@ -414,9 +422,14 @@ class AddonClient(rawBaseUrl: String, private val pickedQuality: String? = null)
                         ?: throw AddonException("Addon redirect without a usable Location")
                     RETRY_NOW
                 } else {
-                    val authChallenge = response.takeIf { it.code == 401 }
-                        ?.header("WWW-Authenticate")
-                        ?.takeIf { it.trimStart().startsWith("BitChord", ignoreCase = true) }
+                    val challenge = response.takeIf { it.code == 401 }
+                        ?.header("WWW-Authenticate")?.trim()
+                    val scheme = challenge?.substringBefore(' ')
+                    if (scheme.equals("BitChord", ignoreCase = true)) {
+                        legacyAuthRequired = true
+                        throw AddonException(LEGACY_AUTH_REFUSAL)
+                    }
+                    val authChallenge = challenge?.takeIf { scheme.equals("Wavefold", ignoreCase = true) }
                     when {
                         response.isSuccessful ->
                             return@withContext response.body?.string()?.takeIf { it.isNotBlank() }
@@ -442,7 +455,7 @@ class AddonClient(rawBaseUrl: String, private val pickedQuality: String? = null)
                             val retryMs = retryAfterMs(response.header("Retry-After"), attempt)
                             val next = System.currentTimeMillis() + retryMs
                             if (next > quietUntilMs) quietUntilMs = next
-                            throw AddonUnavailable("This addon is rate limiting BitChord")
+                            throw AddonUnavailable("This addon is rate limiting Wavefold")
                         }
                         else -> retryAfterMs(response.header("Retry-After"), attempt)
                     }
@@ -474,7 +487,7 @@ class AddonClient(rawBaseUrl: String, private val pickedQuality: String? = null)
         val parsed = url.toHttpUrlOrNull() ?: throw AddonException("Invalid addon URL")
         val loopback = parsed.host == "localhost" || parsed.host == "127.0.0.1" || parsed.host == "::1"
         if (!parsed.isHttps && !loopback) {
-            throw AddonException("This addon asks for BitChord verification but isn't using HTTPS")
+            throw AddonException("This addon asks for Wavefold verification but isn't using HTTPS")
         }
         return AddonAuth.headersFor(parsed.host, rejectedToken)
     }
@@ -522,6 +535,7 @@ class AddonClient(rawBaseUrl: String, private val pickedQuality: String? = null)
         streams.clear()
         quietUntilMs = 0L
         authRequired = false
+        legacyAuthRequired = false
     }
 
     /**
@@ -542,7 +556,9 @@ class AddonClient(rawBaseUrl: String, private val pickedQuality: String? = null)
     private fun keyOf(vararg parts: String) = parts.joinToString("|") { "${it.length}:$it" }
 
     companion object {
-        private const val TAG = "BitChord"
+        internal const val LEGACY_AUTH_REFUSAL =
+            "This addon requires BitChord verification. Ask its developer for a Wavefold-compatible addon."
+        private const val TAG = "Wavefold"
 
         /** The tiers [AddonSource][com.music.bitchord.data.sources.AddonSource] asks in. */
         const val TIER_LOSSLESS = "LOSSLESS"
@@ -635,7 +651,7 @@ class AddonClient(rawBaseUrl: String, private val pickedQuality: String? = null)
         /** [body]'s "send again now": an auth handshake, not back-pressure. */
         private const val RETRY_NOW = -1L
 
-        /** The `error="..."` parameter of a `WWW-Authenticate: BitChord` challenge. */
+        /** The `error="..."` parameter of a `WWW-Authenticate: Wavefold` challenge. */
         private val AUTH_ERROR = Regex("""error="([^"]*)"""")
         private const val BACKOFF_BASE_MS = 500L
         /** The longest cooldown recorded from a 429's `Retry-After`. */
@@ -644,7 +660,7 @@ class AddonClient(rawBaseUrl: String, private val pickedQuality: String? = null)
         /** The longest a single call waits out a cooldown before giving up on this addon. */
         private const val MAX_CALL_WAIT_MS = 8_000L
 
-        private val USER_AGENT = "BitChord/v${com.music.bitchord.BuildConfig.VERSION_NAME}"
+        private val USER_AGENT = "Wavefold/v${com.music.bitchord.BuildConfig.VERSION_NAME}"
 
         /**
          * What [probeSearch] asks for. Deliberately an ordinary word rather

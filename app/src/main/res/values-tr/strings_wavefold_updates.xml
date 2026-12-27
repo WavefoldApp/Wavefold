@@ -8,4 +8,6 @@
     <string name="wavefold_update_repository">Resmî depo</string>
     <string name="wavefold_update_beta">Beta kanalı</string>
     <string name="wavefold_update_stable">Kararlı kanal</string>
+    <string name="wavefold_update_channel">Güncelleme kanalı</string>
+    <string name="wavefold_update_channel_help">Beta kanalı ön sürümleri ve kararlı güncellemeleri içerir. Kararlı kanal yalnızca kararlı güncellemeleri alır. Kanal değiştirmek eski bir sürüm yüklemez.</string>
 </resources>

@@ -15,6 +15,8 @@ class CredentialBackupPolicyTest {
         "bitchord_tester_secure.xml",
         "bitchord_addon_auth.xml",
         "bitchord_addon_auth_secure.xml",
+        "wavefold_tester_secure.xml",
+        "wavefold_addon_auth_secure.xml",
         "bitchord_listen_together.xml",
         "bitchord_party_secret.xml",
         "bitchord_party_secret_plain.xml",

@@ -8,4 +8,6 @@
     <string name="wavefold_update_repository">المستودع الرسمي</string>
     <string name="wavefold_update_beta">قناة بيتا</string>
     <string name="wavefold_update_stable">القناة المستقرة</string>
+    <string name="wavefold_update_channel">قناة التحديث</string>
+    <string name="wavefold_update_channel_help">تتضمن قناة بيتا الإصدارات التجريبية والمستقرة. تتلقى القناة المستقرة الإصدارات المستقرة فقط. لا يؤدي تغيير القناة إلى تثبيت إصدار أقدم.</string>
 </resources>
