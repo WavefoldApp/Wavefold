@@ -1,10 +1,12 @@
 <div align="center">
 
-<img src="app/src/main/ic_launcher-playstore.png" width="96" alt="Ícone Wavefold">
+<img src="app/src/main/ic_launcher-playstore.png" width="96" alt="Wavefold icon">
 
 # Wavefold · Development
 
-**Biblioteca local, áudio e experiência pessoal.**
+**Your local library, audio and personal listening experience.**
+
+**English** · [Português (Brasil)](README.pt-BR.md)
 
 [Main](https://github.com/WavefoldApp/Wavefold/tree/main) · [GitHub Actions](https://github.com/WavefoldApp/Wavefold/actions/workflows/pipeline.yml?query=branch%3Adev) · [Issues](https://github.com/WavefoldApp/Wavefold/issues) · [GPL-3.0](LICENSE)
 
@@ -13,58 +15,58 @@
 </div>
 
 > [!IMPORTANT]
-> Esta é a branch de desenvolvimento do Wavefold 2.0.0. Mudanças podem estar incompletas; um build aprovado não substitui testes em aparelhos reais. As versões estáveis são integradas à `main` por pull request.
+> This is the Wavefold 2.0.0 development branch. Changes may be incomplete; a successful build is not a substitute for testing on real devices. Stable versions are integrated into `main` through pull requests.
 
-## Escopo atual
+## Current scope
 
-Wavefold é um player Android focado em arquivos locais. A reprodução não requer internet nem conta. Oferece organização de biblioteca, playlists e pastas, mixes, histórico, estatísticas, Recap, perfis locais, backup, edição individual e em lote de metadados e controles de áudio. FLAC, WAV, MP3, AAC e ALAC são suportados conforme os decodificadores e a saída disponíveis. O modo offline não impede o uso de recursos de rede opcionais, como letras e atualização.
+Wavefold is an Android music player focused on local files. Playback requires neither an internet connection nor an account. It offers library organization, playlists and folders, mixes, listening history, statistics, Recap, local profiles, backups, individual and batch metadata editing, and audio controls. FLAC, WAV, MP3, AAC and ALAC are supported depending on available decoders and output hardware. Offline mode does not prevent optional network features, such as lyrics and updates.
 
-A linha atual não inclui YouTube Music, Spotify, Ouvir Junto ou Conectar ao PC. Mantenha a reprodução local independente dessas integrações.
+The current development line does not include YouTube Music, Spotify, Listen Together or Connect to PC. Keep local playback independent of those integrations.
 
-## Ambiente de desenvolvimento
+## Development environment
 
-| Componente | Configuração |
+| Component | Configuration |
 | --- | --- |
 | JDK | 17 |
-| Gradle | 8.11.1 (wrapper incluído) |
+| Gradle | 8.11.1 (wrapper included) |
 | Android Gradle Plugin | 8.10.1 |
-| SDK de compilação | Android 37.0 |
-| SDK mínimo / alvo | 26 / 36 |
-| Android Build Tools | 35.0.0 e 37.0.0 |
+| Compile SDK | Android 37.0 |
+| Minimum / target SDK | 26 / 36 |
+| Android Build Tools | 35.0.0 and 37.0.0 |
 | NDK / CMake | 27.0.12077973 / 3.22.1 |
 
-As versões nos arquivos Gradle e no [pipeline](.github/workflows/pipeline.yml) são a referência em caso de atualização.
+The Gradle configuration and [pipeline](.github/workflows/pipeline.yml) are the source of truth for dependency versions.
 
 ```bash
 git clone --branch dev https://github.com/WavefoldApp/Wavefold.git
 cd Wavefold
 ```
 
-Abra o projeto no Android Studio ou configure `ANDROID_HOME` (ou `sdk.dir` em um arquivo local `local.properties`). Instale os componentes do SDK:
+Open the project in Android Studio or configure `ANDROID_HOME` (or `sdk.dir` in a local `local.properties` file). Install the required SDK components:
 
 ```bash
 sdkmanager "platforms;android-36" "platforms;android-37.0" "build-tools;35.0.0" "build-tools;37.0.0" "ndk;27.0.12077973" "cmake;3.22.1"
 ./gradlew :app:assembleDevDebug -Pbitchord.bundleWear=false
 ```
 
-O APK de teste fica em `app/build/outputs/apk/dev/debug/`. O pacote de desenvolvimento é `app.wavefold.player.dev`; o pacote de produção é `app.wavefold.player`. No Windows, execute os comandos Gradle com `gradlew.bat`. Não é necessário ter a chave de assinatura de produção para testar o app.
+The test APK is located in `app/build/outputs/apk/dev/debug/`. The development application ID is `app.wavefold.player.dev`; the production application ID is `app.wavefold.player`. On Windows, use `gradlew.bat` instead of `./gradlew`. A production signing key is not needed to test the app.
 
-## Estrutura do projeto
+## Project structure
 
-| Diretório | Responsabilidade |
+| Directory | Responsibility |
 | --- | --- |
-| [app/](app/) | Aplicativo Android, biblioteca local, player, perfil, configurações e recursos |
-| [shared/](shared/) | Código Kotlin compartilhado |
-| [sharedUi/](sharedUi/) | Componentes de interface, temas e testes compartilhados |
-| [native/](native/) | Componentes nativos |
-| [wearos/](wearos/) | Companion Wear OS |
-| [tv/](tv/) | Base TV herdada; publicação separada ainda não validada |
-| [tools/](tools/) | Ferramentas e verificações de regressão |
-| [.github/](.github/) | Pipeline, políticas de publicação e testes independentes |
+| [app/](app/) | Android application, local library, player, profile, settings and resources |
+| [shared/](shared/) | Shared Kotlin code |
+| [sharedUi/](sharedUi/) | Shared UI components, themes and tests |
+| [native/](native/) | Native components |
+| [wearos/](wearos/) | Wear OS companion |
+| [tv/](tv/) | Inherited TV codebase; separate distribution is not yet validated |
+| [tools/](tools/) | Tools and regression checks |
+| [.github/](.github/) | Pipeline, publishing policies and independent tests |
 
-## Testes e qualidade
+## Testing and quality
 
-Execute localmente as suítes principais:
+Run the main suites locally:
 
 ```bash
 python3 -m unittest discover -s .github/scripts -p 'test_*.py'
@@ -75,26 +77,26 @@ python3 .github/scripts/run_wiring_tests.py privacy
 ./gradlew :app:testDevDebugUnitTest -Pbitchord.bundleWear=false --no-daemon
 ```
 
-O GitHub Actions também executa testes de catálogo SQLite com 10 mil e 100 mil faixas sintéticas, testes AAC/ALAC com sinais gerados, e a compilação debug. A validação com um milhão de faixas é reservada a PRs para main, tags ou execução manual com `full_catalog`. Relatórios e builds de teste ficam nos artefatos do workflow. Consulte [Pipeline Wavefold](docs/PIPELINE.md) para os detalhes.
+GitHub Actions also runs SQLite catalog tests with 10,000 and 100,000 synthetic tracks, AAC/ALAC tests with generated signals, and the debug build. One-million-track validation is reserved for pull requests to main, tags, or manual runs with `full_catalog`. Test reports and development builds are stored as workflow artifacts. See [Pipeline Wavefold](docs/PIPELINE.md) for details.
 
-Valide também em um dispositivo Android: reprodução offline, restauração de fila, rotas de áudio, gestos, acessibilidade e fluidez em aparelhos com memória limitada. Testes sintéticos não comprovam sozinhos o desempenho de uma biblioteca real.
+Test on a real Android device as well: offline playback, queue restoration, audio routes, gestures, accessibility and smoothness on memory-constrained devices. Synthetic tests alone do not establish the performance of a real library.
 
-## Fluxo de contribuição
+## Contributing
 
-1. Crie sua branch de trabalho a partir de `dev`.
-2. Faça alterações pequenas, com testes de regressão quando aplicável.
-3. Revise `git status` e `git diff --cached` antes de commitar. Remova caches, builds, arquivos temporários, credenciais e materiais legados sem uso; mantenha testes, recursos ativos e licenças.
-4. Envie seu pull request para `dev`. A integração de uma versão estável em `main` ocorre por pull request revisado.
+1. Create a working branch from `dev`.
+2. Keep changes focused and add regression tests where applicable.
+3. Review `git status` and `git diff --cached` before committing. Remove caches, build outputs, temporary files, credentials and unused legacy material; preserve tests, active resources and licenses.
+4. Open a pull request targeting `dev`. A stable version is integrated into `main` through a reviewed pull request.
 
-Leia [CONTRIBUTING.md](CONTRIBUTING.md) e [SECURITY.md](SECURITY.md) antes de contribuir ou reportar vulnerabilidades.
+Read [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md) before contributing or reporting vulnerabilities.
 
-## Publicação
+## Publishing
 
-- `dev`: testes de desenvolvimento e tags beta, como `v2.0.0-beta.1`.
-- `main`: releases estáveis, como `v2.0.0`.
+- `dev`: development builds, tests and beta tags, such as `v2.0.0-beta.1`.
+- `main`: stable releases, such as `v2.0.0`.
 
-Pushes e PRs executam a validação; apenas tags válidas disparam a publicação. A assinatura exige as configurações protegidas e a verificação do certificado conforme [docs/PIPELINE.md](docs/PIPELINE.md). Não inclua chaves, senhas ou arquivos de assinatura no repositório. Antes de distribuir publicamente, revise também as licenças de recursos herdados, incluindo as fontes.
+Pushes and pull requests run validation; only valid tags trigger publication. Signing requires protected configuration and certificate verification as described in [docs/PIPELINE.md](docs/PIPELINE.md). Never include keys, passwords or signing files in the repository. Review inherited resource licenses, including fonts, before public distribution.
 
-## Créditos
+## Credits
 
-Wavefold é um fork de [TeamBitChord/BitChord](https://github.com/TeamBitChord/BitChord), com identidade e desenvolvimento próprios. Preserva a licença [GNU GPL v3.0](LICENSE) e os créditos da base original; veja [MAINTAINERS.md](MAINTAINERS.md) e [licenses/](licenses/). Componentes de terceiros mantêm suas respectivas licenças.
+Wavefold is a fork of [TeamBitChord/BitChord](https://github.com/TeamBitChord/BitChord), with its own identity and development. It preserves the [GNU GPL v3.0](LICENSE) license and credits of the original project; see [MAINTAINERS.md](MAINTAINERS.md) and [licenses/](licenses/). Third-party components retain their respective licenses.
