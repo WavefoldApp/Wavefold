@@ -341,7 +341,7 @@
     <string name="downloads_finished">הורדות · הסתיימו</string>
     <string name="downloading_progress">מוריד · %1$d%%</string>
     <string name="starting">מתחיל</string>
-    <string name="saved_to_bitchord_folder">נשמר ב-Music/BitChord</string>
+    <string name="saved_to_bitchord_folder">נשמר ב-Music/Wavefold</string>
     <string name="nothing_downloading">שום דבר לא יורד</string>
     <string name="nothing_to_explore">אין מה לחקור כרגע</string>
     <string name="no_youtube_music_results">אין תוצאות מ-YouTube Music</string>
@@ -368,7 +368,7 @@
     <string name="integrate_spotify_canvas">הגדר Spotify Canvas</string>
     <string name="lastfm_login">התחברות ל-Last.fm</string>
     <string name="lastfm_login_description">היכנס עם חשבון Last.fm שלך כדי להפעיל scrobbling.</string>
-    <string name="lastfm_waiting_for_approval">אשרו את BitChord בדף של Last.fm ואז חזרו לכאן. השאר יקרה אוטומטית.</string>
+    <string name="lastfm_waiting_for_approval">אשרו את Wavefold בדף של Last.fm ואז חזרו לכאן. השאר יקרה אוטומטית.</string>
     <string name="lastfm_continue_in_browser">המשך ל-Last.fm</string>
     <string name="lastfm_open_again">פתח שוב את Last.fm</string>
     <string name="lastfm_sign_in_expired">תוקף ההתחברות פג. הקישו על המשך ל-Last.fm כדי לנסות שוב.</string>

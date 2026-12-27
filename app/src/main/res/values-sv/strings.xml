@@ -528,7 +528,7 @@
     <string name="shared_link">Delad länk</string>
     <string name="opened_file">Öppnad fil</string>
     <string name="radio_started">%1$s-radio startad</string>
-    <string name="saved_to_bitchord_folder">Sparad till Musik/BitChord</string>
+    <string name="saved_to_bitchord_folder">Sparad till Musik/Wavefold</string>
     <string name="nothing_downloading">Inget laddas ner</string>
     <string name="nothing_to_explore">Inget att utforska just nu</string>
     <string name="no_youtube_music_results">Inga resultat från YouTube Music</string>
@@ -1342,7 +1342,7 @@
         <item quantity="one">Tog bort %1$d låt</item>
         <item quantity="other">Tog bort %1$d låtar</item>
     </plurals>
-    <string name="lastfm_waiting_for_approval">Tillåt BitChord på Last.fm-sidan och kom sedan tillbaka hit. Det här slutförs av sig självt.</string>
+    <string name="lastfm_waiting_for_approval">Tillåt Wavefold på Last.fm-sidan och kom sedan tillbaka hit. Det här slutförs av sig självt.</string>
     <string name="lastfm_continue_in_browser">Fortsätt till Last.fm</string>
     <string name="lastfm_open_again">Öppna Last.fm igen</string>
     <string name="lastfm_sign_in_expired">Inloggningen har gått ut. Tryck på Fortsätt till Last.fm för att försöka igen.</string>

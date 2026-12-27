@@ -2210,7 +2210,7 @@ fun SettingsScreen(
             val socialTitle = stringResource(R.string.wavefold_socials)
             row(socialTitle, "redes", "social", settingId = R.string.wavefold_socials) {
                 SettingsRow(icon = SfIcons.Language, title = socialTitle,
-                    subtitle = stringResource(R.string.wavefold_socials_pending))
+                    subtitle = "GitHub · WavefoldApp", onClick = { uriHandler.openUri("https://github.com/WavefoldApp") })
             }
             val creditsTitle = stringResource(R.string.wavefold_credits)
             row(creditsTitle, "BitChord", "GitHub", "source", "GPL", "créditos", "colaboradores", settingId = R.string.wavefold_credits) {
@@ -3720,6 +3720,8 @@ fun WavefoldCreditsScreen(contentPadding: PaddingValues) {
         )
         SettingsGroup(header = "Wavefold", topSpacing = 4.dp) {
             Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("WavefoldApp", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
+                TextButton(onClick = { uri.openUri("https://github.com/WavefoldApp/Wavefold") }) { Text("GitHub", color = MaterialTheme.colorScheme.onSurface) }
                 Text(stringResource(R.string.wavefold_original_credit), style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface)
                 Text(stringResource(R.string.wavefold_credits_independent), style = MaterialTheme.typography.bodyMedium,
@@ -3731,14 +3733,13 @@ fun WavefoldCreditsScreen(contentPadding: PaddingValues) {
                 Text("Kushagra Singh", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
                 Text("@kushagrasinghx · BitChord", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(stringResource(R.string.wavefold_credits_creator), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
-                TextButton(onClick = { uri.openUri("https://github.com/kushagrasinghx") }) { Text("GitHub", color = MaterialTheme.colorScheme.onSurface) }
             }
         }
         SettingsGroup(header = stringResource(R.string.wavefold_credits_contributors)) {
             Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(stringResource(R.string.wavefold_credits_contributors_note), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
                 Text("@Galaxyyss, @KabirSinghBhatia, @NeoTurcios, @itsmeadarsh2008, @MaverickRox, @penetratorcwl, @Kaaaaii, @claude, @hongducdev, @kmmiio99o, @byburak3525, @AbhiTheModder, @tadikwa, @samlehoy, @apricotbucket28, @nitinbhat972, @AngelCas04, @rairulyle, @CHEYCKIT, @tmyt105, @Mra1k3r0, @hawk200545, @hasanbkaylan, @chaudharyjatin115, @Eful97, @aryasarukkai, @AniXDex, @yxyydev, @santhoshg-io, @nxfu, @jackychan4891, @mmw1984, @Sourabhnamdev9981, @SHUBH-snippet, @prakhar3030s, @impin2rex, @nimalanrao, @Nishad-Amit, @Mickael81, @MaximeLeBesnerais, @InfantAjith96, @Elitenotavailable, @cengo12, @BernoldM, @bazilbycom, @Aimar-18", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                TextButton(onClick = { uri.openUri("https://github.com/kushagrasinghx/BitChord/graphs/contributors") }) { Text(stringResource(R.string.wavefold_credits_contributors), color = MaterialTheme.colorScheme.onSurface) }
+                TextButton(onClick = { uri.openUri("https://github.com/TeamBitChord/BitChord/graphs/contributors") }) { Text(stringResource(R.string.wavefold_credits_contributors), color = MaterialTheme.colorScheme.onSurface) }
             }
         }
         SettingsGroup(header = stringResource(R.string.wavefold_credits_licenses)) {
@@ -3747,9 +3748,7 @@ fun WavefoldCreditsScreen(contentPadding: PaddingValues) {
                 Text(stringResource(R.string.wavefold_credits_license_note), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
                 Text("FFmpeg 8.0.4 · LAME 3.100", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 TextButton(onClick = { uri.openUri("https://github.com/WavefoldApp/Wavefold/tree/dev/native/converter") }) { Text("FFmpeg / LAME", color = MaterialTheme.colorScheme.onSurface) }
-                TextButton(onClick = { uri.openUri("https://github.com/kushagrasinghx/BitChord") }) { Text(stringResource(R.string.wavefold_original_project), color = MaterialTheme.colorScheme.onSurface) }
-                TextButton(onClick = { uri.openUri("https://bitchord.kushagrasingh.in/") }) { Text(stringResource(R.string.wavefold_original_website), color = MaterialTheme.colorScheme.onSurface) }
-                TextButton(onClick = { uri.openUri("https://discord.gg/pDdKfrdHY6") }) { Text(stringResource(R.string.wavefold_original_discord), color = MaterialTheme.colorScheme.onSurface) }
+                TextButton(onClick = { uri.openUri("https://github.com/TeamBitChord/BitChord") }) { Text(stringResource(R.string.wavefold_original_project), color = MaterialTheme.colorScheme.onSurface) }
             }
         }
         Spacer(Modifier.height(20.dp))

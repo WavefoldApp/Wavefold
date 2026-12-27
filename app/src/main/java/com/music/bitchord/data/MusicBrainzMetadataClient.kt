@@ -26,7 +26,7 @@ internal object MusicBrainzMetadataClient {
         .connectTimeout(4,TimeUnit.SECONDS).readTimeout(5,TimeUnit.SECONDS)
         .followRedirects(false).followSslRedirects(false).build()
     // Identify the actual fork as well as the upstream public project.
-    private val userAgent="Wavefold/${BuildConfig.VERSION_NAME} (BitChord-derived metadata client; https://github.com/TeamBitChord/BitChord)"
+    private val userAgent="Wavefold/${BuildConfig.VERSION_NAME} (https://github.com/WavefoldApp/Wavefold)"
     suspend fun search(entity:String,query:String,limit:Int):String? = gate.withLock {
         if(entity !in setOf("recording","artist")) return@withLock null
         if(SystemClock.elapsedRealtime()<retryAfter) return@withLock null
