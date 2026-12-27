@@ -5,6 +5,8 @@ import com.music.bitchord.data.model.ShelfItem
 import kotlinx.coroutines.runBlocking
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class QuickPicksTest {
 
@@ -32,9 +34,13 @@ class QuickPicksTest {
     }
 
     @Test
-    fun `quick picks reads a home feed it is given instead of fetching it again`() = runBlocking {
-        // The car fetched FEmusic_home twice on every connect. No network here: a fetch would come back empty.
+    fun `retired quick picks refuses even a supplied remote home feed`() = runBlocking {
+        // Wavefold deliberately retired the online service. Its pure shelf parser
+        // remains covered above, but the repository must never return remote content.
         val shelves = listOf(HomeShelf("Quick picks", (1..6).map { song("q$it") }))
-        assertEquals((1..6).map { "q$it" }, YtMusicRepository.quickPicks(shelves = shelves).getOrThrow().map { it.videoId })
+        assertFalse(RetiredMusicServices.youtubeAvailable)
+        val result = YtMusicRepository.quickPicks(shelves = shelves)
+        assertTrue(result.isFailure)
+        assertEquals("Music service no longer supported", result.exceptionOrNull()?.message)
     }
 }
