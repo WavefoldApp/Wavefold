@@ -1,5 +1,5 @@
 from pathlib import Path
-import re, sqlite3, tempfile, time, resource
+import re, sqlite3, tempfile, time, resource, os
 base=Path("app/src/main/java/com/music/bitchord/data")
 dbsource=(base/"LocalMetadataDatabase.kt").read_text()
 schema=re.findall(r'db\.execSQL\("([^"]+)"\)',dbsource)
@@ -21,7 +21,9 @@ with tempfile.TemporaryDirectory(prefix="wavefold-index-") as tmp:
         return (gen,i,f"content://test/{i}",f"id{i}",title,artist,album,None,"3:42",None,f"r{i//10}",1,1,i%10+1,1,"2020","ALBUM",title.lower(),artist.lower(),album.lower())
     insert="INSERT INTO tracks VALUES("+",".join(["?"]*20)+")"
     # Snapshot migration, bounded pages, persistent ratings for 1M identities.
-    for n in (10_000,100_000,1_000_000):
+    largest=int(os.environ.get("WAVEFOLD_INDEX_MAX","1000000"))
+    assert largest in (10000,100000,1000000)
+    for n in (n for n in (10_000,100_000,1_000_000) if n<=largest):
         gen=f"g{n}"
         start=time.monotonic()
         for begin in range(0,n,256):
@@ -42,23 +44,26 @@ with tempfile.TemporaryDirectory(prefix="wavefold-index-") as tmp:
         print(f"n={n} complete+searchSec={time.monotonic()-start:.3f} finalPageAndSearchSec={time.monotonic()-t:.3f}",flush=True)
     # Aborted staging generation cannot replace completed one.
     with sql: sql.executemany(insert,[row(i,"aborted") for i in range(5)])
-    assert sql.execute("SELECT value FROM state WHERE name='active_media'").fetchone()[0]=="device:g1000000"
+    assert sql.execute("SELECT value FROM state WHERE name='active_media'").fetchone()[0]==f"device:g{largest}"
     with sql: sql.execute("DELETE FROM tracks WHERE generation=?",("aborted",))
-    for begin in range(0,1_000_000,512):
-        with sql: sql.executemany("INSERT OR REPLACE INTO cache VALUES('rating',?,?)",[(f"id{i}","9223372036854775807:1:1:full6:ALBUM") for i in range(begin,min(begin+512,1_000_000))])
+    for begin in range(0,largest,512):
+        with sql: sql.executemany("INSERT OR REPLACE INTO cache VALUES('rating',?,?)",[(f"id{i}","9223372036854775807:1:1:full6:ALBUM") for i in range(begin,min(begin+512,largest))])
     sql.close()
     sql=sqlite3.connect(path)
-    assert sql.execute("SELECT count(*) FROM cache WHERE namespace='rating'").fetchone()[0]==1_000_001
-    for i in (0,999999): assert sql.execute("SELECT value FROM cache WHERE namespace=? AND hash=?",("rating",f"id{i}")).fetchone()[0].endswith("full6:ALBUM")
+    assert sql.execute("SELECT count(*) FROM cache WHERE namespace='rating'").fetchone()[0]==largest+1
+    for i in (0,largest-1): assert sql.execute("SELECT value FROM cache WHERE namespace=? AND hash=?",("rating",f"id{i}")).fetchone()[0].endswith("full6:ALBUM")
     assert sql.execute("PRAGMA integrity_check").fetchone()[0]=="ok"
-    print(f"PASS: one million persistent ratings without eviction, completed snapshot atomic, page size 256. dbMiB={path.stat().st_size/1048576:.1f}, peakRSSMiB={resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024:.1f}",flush=True)
+    print(f"PASS: {largest} persistent ratings without eviction, completed snapshot atomic, page size 256. dbMiB={path.stat().st_size/1048576:.1f}, peakRSSMiB={resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024:.1f}",flush=True)
 idx=(base/"LocalMediaDiskIndex.kt").read_text()
 repo=(base/"LocalMediaRepository.kt").read_text()
 cat=(base/"LocalCatalogueAdvisory.kt").read_text()
 vm=Path("app/src/main/java/com/music/bitchord/ui/MainViewModel.kt").read_text()
 assert 'const val PAGE_SIZE = 256' in idx and 'pos>?' in idx and 'generation<>?' in idx
 assert 'LocalMediaDiskIndex.generation(context,token)' in repo and 'index.commit(token?.takeIf { it == latest })' in repo
-assert 'LocalMediaRepository.searchLocalIndex' in vm and 'chunked(512)' in vm
-assert '(!cached.completedVersion && !cached.attemptedSession)' in cat and 'pending7@$session' in cat and 'inFlight.add(claim)' in cat
+assert 'suspend fun searchLocalIndex' in repo and 'invokeOnCancellation { signal.cancel() }' in repo
+assert 'LocalMediaDiskIndex.generation(context,token) }.getOrNull()!=generation' in repo
+assert 'ordered.asSequence().chunked(256)' in vm
+assert 'LocalAdvisoryMatch.needsLookup' in cat and 'inFlight.add(claim)' in cat
+assert 'LocalCatalogueAdvisory.enrich(' not in vm
 assert 'MAX_ENTRIES' not in cat and 'MAX = 65_536' not in (base/"LocalTagDiskCache.kt").read_text()
 print("PASS: runtime wiring and session validation guards")

@@ -6,17 +6,10 @@ home=(shared/'screens/HomeScreen.kt').read_text()
 picks=(shared/'screens/TopPicksShelf.kt').read_text()
 songtext=(shared/'components/SongText.kt').read_text()
 assert 'Text(song.title, style = MaterialTheme.typography.titleSmall' in local
-assert 'ExplicitHomeSubtitle(song.artist, song.isExplicit == true' in local
-assert 'ExplicitContentTitle(' not in local
-assert 'badgeOnSubtitle = true' in home and 'badgeOnSubtitle: Boolean = false' in home
-assert 'ShelfCardLabels(item, isPinned, badgeOnSubtitle = false)' in home
-assert 'if (item.isExplicit == true && !badgeOnSubtitle)' in home
-assert 'ExplicitHomeSubtitle(displaySubtitle, badgeOnSubtitle && item.isExplicit == true' in home
-assert 'ExplicitHomeSubtitle(text.subtitle, explicit' in picks and 'explicit && text.subtitle.isBlank()' in picks
-assert 'if (compact) 8.sp else BADGE_LETTER_SIZE' in songtext
-assert 'explicit &&' not in songtext.split('fun ExplicitSongTitle(')[1].split('fun ExplicitContentTitle(')[0]
-assert 'ExplicitBadge(badgeColor)' in songtext.split('fun ExplicitSongTitle(')[1].split('fun ExplicitContentTitle(')[0]
-print('PASS: isolated Home card title/subtitle layout, compact badge, list/player badge preserved.')
+assert 'ExplicitBadge(' not in home+local+picks+songtext
+assert 'notificationAdvisoryTitle(' not in (root/'app/src/main/java/com/music/bitchord/playback/PlaybackService.kt').read_text()
+assert 'isExplicit = null, localReleaseExplicit = null' in (root/'app/src/main/java/com/music/bitchord/data/LocalMediaRepository.kt').read_text()
+print('PASS: local Home does not classify or decorate explicit content.')
 
 detail=(root/'app/src/main/java/com/music/bitchord/ui/screens/DetailScreen.kt').read_text()
 main=(root/'app/src/main/java/com/music/bitchord/MainActivity.kt').read_text()

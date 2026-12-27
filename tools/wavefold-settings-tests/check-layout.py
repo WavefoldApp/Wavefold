@@ -28,7 +28,7 @@ for folder in ("values", "values-pt"):
     names |= {el.attrib["name"] for el in ET.parse(root / f"app/src/main/res/{folder}/strings.xml").getroot() if "name" in el.attrib}
     assert all(title in names for _, title, _ in cards)
     assert all(f"settings_page_{i}" in names for i in ("player", "lyrics", "sources", "stats"))
-for a,b in (("bit_perfect_output","dac_volume"), ("animated_cover_art","animated_cover_cellular"), ("liquid_glass","glass_performance"), ("source","wavefold_enable_addons"), ("wavefold_enable_addons","direct_source_stream"), ("download_quality","download_wifi_only"), ("full_screen_cover_art","portrait_cover_art")):
+for a,b in (("bit_perfect_output","dac_volume"), ("animated_cover_art","animated_cover_cellular"), ("liquid_glass","glass_performance"), ("source","direct_source_stream"), ("download_quality","download_wifi_only"), ("full_screen_cover_art","portrait_cover_art")):
     assert ids.index(b) == ids.index(a) + 1
 for category,row in (("AUDIO_QUALITY","equalizer"),("PLAYER","hide_player_handle"),("LYRICS","lyrics_sources"),("SOURCES","source"),("STATS","replay"),("PERFORMANCE","reduce_animation"),("LOCAL_MUSIC","show_cache_folder"),("APPEARANCE","theme")):
     assert any(cat == category and f"R.string.{row}" in body for cat,_,body in cards)

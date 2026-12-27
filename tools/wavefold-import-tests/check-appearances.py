@@ -15,8 +15,10 @@ service=(p/'playback/PlaybackService.kt').read_text()
 connection=(p/'playback/PlayerConnection.kt').read_text()
 assert 'nowPlayingMetadata(p.mediaMetadata)' in session
 assert 'QueueOrderTimeline(timeline, artwork,' in session
-assert 'refreshPresentation()' in service and 'notificationAdvisoryTitle(base.title ?: base.displayTitle,explicit)' in service
-assert 'setTitle(display).setDisplayTitle(display)' in service
+assert 'refreshPresentation()' in service and 'systemNowPlayingMetadata(metadata: MediaMetadata)' in service
+assert 'notificationAdvisoryTitle(' not in service
+assert 'base.buildUpon().setArtist(artist).build()' in service
+assert 'setTitle(display)' not in service
 assert 'player?.currentMediaItem?.let { AdvisoryTrackKey(it) } != key' in service
 assert '.setTitle(title)' in connection and 'localAlbumArtist = mediaMetadata.albumArtist' in connection
 print("PASS: system card presentation separated from raw track titles, refresh guarded by track identity.")
