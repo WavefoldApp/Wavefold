@@ -1,62 +1,64 @@
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/WavefoldApp/Wavefold/9185bac0d1c4bad4ef50ce42d30a428b8322262c/app/src/main/ic_launcher-playstore.png" width="112" alt="Ícone Wavefold">
+<img src="Logo.png" width="112" alt="Wavefold icon">
 
 # Wavefold
 
-**Sua música. Sua biblioteca. Seu ritmo.**
+**Your music. Your library. Your rhythm.**
 
-Player de música local para Android, de código aberto, com uma experiência personalizada e independente de serviços de streaming.
+An open-source local music player for Android, built around a personalized listening experience independent of streaming services.
 
-[Releases](https://github.com/WavefoldApp/Wavefold/releases) · [Desenvolvimento](https://github.com/WavefoldApp/Wavefold/tree/dev) · [Issues](https://github.com/WavefoldApp/Wavefold/issues) · [Licença GPL-3.0](LICENSE)
+**English** · [Português (Brasil)](README.pt-BR.md)
+
+[Releases](https://github.com/WavefoldApp/Wavefold/releases) · [Development](https://github.com/WavefoldApp/Wavefold/tree/dev) · [Issues](https://github.com/WavefoldApp/Wavefold/issues) · [GPL-3.0 License](LICENSE)
 
 </div>
 
 > [!NOTE]
-> O Wavefold está em desenvolvimento. A versão 2.0.0 está na branch [`dev`](https://github.com/WavefoldApp/Wavefold/tree/dev) e ainda não tem uma release estável publicada neste repositório. A branch `main` será a base das versões estáveis após revisão e validação.
+> Wavefold is under development. Version 2.0.0 is available on the [`dev`](https://github.com/WavefoldApp/Wavefold/tree/dev) branch and does not yet have a stable release in this repository. The `main` branch will be the basis for stable versions following review and validation.
 
-## Conheça o Wavefold
+## Meet Wavefold
 
-O Wavefold nasceu de um fork do [BitChord](https://github.com/TeamBitChord/BitChord), com foco na música que você já possui. A experiência é centrada na biblioteca local: não é preciso criar uma conta ou assinar um serviço para ouvir os arquivos do seu dispositivo.
+Wavefold started as a fork of [BitChord](https://github.com/TeamBitChord/BitChord), with a focus on the music you already own. The experience revolves around your local library: no account or service subscription is required to play files on your device.
 
-### Reprodução e áudio
+### Playback and audio
 
-- **Offline:** importe músicas de suas pastas e reproduza-as sem conexão com a internet.
-- **Formatos:** MP3, FLAC, WAV, AAC e ALAC, entre outros, de acordo com os decodificadores e a saída compatível com o dispositivo.
-- **Controles:** reprodução em segundo plano, fila, continuidade da última sessão, controles de mídia do Android e saídas suportadas, como Bluetooth e USB DAC.
-- **Qualidade:** informações do áudio, ReplayGain, transições e opções de reprodução conforme a compatibilidade do aparelho e da configuração.
+- **Offline playback:** import music from your folders and listen without an internet connection.
+- **Formats:** MP3, FLAC, WAV, AAC and ALAC, among others, depending on the decoders and output supported by your device.
+- **Controls:** background playback, queue, last-session restoration, Android media controls and supported outputs such as Bluetooth and USB DACs.
+- **Quality:** audio information, ReplayGain, transitions and playback options according to device compatibility and configuration.
 
-### Biblioteca e descoberta
+### Library and discovery
 
-- **Seu acervo:** organize faixas, artistas, álbuns, EPs, singles, playlists e pastas personalizadas.
-- **Organização:** fixe ou arquive playlists, alterne entre grade e lista e reorganize coleções.
-- **Mixes inteligentes:** mixes de escuta e playlists locais baseadas em regras.
-- **Metadados:** edite informações de uma música ou de várias faixas, com revisão antes de gravar.
+- **Your collection:** organize tracks, artists, albums, EPs, singles, playlists and custom folders.
+- **Organization:** pin or archive playlists, switch between grid and list views, and rearrange collections.
+- **Smart mixes:** listening mixes and rule-based local playlists.
+- **Metadata:** edit one track or multiple tracks, with a review before saving changes.
 
-### Uma experiência pessoal
+### A personal experience
 
-- **Diário musical e estatísticas:** acompanhe seu histórico de escuta por período.
-- **Recap:** reveja seu ano musical e salve a playlist da retrospectiva quando disponível.
-- **Perfil local:** personalize sua identidade e acompanhe a evolução das insígnias de membro.
-- **Backup:** exporte e restaure os dados compatíveis da biblioteca e preferências; os arquivos de áudio não são incluídos.
+- **Music diary and statistics:** track your listening history across different time periods.
+- **Recap:** revisit your year in music and save the recap playlist when available.
+- **Local profile:** personalize your identity and follow your membership badge progression.
+- **Backup:** export and restore compatible library data and preferences; audio files are not included.
 
-## Privacidade e funcionamento offline
+## Privacy and offline functionality
 
-A reprodução de músicas locais não exige uma conta ou conexão. Histórico, estatísticas e organização são mantidos localmente. Algumas funções opcionais, como consulta de letras ou informações externas, verificação de atualizações e integrações autorizadas pelo usuário, podem usar a rede. O projeto não inclui YouTube Music, Spotify, Ouvir Junto ou Conectar ao PC na sua linha atual de desenvolvimento.
+Local music playback requires neither an account nor an internet connection. Listening history, statistics and organization are stored locally. Optional features, such as fetching lyrics or external information, checking for updates and user-authorized integrations, may use the network. The current development line does not include YouTube Music, Spotify, Listen Together or Connect to PC.
 
-## Instalação
+## Installation
 
-As versões oficiais serão disponibilizadas em [Releases](https://github.com/WavefoldApp/Wavefold/releases). A versão mínima prevista pela base Android é o Android 8.0 (API 26). A compatibilidade de cada recurso depende do dispositivo.
+Official versions will be available under [Releases](https://github.com/WavefoldApp/Wavefold/releases). The Android codebase specifies a minimum of Android 8.0 (API 26). Individual features depend on your device.
 
-Enquanto não houver uma versão estável, desenvolvedores podem compilar a branch `dev` ou acompanhar os [artefatos de testes do GitHub Actions](https://github.com/WavefoldApp/Wavefold/actions). Builds de desenvolvimento possuem pacote separado e não substituem uma instalação assinada de produção.
+Until a stable release is published, developers can build the `dev` branch or follow the [GitHub Actions test artifacts](https://github.com/WavefoldApp/Wavefold/actions). Development builds have a separate application ID and do not replace a signed production installation.
 
-## Desenvolva com a gente
+## Develop with us
 
-O aplicativo utiliza Kotlin, Jetpack Compose e Gradle. Para experimentar a versão em desenvolvimento:
+The app is built with Kotlin, Jetpack Compose and Gradle. To try the development version:
 
-1. Instale Git, JDK 17 e Android Studio com Android SDK.
-2. Clone o repositório e entre na branch `dev`.
-3. Configure o SDK conforme o [README de desenvolvimento](https://github.com/WavefoldApp/Wavefold/blob/dev/README.md).
+1. Install Git, JDK 17 and Android Studio with the Android SDK.
+2. Clone the repository and switch to the `dev` branch.
+3. Configure the SDK according to the [development README](https://github.com/WavefoldApp/Wavefold/blob/dev/README.md).
 
 ```bash
 git clone --branch dev https://github.com/WavefoldApp/Wavefold.git
@@ -64,15 +66,15 @@ cd Wavefold
 ./gradlew :app:assembleDevDebug -Pbitchord.bundleWear=false
 ```
 
-No Windows, use `gradlew.bat` no lugar de `./gradlew`. As instruções completas de configuração, testes, contribuição e publicação estão na [branch dev](https://github.com/WavefoldApp/Wavefold/tree/dev).
+On Windows, use `gradlew.bat` instead of `./gradlew`. Full setup, testing, contribution and publishing instructions are available on [the dev branch](https://github.com/WavefoldApp/Wavefold/tree/dev).
 
-- **`dev`:** desenvolvimento, correções, testes e betas.
-- **`main`:** alterações revisadas por pull request, tags e releases estáveis.
+- **`dev`:** development, fixes, tests and betas.
+- **`main`:** changes reviewed through pull requests, stable tags and releases.
 
-Encontrou um problema ou tem uma ideia? Abra uma [issue](https://github.com/WavefoldApp/Wavefold/issues). Contribuições devem preservar a estabilidade, a privacidade e a identidade visual do projeto.
+Found a problem or have an idea? Open an [issue](https://github.com/WavefoldApp/Wavefold/issues). Contributions should preserve the stability, privacy and visual identity of the project.
 
-## Créditos e licença
+## Credits and license
 
-Wavefold é um fork de [TeamBitChord/BitChord](https://github.com/TeamBitChord/BitChord). Agradecemos aos autores originais e aos projetos de código aberto que tornaram esta base possível. O código é distribuído sob a [GNU GPL v3.0](LICENSE); componentes e recursos de terceiros conservam suas respectivas licenças. A revisão dos recursos herdados e a validação em aparelhos reais precedem as releases estáveis.
+Wavefold is a fork of [TeamBitChord/BitChord](https://github.com/TeamBitChord/BitChord). Thanks to the original authors and the open-source projects that made this foundation possible. The code is distributed under the [GNU GPL v3.0](LICENSE); third-party components and resources retain their respective licenses. Inherited resource licenses and real-device behavior must be reviewed before stable releases.
 
-O Wavefold é um projeto independente e não é afiliado a Apple, Google ou serviços de streaming.
+Wavefold is an independent project and is not affiliated with Apple, Google or streaming services.
