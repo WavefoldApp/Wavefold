@@ -8663,7 +8663,7 @@ class PlaybackService : MediaLibraryService() {
                 // such escape hatch; the equaliser screen says so, and the
                 // equaliser itself is unaffected because it runs upstream in
                 // [PrecisionAudioSink], not here.
-                .setEnableAudioTrackPlaybackParams(
+                .setEnableAudioOutputPlaybackParameters(
                     enableAudioTrackPlaybackParams || enableFloatOutput,
                 )
                 .setAudioProcessorChain(
@@ -10045,9 +10045,7 @@ class PlaybackService : MediaLibraryService() {
 
             val DEVICE_VOLUME_COMMANDS = intArrayOf(
                 Player.COMMAND_GET_DEVICE_VOLUME,
-                Player.COMMAND_SET_DEVICE_VOLUME,
                 Player.COMMAND_SET_DEVICE_VOLUME_WITH_FLAGS,
-                Player.COMMAND_ADJUST_DEVICE_VOLUME,
                 Player.COMMAND_ADJUST_DEVICE_VOLUME_WITH_FLAGS,
             )
         }
@@ -10142,14 +10140,8 @@ class PlaybackService : MediaLibraryService() {
             }
         }
 
-        @Suppress("DEPRECATION")
-        override fun setDeviceVolume(volume: Int) {
-            when {
-                cast.active -> cast.setVolume(volume / 100f)
-                dac -> DacVolume.set(volume / 100f)
-                else -> super.setDeviceVolume(volume)
-            }
-        }
+        @Deprecated("Use setDeviceVolume with flags")
+        override fun setDeviceVolume(volume: Int) = setDeviceVolume(volume, 0)
 
         override fun increaseDeviceVolume(flags: Int) {
             when {
@@ -10159,14 +10151,8 @@ class PlaybackService : MediaLibraryService() {
             }
         }
 
-        @Suppress("DEPRECATION")
-        override fun increaseDeviceVolume() {
-            when {
-                cast.active -> nudgeReceiverVolume(+VOLUME_STEP)
-                dac -> DacVolume.step(+1)
-                else -> super.increaseDeviceVolume()
-            }
-        }
+        @Deprecated("Use increaseDeviceVolume with flags")
+        override fun increaseDeviceVolume() = increaseDeviceVolume(0)
 
         override fun decreaseDeviceVolume(flags: Int) {
             when {
@@ -10176,23 +10162,15 @@ class PlaybackService : MediaLibraryService() {
             }
         }
 
-        @Suppress("DEPRECATION")
-        override fun decreaseDeviceVolume() {
-            when {
-                cast.active -> nudgeReceiverVolume(-VOLUME_STEP)
-                dac -> DacVolume.step(-1)
-                else -> super.decreaseDeviceVolume()
-            }
-        }
+        @Deprecated("Use decreaseDeviceVolume with flags")
+        override fun decreaseDeviceVolume() = decreaseDeviceVolume(0)
 
         override fun setDeviceMuted(muted: Boolean, flags: Int) {
             if (!cast.active && !dac) super.setDeviceMuted(muted, flags)
         }
 
-        @Suppress("DEPRECATION")
-        override fun setDeviceMuted(muted: Boolean) {
-            if (!cast.active && !dac) super.setDeviceMuted(muted)
-        }
+        @Deprecated("Use setDeviceMuted with flags")
+        override fun setDeviceMuted(muted: Boolean) = setDeviceMuted(muted, 0)
 
         private fun nudgeReceiverVolume(delta: Float) =
             cast.setVolume(cast.deviceVolume / 100f + delta)

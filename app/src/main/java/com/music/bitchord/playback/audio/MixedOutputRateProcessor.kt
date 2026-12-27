@@ -40,7 +40,7 @@ internal class MixedOutputRateProcessor(
         } else AudioProcessor.AudioFormat.NOT_SET
     }
 
-    override fun onFlush() {
+    override fun onFlush(streamMetadata: AudioProcessor.StreamMetadata) {
         val rate = inputAudioFormat.sampleRate
         val channels = inputAudioFormat.channelCount
         if (outputAudioFormat.sampleRate != TARGET_RATE || rate !in MIN_RATE until TARGET_RATE ||

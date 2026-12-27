@@ -174,8 +174,8 @@ class PrecisionAudioSink(
                     .setPcmEncoding(targetEncoding.toMedia3PcmEncoding())
                     .build()
 
+                // Leave buffer sizing to the AudioOutput. Media3 renderers use automatic sizing.
                 val delegateConfig = AudioSink.AudioSinkConfig.Builder(delegateFormat)
-                    .setPreferredBufferSizeOverride(audioSinkConfig.preferredBufferSizeOverride)
                     .setOutputChannelMapping(audioSinkConfig.outputChannelMapping)
                     .setTimeline(audioSinkConfig.timeline)
                     .setMediaPeriodId(audioSinkConfig.mediaPeriodId)
@@ -202,7 +202,6 @@ class PrecisionAudioSink(
                     if (targetEncoding != PcmEncoding.PCM_16BIT) {
                         try {
                             val fallbackPcm16Config = AudioSink.AudioSinkConfig.Builder(pcm16Format)
-                                .setPreferredBufferSizeOverride(audioSinkConfig.preferredBufferSizeOverride)
                                 .setOutputChannelMapping(audioSinkConfig.outputChannelMapping)
                                 .setTimeline(audioSinkConfig.timeline)
                                 .setMediaPeriodId(audioSinkConfig.mediaPeriodId)
