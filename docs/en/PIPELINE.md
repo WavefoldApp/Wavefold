@@ -31,6 +31,8 @@ Release publication is blocked if any required suite fails:
 
 Static checks do not replace physical validation of audio, gestures and performance. Development APKs are CI artifacts, never public production releases.
 
+The CI and signed-release jobs run on JDK 21 to support the Android Lint toolchain; application bytecode targets Java 17. The validation job also runs production-release vital lint before a tag can be published.
+
 ## Rotating build cache
 
 The Android job restores the most recent Gradle generation compatible with the operating system, architecture, JDK and wrapper version. JVM tests and the debug APK use Gradle task caching. Once Android validation succeeds, a trusted push to `dev` or `main` saves a unique generation. After every validation suite passes, the rotation job confirms the new cache is present in GitHub's API and only then retires older generations from the same branch and cache family. A missing or failed upload leaves the previous generation in place.

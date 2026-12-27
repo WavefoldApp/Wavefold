@@ -55,7 +55,7 @@ O build normal de código aberto funciona sem o SDK proprietário do Discord. Pa
 
 | Componente | Configuração |
 | --- | --- |
-| JDK | 17 |
+| JDK | 21 (execução do build; alvo Java/Kotlin continua 17) |
 | Gradle | 9.5.1 (wrapper incluído) |
 | Android Gradle Plugin | 9.3.1 |
 | SDK de compilação | Android 37.0 |
@@ -103,6 +103,7 @@ python3 .github/scripts/run_wiring_tests.py interface
 python3 .github/scripts/run_wiring_tests.py privacy
 ./gradlew :shared:jvmTest :sharedUi:jvmTest --no-daemon
 ./gradlew :app:testDevDebugUnitTest -Pbitchord.bundleWear=false --no-daemon
+./gradlew :app:lintVitalProdRelease -Pbitchord.bundleWear=false --no-daemon
 ```
 
 O GitHub Actions também executa testes de catálogo SQLite com 10 mil e 100 mil faixas sintéticas, testes AAC/ALAC com sinais gerados, e a compilação debug. A validação com um milhão de faixas é reservada a PRs para main, tags ou execução manual com `full_catalog`. Relatórios e builds de teste ficam nos artefatos do workflow. Consulte [Pipeline Wavefold](PIPELINE.md) para os detalhes.

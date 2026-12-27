@@ -10,7 +10,7 @@ import urllib.error
 
 REPO = "WavefoldApp/Wavefold"
 BRANCHES = {"refs/heads/dev", "refs/heads/main"}
-KEY = re.compile(r"(wavefold-gradle-v1-(?:Linux|Windows|macOS)-(?:X64|ARM64)-jdk17-)[a-f0-9]{64}-[0-9]+-[0-9]+")
+KEY = re.compile(r"(wavefold-gradle-v1-(?:Linux|Windows|macOS)-(?:X64|ARM64)-jdk(?:17|21)-)[a-f0-9]{64}-[0-9]+-[0-9]+")
 
 def timestamp(value):
     when = dt.datetime.fromisoformat(value.replace("Z", "+00:00"))

@@ -20,6 +20,12 @@ class RotationTests(unittest.TestCase):
                    entry(10, OLD, "refs/tags/v2.0.0-beta", day=1), entry(11, OLD, day=3)]
         self.assertEqual(rotation.rotation_plan(entries, DEV, NEW), (3, [1, 2]))
 
+    def test_jdk_generations_are_isolated(self):
+        new21 = NEW.replace("-jdk17-", "-jdk21-")
+        old21 = OLD.replace("-jdk17-", "-jdk21-")
+        entries = [entry(3, new21), entry(2, old21, day=1), entry(1, OLD, day=1)]
+        self.assertEqual(rotation.rotation_plan(entries, DEV, new21), (3, [2]))
+
     def test_never_prune_before_successful_new_upload(self):
         self.assertEqual(rotation.rotation_plan([entry(2, OLD, day=1)], DEV, NEW), (None, []))
         self.assertEqual(rotation.rotation_plan([entry(2, OLD, day=1), entry(3, size=0)], DEV, NEW), (None, []))

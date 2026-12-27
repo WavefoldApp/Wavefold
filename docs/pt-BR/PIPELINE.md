@@ -33,6 +33,8 @@ A publicação é bloqueada se qualquer uma das suítes falhar:
 
 Os testes estáticos não substituem validação física do áudio, gestos e desempenho. Os APKs de desenvolvimento são artefatos do CI, nunca releases públicas do app de produção.
 
+Os trabalhos de CI e release assinado executam no JDK 21 para compatibilidade com o Android Lint; o bytecode do aplicativo continua com alvo Java 17. A validação executa também o Lint vital de produção antes da publicação da tag.
+
 ## Cache rotativo de build
 
 O trabalho Android restaura a última geração Gradle compatível com o sistema,
