@@ -1,0 +1,7 @@
+<resources>
+    <string name="wavefold_discord_official_privacy">משתף רק את שם השיר המקומי, האמן וההתקדמות עם Discord המחובר. אין צורך בסיסמה או באסימון אישי.</string>
+    <string name="wavefold_discord_official_client">פתחו את Discord והתחברו שם.</string>
+    <string name="wavefold_discord_official_ready">מוכן לשיתוף בזמן ההשמעה</string>
+    <string name="wavefold_discord_official_connecting">מעדכן Rich Presence…</string>
+    <string name="wavefold_discord_official_retry">לא ניתן לעדכן Rich Presence. נסו שוב.</string>
+</resources>

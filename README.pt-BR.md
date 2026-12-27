@@ -19,9 +19,37 @@
 
 ## Escopo atual
 
-Wavefold é um player Android focado em arquivos locais. A reprodução não requer internet nem conta. Oferece organização de biblioteca, playlists e pastas, mixes, histórico, estatísticas, Recap, perfis locais, backup, edição individual e em lote de metadados e controles de áudio. FLAC, WAV, MP3, AAC e ALAC são suportados conforme os decodificadores e a saída disponíveis. O modo offline não impede o uso de recursos de rede opcionais, como letras e atualização.
+Wavefold é um player Android focado em arquivos locais. A reprodução não requer internet nem conta.
+
+### Reprodução e áudio
+
+- **Offline:** importe músicas de suas pastas e reproduza-as sem conexão com a internet.
+- **Formatos:** MP3, FLAC, WAV, AAC e ALAC, entre outros, de acordo com os decodificadores e a saída compatível com o dispositivo.
+- **Controles:** reprodução em segundo plano, fila, continuidade da última sessão, controles de mídia do Android e saídas suportadas, como Bluetooth e USB DAC.
+- **Qualidade:** informações do áudio, ReplayGain, transições e opções de reprodução conforme a compatibilidade do aparelho e da configuração.
+
+### Biblioteca e descoberta
+
+- **Seu acervo:** organize faixas, artistas, álbuns, EPs, singles, playlists e pastas personalizadas.
+- **Organização:** fixe ou arquive playlists, alterne entre grade e lista e reorganize coleções.
+- **Mixes inteligentes:** mixes de escuta e playlists locais baseadas em regras.
+- **Metadados:** edite informações de uma música ou de várias faixas, com revisão antes de gravar.
+
+### Uma experiência pessoal
+
+- **Diário musical e estatísticas:** acompanhe seu histórico de escuta por período.
+- **Recap:** reveja seu ano musical e salve a playlist da retrospectiva quando disponível.
+- **Perfil local:** personalize sua identidade e acompanhe a evolução das insígnias de membro.
+- **Backup:** exporte e restaure os dados compatíveis da biblioteca e preferências; os arquivos de áudio não são incluídos.
 
 A linha atual não inclui YouTube Music, Spotify, Ouvir Junto ou Conectar ao PC. Mantenha a reprodução local independente dessas integrações.
+
+## Integrações opcionais
+
+- **Discord Rich Presence (Social SDK oficial):** compartilhamento opcional da faixa local atual, artista e progresso pelo app Discord instalado; qualidade de áudio e link do projeto opcionais. É um recurso em desenvolvimento para builds com SDK, ainda não validado em release pública.
+- **Last.fm e ListenBrainz:** scrobbling opcional com contas autorizadas pelo usuário, sem dependência para reprodução local.
+
+O build normal de código aberto funciona sem o SDK proprietário do Discord. Para um build de teste autorizado com SDK, consulte [Configuração do Discord Rich Presence](docs/DISCORD.md).
 
 ## Ambiente de desenvolvimento
 

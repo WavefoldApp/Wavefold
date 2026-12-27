@@ -1,0 +1,7 @@
+<resources>
+    <string name="wavefold_discord_official_privacy">แชร์เฉพาะชื่อเพลง ศิลปิน และความคืบหน้าของเพลงในเครื่องกับ Discord ที่ลงชื่อเข้าใช้ ไม่ขอรหัสผ่านหรือโทเค็นส่วนตัว</string>
+    <string name="wavefold_discord_official_client">เปิด Discord และลงชื่อเข้าใช้</string>
+    <string name="wavefold_discord_official_ready">พร้อมแชร์ระหว่างเล่นเพลง</string>
+    <string name="wavefold_discord_official_connecting">กำลังอัปเดต Rich Presence…</string>
+    <string name="wavefold_discord_official_retry">อัปเดต Rich Presence ไม่ได้ โปรดลองอีกครั้ง</string>
+</resources>

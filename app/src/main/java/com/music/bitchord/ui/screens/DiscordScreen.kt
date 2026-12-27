@@ -57,6 +57,7 @@ import com.music.bitchord.R
 import com.music.bitchord.auth.clearDiscordWebSession
 import com.music.bitchord.data.NerdStats
 import com.music.bitchord.data.discord.DiscordRPC
+import com.music.bitchord.data.discord.WavefoldDiscordPresence
 import com.music.bitchord.data.discord.SuperProperties
 import com.music.bitchord.data.discord.discordAudioQualityLine
 import com.music.bitchord.data.model.CARD_ART_PX
@@ -159,251 +160,76 @@ fun DiscordScreen(
     song: Song?,
     positionMs: Long,
     durationMs: Long,
-    onOpenLogin: () -> Unit,
-    onOpenDialog: (DiscordDialog) -> Unit,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
 ) {
-    if(!AppSettings.legacyDiscordEnabled) {
-        Column(modifier.fillMaxWidth().padding(contentPadding).padding(20.dp)) {
-            Text("Discord",style=MaterialTheme.typography.headlineMedium)
-            Text(stringResource(R.string.wavefold_discord_pending),color=MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        return
-    }
-    val token by AppSettings.discordToken.collectAsStateWithLifecycle()
-    val username by AppSettings.discordUsername.collectAsStateWithLifecycle()
-    val name by AppSettings.discordName.collectAsStateWithLifecycle()
-    val avatar by AppSettings.discordAvatar.collectAsStateWithLifecycle()
-    val rpcEnabled by AppSettings.discordRpcEnabled.collectAsStateWithLifecycle()
-    val useDetails by AppSettings.discordUseDetails.collectAsStateWithLifecycle()
-    val showAudioQuality by AppSettings.discordShowAudioQuality.collectAsStateWithLifecycle()
-    val advancedMode by AppSettings.discordAdvancedMode.collectAsStateWithLifecycle()
-    val status by AppSettings.discordStatus.collectAsStateWithLifecycle()
-    val activityType by AppSettings.discordActivityType.collectAsStateWithLifecycle()
-    val activityName by AppSettings.discordActivityName.collectAsStateWithLifecycle()
-    val button1Text by AppSettings.discordButton1Text.collectAsStateWithLifecycle()
-    val button1Visible by AppSettings.discordButton1Visible.collectAsStateWithLifecycle()
-    val button2Text by AppSettings.discordButton2Text.collectAsStateWithLifecycle()
-    val button2Visible by AppSettings.discordButton2Visible.collectAsStateWithLifecycle()
-    val infoDismissed by AppSettings.discordInfoDismissed.collectAsStateWithLifecycle()
+    val enabled by AppSettings.discordOfficialPresenceEnabled.collectAsStateWithLifecycle()
+    val status by WavefoldDiscordPresence.status.collectAsStateWithLifecycle()
+    val lead by AppSettings.discordUseDetails.collectAsStateWithLifecycle()
+    val quality by AppSettings.discordShowAudioQuality.collectAsStateWithLifecycle()
+    val projectButton by AppSettings.discordButton2Visible.collectAsStateWithLifecycle()
     val nerdStats by NerdStats.current.collectAsStateWithLifecycle()
+    val icon = ImageVector.vectorResource(R.drawable.ic_discord)
 
-    val connected = token.isNotEmpty()
-    val discordIcon = ImageVector.vectorResource(R.drawable.ic_discord)
-
-    // Refreshes the cached profile whenever the connected account changes. A
-    // failure is left to stand rather than clearing the cache: the usual reason
-    // for one is being offline, and blanking the name every time the phone loses
-    // signal would read as having been signed out.
-    LaunchedEffect(token) {
-        if (token.isEmpty()) {
-            AppSettings.setDiscordAccount("", "", null)
-            return@LaunchedEffect
-        }
-        withContext(Dispatchers.IO) {
-            KizzyRPC.getUserInfo(
-                token,
-                SuperProperties.userAgent,
-                SuperProperties.superPropertiesBase64,
-            ).onSuccess {
-                AppSettings.setDiscordAccount(it.username, it.name, it.avatar)
-            }
-        }
-    }
-
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .verticalScroll(rememberScrollState())
-            .padding(contentPadding),
-    ) {
-        SettingsPageTitle(stringResource(R.string.discord))
-
-        DiscordAccountCard(
-            connected = connected,
-            name = name,
-            username = username,
-            avatar = avatar,
-            status = statusOf(status),
-            icon = discordIcon,
-            onConnect = onOpenLogin,
-        )
-
-        if (!connected) {
-            SettingsGroup(
-                footer = stringResource(R.string.discord_sign_in_footer),
-            ) {
-                SettingsRow(
-                    icon = SfIcons.Key,
-                    title = stringResource(R.string.enter_token_instead),
-                    subtitle = stringResource(R.string.enter_token_instead_subtitle),
-                    onClick = { onOpenDialog(DiscordDialog.TOKEN) },
-                )
-            }
-        }
-
-        AnimatedVisibility(visible = !infoDismissed) {
-            NoticeCard(
-                text = stringResource(R.string.discord_token_warning),
-                onDismiss = { AppSettings.setDiscordInfoDismissed(true) },
-            )
-        }
-
-        SettingsGroup(
-            header = stringResource(R.string.rich_presence),
-            footer = stringResource(R.string.discord_presence_footer),
-        ) {
+    Column(modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(contentPadding)) {
+        SettingsPageTitle("Discord")
+        SettingsGroup(header = stringResource(R.string.rich_presence), footer = stringResource(R.string.wavefold_discord_official_privacy)) {
             SettingsRow(
-                icon = discordIcon,
+                icon = icon,
                 title = stringResource(R.string.show_what_playing),
-                subtitle = if (connected) null else stringResource(R.string.connect_account_first),
-                enabled = connected,
-                trailing = {
-                    IosSwitch(
-                        checked = rpcEnabled && connected,
-                        onCheckedChange = AppSettings::setDiscordRpcEnabled,
-                        enabled = connected,
-                    )
+                subtitle = when (status) {
+                    WavefoldDiscordPresence.Status.Unavailable -> stringResource(R.string.wavefold_discord_pending)
+                    WavefoldDiscordPresence.Status.Disabled -> stringResource(R.string.connected_presence_off)
+                    WavefoldDiscordPresence.Status.AwaitingDiscord -> stringResource(R.string.wavefold_discord_official_client)
+                    WavefoldDiscordPresence.Status.Ready -> stringResource(R.string.wavefold_discord_official_ready)
+                    WavefoldDiscordPresence.Status.Publishing -> stringResource(R.string.wavefold_discord_official_connecting)
+                    WavefoldDiscordPresence.Status.Published -> stringResource(R.string.sharing_listens)
+                    WavefoldDiscordPresence.Status.Failed -> stringResource(R.string.wavefold_discord_official_retry)
                 },
-                onClick = { AppSettings.setDiscordRpcEnabled(!rpcEnabled) },
-            )
-            RowDivider()
-            SettingsRow(
-                icon = SfIcons.Label,
-                title = stringResource(R.string.lead_with_song),
-                subtitle = stringResource(R.string.lead_with_song_subtitle),
-                enabled = connected && rpcEnabled,
+                enabled = WavefoldDiscordPresence.included,
                 trailing = {
-                    IosSwitch(
-                        checked = useDetails,
-                        onCheckedChange = AppSettings::setDiscordUseDetails,
-                        enabled = connected && rpcEnabled,
-                    )
+                    IosSwitch(checked = enabled && WavefoldDiscordPresence.included,
+                        onCheckedChange = { value ->
+                            AppSettings.setDiscordOfficialPresenceEnabled(value)
+                            if (value) WavefoldDiscordPresence.enable() else WavefoldDiscordPresence.clear()
+                        }, enabled = WavefoldDiscordPresence.included)
                 },
-                onClick = { AppSettings.setDiscordUseDetails(!useDetails) },
-            )
-            RowDivider()
-            SettingsRow(
-                icon = SfIcons.GraphicEq,
-                title = stringResource(R.string.discord_show_audio_quality),
-                subtitle = stringResource(R.string.discord_show_audio_quality_subtitle),
-                enabled = connected && rpcEnabled,
-                trailing = {
-                    IosSwitch(
-                        checked = showAudioQuality,
-                        onCheckedChange = AppSettings::setDiscordShowAudioQuality,
-                        enabled = connected && rpcEnabled,
-                    )
-                },
-                onClick = { AppSettings.setDiscordShowAudioQuality(!showAudioQuality) },
-            )
-            RowDivider()
-            SettingsRow(
-                icon = SfIcons.Tune,
-                title = stringResource(R.string.customize_card),
-                subtitle = stringResource(R.string.customize_card_subtitle),
-                enabled = connected && rpcEnabled,
-                trailing = {
-                    IosSwitch(
-                        checked = advancedMode,
-                        onCheckedChange = AppSettings::setDiscordAdvancedMode,
-                        enabled = connected && rpcEnabled,
-                    )
-                },
-                onClick = { AppSettings.setDiscordAdvancedMode(!advancedMode) },
-            )
-        }
-
-        AnimatedVisibility(visible = connected && rpcEnabled && advancedMode) {
-            Column(Modifier.fillMaxWidth()) {
-                SettingsGroup(header = stringResource(R.string.presence)) {
-                    SettingsRow(
-                        icon = SfIcons.RadioButtonChecked,
-                        title = stringResource(R.string.status),
-                        value = statusOf(status).localizedLabel(),
-                        onClick = { onOpenDialog(DiscordDialog.STATUS) },
-                    )
-                    RowDivider()
-                    SettingsRow(
-                        icon = SfIcons.Tune,
-                        title = stringResource(R.string.activity),
-                        value = kindOf(activityType).localizedLabel(),
-                        onClick = { onOpenDialog(DiscordDialog.ACTIVITY_TYPE) },
-                    )
-                    RowDivider()
-                    SettingsRow(
-                        icon = SfIcons.Label,
-                        title = stringResource(R.string.name),
-                        subtitle = activityName.ifEmpty { appName() },
-                        onClick = { onOpenDialog(DiscordDialog.ACTIVITY_NAME) },
-                    )
+                onClick = {
+                    val value = !enabled
+                    AppSettings.setDiscordOfficialPresenceEnabled(value)
+                    if (value) WavefoldDiscordPresence.enable() else WavefoldDiscordPresence.clear()
                 }
-
-                SettingsGroup(
-                    header = stringResource(R.string.buttons),
-                    footer = stringResource(R.string.discord_buttons_footer),
-                ) {
-                    SettingsRow(
-                        icon = SfIcons.SmartButton,
-                        title = stringResource(R.string.first_button),
-                        subtitle = button1Text.ifEmpty { DiscordRPC.DEFAULT_BUTTON_1 },
-                        trailing = {
-                            IosSwitch(
-                                checked = button1Visible,
-                                onCheckedChange = AppSettings::setDiscordButton1Visible,
-                            )
-                        },
-                        onClick = { onOpenDialog(DiscordDialog.BUTTON_1) },
-                    )
-                    RowDivider()
-                    SettingsRow(
-                        icon = SfIcons.SmartButton,
-                        title = stringResource(R.string.second_button),
-                        subtitle = button2Text.ifEmpty { DiscordRPC.DEFAULT_BUTTON_2 },
-                        trailing = {
-                            IosSwitch(
-                                checked = button2Visible,
-                                onCheckedChange = AppSettings::setDiscordButton2Visible,
-                            )
-                        },
-                        onClick = { onOpenDialog(DiscordDialog.BUTTON_2) },
-                    )
-                }
+            )
+            if (enabled && (status == WavefoldDiscordPresence.Status.AwaitingDiscord || status == WavefoldDiscordPresence.Status.Failed)) {
+                RowDivider()
+                SettingsRow(icon = SfIcons.Cached, title = stringResource(R.string.try_again),
+                    onClick = { WavefoldDiscordPresence.retry() })
             }
         }
-
-        SettingsGroup(
-            header = stringResource(R.string.preview),
-            footer = if (song == null) stringResource(R.string.play_to_preview) else null,
-        ) {
-            RichPresencePreview(
-                song = song,
-                positionMs = positionMs,
-                durationMs = durationMs,
-                heading = activityName.ifEmpty { appName() },
-                verb = kindOf(activityType).localizedVerb(),
-                useDetails = useDetails,
-                audioQuality = discordAudioQualityLine(nerdStats).takeIf { showAudioQuality },
-                button1Text = button1Text,
-                button1Visible = button1Visible,
-                button2Text = button2Text,
-                button2Visible = button2Visible,
-            )
+        SettingsGroup(header = stringResource(R.string.rich_presence)) {
+            SettingsRow(icon = SfIcons.Label, title = stringResource(R.string.lead_with_song),
+                subtitle = stringResource(R.string.lead_with_song_subtitle), enabled = enabled,
+                trailing = { IosSwitch(checked = lead, onCheckedChange = AppSettings::setDiscordUseDetails, enabled = enabled) },
+                onClick = { AppSettings.setDiscordUseDetails(!lead) })
+            RowDivider()
+            SettingsRow(icon = SfIcons.GraphicEq, title = stringResource(R.string.discord_show_audio_quality),
+                subtitle = stringResource(R.string.discord_show_audio_quality_subtitle), enabled = enabled,
+                trailing = { IosSwitch(checked = quality, onCheckedChange = AppSettings::setDiscordShowAudioQuality, enabled = enabled) },
+                onClick = { AppSettings.setDiscordShowAudioQuality(!quality) })
+            RowDivider()
+            SettingsRow(icon = SfIcons.SmartButton, title = "Wavefold · GitHub", enabled = enabled,
+                trailing = { IosSwitch(checked = projectButton, onCheckedChange = AppSettings::setDiscordButton2Visible, enabled = enabled) },
+                onClick = { AppSettings.setDiscordButton2Visible(!projectButton) })
         }
-
-        if (connected) {
-            SettingsGroup {
-                DestructiveRow(
-                    label = stringResource(R.string.disconnect),
-                    onClick = {
-                        AppSettings.clearDiscordAccount()
-                        clearDiscordWebSession()
-                    },
-                )
-            }
+        SettingsGroup(header = stringResource(R.string.preview),
+            footer = if (song == null) stringResource(R.string.play_to_preview) else null) {
+            RichPresencePreview(song, positionMs, durationMs, "Wavefold",
+                stringResource(R.string.verb_listening), lead,
+                discordAudioQualityLine(nerdStats).takeIf { quality },
+                button1Text = "", button1Visible = false,
+                button2Text = "Visit Wavefold", button2Visible = projectButton,
+                official = true)
         }
-
         Spacer(Modifier.height(24.dp))
     }
 }
@@ -561,6 +387,7 @@ private fun RichPresencePreview(
     button1Visible: Boolean,
     button2Text: String,
     button2Visible: Boolean,
+    official: Boolean = false,
 ) {
     val context = LocalContext.current
     val title = song?.title ?: stringResource(R.string.widget_preview_title)
@@ -577,7 +404,14 @@ private fun RichPresencePreview(
 
         Row(verticalAlignment = Alignment.Top) {
             val artShape = RoundedCornerShape(6.dp)
-            if (song?.thumbnailUrl != null) {
+            if (official) {
+                Box(Modifier.size(84.dp).clip(artShape).background(androidx.compose.ui.graphics.Color(0xFFFA233B)),
+                    contentAlignment = Alignment.Center) {
+                    Icon(painter = androidx.compose.ui.res.painterResource(R.drawable.ic_launcher_foreground),
+                        contentDescription = "Wavefold", tint = androidx.compose.ui.graphics.Color.White,
+                        modifier = Modifier.size(84.dp))
+                }
+            } else if (song?.thumbnailUrl != null) {
                 AsyncImage(
                     model = song.artworkAt(CARD_ART_PX),
                     contentDescription = null,

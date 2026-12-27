@@ -1,0 +1,7 @@
+<resources>
+    <string name="wavefold_discord_official_privacy">Передаёт только название, исполнителя и прогресс локальной песни в Discord с выполненным входом. Пароль и личный токен не нужны.</string>
+    <string name="wavefold_discord_official_client">Откройте Discord и войдите в аккаунт.</string>
+    <string name="wavefold_discord_official_ready">Готово к показу во время воспроизведения</string>
+    <string name="wavefold_discord_official_connecting">Обновление Rich Presence…</string>
+    <string name="wavefold_discord_official_retry">Не удалось обновить Rich Presence. Повторите попытку.</string>
+</resources>

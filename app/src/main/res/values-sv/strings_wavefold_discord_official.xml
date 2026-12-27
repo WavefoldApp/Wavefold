@@ -1,0 +1,7 @@
+<resources>
+    <string name="wavefold_discord_official_privacy">Delar bara titel, artist och förlopp för det lokala spåret med inloggade Discord. Inget lösenord eller personlig token krävs.</string>
+    <string name="wavefold_discord_official_client">Öppna Discord och logga in där.</string>
+    <string name="wavefold_discord_official_ready">Redo att dela under uppspelning</string>
+    <string name="wavefold_discord_official_connecting">Uppdaterar Rich Presence…</string>
+    <string name="wavefold_discord_official_retry">Kunde inte uppdatera Rich Presence. Försök igen.</string>
+</resources>

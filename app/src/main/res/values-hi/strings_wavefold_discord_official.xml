@@ -1,0 +1,7 @@
+<resources>
+    <string name="wavefold_discord_official_privacy">साइन इन किए गए Discord ऐप के साथ केवल स्थानीय गाने का शीर्षक, कलाकार और प्रगति साझा करता है। पासवर्ड या निजी टोकन नहीं माँगता।</string>
+    <string name="wavefold_discord_official_client">Discord खोलें और वहाँ साइन इन करें।</string>
+    <string name="wavefold_discord_official_ready">चलाने के दौरान साझा करने के लिए तैयार</string>
+    <string name="wavefold_discord_official_connecting">Rich Presence अपडेट हो रहा है…</string>
+    <string name="wavefold_discord_official_retry">Rich Presence अपडेट नहीं हो सका। फिर प्रयास करें।</string>
+</resources>

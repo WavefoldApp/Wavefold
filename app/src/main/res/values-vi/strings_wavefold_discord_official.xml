@@ -1,0 +1,7 @@
+<resources>
+    <string name="wavefold_discord_official_privacy">Chỉ chia sẻ tên, nghệ sĩ và tiến độ bài hát cục bộ với Discord đã đăng nhập. Không yêu cầu mật khẩu hay token cá nhân.</string>
+    <string name="wavefold_discord_official_client">Mở Discord và đăng nhập tại đó.</string>
+    <string name="wavefold_discord_official_ready">Sẵn sàng chia sẻ khi phát</string>
+    <string name="wavefold_discord_official_connecting">Đang cập nhật Rich Presence…</string>
+    <string name="wavefold_discord_official_retry">Không thể cập nhật Rich Presence. Hãy thử lại.</string>
+</resources>

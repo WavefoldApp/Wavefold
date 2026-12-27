@@ -32,6 +32,7 @@ import com.music.bitchord.R
 import com.music.bitchord.data.model.Account
 import com.music.bitchord.data.scrobbling.ResonanceManager
 import com.music.bitchord.data.settings.AppSettings
+import com.music.bitchord.data.discord.WavefoldDiscordPresence
 import kotlin.math.roundToInt
 
 @Composable
@@ -62,9 +63,8 @@ fun AccountAndScrobblingScreen(
     val resonancePrimaryArtistOnly by AppSettings.resonancePrimaryArtistOnly.collectAsStateWithLifecycle()
     val resonanceThresholdPercent by AppSettings.resonanceThresholdPercent.collectAsStateWithLifecycle()
     val resonanceConfigured = ResonanceManager.isConfigured(resonanceServer, resonanceUsername, resonanceApiKey)
-    val discordToken by AppSettings.discordToken.collectAsStateWithLifecycle()
-    val discordUsername by AppSettings.discordUsername.collectAsStateWithLifecycle()
-    val discordRpcEnabled by AppSettings.discordRpcEnabled.collectAsStateWithLifecycle()
+    val officialPresenceEnabled by AppSettings.discordOfficialPresenceEnabled.collectAsStateWithLifecycle()
+    val presenceStatus by WavefoldDiscordPresence.status.collectAsStateWithLifecycle()
 
     Column(
         modifier = modifier
@@ -82,11 +82,10 @@ fun AccountAndScrobblingScreen(
                 icon = ImageVector.vectorResource(R.drawable.ic_discord),
                 title = "Discord",
                 subtitle = when {
-                    !AppSettings.legacyDiscordEnabled -> stringResource(R.string.wavefold_discord_pending)
-                    discordToken.isEmpty() -> stringResource(R.string.tap_to_connect)
-                    !discordRpcEnabled -> stringResource(R.string.connected_presence_off)
-                    discordUsername.isNotEmpty() -> stringResource(R.string.sharing_as, discordUsername)
-                    else -> stringResource(R.string.sharing_listens)
+                    !WavefoldDiscordPresence.included -> stringResource(R.string.wavefold_discord_pending)
+                    !officialPresenceEnabled -> stringResource(R.string.connected_presence_off)
+                    presenceStatus == WavefoldDiscordPresence.Status.Published -> stringResource(R.string.sharing_listens)
+                    else -> stringResource(R.string.wavefold_discord_official_ready)
                 },
                 onClick = onOpenDiscord,
             )

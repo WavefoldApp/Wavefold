@@ -1,0 +1,7 @@
+<resources>
+    <string name="wavefold_discord_official_privacy">Teilt nur Titel, Künstler und Fortschritt des lokalen Titels mit der angemeldeten Discord-App. Kein Passwort oder persönlicher Token erforderlich.</string>
+    <string name="wavefold_discord_official_client">Öffne Discord und melde dich dort an.</string>
+    <string name="wavefold_discord_official_ready">Bereit zum Teilen während der Wiedergabe</string>
+    <string name="wavefold_discord_official_connecting">Rich Presence wird aktualisiert…</string>
+    <string name="wavefold_discord_official_retry">Rich Presence konnte nicht aktualisiert werden. Erneut versuchen.</string>
+</resources>

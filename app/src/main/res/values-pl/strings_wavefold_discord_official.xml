@@ -1,0 +1,7 @@
+<resources>
+    <string name="wavefold_discord_official_privacy">Udostępnia tylko tytuł, wykonawcę i postęp lokalnego utworu w zalogowanym Discordzie. Nie wymaga hasła ani osobistego tokena.</string>
+    <string name="wavefold_discord_official_client">Otwórz Discord i zaloguj się.</string>
+    <string name="wavefold_discord_official_ready">Gotowe do udostępniania podczas odtwarzania</string>
+    <string name="wavefold_discord_official_connecting">Aktualizowanie Rich Presence…</string>
+    <string name="wavefold_discord_official_retry">Nie udało się zaktualizować Rich Presence. Spróbuj ponownie.</string>
+</resources>

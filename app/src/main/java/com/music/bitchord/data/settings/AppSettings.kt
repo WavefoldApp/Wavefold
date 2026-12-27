@@ -964,6 +964,9 @@ object AppSettings {
      * Only the mirror is here — the persisted copy is encrypted, because unlike
      * a scrobbler key this one is the account itself.
      */
+    // Separate opt-in: the old default enabled flag must never turn official
+    // presence on after upgrading, without the listener's consent.
+    val discordOfficialPresenceEnabled = MutableStateFlow(false)
     val legacyDiscordEnabled = false // Official SDK registration required; never request session token.
     val discordToken = MutableStateFlow("")
 
@@ -1449,6 +1452,7 @@ object AppSettings {
         discordUsername.value = prefs.getString(KEY_DISCORD_USERNAME, "").orEmpty()
         discordName.value = prefs.getString(KEY_DISCORD_NAME, "").orEmpty()
         discordAvatar.value = prefs.getString(KEY_DISCORD_AVATAR, "").orEmpty()
+        discordOfficialPresenceEnabled.value = prefs.getBoolean(KEY_DISCORD_OFFICIAL_PRESENCE, false)
         discordRpcEnabled.value = prefs.getBoolean(KEY_DISCORD_RPC_ENABLED, true)
         discordUseDetails.value = prefs.getBoolean(KEY_DISCORD_USE_DETAILS, false)
         discordShowAudioQuality.value = prefs.getBoolean(KEY_DISCORD_SHOW_AUDIO_QUALITY, true)
@@ -2433,6 +2437,11 @@ object AppSettings {
             .apply()
     }
 
+    fun setDiscordOfficialPresenceEnabled(value: Boolean) {
+        discordOfficialPresenceEnabled.value = value
+        prefs.edit().putBoolean(KEY_DISCORD_OFFICIAL_PRESENCE, value).apply()
+    }
+
     fun setDiscordRpcEnabled(value: Boolean) {
         discordRpcEnabled.value = value
         prefs.edit().putBoolean(KEY_DISCORD_RPC_ENABLED, value).apply()
@@ -3008,6 +3017,7 @@ object AppSettings {
     private const val KEY_DISCORD_USERNAME = "discord_username"
     private const val KEY_DISCORD_NAME = "discord_name"
     private const val KEY_DISCORD_AVATAR = "discord_avatar"
+    private const val KEY_DISCORD_OFFICIAL_PRESENCE = "wavefold_discord_official_presence"
     private const val KEY_DISCORD_RPC_ENABLED = "discord_rpc_enabled"
     private const val KEY_DISCORD_USE_DETAILS = "discord_use_details"
     private const val KEY_DISCORD_SHOW_AUDIO_QUALITY = "discord_show_audio_quality"

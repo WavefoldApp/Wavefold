@@ -3,6 +3,9 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Discord direct presence only: explicitly discard the optional SDK voice permissions. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" tools:node="remove" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" tools:node="remove" />
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature android:name="android.hardware.camera.any" android:required="false" />
     <!-- Tells Wi-Fi from mobile data, so the matching quality ceiling applies. -->
@@ -73,6 +76,7 @@
 
     <!-- Android Auto's car-connection provider: whether the phone is in a car. See PlaybackService.inCar. -->
     <queries>
+        <package android:name="com.discord" />
         <provider android:authorities="androidx.car.app.connection" />
     </queries>
 
@@ -90,6 +94,10 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.BitChord"
         tools:targetApi="34">
+        <!-- Presence is text-only; no SDK authentication or microphone service is launched. -->
+        <service android:name="com.discord.socialsdk.ForegroundService" tools:node="remove" />
+        <activity android:name="com.discord.socialsdk.AuthenticationActivity" tools:node="remove" />
+
 
         <!--
           Lets a release build be sampled with simpleperf or Perfetto from adb,

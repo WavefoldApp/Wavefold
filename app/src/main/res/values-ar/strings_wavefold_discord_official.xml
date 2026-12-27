@@ -1,0 +1,7 @@
+<resources>
+    <string name="wavefold_discord_official_privacy">يشارك عنوان المقطع المحلي والفنان والتقدم فقط مع تطبيق Discord المسجّل الدخول إليه. لا يطلب كلمة مرور أو رمزًا شخصيًا.</string>
+    <string name="wavefold_discord_official_client">افتح Discord وسجّل الدخول فيه.</string>
+    <string name="wavefold_discord_official_ready">جاهز للمشاركة أثناء التشغيل</string>
+    <string name="wavefold_discord_official_connecting">جارٍ تحديث Rich Presence…</string>
+    <string name="wavefold_discord_official_retry">تعذّر تحديث Rich Presence. حاول مرة أخرى.</string>
+</resources>
