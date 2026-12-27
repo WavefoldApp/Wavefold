@@ -21,6 +21,12 @@ class PipelineScope(unittest.TestCase):
                                   set(ALLOWED_BOOTSTRAP)), "legacy-config")
         self.assertEqual(mode_for(LEGACY, "push", "refs/heads/main", "", CONFIG), "legacy-config")
 
+    def test_legacy_funding_removal_only(self):
+        changed = {".github/FUNDING.yml"}
+        self.assertEqual(mode_for(LEGACY, "pull_request", "refs/pull/1/merge", "main", changed), "legacy-config")
+        with self.assertRaises(ValueError):
+            mode_for(LEGACY, "pull_request", "refs/pull/1/merge", "main", changed, funding_present=True)
+
     def test_no_legacy_code_or_other_file_bypass(self):
         for path in ("app/build.gradle.kts", "settings.gradle.kts", "app/src/main/AndroidManifest.xml",
                      "native/converter/build.sh", "README.md", ".github/workflows/unknown.yml"):
