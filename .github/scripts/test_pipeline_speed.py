@@ -15,7 +15,7 @@ def job(name, following):
 class PipelineSpeed(unittest.TestCase):
     def test_parallel_parity_and_full_test_graph(self):
         validate = job("validate", "production-parity")
-        parity = job("production-parity", "rotate-cache")
+        parity = job("production-parity", "pr-validation")
         self.assertEqual(validate.count("./gradlew"), 1)
         for task in (":shared:jvmTest", ":sharedUi:jvmTest", ":app:testDevDebugUnitTest",
                      ":app:assembleDevDebug", ":app:lintVitalProdRelease"):
