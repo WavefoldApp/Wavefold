@@ -6,7 +6,7 @@
 `main`: integrações via PR e tags estáveis (`v2.0.0`).
 Pushes e pull requests executam testes e compilação de desenvolvimento.
 Antes de uma tag, use um commit dedicado no formato `chore(release): wavefold v2.0.0-beta` (com a versão correspondente), validado pelo pipeline.
-Tags validam o versionName e a ancestralidade na branch adequada; nenhuma publicação ocorre em push de branch ou PR. As releases são de Android, com notas próprias em texto e APKs verificados, sem banners do projeto original. O Wear OS acompanha o build do telefone; TV não recebe release até validar sua identidade.
+Tags validam o versionName e a ancestralidade na branch adequada; nenhuma publicação ocorre em push de branch ou PR. As releases são de Android, com notas próprias em texto e APKs verificados, sem banners do projeto original. O Wear OS acompanha o build do telefone; o aplicativo Android TV independente foi removido.
 
 ## Assinatura
 
@@ -47,7 +47,7 @@ novo cache está disponível na API do GitHub e só então remove gerações ant
 do mesmo ramo e família. Um upload ausente ou falho mantém o cache anterior.
 A validação da tag salva um cache Gradle temporário da mesma execução para o build assinado, evitando uma segunda recuperação fria de dependências. O build assinado restaura esse cache, mas usa `--no-build-cache`, nunca grava cache e gera e verifica os APKs de produção com a chave protegida. Após a publicação bem-sucedida, uma tarefa separada remove apenas os caches temporários daquela tag e execução; se a assinatura ou publicação falhar, o cache fica para novas tentativas. PRs apenas restauram. Arquivos do projeto, chaves, credenciais e saídas assinadas reais não entram no cache. A rotação das branches continua isolada.
 
-A validação do canal da tag roda em paralelo, mas a assinatura aguarda todas as suítes obrigatórias. A validação Android usa uma invocação Gradle com três workers; a paridade de produção roda em paralelo nos pushes à dev e pull requests. O SDK instala apenas componentes fixados que faltam e confere a presença dos exigidos. Os tempos reais e restauração/gravação de cache no Actions são a referência para medir o ganho.
+A validação do canal da tag roda em paralelo, mas a assinatura aguarda todas as suítes obrigatórias. A validação Android usa uma invocação Gradle com três workers; a paridade de produção roda em paralelo nos pushes à dev/main e pull requests. O SDK instala apenas componentes fixados que faltam e confere a presença dos exigidos. Os tempos reais e restauração/gravação de cache no Actions são a referência para medir o ganho.
 
 
 ## Dependabot e pull requests
@@ -55,3 +55,5 @@ A validação do canal da tag roda em paralelo, mas a assinatura aguarda todas a
 O arquivo `.github/dependabot.yml` da branch padrão verifica Gradle (projeto multimódulo raiz) e GitHub Actions semanalmente, abrindo PRs de atualização de versões na `dev`. Plugins Android, Kotlin/Compose, Media3 e bibliotecas Kotlin relacionadas são agrupados; atualizações minor/patch rotineiras são agrupadas para reduzir repetições do CI. Outras atualizações major ficam separadas para revisão. Atualizações de segurança do GitHub são administradas separadamente na branch padrão; esta configuração é para atualizações de versão.
 
 Todo PR para `dev` ou `main`, inclusive do Dependabot, executa as mesmas seis suítes de validação, com empacotamento de produção usando chave descartável. A verificação **Pull request validation** só passa se todas as suítes passarem; pode ser escolhida como status obrigatório nas regras da branch. PRs usam token de leitura, não gravam nem rotacionam caches confiáveis do Gradle, não recebem segredos de assinatura e nunca publicam releases. Não há merge automático. Revise as alterações e espere o CI passar antes de integrar.
+
+As duas branches usam o mesmo pipeline e política de cache Gradle rotativo. Até a primeira promoção do código Wavefold, main ainda contém o app upstream 1.12. Alterações estritamente limitadas aos arquivos de configuração do CI na main legada executam os testes de configuração, sem compilar nem assinar BitChord. Mudanças de aplicativo nessa base falham; PRs do Wavefold executam todas as suítes. Pushes completos nas duas branches executam o empacotamento descartável em paralelo; apenas pushes confiáveis aprovados gravam e rotacionam caches.

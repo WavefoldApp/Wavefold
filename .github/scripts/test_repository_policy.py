@@ -23,6 +23,21 @@ class RepositoryPolicy(unittest.TestCase):
         self.assertFalse((ROOT/"Banner.png").exists())
         self.assertFalse((ROOT/"Logo.png").exists())
         self.assertTrue((ROOT/"LICENSE").exists())
+    def test_no_standalone_tv_sources_or_build_target(self):
+        self.assertFalse((ROOT/"tv").exists())
+        settings=(ROOT/"settings.gradle.kts").read_text()
+        self.assertNotIn('include(":tv")',settings)
+        self.assertIn('include(":app")',settings)
+        self.assertIn('include(":wearos")',settings)
+        for path, removed in (
+            ("app/src/main/java/com/music/bitchord/data/AppUpdateChecker.kt","findTvUpdate"),
+            ("app/src/main/java/com/music/bitchord/data/LocalMediaRepository.kt","extraLocalMusic"),
+            ("app/src/main/java/com/music/bitchord/ui/player/CanvasArtworkPlayer.kt","CanvasPlaybackLimits"),
+        ):
+            self.assertNotIn(removed,(ROOT/path).read_text())
+        self.assertFalse((ROOT/"sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/SyncedLyricsPanel.kt").exists())
+        self.assertIn("Wavefold-", (ROOT/"app/build.gradle.kts").read_text())
+        self.assertTrue((ROOT/"wearos/build.gradle.kts").is_file())
     def test_no_legacy_preview_markdown(self):
         for p in list(ROOT.glob("WAVEFOLD-*.md"))+list((ROOT/"docs").glob("WAVEFOLD-*.md")):
             self.fail(f"unexpected internal preview note: {p.name}")

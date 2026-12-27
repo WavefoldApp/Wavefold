@@ -48,12 +48,12 @@ class DependabotPolicy(unittest.TestCase):
     def test_pr_gate_fails_if_any_required_result_is_not_success(self):
         gate = job("pr-validation", "rotate-cache")
         self.assertIn("always() && github.event_name == 'pull_request'", gate)
-        self.assertIn("needs: [validate, source-policy, wiring, catalog, codec, production-parity]", gate)
+        self.assertIn("needs: [preflight, validate, source-policy, wiring, catalog, codec, production-parity]", gate)
         variables = ("VALIDATION", "SOURCE_POLICY", "WIRING", "CATALOG", "CODEC", "PACKAGING")
         for var in variables:
             self.assertIn(f"          {var}:", gate)
         shell = "\n".join(line[10:] for line in gate.split("        run: |\n", 1)[1].splitlines())
-        env = dict(os.environ, **dict.fromkeys(variables, "success"))
+        env = dict(os.environ, SCOPE="full", PREFLIGHT="success", **dict.fromkeys(variables, "success"))
         self.assertEqual(subprocess.run(["bash", "-c", shell], env=env, capture_output=True).returncode, 0)
         for var in variables:
             for result in ("failure", "cancelled", "skipped", ""):
@@ -61,3 +61,15 @@ class DependabotPolicy(unittest.TestCase):
                     self.assertNotEqual(
                         subprocess.run(["bash", "-c", shell], env=dict(env, **{var: result}),
                                        capture_output=True).returncode, 0)
+
+    def test_config_scope_never_masquerades_as_a_full_test_run(self):
+        gate = job("pr-validation", "rotate-cache")
+        variables = ("VALIDATION", "SOURCE_POLICY", "WIRING", "CATALOG", "CODEC", "PACKAGING")
+        shell = "\n".join(line[10:] for line in gate.split("        run: |\n", 1)[1].splitlines())
+        env = dict(os.environ, SCOPE="legacy-config", PREFLIGHT="success",
+                   **dict.fromkeys(variables, "skipped"))
+        self.assertEqual(subprocess.run(["bash", "-c", shell], env=env, capture_output=True).returncode, 0)
+        for bad in ({"PREFLIGHT": "failure"}, {"SCOPE": ""}, {"SCOPE": "full"}, {"PACKAGING": "failure"}):
+            with self.subTest(bad=bad):
+                self.assertNotEqual(subprocess.run(["bash", "-c", shell],
+                                                  env=dict(env, **bad), capture_output=True).returncode, 0)

@@ -94,7 +94,6 @@ O APK de teste fica em `app/build/outputs/apk/dev/debug/`. O pacote de desenvolv
 | [sharedUi/](../../sharedUi/) | Componentes de interface, temas e testes compartilhados |
 | [native/](../../native/) | Componentes nativos |
 | [wearos/](../../wearos/) | Companion Wear OS |
-| [tv/](../../tv/) | Base TV herdada; publicação separada ainda não validada |
 | [tools/](../../tools/) | Ferramentas e verificações de regressão |
 | [.github/](../../.github/) | Pipeline, políticas de publicação e testes independentes |
 

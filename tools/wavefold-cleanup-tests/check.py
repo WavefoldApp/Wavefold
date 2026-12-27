@@ -1,7 +1,7 @@
 from pathlib import Path
 import zipfile,sys
 root=Path(__file__).resolve().parents[2]
-for path in ('app/build.gradle.kts','shared/build.gradle.kts','tv/build.gradle.kts'):
+for path in ('app/build.gradle.kts','shared/build.gradle.kts'):
  s=(root/path).read_text()
  for obsolete in ('innertubex:', 'innertubex-android:', 'NewPipeExtractor:', 'org.mozilla:rhino', 'newPipeExtractorRaw', 'TeamNewPipe:nanojson'):
   assert obsolete not in s,(path,obsolete)
