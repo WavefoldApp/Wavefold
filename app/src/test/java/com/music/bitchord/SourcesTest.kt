@@ -603,7 +603,17 @@ class SourcesTest {
         val sources = SourceRegistry.sourcesForInit(emptyList(), forceJioSaavnOff = true)
 
         assertFalse(sources.single { it.kind == SourceKind.JIOSAAVN }.enabled)
-        assertTrue(sources.single { it.kind == SourceKind.YOUTUBE }.enabled)
+        assertFalse(sources.any { it.kind == SourceKind.YOUTUBE })
+    }
+
+    @Test
+    fun `retired YouTube source is never restored or enabled`() {
+        for (enabled in listOf(false, true)) {
+            val youtube = SourceConfig(kind = SourceKind.YOUTUBE, enabled = enabled)
+            val restored = SourceRegistry.sourcesForInit(listOf(youtube), forceJioSaavnOff = false)
+            assertFalse(restored.any { it.kind == SourceKind.YOUTUBE })
+            assertFalse(SourceRegistry.enabledConfigs(listOf(youtube)).any { it.kind == SourceKind.YOUTUBE })
+        }
     }
 
     @Test
@@ -645,7 +655,7 @@ class SourcesTest {
             listOf(disabledJio, disabledAddon, enabledAddon, youtube),
         )
 
-        assertEquals(listOf(enabledAddon.id, youtube.id), enabled.map { it.id })
+        assertEquals(listOf(enabledAddon.id), enabled.map { it.id })
     }
 
     @Test

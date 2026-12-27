@@ -1,0 +1,27 @@
+<resources>
+    <string name="smart_playlist_create">新しいスマートプレイリスト</string>
+    <string name="smart_playlist_edit">スマートプレイリストを編集</string>
+    <string name="smart_playlist_desc">条件を1つ以上選択してください。曲はすべての条件に一致する必要があります。ローカルライブラリと再生履歴に合わせて自動更新されます。</string>
+    <string name="smart_playlist_artist">アーティストに含まれる文字（任意）</string>
+    <string name="smart_playlist_genre">ジャンルに含まれる文字（任意）</string>
+    <string name="smart_playlist_year_start">開始年</string>
+    <string name="smart_playlist_year_end">終了年</string>
+    <string name="smart_playlist_quality">音質</string>
+    <string name="smart_playlist_any">すべて</string>
+    <string name="smart_playlist_lossless">ロスレス</string>
+    <string name="smart_playlist_high">高音質</string>
+    <string name="smart_playlist_standard">標準</string>
+    <string name="smart_playlist_quality_hint">コーデックに基づくロスレス。高音質：256 kbps 以上の非可逆音声。標準：256 kbps 未満。不明なメタデータは選択した音質に一致しません。</string>
+    <string name="smart_playlist_frequency">再生頻度</string>
+    <string name="smart_playlist_all_time">全期間</string>
+    <string name="smart_playlist_month">過去30日間</string>
+    <string name="smart_playlist_fortnight">過去14日間</string>
+    <string name="smart_playlist_min_plays">最小再生回数</string>
+    <string name="smart_playlist_max_plays">最大再生回数</string>
+    <string name="smart_playlist_frequency_hint">上限・下限なしの場合は空欄にしてください。最大を0にすると、選択期間中に未再生の曲を検索します。</string>
+    <string name="smart_playlist_invalid">年と再生回数の範囲を確認してください。</string>
+    <string name="smart_playlist_save_error">条件を保存できませんでした。</string>
+    <string name="smart_playlist_empty">条件に一致するローカル曲はありません。</string>
+    <string name="smart_playlist_updating">更新中… %1$d%%</string>
+    <string name="smart_playlist_detail_desc">端末内の曲から自動生成されるプレイリストです。条件を編集して選択内容を変更できます。</string>
+</resources>

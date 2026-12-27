@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_addons_empty">Busca en todos los complementos activados. Las canciones se reproducen desde el complemento.</string>
+    <string name="search_addons_hint">Buscar en complementos</string>
+    <string name="search_addons_no_results">Ningún complemento tiene «%1$s».</string>
+</resources>

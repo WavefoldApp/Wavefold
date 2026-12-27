@@ -98,10 +98,10 @@ class AudioOutputPolicyTest {
     }
 
     @Test
-    fun bluetoothHiResCodecEnablesFloatRegardlessOfRequestedMode() {
+    fun bluetoothHiResCodecEnablesRequestedFloatButNeverOverridesPcm16() {
         assertTrue(
             AudioOutputPolicy.shouldUseFloatOutput(
-                OutputPcmMode.PCM_16,
+                OutputPcmMode.FLOAT_32,
                 routeKind = AudioRouting.Kind.BLUETOOTH,
                 advertisesPcmFloat = false,
                 bluetoothCodecBitDepth = 24,
@@ -132,6 +132,7 @@ class AudioOutputPolicyTest {
                 OutputPcmMode.PCM_16,
                 routeKind = AudioRouting.Kind.BLUETOOTH,
                 advertisesPcmFloat = true,
+                bluetoothCodecBitDepth = 24,
             ),
         )
         assertFalse(

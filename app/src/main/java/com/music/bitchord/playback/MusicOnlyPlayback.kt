@@ -91,9 +91,7 @@ object MusicOnlyPlayback {
         AppSettings.preferMusicOnly.value && !ListenTogether.state.value.inParty
 
     /** Whether [videoId], a music video, shows its picture rather than its artwork. */
-    fun showsPicture(videoId: String): Boolean =
-        // [decisions] is read only so that Compose re-asks when it moves.
-        decisions >= 0 && (!isActive() || videoId in kept.value || videoId in settled.value)
+    fun showsPicture(videoId: String): Boolean = false
 
     /** Whether this playback URI is a music video still owed its answer. */
     fun holds(uri: Uri): Boolean {

@@ -311,6 +311,7 @@ object Downloads {
     }
 
     private fun enqueueNow(app: Context, song: Song, from: String?) {
+        if (!SourceRegistry.youtubeEnabled()) return
         val id = song.videoId
         // A track already on disk is never re-queued: re-tapping Download is a
         // no-op, not a second file with a second format or a second row.
@@ -429,6 +430,7 @@ object Downloads {
      *   never reached, is not among them.
      */
     internal suspend fun downloadNow(context: Context, songs: List<Song>, from: String?): Set<String> {
+        if (!SourceRegistry.youtubeEnabled()) return emptySet()
         val handled = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
         val claimed = synchronized(lock) {
             songs.filter { song ->
@@ -848,6 +850,7 @@ object Downloads {
             thumbnailUrl = savedArtwork ?: artworkUri ?: asked.thumbnailUrl,
             durationText = asked.durationText,
             albumName = album,
+            isExplicit = fetched.isExplicit ?: asked.isExplicit,
             uri = uri.toString(),
             downloadFormat = downloadFormat,
             dateAddedSeconds = dateAddedSeconds,
@@ -859,6 +862,7 @@ object Downloads {
             thumbnailUrl = savedArtwork ?: artworkUri ?: fetched.thumbnailUrl,
             durationText = fetched.durationText,
             albumName = album,
+            isExplicit = fetched.isExplicit ?: asked.isExplicit,
             uri = uri.toString(),
             downloadFormat = downloadFormat,
             dateAddedSeconds = dateAddedSeconds,
@@ -899,6 +903,8 @@ object Downloads {
     private val recordLock = Any()
 
     /** Returns all downloaded songs whose files still exist on disk. */
+    fun savedExplicitRatingOf(id: String): Boolean? = _savedMetadata.value[id]?.isExplicit
+
     suspend fun getDownloadedSongs(context: Context): List<Song> = withContext(Dispatchers.IO) {
         val metaMap = _savedMetadata.value
         val result = mutableListOf<Song>()
@@ -937,6 +943,7 @@ object Downloads {
                         thumbnailUrl = meta.thumbnailUrl,
                         durationText = meta.durationText,
                         albumName = meta.albumName,
+                        isExplicit = meta.isExplicit,
                         localUri = meta.uri,
                         downloadFormat = downloadFormat,
                         localDateAddedSeconds = dateAddedSeconds,
@@ -965,7 +972,7 @@ object Downloads {
                 },
             )
         }
-        result
+        result.map { com.music.bitchord.data.LocalMediaRepository.withExplicitRating(context, it) }
     }
 
     /**
@@ -1016,12 +1023,13 @@ object Downloads {
                     thumbnailUrl = meta.thumbnailUrl,
                     durationText = meta.durationText,
                     albumName = meta.albumName,
+                    isExplicit = meta.isExplicit,
                     localUri = uriString,
                     downloadFormat = meta.downloadFormat ?: legacyYoutubeDownloadBadge(context, uri),
                     localDateAddedSeconds = dateAddedSeconds,
                     localDateModifiedSeconds = dateModifiedSeconds,
                 )
-            }
+            }.map { com.music.bitchord.data.LocalMediaRepository.withExplicitRating(context, it) }
         }
 
     /**
@@ -1923,6 +1931,7 @@ internal data class SavedSongMetadata(
     val downloadFormat: String? = null,
     /** Stable creation time for downloads that MediaStore does not index. */
     val dateAddedSeconds: Long? = null,
+    val isExplicit: Boolean? = null,
 )
 
 /**

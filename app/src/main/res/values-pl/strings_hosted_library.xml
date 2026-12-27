@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hosted_library_title">Muzyka w pokoju</string>
+    <string name="hosted_library_notice">Wybierz utwory, albumy, EP lub playlisty z biblioteki. Pokój używa odtwarzacza i wspólnej kolejki.</string>
+    <string name="hosted_library_player_queue">Dodaj bieżącą kolejkę</string>
+    <string name="hosted_library_limit">Do 20 utworów na wybór i 512 MiB na pokój; udostępniane są tylko wybrane utwory lokalne.</string>
+    <string name="hosted_library_selected">Wybrane utwory: %1$d</string>
+    <string name="hosted_auto_contributions">Automatycznie zatwierdzaj utwory</string>
+    <string name="hosted_auto_contributions_note">Udostępniane są tylko utwory wybrane przez gości.</string>
+    <string name="hosted_guest_controls">Zezwalaj gościom na sterowanie odtwarzaniem</string>
+</resources>

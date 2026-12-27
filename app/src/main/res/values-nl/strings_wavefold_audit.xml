@@ -1,0 +1,28 @@
+<resources>
+    <string name="wavefold_audit_title">Muziek organiseren</string>
+    <string name="wavefold_audit_subtitle">Controleer mogelijke duplicaten, ontbrekende tags en gesplitste uitgaven</string>
+    <string name="wavefold_audit_intro">Controleer de lokale bibliotheek offline. Suggesties zijn gebaseerd op geïndexeerde metadata, geen bewijs van identieke opnamen. Bestanden en afspeellijsten worden nooit gewijzigd of verwijderd.</string>
+    <string name="wavefold_audit_scanned">Gecontroleerde nummers: %1$d</string>
+    <string name="wavefold_audit_scanning">Geselecteerde bibliotheek controleren…</string>
+    <string name="wavefold_audit_failed">Bibliotheek kon niet worden gelezen. Controleer de toegang tot je muziekmap en probeer opnieuw.</string>
+    <string name="wavefold_audit_refresh">Opnieuw controleren</string>
+    <string name="wavefold_audit_selected">Geselecteerd</string>
+    <string name="wavefold_audit_duplicates">Mogelijke duplicaten</string>
+    <string name="wavefold_audit_duplicates_hint">Verschillende bestanden met dezelfde nummer- en uitgavegegevens</string>
+    <string name="wavefold_audit_duplicates_advice">Vergelijk bestanden, versies en audiokwaliteit voordat je iets verwijdert. Verschillende opnamen kunnen dezelfde tags hebben; audio wordt niet vergeleken.</string>
+    <string name="wavefold_audit_incomplete">Onvolledige metadata</string>
+    <string name="wavefold_audit_incomplete_hint">Nummers met ontbrekende of beperkte informatie</string>
+    <string name="wavefold_audit_incomplete_advice">Tik op een nummer om de te controleren velden te zien. Singles en onafhankelijke opnamen kunnen gegevens missen.</string>
+    <string name="wavefold_audit_fragmented">Mogelijk gesplitste uitgaven</string>
+    <string name="wavefold_audit_fragmented_hint">Dezelfde albumgegevens in afzonderlijke vermeldingen</string>
+    <string name="wavefold_audit_fragmented_advice">Vergelijk albumartiest, uitgavedatums en schijf- of tracknummers. Aparte edities kunnen bedoeld zijn; albums worden nooit automatisch samengevoegd.</string>
+    <string name="wavefold_audit_no_results">Geen suggesties in deze categorie.</string>
+    <string name="wavefold_audit_examples">Voorbeelden: %1$d · Nummers in groep: %2$d</string>
+    <string name="wavefold_audit_page">Pagina %1$d van %2$d</string>
+    <string name="wavefold_audit_field_title">Titel ontbreekt</string>
+    <string name="wavefold_audit_field_filename_title">Titel kan de bestandsnaam zijn</string>
+    <string name="wavefold_audit_field_artist">Artiest ontbreekt</string>
+    <string name="wavefold_audit_field_album">Album ontbreekt</string>
+    <string name="wavefold_audit_field_duration">Duur ontbreekt</string>
+    <string name="wavefold_audit_field_track">Tracknummer ontbreekt</string>
+</resources>

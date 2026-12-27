@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wavefold_diary_title">Music diary</string>
+    <string name="wavefold_diary_subtitle">Explore your listening day by day</string>
+    <string name="wavefold_diary_local">Listening recorded on this device. Choose any past or current day to see its details.</string>
+    <string name="wavefold_diary_today">Today</string>
+    <string name="wavefold_diary_previous_month">Previous month</string>
+    <string name="wavefold_diary_next_month">Next month</string>
+    <string name="wavefold_diary_time">Listening time</string>
+    <string name="wavefold_diary_tracks">Recorded tracks</string>
+    <string name="wavefold_diary_plays">Plays</string>
+    <string name="wavefold_diary_top_tracks">What you listened to</string>
+    <string name="wavefold_diary_order">Most listened first, based on daily totals</string>
+    <string name="wavefold_diary_empty">No listening recorded on this day.</string>
+    <string name="wavefold_diary_partial">Some older records do not contain daily track details or play counts. Only available data is shown.</string>
+    <string name="wavefold_diary_loading">Loading listening diary…</string>
+    <string name="wavefold_diary_failed">Could not read listening data. Try again.</string>
+    <string name="wavefold_diary_refresh">Refresh diary</string>
+</resources>

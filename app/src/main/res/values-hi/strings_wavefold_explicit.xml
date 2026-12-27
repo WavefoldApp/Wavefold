@@ -1,0 +1,8 @@
+<resources>
+
+
+    <string name="online_track_metadata">ऑनलाइन मेटाडेटा</string>
+    <string name="online_track_metadata_subtitle">Apple और MusicBrainz की सार्वजनिक सूचियों में छूटे हुए कलाकार खोजता है। ऑडियो नहीं भेजा जाता।</string>
+    <string name="auto_write_track_credits">कलाकारों को स्वचालित रूप से लिखें</string>
+    <string name="auto_write_track_credits_subtitle">सुरक्षित होने पर लिखने योग्य फ़ाइलों में सत्यापित क्रेडिट अपडेट करता है, अन्यथा Wavefold में रखता है।</string>
+</resources>

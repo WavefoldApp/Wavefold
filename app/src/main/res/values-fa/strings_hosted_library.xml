@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hosted_library_title">موسیقی اتاق</string>
+    <string name="hosted_library_notice">آهنگ‌ها، آلبوم‌ها، EP یا فهرست‌های پخش را از کتابخانه انتخاب کنید. اتاق از پخش‌کننده و صف مشترک استفاده می‌کند.</string>
+    <string name="hosted_library_player_queue">افزودن صف فعلی</string>
+    <string name="hosted_library_limit">حداکثر ۲۰ آهنگ در هر انتخاب و ۵۱۲ MiB در هر اتاق؛ فقط آهنگ‌های محلی انتخاب‌شده اشتراک‌گذاری می‌شوند.</string>
+    <string name="hosted_library_selected">آهنگ‌های انتخاب‌شده: %1$d</string>
+    <string name="hosted_auto_contributions">تأیید خودکار آهنگ‌ها</string>
+    <string name="hosted_auto_contributions_note">فقط آهنگ‌هایی که مهمانان صریحاً انتخاب می‌کنند به اشتراک گذاشته می‌شوند.</string>
+    <string name="hosted_guest_controls">اجازه کنترل پخش به مهمانان</string>
+</resources>

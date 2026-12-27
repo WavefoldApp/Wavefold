@@ -1,0 +1,18 @@
+<resources>
+    <string name="wavefold_backup_export_title">Yedekle ve dışa aktar</string>
+    <string name="wavefold_backup_import_title">Yedeği geri yükle</string>
+    <string name="wavefold_backup_export_subtitle">Çalma listeleri, klasörler, beğeniler, dinleme geçmişi, ayarlar ve yerel profil. Hesap ya da ses gerekmez.</string>
+    <string name="wavefold_backup_import_subtitle">Wavefold yedeğini veya eski dinleme geçmişi yedeğini geri yükle.</string>
+    <string name="wavefold_backup_export_done">Yedek kaydedildi • %1$d liste, %2$d ay</string>
+    <string name="wavefold_backup_restore_done">Yedek geri yüklendi • %1$d liste, %2$d ay</string>
+    <string name="wavefold_backup_processing">Yedek hazırlanıyor…</string>
+    <string name="wavefold_backup_confirm_title">Bu yedek geri yüklensin mi?</string>
+    <string name="wavefold_backup_confirm_summary">%1$d liste, %2$d aylık dinleme</string>
+    <string name="wavefold_backup_confirm_warning">Yedek, yerel listeleri, klasörleri, geçmişi, taşınabilir ayarları ve profili değiştirir. Hesaplar, dosyalar ve klasör izinleri değişmez. Başka cihazda önce müzik klasörünü seçin.</string>
+    <string name="wavefold_backup_legacy_warning">Eski yedek yalnızca dinleme geçmişi ve taşınabilir ayarları içerir. Listeler, klasörler ve profil değişmez.</string>
+    <string name="wavefold_backup_restore_button">Geri yükle</string>
+    <string name="wavefold_backup_invalid">Geçerli yedek okunamadı. Veriler değişmedi.</string>
+    <string name="wavefold_backup_failed">Yedek tamamlanamadı. Boş alanı ve dosya erişimini kontrol edin.</string>
+    <string name="wavefold_backup_restore_failed">Yedek geri yüklenemedi. Önceki veriler mümkün olduğunca korundu.</string>
+    <string name="wavefold_backup_missing_tracks">Bu cihazda %1$d yerel parça eşleştirilemedi.</string>
+</resources>

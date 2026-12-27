@@ -280,12 +280,12 @@ fun Song.toSongBundle(): Bundle = bundleOf(
     "playbackSource" to playbackSource,
     "playbackSourceType" to playbackSourceType?.name,
     "playbackSourceId" to playbackSourceId,
-    "isExplicit" to (isExplicit ?: false),
     "queueTier" to queueTier.name,
     "queueEntryId" to queueEntryId,
     // `bundleOf` has no overload for a list of strings, so the two halves of
     // the credits go in afterwards.
 ).apply {
+    isExplicit?.let { putBoolean("isExplicit", it) }
     putStringArrayList(ARTISTS_NAMES, ArrayList(artists.map { it.name }))
     putStringArrayList(ARTISTS_IDS, ArrayList(artists.map { it.browseId.orEmpty() }))
 }
@@ -626,7 +626,16 @@ fun MediaItem.toSong() = Song(
     artistId = mediaMetadata.extras?.getString(EXTRA_ARTIST_ID),
     artists = mediaMetadata.extras?.artistsFromBundle() ?: emptyList(),
     albumId = mediaMetadata.extras?.getString(EXTRA_ALBUM_ID),
+    localAlbumPageId = mediaMetadata.extras?.getString(EXTRA_LOCAL_ALBUM_PAGE_ID),
     albumName = mediaMetadata.albumTitle?.toString(),
+    localAlbumArtist = mediaMetadata.albumArtist?.toString(),
+    localFileArtist = mediaMetadata.extras?.getString(EXTRA_LOCAL_FILE_ARTIST),
+    localReleaseDate = mediaMetadata.extras?.getString(EXTRA_LOCAL_RELEASE_DATE),
+    localReleaseType = mediaMetadata.extras?.getString(EXTRA_LOCAL_RELEASE_TYPE),
+    localDateModifiedSeconds = mediaMetadata.extras?.takeIf { it.containsKey(EXTRA_LOCAL_MODIFIED_SECONDS) }?.getLong(EXTRA_LOCAL_MODIFIED_SECONDS),
+    localDateAddedSeconds = mediaMetadata.extras?.takeIf { it.containsKey(EXTRA_LOCAL_ADDED_SECONDS) }?.getLong(EXTRA_LOCAL_ADDED_SECONDS),
+    trackNumber = mediaMetadata.trackNumber,
+    discNumber = mediaMetadata.discNumber,
     isExplicit = mediaMetadata.extras?.takeIf { it.containsKey(EXTRA_EXPLICIT) }
         ?.getBoolean(EXTRA_EXPLICIT),
     isVideo = mediaMetadata.extras?.getBoolean(EXTRA_IS_VIDEO) == true,
@@ -719,7 +728,8 @@ private const val EXTRA_PLAYBACK_SOURCE_ID = "bitchord.playbackSourceId"
  * service, has only what the item carries.
  */
 private const val EXTRA_ARTIST_ID = "bitchord.artistId"
-private const val EXTRA_ALBUM_ID = "bitchord.albumId"
+internal const val EXTRA_ALBUM_ID = "bitchord.albumId"
+internal const val EXTRA_LOCAL_ALBUM_PAGE_ID = "bitchord.localAlbumPageId"
 
 /** @see Song.setVideoId */
 private const val EXTRA_SET_VIDEO_ID = "bitchord.setVideoId"
@@ -742,6 +752,11 @@ internal const val EXTRA_LOCAL_PATH = "bitchord.localPath"
  */
 private const val EXTRA_DURATION = "bitchord.durationText"
 internal const val EXTRA_EXPLICIT = "bitchord.explicit"
+private const val EXTRA_LOCAL_FILE_ARTIST = "wavefold.localFileArtist"
+private const val EXTRA_LOCAL_RELEASE_DATE = "wavefold.localReleaseDate"
+private const val EXTRA_LOCAL_RELEASE_TYPE = "wavefold.localReleaseType"
+internal const val EXTRA_LOCAL_MODIFIED_SECONDS = "wavefold.localModifiedSeconds"
+private const val EXTRA_LOCAL_ADDED_SECONDS = "wavefold.localAddedSeconds"
 
 /**
  * @see Song.sourceQuality — carried so an addon row rebuilt from the queue
@@ -781,7 +796,7 @@ fun MediaController.autoplaySectionStart(): Int = autoplaySectionStart(
  * seek correctly through content:// and are left alone.
  */
 private val DIRECT_FILE_URI_EXTENSIONS = setOf(
-    "m4a", "m4b", "m4p", "mp4", "aac", "3ga", "3gp", "3gpp",
+    "m4a", "m4b", "m4p", "mp4", "aac", "adts", "3ga", "3gp", "3gpp",
     "alac", "amr", "awb", "wma", "aif", "aiff", "ac3", "dts",
     // DSF keeps its tags at the end, so the extractor reads the tail first and
     // seeks back to the audio; DFF walks every chunk to the end before it
@@ -897,6 +912,9 @@ fun Song.toMediaItem(): MediaItem {
             // on: read back off the player, a track with no album here is a
             // track that cannot be filed under one.
             .setAlbumTitle(albumName)
+            .setAlbumArtist(localAlbumArtist)
+            .setTrackNumber(trackNumber)
+            .setDiscNumber(discNumber)
             // Sized here rather than left as stored: this is what the lock
             // screen, the notification and Android Auto draw, all of them
             // large, and none of them go back for a better copy later.
@@ -949,14 +967,21 @@ fun Song.toMediaItem(): MediaItem {
                             EXTRA_DURATION to durationText,
                             EXTRA_ARTIST_ID to artistId,
                             EXTRA_ALBUM_ID to albumId,
+                            EXTRA_LOCAL_ALBUM_PAGE_ID to localAlbumPageId,
                             EXTRA_SET_VIDEO_ID to setVideoId,
-                            EXTRA_EXPLICIT to isExplicit,
                             EXTRA_IS_VIDEO to isVideo,
                             EXTRA_VIDEO_ORIGIN to isVideoOrigin,
                             EXTRA_IS_PODCAST to isPodcast,
                             EXTRA_SOURCE_QUALITY to sourceQuality,
                             EXTRA_SOURCE_HI_RES to sourceHiRes,
-                        ),
+                        ).apply {
+                            isExplicit?.let { putBoolean(EXTRA_EXPLICIT, it) }
+                            localFileArtist?.let { putString(EXTRA_LOCAL_FILE_ARTIST,it) }
+                            localReleaseDate?.let { putString(EXTRA_LOCAL_RELEASE_DATE,it) }
+                            localReleaseType?.let { putString(EXTRA_LOCAL_RELEASE_TYPE,it) }
+                            localDateModifiedSeconds?.let { putLong(EXTRA_LOCAL_MODIFIED_SECONDS,it) }
+                            localDateAddedSeconds?.let { putLong(EXTRA_LOCAL_ADDED_SECONDS,it) }
+                        },
                     )
                 }
             }

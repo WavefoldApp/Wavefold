@@ -1,0 +1,18 @@
+<resources>
+    <string name="wavefold_backup_export_title">बैकअप निर्यात करें</string>
+    <string name="wavefold_backup_import_title">बैकअप पुनर्स्थापित करें</string>
+    <string name="wavefold_backup_export_subtitle">प्लेलिस्ट, फ़ोल्डर, पसंदीदा, सुनने का इतिहास, सेटिंग्स और स्थानीय प्रोफ़ाइल। खाते या ऑडियो की आवश्यकता नहीं है।</string>
+    <string name="wavefold_backup_import_subtitle">Wavefold बैकअप या पुराना सुनने का इतिहास बैकअप पुनर्स्थापित करें।</string>
+    <string name="wavefold_backup_export_done">बैकअप सहेजा गया • %1$d प्लेलिस्ट, %2$d महीने</string>
+    <string name="wavefold_backup_restore_done">बैकअप पुनर्स्थापित • %1$d प्लेलिस्ट, %2$d महीने</string>
+    <string name="wavefold_backup_processing">बैकअप तैयार हो रहा है…</string>
+    <string name="wavefold_backup_confirm_title">यह बैकअप पुनर्स्थापित करें?</string>
+    <string name="wavefold_backup_confirm_summary">%1$d प्लेलिस्ट, %2$d महीने का इतिहास</string>
+    <string name="wavefold_backup_confirm_warning">बैकअप स्थानीय प्लेलिस्ट, फ़ोल्डर, इतिहास, स्थानांतरण योग्य सेटिंग्स और प्रोफ़ाइल बदल देगा। खाते, फ़ाइलें और फ़ोल्डर अनुमतियाँ नहीं बदलेंगी। दूसरे डिवाइस पर पहले संगीत फ़ोल्डर चुनें।</string>
+    <string name="wavefold_backup_legacy_warning">पुराने बैकअप में सिर्फ़ सुनने का इतिहास और स्थानांतरण योग्य सेटिंग्स हैं। प्लेलिस्ट, फ़ोल्डर और प्रोफ़ाइल नहीं बदलेंगे।</string>
+    <string name="wavefold_backup_restore_button">पुनर्स्थापित करें</string>
+    <string name="wavefold_backup_invalid">मान्य बैकअप नहीं पढ़ा जा सका। कोई डेटा नहीं बदला।</string>
+    <string name="wavefold_backup_failed">बैकअप पूरा नहीं हुआ। खाली जगह और फ़ाइल पहुँच जाँचें।</string>
+    <string name="wavefold_backup_restore_failed">बैकअप पुनर्स्थापित नहीं किया जा सका। जहाँ संभव हुआ पुराने डेटा को रखा गया।</string>
+    <string name="wavefold_backup_missing_tracks">इस डिवाइस पर %1$d स्थानीय गानों के संदर्भ नहीं मिले।</string>
+</resources>

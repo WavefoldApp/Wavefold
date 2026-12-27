@@ -1,0 +1,18 @@
+<resources>
+    <string name="wavefold_backup_export_title">ส่งออกข้อมูลสำรอง</string>
+    <string name="wavefold_backup_import_title">กู้คืนข้อมูลสำรอง</string>
+    <string name="wavefold_backup_export_subtitle">เพลย์ลิสต์ โฟลเดอร์ รายการโปรด ประวัติการฟัง การตั้งค่า และโปรไฟล์ในเครื่อง ไม่ต้องใช้บัญชีหรือเสียง</string>
+    <string name="wavefold_backup_import_subtitle">กู้คืนข้อมูลสำรอง Wavefold หรือข้อมูลสำรองประวัติการฟังแบบเก่า</string>
+    <string name="wavefold_backup_export_done">บันทึกข้อมูลสำรองแล้ว • %1$d เพลย์ลิสต์, %2$d เดือน</string>
+    <string name="wavefold_backup_restore_done">กู้คืนแล้ว • %1$d เพลย์ลิสต์, %2$d เดือน</string>
+    <string name="wavefold_backup_processing">กำลังเตรียมข้อมูลสำรอง…</string>
+    <string name="wavefold_backup_confirm_title">กู้คืนข้อมูลสำรองนี้หรือไม่</string>
+    <string name="wavefold_backup_confirm_summary">%1$d เพลย์ลิสต์, ประวัติการฟัง %2$d เดือน</string>
+    <string name="wavefold_backup_confirm_warning">ข้อมูลสำรองจะแทนที่เพลย์ลิสต์ในเครื่อง โฟลเดอร์ ประวัติการฟัง การตั้งค่าที่โอนได้ และโปรไฟล์ บัญชี ไฟล์ และสิทธิ์โฟลเดอร์จะไม่เปลี่ยนแปลง บนอุปกรณ์อื่นให้เลือกโฟลเดอร์เพลงก่อน</string>
+    <string name="wavefold_backup_legacy_warning">ข้อมูลสำรองเก่ามีเพียงประวัติการฟังและการตั้งค่าที่โอนได้ เพลย์ลิสต์ โฟลเดอร์ และโปรไฟล์ไม่เปลี่ยนแปลง</string>
+    <string name="wavefold_backup_restore_button">กู้คืน</string>
+    <string name="wavefold_backup_invalid">ไม่สามารถอ่านข้อมูลสำรองที่ถูกต้องได้ ไม่มีการเปลี่ยนแปลงข้อมูล</string>
+    <string name="wavefold_backup_failed">สำรองข้อมูลไม่สำเร็จ ตรวจสอบพื้นที่ว่างและสิทธิ์เข้าถึงไฟล์</string>
+    <string name="wavefold_backup_restore_failed">กู้คืนไม่สำเร็จ เก็บข้อมูลเดิมไว้เท่าที่ทำได้</string>
+    <string name="wavefold_backup_missing_tracks">ไม่พบการอ้างอิงเพลงในเครื่อง %1$d รายการบนอุปกรณ์นี้</string>
+</resources>

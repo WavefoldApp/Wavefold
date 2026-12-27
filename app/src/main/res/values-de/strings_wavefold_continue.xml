@@ -1,0 +1,4 @@
+<resources>
+    <string name="wavefold_continue_playback">Wiedergabe fortsetzen</string>
+    <string name="wavefold_continue_playback_subtitle">Stellt die letzte Warteschlange und Wiedergabeposition wieder her, ohne die Wiedergabe zu starten.</string>
+</resources>

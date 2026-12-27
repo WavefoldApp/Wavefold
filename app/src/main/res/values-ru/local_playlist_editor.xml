@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_playlist_editor_title">Редактировать плейлист</string>
+    <string name="local_playlist_editor_name">Название</string>
+    <string name="local_playlist_editor_description">Описание</string>
+    <string name="local_playlist_editor_cover">Выбрать обложку</string>
+    <string name="local_playlist_editor_reset_cover">Использовать автоматическую обложку</string>
+    <string name="local_playlist_editor_error">Не удалось сохранить плейлист. Выберите изображение поменьше или уберите обложку.</string>
+</resources>

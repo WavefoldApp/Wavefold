@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hosted_library_title">房間音樂</string>
+    <string name="hosted_library_notice">從曲庫選擇歌曲、專輯、EP 或播放清單。房間使用播放器和共享佇列。</string>
+    <string name="hosted_library_player_queue">加入目前播放佇列</string>
+    <string name="hosted_library_limit">每次最多選擇 20 首，每個房間 512 MiB；僅分享所選本機歌曲。</string>
+    <string name="hosted_library_selected">已選歌曲：%1$d</string>
+    <string name="hosted_auto_contributions">自動批准歌曲</string>
+    <string name="hosted_auto_contributions_note">僅分享訪客明確選擇的歌曲。</string>
+    <string name="hosted_guest_controls">允許訪客控制播放</string>
+</resources>

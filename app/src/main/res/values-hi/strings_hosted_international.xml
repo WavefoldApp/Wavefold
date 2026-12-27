@@ -1,0 +1,6 @@
+<resources>
+    <string name="hosted_experimental_settings">प्रायोगिक निजी कमरा, दूर से जुड़ने वाले मेहमानों सहित</string>
+    <string name="hosted_audio_rights_title">यह स्थानीय ऑडियो साझा करें?</string>
+    <string name="hosted_audio_rights_notice">केवल वही ऑडियो साझा करें जिसे इन प्रतिभागियों के बीच वितरित करने की अनुमति आपके पास है। उन्हें एक अस्थायी एन्क्रिप्ट की गई कॉपी मिलती है; ऐप इसकी गारंटी नहीं दे सकता कि कोई प्रतिभागी कॉपी अपने पास नहीं रखेगा।</string>
+    <string name="hosted_audio_rights_confirm">मेरे पास अनुमति है — साझा करें</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="wavefold_rate_active">الإخراج النشط</string>
+  <string name="wavefold_rate_negotiated">المعدل المتفاوض عليه</string>
+  <string name="wavefold_rate_mixer">معدل مازج النظام</string>
+  <string name="wavefold_rate_default">معدل النظام الافتراضي</string>
+</resources>

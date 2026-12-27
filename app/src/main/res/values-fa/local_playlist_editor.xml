@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_playlist_editor_title">ویرایش فهرست پخش</string>
+    <string name="local_playlist_editor_name">نام</string>
+    <string name="local_playlist_editor_description">توضیحات</string>
+    <string name="local_playlist_editor_cover">انتخاب تصویر جلد</string>
+    <string name="local_playlist_editor_reset_cover">استفاده از جلد خودکار</string>
+    <string name="local_playlist_editor_error">فهرست پخش ذخیره نشد. تصویر کوچک‌تری را امتحان کن یا جلد را بردار.</string>
+</resources>

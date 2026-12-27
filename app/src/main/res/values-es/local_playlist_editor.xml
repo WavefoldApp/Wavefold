@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_playlist_editor_title">Editar lista</string>
+    <string name="local_playlist_editor_name">Nombre</string>
+    <string name="local_playlist_editor_description">Descripción</string>
+    <string name="local_playlist_editor_cover">Elegir portada</string>
+    <string name="local_playlist_editor_reset_cover">Usar portada automática</string>
+    <string name="local_playlist_editor_error">No se pudo guardar la lista. Prueba con una imagen más pequeña o quita la portada.</string>
+</resources>

@@ -1,0 +1,27 @@
+<resources>
+    <string name="smart_playlist_create">新建智能播放列表</string>
+    <string name="smart_playlist_edit">编辑智能播放列表</string>
+    <string name="smart_playlist_desc">至少选择一条规则。歌曲必须满足所有规则，列表会随本地曲库和收听记录自动更新。</string>
+    <string name="smart_playlist_artist">艺人包含（可选）</string>
+    <string name="smart_playlist_genre">流派包含（可选）</string>
+    <string name="smart_playlist_year_start">起始年份</string>
+    <string name="smart_playlist_year_end">结束年份</string>
+    <string name="smart_playlist_quality">音质</string>
+    <string name="smart_playlist_any">不限</string>
+    <string name="smart_playlist_lossless">无损</string>
+    <string name="smart_playlist_high">高</string>
+    <string name="smart_playlist_standard">标准</string>
+    <string name="smart_playlist_quality_hint">按编解码器判定无损。高：至少 256 kbps 的有损音频。标准：低于 256 kbps。未知元数据不匹配所选音质。</string>
+    <string name="smart_playlist_frequency">收听频率</string>
+    <string name="smart_playlist_all_time">所有时间</string>
+    <string name="smart_playlist_month">最近 30 天</string>
+    <string name="smart_playlist_fortnight">最近 14 天</string>
+    <string name="smart_playlist_min_plays">最少播放次数</string>
+    <string name="smart_playlist_max_plays">最多播放次数</string>
+    <string name="smart_playlist_frequency_hint">留空表示不限。将最大次数设为 0，可找出所选期间未收听的曲目。</string>
+    <string name="smart_playlist_invalid">检查年份和播放次数范围。</string>
+    <string name="smart_playlist_save_error">无法保存规则。</string>
+    <string name="smart_playlist_empty">没有符合规则的本地歌曲。</string>
+    <string name="smart_playlist_updating">正在更新… %1$d%%</string>
+    <string name="smart_playlist_detail_desc">此列表由设备上的音乐自动生成。编辑规则即可更改选曲。</string>
+</resources>

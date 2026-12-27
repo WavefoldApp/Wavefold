@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="wavefold_rate_active">Активний вихід</string>
+  <string name="wavefold_rate_negotiated">Узгоджена частота</string>
+  <string name="wavefold_rate_mixer">Частота системного мікшера</string>
+  <string name="wavefold_rate_default">Типова частота системи</string>
+</resources>

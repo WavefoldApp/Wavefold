@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="membership_badges">Huy hiệu thành viên</string>
+  <string name="membership_age">Tuổi tài khoản</string>
+  <string name="membership_current">Hiện tại</string>
+  <string name="membership_next">Tiếp theo</string>
+  <string name="membership_unlocked">Đã mở khóa</string>
+  <string name="membership_locked">Đã khóa</string>
+  <string name="membership_milestones">Tất cả huy hiệu</string>
+  <string name="membership_remaining">Còn %1$s</string>
+  <string name="membership_starter">Người mới</string>
+  <string name="membership_ruby">Hồng ngọc</string>
+  <string name="membership_topaz">Topaz</string>
+  <string name="membership_citrine">Thạch anh vàng</string>
+  <string name="membership_emerald">Ngọc lục bảo</string>
+  <string name="membership_turquoise">Ngọc lam</string>
+  <string name="membership_sapphire">Lam ngọc</string>
+  <string name="membership_amethyst">Thạch anh tím</string>
+  <string name="membership_rose_quartz">Thạch anh hồng</string>
+  <string name="membership_opal">Opal</string>
+  <string name="membership_prism">Lăng kính</string>
+  <string name="membership_prism_number">Lăng kính %1$d</string>
+</resources>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hosted_library_title">Muziek in de kamer</string>
+    <string name="hosted_library_notice">Kies nummers, albums, EP’s of afspeellijsten uit je bibliotheek. De kamer gebruikt de speler en gedeelde wachtrij.</string>
+    <string name="hosted_library_player_queue">Huidige wachtrij toevoegen</string>
+    <string name="hosted_library_limit">Maximaal 20 nummers per selectie en 512 MiB per kamer; alleen gekozen lokale nummers worden gedeeld.</string>
+    <string name="hosted_library_selected">Geselecteerde nummers: %1$d</string>
+    <string name="hosted_auto_contributions">Nummers automatisch goedkeuren</string>
+    <string name="hosted_auto_contributions_note">Alleen nummers die gasten expliciet selecteren worden gedeeld.</string>
+    <string name="hosted_guest_controls">Gasten de weergave laten bedienen</string>
+</resources>

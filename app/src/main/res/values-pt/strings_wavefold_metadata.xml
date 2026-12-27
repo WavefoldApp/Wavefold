@@ -1,0 +1,36 @@
+<resources>
+    <string name="metadata_editor">Editar metadados</string>
+    <string name="metadata_editor_intro">Edite as tags deste arquivo sem alterar o áudio ou a capa. As mudanças só são gravadas ao salvar.</string>
+    <string name="metadata_editor_title">Título</string>
+    <string name="metadata_editor_artist">Artista</string>
+    <string name="metadata_editor_album_artist">Artista do álbum</string>
+    <string name="metadata_editor_disc">Número do disco</string>
+    <string name="metadata_editor_loading">Lendo metadados do arquivo…</string>
+    <string name="metadata_editor_saving">Salvando alterações…</string>
+    <string name="metadata_editor_unsupported">Não é possível editar os metadados deste arquivo com segurança nesta versão.</string>
+    <string name="metadata_editor_invalid">Confira os números da faixa e do disco (por exemplo, 2/12) e a data.</string>
+    <string name="metadata_editor_permission">Permitir edição do arquivo</string>
+    <string name="metadata_editor_copy">Salvar cópia editada</string>
+    <string name="metadata_editor_done">Metadados salvos.</string>
+    <string name="metadata_editor_copy_done">Cópia editada salva. O original não foi alterado.</string>
+    <string name="metadata_editor_no_permission">É necessário acesso de gravação. Permita a edição ou salve uma cópia, se disponível.</string>
+    <string name="metadata_editor_changed">O arquivo mudou desde que foi aberto. Recarregue antes de salvar.</string>
+    <string name="metadata_editor_need_copy">As novas tags precisam de mais espaço. Salve uma cópia editada para preservar o original.</string>
+    <string name="metadata_editor_no_space">Não é possível regravar as tags com segurança no espaço ou formato disponível.</string>
+    <string name="metadata_editor_failed">Não foi possível verificar o salvamento. Confira o arquivo antes de tentar novamente.</string>
+    <string name="metadata_editor_read_permission">Não foi possível ler o arquivo diretamente. Autorize novamente a pasta em Configurações → Música local e tente de novo.</string>
+    <string name="metadata_editor_read_only">Metadados somente para leitura</string>
+    <string name="metadata_batch_title">Editar metadados em lote</string>
+    <string name="metadata_batch_scope">%1$d faixas locais selecionadas</string>
+    <string name="metadata_batch_intro">Escolha os campos que serão aplicados a todas as faixas selecionadas. Os títulos e os números das faixas permanecem iguais.</string>
+    <string name="metadata_batch_invalid">Preencha os campos selecionados. Use um ano de quatro dígitos e um número de disco válido.</string>
+    <string name="metadata_batch_preview">Prévia das alterações</string>
+    <string name="metadata_batch_progress">%1$d de %2$d faixas processadas</string>
+    <string name="metadata_batch_counts">Alterações: %1$d · Iguais: %2$d · Requerem cópia: %3$d · Inacessíveis: %4$d · Incompatíveis: %5$d</string>
+    <string name="metadata_batch_copy_hint">Faixas que precisam de mais espaço nas tags serão ignoradas. Use o editor individual para salvar uma cópia editada.</string>
+    <string name="metadata_batch_confirm">Somente as alterações listadas serão gravadas. Arquivos iguais, inacessíveis e incompatíveis permanecerão intactos.</string>
+    <string name="metadata_batch_save">Salvar alterações em %1$d faixas</string>
+    <string name="metadata_batch_results">Salvas: %1$d · Permissão necessária: %2$d · Não salvas: %3$d</string>
+    <string name="metadata_batch_permission">Permitir gravação em %1$d faixas</string>
+    <string name="metadata_batch_retry">Tentar novamente em %1$d faixas sem gravação</string>
+</resources>

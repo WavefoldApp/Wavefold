@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wavefold_diary_title">음악 일기</string>
+    <string name="wavefold_diary_subtitle">하루하루의 감상 기록을 살펴보세요</string>
+    <string name="wavefold_diary_local">이 기기에서 기록된 감상 내역입니다. 오늘 또는 지난 날짜를 선택하여 자세한 내용을 확인하세요.</string>
+    <string name="wavefold_diary_today">오늘</string>
+    <string name="wavefold_diary_previous_month">이전 달</string>
+    <string name="wavefold_diary_next_month">다음 달</string>
+    <string name="wavefold_diary_time">감상 시간</string>
+    <string name="wavefold_diary_tracks">기록된 트랙</string>
+    <string name="wavefold_diary_plays">재생 횟수</string>
+    <string name="wavefold_diary_top_tracks">감상한 음악</string>
+    <string name="wavefold_diary_order">일별 합계 기준으로 가장 많이 감상한 순서</string>
+    <string name="wavefold_diary_empty">이 날에 기록된 감상 내역이 없습니다.</string>
+    <string name="wavefold_diary_partial">일부 이전 기록에는 일별 트랙 정보나 재생 횟수가 없습니다. 이용 가능한 데이터만 표시됩니다.</string>
+    <string name="wavefold_diary_loading">감상 일기 불러오는 중…</string>
+    <string name="wavefold_diary_failed">감상 데이터를 읽을 수 없습니다. 다시 시도하세요.</string>
+    <string name="wavefold_diary_refresh">일기 새로고침</string>
+</resources>

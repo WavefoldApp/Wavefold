@@ -1,6 +1,7 @@
 package com.music.bitchord.ui.components
 
 import com.music.bitchord.ui.icons.SfIcons
+import com.music.bitchord.ui.icons.BitChordIcons
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Column
@@ -128,6 +129,9 @@ fun BrowseActionsMenu(
      */
     isPinned: Boolean = false,
     onTogglePin: (() -> Unit)? = null,
+    onOrganizePlaylist: (() -> Unit)? = null,
+    removedFromLibrary: Boolean = false,
+    onRemoveFromLibrary: (() -> Unit)? = null,
     onRename: ((String) -> Unit)? = null,
     /**
      * Opens the reorder page for one of the account's own playlists — set
@@ -151,6 +155,8 @@ fun BrowseActionsMenu(
      */
     onRenameInSheet: (() -> Unit)? = null,
     startRenaming: Boolean = false,
+    onEditLocalPlaylist: (() -> Unit)? = null,
+    onEditBatchMetadata: (() -> Unit)? = null,
 ) {
     var renaming by remember { mutableStateOf(startRenaming) }
     var confirmingDelete by remember { mutableStateOf(false) }
@@ -173,6 +179,7 @@ fun BrowseActionsMenu(
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState()),
         ) {
+            // Match the player: separate only populated groups, without stray lines.
             if (!target.fromCard) {
                 onAddToPlaylists?.let {
                     ActionRow(
@@ -180,8 +187,10 @@ fun BrowseActionsMenu(
                         label = stringResource(R.string.add_to_playlist),
                         onClick = it,
                     )
+                    IosMenuSeparator()
                 }
             }
+            // Playback, queue and download form a group as in the player.
             onPlay?.let { ActionRow(SfIcons.Play, stringResource(R.string.play), onClick = it) }
             onShuffle?.let { ActionRow(SfIcons.Shuffle, stringResource(R.string.shuffle), onClick = it) }
             if (target.fromCard) {
@@ -244,9 +253,10 @@ fun BrowseActionsMenu(
                     onClick = download,
                 )
             }
+            if (onOpen != null || onShare != null) IosMenuSeparator()
             onOpen?.let {
                 ActionRow(
-                    SfIcons.Open,
+                    if(target.type==BrowseType.PLAYLIST)SfIcons.PlaylistPlay else SfIcons.Open,
                     target.type.localizedOpenLabel(),
                     onClick = it,
                 )
@@ -254,14 +264,29 @@ fun BrowseActionsMenu(
             onShare?.let {
                 ActionRow(SfIcons.Share, stringResource(R.string.share), onClick = it)
             }
+            val hasOrganization = onTogglePin != null || onOrganizePlaylist != null ||
+                onRemoveFromLibrary != null || onEditLocalPlaylist != null || onRename != null || onReorder != null || onEditBatchMetadata != null
+            if (hasOrganization) IosMenuSeparator()
             onTogglePin?.let {
                 ActionRow(
-                    SfIcons.Pin,
+                    BitChordIcons.Pin,
                     stringResource(if (isPinned) R.string.unpin else R.string.pin),
                     onClick = it,
                 )
             }
-            if (onRename != null) {
+            onOrganizePlaylist?.let { organize ->
+                ActionRow(SfIcons.Folder, stringResource(R.string.wavefold_organize_playlist), onClick = organize)
+            }
+            onRemoveFromLibrary?.let { toggle ->
+                ActionRow(SfIcons.Folder, stringResource(if (removedFromLibrary) R.string.wavefold_restore_playlist else R.string.wavefold_remove_from_library), onClick = toggle)
+            }
+            onEditBatchMetadata?.let { edit ->
+                ActionRow(SfIcons.Pencil, stringResource(R.string.metadata_batch_title), onClick = edit)
+            }
+            onEditLocalPlaylist?.let { edit ->
+                ActionRow(SfIcons.Pencil, stringResource(R.string.local_playlist_editor_title), onClick = edit)
+            }
+            if (onRename != null && onEditLocalPlaylist == null) {
                 ActionRow(SfIcons.Pencil, stringResource(R.string.rename)) {
                     if (onRenameInSheet != null) {
                         onRenameInSheet()
@@ -273,6 +298,7 @@ fun BrowseActionsMenu(
             onReorder?.let {
                 ActionRow(SfIcons.Reorder, stringResource(R.string.reorder_songs), onClick = it)
             }
+            if (onDelete != null || onDeleteDownload != null) IosMenuSeparator()
             if (onDelete != null) {
                 if (confirmingDelete) {
                     ActionRow(

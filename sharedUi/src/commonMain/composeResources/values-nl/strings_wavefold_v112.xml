@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_kind_album">Album</string>
+    <string name="library_kind_playlist">Afspeellijst</string>
+    <string name="library_search_in">Zoeken in %1$s</string>
+    <string name="library_search_no_matches">Geen resultaten voor “%1$s”</string>
+    <string name="library_search_no_matches_hint">Probeer een andere spelling of zoekterm</string>
+    <string name="library_sort_alphabetical">Alfabetisch</string>
+    <string name="library_sort_alphabetical_desc">Alfabetisch (Z–A)</string>
+    <string name="library_sort_recents">Recent</string>
+    <string name="library_view_grid">Rasterweergave</string>
+    <string name="library_view_list">Lijstweergave</string>
+    <plurals name="library_item_count">
+        <item quantity="one">%1$d item</item>
+        <item quantity="other">%1$d items</item>
+    </plurals>
+</resources>

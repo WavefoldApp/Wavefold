@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="membership_badges">Badges de membre</string>
+  <string name="membership_age">Ancienneté du compte</string>
+  <string name="membership_current">Actuel</string>
+  <string name="membership_next">Suivant</string>
+  <string name="membership_unlocked">Débloqué</string>
+  <string name="membership_locked">Verrouillé</string>
+  <string name="membership_milestones">Tous les badges</string>
+  <string name="membership_remaining">Encore %1$s</string>
+  <string name="membership_starter">Débutant</string>
+  <string name="membership_ruby">Rubis</string>
+  <string name="membership_topaz">Topaze</string>
+  <string name="membership_citrine">Citrine</string>
+  <string name="membership_emerald">Émeraude</string>
+  <string name="membership_turquoise">Turquoise</string>
+  <string name="membership_sapphire">Saphir</string>
+  <string name="membership_amethyst">Améthyste</string>
+  <string name="membership_rose_quartz">Quartz rose</string>
+  <string name="membership_opal">Opale</string>
+  <string name="membership_prism">Prisme</string>
+  <string name="membership_prism_number">Prisme %1$d</string>
+</resources>

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="automix_same_album">Міксувати треки альбому</string>
+    <string name="automix_same_album_subtitle">Міксувати також сусідні пісні одного альбому, замість безперервного відтворення</string>
+    <string name="connect_download_pc">Завантажити BitChord для ПК</string>
+    <string name="connect_download_pc_subtitle">Безкоштовний застосунок для ПК на GitHub</string>
+    <string name="karaoke_reason_32bit">Лише 32 біти (потрібно 64 біти)</string>
+    <string name="karaoke_reason_cores">Ядра процесора: %1$d (потрібно %2$d)</string>
+    <string name="karaoke_reason_low_ram">Android позначає цей пристрій як такий, що має мало пам’яті</string>
+    <string name="karaoke_reason_memory">Пам’ять: %1$s ГБ (потрібно %2$d ГБ)</string>
+    <string name="karaoke_reason_too_slow">Швидкість: %1$s× на %2$d потоках (потрібно %3$s×)</string>
+    <string name="karaoke_reason_too_slow_untimed">Надто повільно для відтворення в реальному часі</string>
+    <string name="karaoke_setting_vocals_only">Мікрофон біля тексту пісні регулює гучність вокалу. Для ударних, баса й інструментів потрібен швидший телефон</string>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    <string name="smart_track_buffering">Розумна буферизація</string>
+    <string name="smart_track_buffering_subtitle">Тимчасово зберігає весь трек, щоб запобігти перебоям відтворення. Використовує додаткове сховище й дані</string>
+    <string name="local_profile_photo_error">Не вдалося відкрити це зображення. Спробуйте менше фото.</string>
+</resources>

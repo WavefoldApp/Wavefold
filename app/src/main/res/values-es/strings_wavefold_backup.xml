@@ -1,0 +1,18 @@
+<resources>
+    <string name="wavefold_backup_export_title">Exportar copia de seguridad</string>
+    <string name="wavefold_backup_import_title">Restaurar copia de seguridad</string>
+    <string name="wavefold_backup_export_subtitle">Listas, carpetas, favoritos, historial de escucha, ajustes y perfil local. Sin cuenta ni audio.</string>
+    <string name="wavefold_backup_import_subtitle">Restaura una copia de Wavefold o una copia antigua del historial de escucha.</string>
+    <string name="wavefold_backup_export_done">Copia guardada • %1$d listas, %2$d meses</string>
+    <string name="wavefold_backup_restore_done">Copia restaurada • %1$d listas, %2$d meses</string>
+    <string name="wavefold_backup_processing">Preparando copia…</string>
+    <string name="wavefold_backup_confirm_title">¿Restaurar esta copia?</string>
+    <string name="wavefold_backup_confirm_summary">%1$d listas, %2$d meses de escucha</string>
+    <string name="wavefold_backup_confirm_warning">La copia sustituye tus listas locales, carpetas, historial, ajustes portátiles y perfil. No modifica cuentas, archivos ni permisos de carpetas. Selecciona tu carpeta de música antes de restaurar en otro dispositivo.</string>
+    <string name="wavefold_backup_legacy_warning">Esta copia antigua solo contiene historial de escucha y ajustes portátiles. Las listas, carpetas y el perfil no cambian.</string>
+    <string name="wavefold_backup_restore_button">Restaurar</string>
+    <string name="wavefold_backup_invalid">No se pudo leer una copia válida. No se modificaron datos.</string>
+    <string name="wavefold_backup_failed">No se pudo completar la copia. Comprueba el espacio disponible y el acceso al archivo.</string>
+    <string name="wavefold_backup_restore_failed">No se pudo restaurar la copia. Se conservaron los datos anteriores cuando fue posible.</string>
+    <string name="wavefold_backup_missing_tracks">No se pudieron identificar %1$d referencias de canciones locales en este dispositivo.</string>
+</resources>

@@ -1,0 +1,8 @@
+<resources>
+
+
+    <string name="online_track_metadata">Online metadata</string>
+    <string name="online_track_metadata_subtitle">Zoekt ontbrekende artiesten in de openbare catalogi van Apple en MusicBrainz. Er wordt geen audio verzonden.</string>
+    <string name="auto_write_track_credits">Artiesten automatisch opslaan</string>
+    <string name="auto_write_track_credits_subtitle">Werkt bevestigde credits veilig bij in beschrijfbare bestanden; anders blijven ze in Wavefold.</string>
+</resources>

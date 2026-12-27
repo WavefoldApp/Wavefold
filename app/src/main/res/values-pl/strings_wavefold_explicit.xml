@@ -1,0 +1,8 @@
+<resources>
+
+
+    <string name="online_track_metadata">Metadane online</string>
+    <string name="online_track_metadata_subtitle">Wyszukuje brakujących wykonawców w publicznych katalogach Apple i MusicBrainz. Dźwięk nie jest wysyłany.</string>
+    <string name="auto_write_track_credits">Automatycznie zapisuj wykonawców</string>
+    <string name="auto_write_track_credits_subtitle">Aktualizuje potwierdzone dane w zapisywalnych plikach, gdy jest to bezpieczne; inaczej zapisuje je w Wavefold.</string>
+</resources>

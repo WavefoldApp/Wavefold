@@ -1,0 +1,28 @@
+<resources>
+    <string name="wavefold_audit_title">Organisasi musik</string>
+    <string name="wavefold_audit_subtitle">Periksa kemungkinan duplikat, tag yang hilang, dan rilisan terpisah</string>
+    <string name="wavefold_audit_intro">Periksa perpustakaan lokal secara offline. Saran didasarkan pada metadata terindeks, bukan bukti rekaman identik. File dan daftar putar tidak pernah diubah atau dihapus.</string>
+    <string name="wavefold_audit_scanned">Lagu diperiksa: %1$d</string>
+    <string name="wavefold_audit_scanning">Memeriksa perpustakaan musik terpilih…</string>
+    <string name="wavefold_audit_failed">Perpustakaan tidak dapat dibaca. Periksa akses folder musik dan coba lagi.</string>
+    <string name="wavefold_audit_refresh">Periksa lagi</string>
+    <string name="wavefold_audit_selected">Dipilih</string>
+    <string name="wavefold_audit_duplicates">Kemungkinan duplikat</string>
+    <string name="wavefold_audit_duplicates_hint">File berbeda dengan data lagu dan rilisan yang sama</string>
+    <string name="wavefold_audit_duplicates_advice">Bandingkan file, versi, dan kualitas audio sebelum menghapus apa pun. Rekaman berbeda dapat memiliki tag sama; audio tidak dibandingkan.</string>
+    <string name="wavefold_audit_incomplete">Metadata tidak lengkap</string>
+    <string name="wavefold_audit_incomplete_hint">Lagu dengan informasi hilang atau terbatas</string>
+    <string name="wavefold_audit_incomplete_advice">Ketuk lagu untuk melihat kolom yang disarankan untuk diperiksa. Singel dan rekaman independen mungkin tidak memiliki beberapa informasi.</string>
+    <string name="wavefold_audit_fragmented">Kemungkinan rilisan terpisah</string>
+    <string name="wavefold_audit_fragmented_hint">Data album cocok pada entri terpisah</string>
+    <string name="wavefold_audit_fragmented_advice">Bandingkan artis album, tanggal rilis, dan nomor cakram atau lagu. Edisi terpisah mungkin disengaja; album tidak digabung otomatis.</string>
+    <string name="wavefold_audit_no_results">Tidak ada saran di kategori ini.</string>
+    <string name="wavefold_audit_examples">Contoh: %1$d · Lagu dalam grup: %2$d</string>
+    <string name="wavefold_audit_page">Halaman %1$d dari %2$d</string>
+    <string name="wavefold_audit_field_title">Judul tidak ada</string>
+    <string name="wavefold_audit_field_filename_title">Judul mungkin nama file</string>
+    <string name="wavefold_audit_field_artist">Artis tidak ada</string>
+    <string name="wavefold_audit_field_album">Album tidak ada</string>
+    <string name="wavefold_audit_field_duration">Durasi tidak ada</string>
+    <string name="wavefold_audit_field_track">Nomor lagu tidak ada</string>
+</resources>

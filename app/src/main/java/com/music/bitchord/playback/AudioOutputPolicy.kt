@@ -29,7 +29,7 @@ internal object AudioOutputPolicy {
      * - External routes (USB, Bluetooth, Wired, HDMI) are allowed to use Float32 output
      *   if requested and actively advertised by the route's AudioDeviceInfo encodings.
      * - A Bluetooth route whose negotiated A2DP codec carries more than 16 bits
-     *   (LDAC / aptX HD at 24 or 32 bits) uses float regardless of the requested mode.
+     *   (LDAC / aptX HD at 24 or 32 bits) can use float when Float32 is selected, even without a PCM_FLOAT advertisement.
      *   A2DP devices almost never list PCM_FLOAT in their encodings, and without a
      *   float track Media3 truncates a hi-res source to 16 bits before the codec
      *   ever sees it. [bluetoothCodecBitDepth] must come from authoritative telemetry.
@@ -41,8 +41,8 @@ internal object AudioOutputPolicy {
         bluetoothCodecBitDepth: Int? = null,
     ): Boolean {
         if (routeKind == AudioRouting.Kind.PHONE) return false
-        if (routeKind == AudioRouting.Kind.BLUETOOTH && (bluetoothCodecBitDepth ?: 0) > 16) return true
         if (requestedMode != OutputPcmMode.FLOAT_32) return false
+        if (routeKind == AudioRouting.Kind.BLUETOOTH && (bluetoothCodecBitDepth ?: 0) > 16) return true
         return advertisesPcmFloat
     }
 

@@ -1,0 +1,18 @@
+<resources>
+    <string name="wavefold_backup_export_title">Xuất bản sao lưu</string>
+    <string name="wavefold_backup_import_title">Khôi phục bản sao lưu</string>
+    <string name="wavefold_backup_export_subtitle">Danh sách phát, thư mục, yêu thích, lịch sử nghe, cài đặt và hồ sơ cục bộ. Không cần tài khoản hay âm thanh.</string>
+    <string name="wavefold_backup_import_subtitle">Khôi phục bản sao lưu Wavefold hoặc bản sao lưu lịch sử nghe cũ.</string>
+    <string name="wavefold_backup_export_done">Đã lưu bản sao • %1$d danh sách, %2$d tháng</string>
+    <string name="wavefold_backup_restore_done">Đã khôi phục • %1$d danh sách, %2$d tháng</string>
+    <string name="wavefold_backup_processing">Đang chuẩn bị bản sao lưu…</string>
+    <string name="wavefold_backup_confirm_title">Khôi phục bản sao này?</string>
+    <string name="wavefold_backup_confirm_summary">%1$d danh sách phát, %2$d tháng nghe</string>
+    <string name="wavefold_backup_confirm_warning">Bản sao thay thế danh sách phát cục bộ, thư mục, lịch sử, cài đặt có thể chuyển và hồ sơ. Tài khoản, tệp và quyền thư mục không thay đổi. Trên thiết bị khác, hãy chọn thư mục nhạc trước.</string>
+    <string name="wavefold_backup_legacy_warning">Bản sao cũ chỉ chứa lịch sử nghe và cài đặt có thể chuyển. Danh sách, thư mục và hồ sơ không thay đổi.</string>
+    <string name="wavefold_backup_restore_button">Khôi phục</string>
+    <string name="wavefold_backup_invalid">Không thể đọc bản sao hợp lệ. Không có dữ liệu nào bị thay đổi.</string>
+    <string name="wavefold_backup_failed">Không thể hoàn tất sao lưu. Hãy kiểm tra dung lượng trống và quyền truy cập tệp.</string>
+    <string name="wavefold_backup_restore_failed">Không thể khôi phục bản sao. Dữ liệu cũ được giữ lại khi có thể.</string>
+    <string name="wavefold_backup_missing_tracks">Không thể khớp %1$d tham chiếu bài hát cục bộ trên thiết bị này.</string>
+</resources>

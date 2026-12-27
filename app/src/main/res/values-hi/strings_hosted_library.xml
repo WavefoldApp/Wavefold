@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hosted_library_title">कमरे का संगीत</string>
+    <string name="hosted_library_notice">लाइब्रेरी से गाने, एल्बम, EP या प्लेलिस्ट चुनें। कमरा प्लेयर और साझा कतार का उपयोग करता है।</string>
+    <string name="hosted_library_player_queue">मौजूदा कतार जोड़ें</string>
+    <string name="hosted_library_limit">हर चयन में अधिकतम 20 गाने और हर कमरे में 512 MiB; केवल चुने गए स्थानीय गाने साझा होंगे।</string>
+    <string name="hosted_library_selected">चुने गए गाने: %1$d</string>
+    <string name="hosted_auto_contributions">गाने अपने आप मंज़ूर करें</string>
+    <string name="hosted_auto_contributions_note">केवल मेहमानों द्वारा स्पष्ट रूप से चुने गए गाने साझा किए जाते हैं।</string>
+    <string name="hosted_guest_controls">मेहमानों को प्लेबैक नियंत्रित करने दें</string>
+</resources>

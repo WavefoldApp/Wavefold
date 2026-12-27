@@ -1,0 +1,36 @@
+<resources>
+    <string name="metadata_editor">עריכת מטא־נתונים</string>
+    <string name="metadata_editor_intro">ערוך תגיות בלי לשנות את השמע או העטיפה. השינויים נכתבים רק בשמירה.</string>
+    <string name="metadata_editor_title">כותרת</string>
+    <string name="metadata_editor_artist">אמן</string>
+    <string name="metadata_editor_album_artist">אמן האלבום</string>
+    <string name="metadata_editor_disc">מספר דיסק</string>
+    <string name="metadata_editor_loading">קורא תגיות…</string>
+    <string name="metadata_editor_saving">שומר שינויים…</string>
+    <string name="metadata_editor_unsupported">לא ניתן לערוך בבטחה את תגיות הקובץ בגרסה זו.</string>
+    <string name="metadata_editor_invalid">בדוק מספרי רצועות ודיסקים (למשל 2/12) ותאריך.</string>
+    <string name="metadata_editor_permission">אפשר עריכת קובץ</string>
+    <string name="metadata_editor_copy">שמור עותק ערוך</string>
+    <string name="metadata_editor_done">המטא־נתונים נשמרו.</string>
+    <string name="metadata_editor_copy_done">העותק נשמר. המקור לא השתנה.</string>
+    <string name="metadata_editor_no_permission">נדרשת הרשאת כתיבה. אפשר עריכה או שמור עותק אם ניתן.</string>
+    <string name="metadata_editor_changed">הקובץ השתנה. טען אותו מחדש לפני שמירה.</string>
+    <string name="metadata_editor_need_copy">התגיות דורשות יותר מקום. שמור עותק כדי להגן על המקור.</string>
+    <string name="metadata_editor_no_space">לא ניתן לכתוב מחדש את התגיות בבטחה בשטח או בפורמט הזמין.</string>
+    <string name="metadata_editor_failed">לא ניתן לאמת את השמירה. בדוק את הקובץ לפני ניסיון נוסף.</string>
+    <string name="metadata_editor_read_permission">לא ניתן לקרוא את הקובץ ישירות. אשר מחדש את הגישה לתיקייה בהגדרות ← מוזיקה מקומית ונסה שוב.</string>
+    <string name="metadata_editor_read_only">מטא־נתונים לקריאה בלבד</string>
+    <string name="metadata_batch_title">עריכת מטא-נתונים באצווה</string>
+    <string name="metadata_batch_scope">נבחרו %1$d רצועות מקומיות</string>
+    <string name="metadata_batch_intro">בחרו את השדות שיוחלו על כל הרצועות שנבחרו. שמות הרצועות ומספריהן לא משתנים.</string>
+    <string name="metadata_batch_invalid">הזינו ערך לכל שדה שנבחר. השתמשו בשנה בת ארבע ספרות ובמספר דיסק תקין.</string>
+    <string name="metadata_batch_preview">תצוגה מקדימה של שינויים</string>
+    <string name="metadata_batch_progress">עובדו %1$d מתוך %2$d רצועות</string>
+    <string name="metadata_batch_counts">שינויים: %1$d · זהות: %2$d · נדרש עותק: %3$d · בלתי נגישות: %4$d · לא נתמכות: %5$d</string>
+    <string name="metadata_batch_copy_hint">רצועות הזקוקות ליותר מקום לתגיות יידלגו. השתמשו בעורך היחיד לשמירת עותק נפרד וערוך.</string>
+    <string name="metadata_batch_confirm">רק השינויים המוצגים ייכתבו. קבצים זהים, בלתי נגישים ולא נתמכים יישארו ללא שינוי.</string>
+    <string name="metadata_batch_save">שמירת שינויים ב-%1$d רצועות</string>
+    <string name="metadata_batch_results">נשמרו: %1$d · נדרשת הרשאה: %2$d · לא נשמרו: %3$d</string>
+    <string name="metadata_batch_permission">מתן הרשאת כתיבה ל-%1$d רצועות</string>
+    <string name="metadata_batch_retry">ניסיון כתיבה חוזר ב-%1$d רצועות</string>
+</resources>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wavefold_diary_title">Nhật ký âm nhạc</string>
+    <string name="wavefold_diary_subtitle">Khám phá lịch sử nghe từng ngày</string>
+    <string name="wavefold_diary_local">Lượt nghe được ghi lại trên thiết bị này. Chọn hôm nay hoặc ngày trước đó để xem chi tiết.</string>
+    <string name="wavefold_diary_today">Hôm nay</string>
+    <string name="wavefold_diary_previous_month">Tháng trước</string>
+    <string name="wavefold_diary_next_month">Tháng sau</string>
+    <string name="wavefold_diary_time">Thời gian nghe</string>
+    <string name="wavefold_diary_tracks">Bài hát đã ghi nhận</string>
+    <string name="wavefold_diary_plays">Lượt phát</string>
+    <string name="wavefold_diary_top_tracks">Những gì bạn đã nghe</string>
+    <string name="wavefold_diary_order">Bài nghe nhiều nhất trước, dựa trên tổng thời gian trong ngày</string>
+    <string name="wavefold_diary_empty">Không có lượt nghe được ghi lại trong ngày này.</string>
+    <string name="wavefold_diary_partial">Một số bản ghi cũ thiếu thông tin bài hát hằng ngày hoặc số lượt phát. Chỉ hiển thị dữ liệu hiện có.</string>
+    <string name="wavefold_diary_loading">Đang tải nhật ký nghe…</string>
+    <string name="wavefold_diary_failed">Không thể đọc dữ liệu nghe. Hãy thử lại.</string>
+    <string name="wavefold_diary_refresh">Làm mới nhật ký</string>
+</resources>

@@ -2,6 +2,18 @@ package com.music.bitchord.ui.components
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChange
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
@@ -107,6 +119,7 @@ fun Modifier.longPressMenuClickable(
     onLongClick: (() -> Unit)?,
     enabled: Boolean = true,
     liftPadding: PaddingValues = NoLiftPadding,
+    reorder: HoldDragCallbacks? = null,
 ): Modifier {
     val capture = remember { HoldCapture() }
     val graphicsContext = LocalGraphicsContext.current
@@ -139,7 +152,8 @@ fun Modifier.longPressMenuClickable(
     }
     return this
         .onPlaced { capture.coordinates = it }
-        .combinedClickable(enabled = enabled, onClick = onClick, onLongClick = longClick)
+        .then(if (reorder == null) Modifier.combinedClickable(enabled = enabled, onClick = onClick, onLongClick = longClick)
+            else Modifier.holdOrDragClickable(enabled, onClick, longClick, reorder))
         .drawWithContent {
             drawContent()
             // Reading the counter is what subscribes this draw to a hold;
@@ -180,3 +194,70 @@ private class HoldCapture {
 }
 
 private val NoLiftPadding = PaddingValues()
+
+/** A hold still opens the original menu on release; movement after the hold lifts the card instead. */
+data class HoldDragCallbacks(
+    val start: () -> Unit,
+    val move: (Offset) -> Unit,
+    val finish: (Boolean) -> Unit,
+)
+
+@Composable
+private fun Modifier.holdOrDragClickable(
+    enabled: Boolean, click: () -> Unit, hold: (() -> Unit)?, drag: HoldDragCallbacks,
+): Modifier {
+    val currentClick by rememberUpdatedState(click)
+    val currentHold by rememberUpdatedState(hold)
+    val currentDrag by rememberUpdatedState(drag)
+    val haptics = LocalHapticFeedback.current
+    return this.semantics {
+        onClick { if (enabled) currentClick(); enabled }
+        onLongClick { if (enabled) currentHold?.invoke(); enabled }
+    }.pointerInput(enabled) {
+        if (!enabled) return@pointerInput
+        awaitEachGesture {
+            val down = awaitFirstDown()
+            down.consume()
+            var completedBeforeHold = false
+            val up = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
+                val result = waitForUpOrCancellation()
+                completedBeforeHold = true
+                result
+            }
+            if (completedBeforeHold) {
+                if (up != null) { up.consume(); currentClick() }
+                return@awaitEachGesture
+            }
+            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+            var moved = false
+            var delta = Offset.Zero
+            var dropped = false
+            try {
+                while (true) {
+                    val event = awaitPointerEvent()
+                    val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                    if (event.changes.any { it.id != down.id && it.pressed } || change.isConsumed) break
+                    if (!change.pressed) {
+                        change.consume()
+                        dropped = true
+                        if (!moved) currentHold?.invoke()
+                        break
+                    }
+                    val step = change.positionChange()
+                    delta += step
+                    // After the hold, scrolling is no longer competing for this pointer.
+                    change.consume()
+                    if (!moved && delta.getDistance() > viewConfiguration.touchSlop) {
+                        moved = true
+                        currentDrag.start()
+                        currentDrag.move(delta)
+                    } else if (moved) {
+                        currentDrag.move(step)
+                    }
+                }
+            } finally {
+                if (moved) currentDrag.finish(dropped)
+            }
+        }
+    }
+}

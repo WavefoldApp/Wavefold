@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="wavefold_rate_active">Active output</string>
+  <string name="wavefold_rate_negotiated">Negotiated rate</string>
+  <string name="wavefold_rate_mixer">System mixer rate</string>
+  <string name="wavefold_rate_default">System default rate</string>
+</resources>

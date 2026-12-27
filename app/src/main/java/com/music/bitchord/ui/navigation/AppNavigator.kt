@@ -16,7 +16,12 @@ import com.music.bitchord.ui.screens.SettingsChoiceKind
  * one — see [RouteEntry.detailDepth].
  */
 sealed interface AppRoute {
+    data object Profile : AppRoute
     data object Settings : AppRoute
+    data object Credits : AppRoute
+    data object LibraryAudit : AppRoute
+    data class MetadataEditor(val song: com.music.bitchord.data.model.Song) : AppRoute
+    data class BatchMetadataEditor(val songs: List<com.music.bitchord.data.model.Song>, val title: String) : AppRoute
     data object AccountScrobbling : AppRoute
     data object Sources : AppRoute
     data object ListenTogether : AppRoute
@@ -25,8 +30,8 @@ sealed interface AppRoute {
     data object Equalizer : AppRoute
     data object Replay : AppRoute
     data object History : AppRoute
+    data object MusicDiary : AppRoute
     data object Discord : AppRoute
-    data object Spotify : AppRoute
     data object Downloads : AppRoute
 
     /** Settings → Backup and Restore → Google Drive backup. */

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wavefold_diary_title">ไดอารีเพลง</string>
+    <string name="wavefold_diary_subtitle">สำรวจประวัติการฟังของคุณในแต่ละวัน</string>
+    <string name="wavefold_diary_local">ประวัติการฟังที่บันทึกไว้บนอุปกรณ์นี้ เลือกวันนี้หรือวันที่ผ่านมาเพื่อดูรายละเอียด</string>
+    <string name="wavefold_diary_today">วันนี้</string>
+    <string name="wavefold_diary_previous_month">เดือนก่อนหน้า</string>
+    <string name="wavefold_diary_next_month">เดือนถัดไป</string>
+    <string name="wavefold_diary_time">เวลาที่ฟัง</string>
+    <string name="wavefold_diary_tracks">เพลงที่บันทึกไว้</string>
+    <string name="wavefold_diary_plays">จำนวนครั้งที่เล่น</string>
+    <string name="wavefold_diary_top_tracks">เพลงที่คุณฟัง</string>
+    <string name="wavefold_diary_order">เรียงจากเพลงที่ฟังนานที่สุดตามยอดรวมรายวัน</string>
+    <string name="wavefold_diary_empty">ไม่มีประวัติการฟังที่บันทึกไว้ในวันนี้</string>
+    <string name="wavefold_diary_partial">บันทึกเก่าบางรายการไม่มีรายละเอียดเพลงรายวันหรือจำนวนครั้งที่เล่น จะแสดงเฉพาะข้อมูลที่มีอยู่</string>
+    <string name="wavefold_diary_loading">กำลังโหลดไดอารีการฟัง…</string>
+    <string name="wavefold_diary_failed">อ่านข้อมูลการฟังไม่ได้ โปรดลองอีกครั้ง</string>
+    <string name="wavefold_diary_refresh">รีเฟรชไดอารี</string>
+</resources>

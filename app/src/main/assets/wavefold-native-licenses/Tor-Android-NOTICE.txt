@@ -1,0 +1,18 @@
+# Tor Android compatibility artifact
+Wavefold embeds Guardian Project's official Tor Android 0.4.9.18.1 (Maven
+coordinates info.guardianproject:tor-android:0.4.9.18.1). Its published
+Java/Kotlin sources were compiled for class version 61 (Java 17) to fit this
+project's JDK21/Android toolchain; the original AAR uses class version 68.
+Official native libraries, resources, manifest and AAR metadata remain
+byte-identical. Source artifact and binary were retrieved via Maven HTTPS
+and checked against publisher-distributed SHA-1 metadata.
+BSD-compatible third-party components are credited by their upstream projects:
+https://github.com/guardianproject/tor-android
+https://www.torproject.org/
+https://github.com/libevent/libevent
+https://github.com/openssl/openssl
+https://github.com/facebook/zstd
+https://github.com/madler/zlib
+The application starts Tor only for the explicit private preview,
+not for ordinary playback. It does not advertise an external network
+endpoint directly, activate a VPN, or provide a fallback outside Tor.

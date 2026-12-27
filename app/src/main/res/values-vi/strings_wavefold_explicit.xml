@@ -1,0 +1,8 @@
+<resources>
+
+
+    <string name="online_track_metadata">Siêu dữ liệu trực tuyến</string>
+    <string name="online_track_metadata_subtitle">Tìm nghệ sĩ còn thiếu trong danh mục công khai Apple và MusicBrainz. Không gửi âm thanh.</string>
+    <string name="auto_write_track_credits">Tự động ghi nghệ sĩ</string>
+    <string name="auto_write_track_credits_subtitle">Cập nhật nghệ sĩ đã xác minh trong tệp có thể ghi khi an toàn; nếu không lưu trong Wavefold.</string>
+</resources>

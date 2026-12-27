@@ -1,0 +1,27 @@
+<resources>
+    <string name="smart_playlist_create">नई स्मार्ट प्लेलिस्ट</string>
+    <string name="smart_playlist_edit">स्मार्ट प्लेलिस्ट संपादित करें</string>
+    <string name="smart_playlist_desc">कम से कम एक नियम चुनें। गाने सभी नियमों से मेल खाने चाहिए। स्थानीय लाइब्रेरी और सुनने का इतिहास बदलने पर सूची अपने आप अपडेट होती है।</string>
+    <string name="smart_playlist_artist">कलाकार में शामिल (वैकल्पिक)</string>
+    <string name="smart_playlist_genre">शैली में शामिल (वैकल्पिक)</string>
+    <string name="smart_playlist_year_start">वर्ष से</string>
+    <string name="smart_playlist_year_end">वर्ष तक</string>
+    <string name="smart_playlist_quality">ऑडियो गुणवत्ता</string>
+    <string name="smart_playlist_any">कोई भी</string>
+    <string name="smart_playlist_lossless">दोषरहित</string>
+    <string name="smart_playlist_high">उच्च</string>
+    <string name="smart_playlist_standard">मानक</string>
+    <string name="smart_playlist_quality_hint">कोडेक के अनुसार दोषरहित। उच्च: कम से कम 256 kbps वाला हानिपूर्ण ऑडियो। मानक: 256 kbps से कम। अज्ञात मेटाडेटा चुनी गुणवत्ता से मेल नहीं खाता।</string>
+    <string name="smart_playlist_frequency">सुनने की आवृत्ति</string>
+    <string name="smart_playlist_all_time">सभी समय</string>
+    <string name="smart_playlist_month">पिछले 30 दिन</string>
+    <string name="smart_playlist_fortnight">पिछले 14 दिन</string>
+    <string name="smart_playlist_min_plays">कम से कम बार सुनें</string>
+    <string name="smart_playlist_max_plays">अधिकतम बार सुनें</string>
+    <string name="smart_playlist_frequency_hint">सीमा न रखने के लिए फ़ील्ड खाली छोड़ें। चुनी अवधि में न सुने गए गानों के लिए अधिकतम 0 सेट करें।</string>
+    <string name="smart_playlist_invalid">वर्ष और सुनने की संख्या की सीमाएँ जाँचें।</string>
+    <string name="smart_playlist_save_error">नियम सहेजे नहीं जा सके।</string>
+    <string name="smart_playlist_empty">इन नियमों से कोई स्थानीय गाना मेल नहीं खाता।</string>
+    <string name="smart_playlist_updating">अपडेट हो रहा है… %1$d%%</string>
+    <string name="smart_playlist_detail_desc">यह प्लेलिस्ट डिवाइस के संगीत से अपने आप बनती है। चयन बदलने के लिए नियम संपादित करें।</string>
+</resources>

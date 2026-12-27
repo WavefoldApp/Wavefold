@@ -15,6 +15,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.MotionDurationScale
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.Painter
@@ -32,6 +33,7 @@ import com.music.bitchord.data.model.Song
 import com.music.bitchord.playback.AutoMixArtworkTuning
 import com.music.bitchord.playback.AutoMixVisualPhase
 import com.music.bitchord.playback.AutoMixVisualState
+import com.music.bitchord.ui.graphics.toImageBitmap
 
 /** Hold pixels and hold-over key without retaining a request's platform context. */
 internal class DecodedAutoMixCover(
@@ -289,7 +291,7 @@ fun rememberMiniAutoMixArtwork(
             AsyncImage(
                 model = model,
                 contentDescription = null,
-                contentScale = ContentScale.Crop,
+                contentScale = ContentScale.Fit,
                 onSuccess = { state ->
                     if (occurrence != null && state.result.request.data == model) {
                         displayed.rememberSuccess(occurrence, state, feed?.value)
@@ -314,6 +316,7 @@ internal fun AutoMixCover(
     frames: AutoMixCoverFrames?,
     modifier: Modifier,
     blur: Boolean,
+    fillEdges: Boolean = false,
     fallback: @Composable (Modifier) -> Unit,
 ) {
     if (frames == null) {
@@ -324,11 +327,11 @@ internal fun AutoMixCover(
     val incoming = frames.incoming
     Box(modifier) {
         if (incoming == null) {
-            DecodedCover(base, Modifier.fillMaxSize())
+            DecodedCover(base, Modifier.fillMaxSize(), fillEdges)
         } else {
             val eased = { AutoMixArtworkTuning.revealProgress(frames.progress()) }
-            DecodedCover(base, Modifier.fillMaxSize())
-            AutoMixIncomingStill(incoming, eased, frames.generation, blur = blur)
+            DecodedCover(base, Modifier.fillMaxSize(), fillEdges)
+            AutoMixIncomingStill(incoming, eased, frames.generation, blur = blur, fillEdges = fillEdges)
         }
     }
 }
@@ -341,8 +344,9 @@ internal fun AutoMixIncomingStill(
     generation: Long,
     polish: Boolean = true,
     blur: Boolean = true,
+    fillEdges: Boolean = false,
 ) {
-    DecodedCover(result, Modifier.fillMaxSize().then(autoMixIncomingMask(eased, generation, polish, blur)))
+    DecodedCover(result, Modifier.fillMaxSize().then(autoMixIncomingMask(eased, generation, polish, blur)), fillEdges)
 }
 
 @Composable
@@ -366,12 +370,12 @@ internal fun AutoMixGestureCover(
     Box(Modifier.fillMaxSize()) {
         AutoMixPlayerCover(art, matching?.let { AutoMixCoverFrames(it.base) }, Modifier.fillMaxSize())
         outgoing()?.let {
-            Image(it, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            Image(it, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
         }
         val incoming = pair.gestureIncoming?.takeIf { pair.liveIncoming && !pair.sharesClip }?.image
         if (incoming != null) {
             val mask = autoMixIncomingMask(pair::reveal, pair.generation, polish = true, blur = true)
-            Image(incoming, contentDescription = null, modifier = Modifier.fillMaxSize().then(mask), contentScale = ContentScale.Crop)
+            Image(incoming, contentDescription = null, modifier = Modifier.fillMaxSize().then(mask), contentScale = ContentScale.Fit)
         } else if (!pair.sharesClip) {
             matching?.incoming?.let { AutoMixIncomingStill(it, pair::reveal, pair.generation) }
         }
@@ -379,21 +383,34 @@ internal fun AutoMixGestureCover(
 }
 
 @Composable
-internal fun DecodedCover(result: DecodedAutoMixCover, modifier: Modifier) {
+internal fun DecodedCover(result: DecodedAutoMixCover, modifier: Modifier, fillEdges: Boolean = false) {
     val context = LocalPlatformContext.current
     val painter = result.painter ?: remember(result.image, context) { result.image.asPainter(context) }
-    Image(painter, contentDescription = null, modifier = modifier, contentScale = ContentScale.Crop)
+    val bitmap = if (fillEdges) remember(result.image) { result.image.toImageBitmap() } else null
+    val edgeModifier = if (bitmap != null) Modifier.drawWithContent {
+        drawArtworkEdgeFill(bitmap)
+        drawContent()
+    } else Modifier
+    Image(painter, contentDescription = null, modifier = modifier.then(edgeModifier), contentScale = ContentScale.Fit)
 }
 
 @Composable
 internal fun AutoMixPlayerCover(art: PlayerArtwork, frames: AutoMixCoverFrames?, modifier: Modifier) {
-    AutoMixCover(frames, modifier, blur = true) { artworkModifier ->
+    AutoMixCover(frames, modifier, blur = true, fillEdges = true) { artworkModifier ->
+        var bitmap by remember(art) { mutableStateOf<ImageBitmap?>(null) }
         AsyncImage(
             model = art.request,
             contentDescription = null,
-            contentScale = ContentScale.Crop,
-            onState = art::onState,
-            modifier = artworkModifier,
+            contentScale = ContentScale.Fit,
+            onState = { state ->
+                art.onState(state)
+                val image = (state as? AsyncImagePainter.State.Success)?.result?.image as? BitmapImage
+                bitmap = image?.toImageBitmap()
+            },
+            modifier = artworkModifier.drawWithContent {
+                bitmap?.let { drawArtworkEdgeFill(it) }
+                drawContent()
+            },
         )
     }
 }

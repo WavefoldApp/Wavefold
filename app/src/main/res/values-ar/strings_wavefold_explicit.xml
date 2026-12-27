@@ -1,0 +1,8 @@
+<resources>
+
+
+    <string name="online_track_metadata">البيانات الوصفية عبر الإنترنت</string>
+    <string name="online_track_metadata_subtitle">يبحث عن الفنانين المفقودين في قوائم Apple وMusicBrainz العامة. لا يتم إرسال الصوت.</string>
+    <string name="auto_write_track_credits">كتابة أسماء الفنانين تلقائيًا</string>
+    <string name="auto_write_track_credits_subtitle">يحدّث الاعتمادات المؤكدة في الملفات القابلة للكتابة عندما يكون ذلك آمنًا، وإلا يحفظها في Wavefold.</string>
+</resources>

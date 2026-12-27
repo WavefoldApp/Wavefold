@@ -1,0 +1,36 @@
+<resources>
+    <string name="metadata_editor">Редагувати метадані</string>
+    <string name="metadata_editor_intro">Редагуйте теги без зміни звуку й обкладинки. Дані записуються лише після збереження.</string>
+    <string name="metadata_editor_title">Назва</string>
+    <string name="metadata_editor_artist">Виконавець</string>
+    <string name="metadata_editor_album_artist">Виконавець альбому</string>
+    <string name="metadata_editor_disc">Номер диска</string>
+    <string name="metadata_editor_loading">Читання тегів…</string>
+    <string name="metadata_editor_saving">Збереження змін…</string>
+    <string name="metadata_editor_unsupported">Теги цього файлу не можна безпечно редагувати в цій версії.</string>
+    <string name="metadata_editor_invalid">Перевірте номери треку й диска (наприклад, 2/12) та дату.</string>
+    <string name="metadata_editor_permission">Дозволити редагування файлу</string>
+    <string name="metadata_editor_copy">Зберегти змінену копію</string>
+    <string name="metadata_editor_done">Метадані збережено.</string>
+    <string name="metadata_editor_copy_done">Копію збережено. Оригінал без змін.</string>
+    <string name="metadata_editor_no_permission">Потрібен доступ на запис. Дозвольте редагування або збережіть копію, якщо можливо.</string>
+    <string name="metadata_editor_changed">Файл змінився. Перезавантажте його перед збереженням.</string>
+    <string name="metadata_editor_need_copy">Тегам потрібно більше місця. Збережіть копію, щоб зберегти оригінал.</string>
+    <string name="metadata_editor_no_space">Неможливо безпечно перезаписати теги в доступному місці або форматі.</string>
+    <string name="metadata_editor_failed">Не вдалося перевірити збереження. Перевірте файл перед повторною спробою.</string>
+    <string name="metadata_editor_read_permission">Не вдалося прочитати файл напряму. Повторно дозвольте доступ до папки в Налаштування → Локальна музика й спробуйте знову.</string>
+    <string name="metadata_editor_read_only">Метадані лише для читання</string>
+    <string name="metadata_batch_title">Пакетне редагування метаданих</string>
+    <string name="metadata_batch_scope">Вибрано локальних треків: %1$d</string>
+    <string name="metadata_batch_intro">Виберіть поля для всіх вибраних треків. Назви й номери треків не зміняться.</string>
+    <string name="metadata_batch_invalid">Введіть значення для кожного вибраного поля. Використовуйте чотиризначний рік і дійсний номер диска.</string>
+    <string name="metadata_batch_preview">Попередній перегляд змін</string>
+    <string name="metadata_batch_progress">Оброблено %1$d з %2$d треків</string>
+    <string name="metadata_batch_counts">Зміни: %1$d · Однакові: %2$d · Потрібна копія: %3$d · Недоступні: %4$d · Не підтримуються: %5$d</string>
+    <string name="metadata_batch_copy_hint">Треки, яким потрібно більше місця для тегів, пропускаються. Збережіть окрему редаговану копію в редакторі одного треку.</string>
+    <string name="metadata_batch_confirm">Буде записано лише показані зміни. Однакові, недоступні й непідтримувані файли залишаться незмінними.</string>
+    <string name="metadata_batch_save">Зберегти зміни в %1$d треках</string>
+    <string name="metadata_batch_results">Збережено: %1$d · Потрібен дозвіл: %2$d · Не збережено: %3$d</string>
+    <string name="metadata_batch_permission">Дозволити запис для %1$d треків</string>
+    <string name="metadata_batch_retry">Повторити запис для %1$d треків</string>
+</resources>

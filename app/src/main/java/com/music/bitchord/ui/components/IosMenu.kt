@@ -235,6 +235,30 @@ private const val MENU_BACKDROP_SCALE = 0.25f
 /** The longest a menu waits for its frost's still before growing without it. */
 private const val STILL_WAIT_MS = 150L
 
+/** Open the same frosted surface only after its one-frame still is ready. */
+internal suspend fun awaitMenuStill(backdrop: Backdrop?) {
+    withFrameNanos { }
+    withFrameNanos { }
+    (backdrop as? SnapshotBackdrop)?.takeIf {
+        isGlassSupported() && !AppSettings.reduceDynamicBlur.value
+    }?.let { still ->
+        withTimeoutOrNull(STILL_WAIT_MS) { snapshotFlow { still.hasStill }.first { it } }
+    }
+}
+
+/** Draw identical clipped row blending and vertical insets in both menu hosts. */
+@Composable
+internal fun IosMenuContents(content: @Composable () -> Unit) {
+    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val plain by AppSettings.disableBlendEffects.collectAsStateWithLifecycle()
+    Column(
+        Modifier.then(
+            if (dark && !plain) Modifier.additiveChrome(true)
+            else Modifier.graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen },
+        ).padding(vertical = 8.dp),
+    ) { content() }
+}
+
 /** The break between groups: a hairline inset from the panel's edges, with air either side. */
 @Composable
 fun IosMenuSeparator(colors: IosMenuColors = iosMenuColors()) {
@@ -433,6 +457,8 @@ fun <T : Any> IosMenuPopover(
     onDismiss: () -> Unit,
     backdrop: Backdrop? = null,
     hazeState: HazeState? = null,
+    /** Detail panels share this material and motion, but are wider and centered. */
+    centered: Boolean = false,
     content: @Composable (T) -> Unit,
 ) {
     var last by remember { mutableStateOf<Pair<T, Rect?>?>(null) }
@@ -465,13 +491,7 @@ fun <T : Any> IosMenuPopover(
             // the panel will frost with is waited for: with no glass, or the
             // blur reduced, none is taken.
             if (progress.value == 0f) {
-                withFrameNanos { }
-                withFrameNanos { }
-                (backdrop as? SnapshotBackdrop)?.takeIf {
-                    isGlassSupported() && !AppSettings.reduceDynamicBlur.value
-                }?.let { still ->
-                    withTimeoutOrNull(STILL_WAIT_MS) { snapshotFlow { still.hasStill }.first { it } }
-                }
+                awaitMenuStill(backdrop)
             }
             progress.animateTo(
                 1f,
@@ -493,7 +513,6 @@ fun <T : Any> IosMenuPopover(
     PlayerBackHandler(enabled = open, onBack = onDismiss)
 
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
-    val plain by AppSettings.disableBlendEffects.collectAsStateWithLifecycle()
     val scrim = Color.Black.copy(alpha = if (dark) 0.30f else 0.14f)
     val insets = WindowInsets.safeDrawing
     var overlayOffset by remember { mutableStateOf(Offset.Zero) }
@@ -549,19 +568,7 @@ fun <T : Any> IosMenuPopover(
                 // and only scaled. On a dark panel that layer is the blend's
                 // own, added onto the frost; on a light one it would wash the
                 // dark labels out, so it stays plain.
-                Column(
-                    Modifier
-                        .then(
-                            if (dark && !plain) {
-                                Modifier.additiveChrome(true)
-                            } else {
-                                Modifier.graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-                            },
-                        )
-                        .padding(vertical = 8.dp),
-                ) {
-                    content(menuItem)
-                }
+                IosMenuContents { content(menuItem) }
             }
         },
     ) { measurables, constraints ->
@@ -572,25 +579,28 @@ fun <T : Any> IosMenuPopover(
         val bottom = height - insets.getBottom(this) - 12.dp.roundToPx()
 
         val scrimPlaceable = measurables[0].measure(Constraints.fixed(width, height))
-        val panelWidth = IosMenuWidth.roundToPx().coerceAtMost(width - margin * 2)
+        val panelWidth = (if (centered) 340.dp else IosMenuWidth).roundToPx()
+            .coerceAtMost((width - margin * 2).coerceAtLeast(0))
         val panel = measurables[2].measure(
             Constraints(minWidth = panelWidth, maxWidth = panelWidth, maxHeight = (bottom - top).coerceAtLeast(0)),
         )
         val shadowPlate = measurables[1].measure(Constraints.fixed(panel.width, panel.height))
         val anchorBounds = menuAnchor?.translate(-overlayOffset)
         val right = anchorBounds?.right?.roundToInt() ?: (width - margin)
-        val panelX = (right - panel.width)
+        val panelX = if (centered) (width - panel.width) / 2 else (right - panel.width)
             .coerceIn(margin, (width - margin - panel.width).coerceAtLeast(margin))
         val lowest = (bottom - panel.height).coerceAtLeast(top)
         val hangsDown = anchorBounds != null && anchorBounds.center.y < height / 2f
-        val panelY = if (hangsDown) anchorBounds.top.roundToInt().coerceIn(top, lowest) else lowest
+        val panelY = if (centered) (top + (bottom - top - panel.height) / 2).coerceIn(top, lowest)
+            else if (hangsDown) anchorBounds.top.roundToInt().coerceIn(top, lowest) else lowest
 
         val growth: GraphicsLayerScope.() -> Unit = {
             val p = progress.value
             alpha = (p * 2.5f).coerceIn(0f, 1f)
             if (!reduceMotion) {
-                transformOrigin = TransformOrigin(1f, if (hangsDown) 0f else 1f)
-                val scale = lerp(0.3f, 1f, p)
+                transformOrigin = if (centered) TransformOrigin.Center
+                    else TransformOrigin(1f, if (hangsDown) 0f else 1f)
+                val scale = lerp(if (centered) 0.85f else 0.3f, 1f, p)
                 scaleX = scale
                 scaleY = scale
             }

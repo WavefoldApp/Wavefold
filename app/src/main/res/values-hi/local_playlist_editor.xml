@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_playlist_editor_title">प्लेलिस्ट संपादित करें</string>
+    <string name="local_playlist_editor_name">नाम</string>
+    <string name="local_playlist_editor_description">विवरण</string>
+    <string name="local_playlist_editor_cover">कवर चुनें</string>
+    <string name="local_playlist_editor_reset_cover">अपने आप चुना गया कवर इस्तेमाल करें</string>
+    <string name="local_playlist_editor_error">प्लेलिस्ट सेव नहीं हुई। कोई छोटी तस्वीर आज़माएँ या कवर हटा दें।</string>
+</resources>

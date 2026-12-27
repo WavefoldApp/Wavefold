@@ -1,0 +1,6 @@
+<resources>
+    <string name="hosted_direct_opt_in">אפשר שמע P2P ישיר</string>
+    <string name="hosted_direct_warning">שמע מהיר יותר בהסכמת שני הצדדים. הצד השני ו־Cloudflare STUN עשויים לראות את כתובת ה-IP שלך. אחרת נעשה שימוש ב-Tor.</string>
+    <string name="hosted_direct_active">שמע P2P ישיר</string>
+    <string name="hosted_direct_tor">שמע פרטי דרך Tor</string>
+</resources>

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="automix_same_album">مزج مقاطع الألبوم</string>
+    <string name="automix_same_album_subtitle">امزج الأغاني المتتابعة من الألبوم نفسه بدلاً من تشغيلها بلا فواصل</string>
+    <string name="connect_download_pc">تنزيل BitChord للكمبيوتر</string>
+    <string name="connect_download_pc_subtitle">تطبيق الكمبيوتر المجاني على GitHub</string>
+    <string name="karaoke_reason_32bit">32 بت فقط (يلزم 64 بت)</string>
+    <string name="karaoke_reason_cores">أنوية المعالج: %1$d (يلزم %2$d)</string>
+    <string name="karaoke_reason_low_ram">يحدد Android هذا الهاتف على أنه محدود الذاكرة</string>
+    <string name="karaoke_reason_memory">الذاكرة: %1$s غيغابايت (يلزم %2$d)</string>
+    <string name="karaoke_reason_too_slow">السرعة: %1$s× سرعة التشغيل على %2$d مسارات تنفيذ (يلزم %3$s×)</string>
+    <string name="karaoke_reason_too_slow_untimed">بطيء جداً لمواكبة التشغيل</string>
+    <string name="karaoke_setting_vocals_only">يمكن ضبط مستوى الغناء عبر الميكروفون في كلمات الأغنية. تتطلب الطبول والباس والآلات هاتفاً أسرع</string>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    <string name="smart_track_buffering">التخزين المؤقت الذكي</string>
+    <string name="smart_track_buffering_subtitle">يخزّن المقطع كاملاً مؤقتاً لمنع انقطاع التشغيل. يستخدم مساحة وبيانات إضافية</string>
+    <string name="local_profile_photo_error">تعذر فتح هذه الصورة. جرّب صورة أصغر.</string>
+</resources>

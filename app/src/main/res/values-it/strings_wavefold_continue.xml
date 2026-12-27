@@ -1,0 +1,4 @@
+<resources>
+    <string name="wavefold_continue_playback">Riprendi da dove eri</string>
+    <string name="wavefold_continue_playback_subtitle">Ripristina l’ultima coda e la posizione senza avviare la riproduzione.</string>
+</resources>

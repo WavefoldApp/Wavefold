@@ -790,31 +790,41 @@ object BitChordIcons {
         }.build()
     }
 
-    /**
-     * A pushpin, not a map marker: a round head with a straight needle
-     * kicked out to one side, the way it sits once it's stuck into something.
-     * A teardrop reads as "location" the moment it's this small — the two
-     * disjoint strokes here are what keep it read as "pinned" instead.
-     */
+    /** Rounded, solid drawing pin: readable at the Library's small badge size. */
     val Pin: ImageVector by lazy {
         ImageVector.Builder(
             name = "bc_pin",
             defaultWidth = 24.dp, defaultHeight = 24.dp,
             viewportWidth = 24f, viewportHeight = 24f,
         ).apply {
-            path(
-                stroke = stroke,
-                strokeLineWidth = STROKE,
-                strokeLineCap = StrokeCap.Round,
-                strokeLineJoin = StrokeJoin.Round,
-            ) {
-                // Round head.
-                moveTo(9.6f, 8.4f)
-                arcToRelative(3.4f, 3.4f, 0f, isMoreThanHalf = true, isPositiveArc = true, 6.8f, 0f)
-                arcToRelative(3.4f, 3.4f, 0f, isMoreThanHalf = true, isPositiveArc = true, -6.8f, 0f)
-                // Needle, kicked out from the underside of the head to a point.
-                moveTo(10.8f, 10.8f)
-                lineTo(5.6f, 19.6f)
+            group(rotate = 35f, pivotX = 12f, pivotY = 12f) {
+                path(fill = stroke) {
+                    // Broad cap, narrow neck, flared base, and a single point.
+                    moveTo(8f, 3f)
+                    quadTo(7f, 3f, 7f, 4f)
+                    lineTo(7f, 5.2f)
+                    quadTo(7f, 6.2f, 8f, 6.2f)
+                    lineTo(9f, 6.2f)
+                    lineTo(9f, 11.7f)
+                    lineTo(5.7f, 14.4f)
+                    quadTo(5f, 15.2f, 5.7f, 16f)
+                    quadTo(6f, 16.4f, 6.8f, 16.4f)
+                    lineTo(10.7f, 16.4f)
+                    lineTo(10.7f, 20.2f)
+                    lineTo(12f, 22f)
+                    lineTo(13.3f, 20.2f)
+                    lineTo(13.3f, 16.4f)
+                    lineTo(17.2f, 16.4f)
+                    quadTo(18f, 16.4f, 18.3f, 16f)
+                    quadTo(19f, 15.2f, 18.3f, 14.4f)
+                    lineTo(15f, 11.7f)
+                    lineTo(15f, 6.2f)
+                    lineTo(16f, 6.2f)
+                    quadTo(17f, 6.2f, 17f, 5.2f)
+                    lineTo(17f, 4f)
+                    quadTo(17f, 3f, 16f, 3f)
+                    close()
+                }
             }
         }.build()
     }

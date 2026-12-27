@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hosted_library_title">Oda müziği</string>
+    <string name="hosted_library_notice">Kitaplığınızdan parçalar, albümler, EP’ler veya çalma listeleri seçin. Oda oynatıcıyı ve ortak sırayı kullanır.</string>
+    <string name="hosted_library_player_queue">Mevcut sırayı ekle</string>
+    <string name="hosted_library_limit">Seçim başına en fazla 20 parça ve oda başına 512 MiB; yalnızca seçili yerel parçalar paylaşılır.</string>
+    <string name="hosted_library_selected">Seçili parçalar: %1$d</string>
+    <string name="hosted_auto_contributions">Parçaları otomatik onayla</string>
+    <string name="hosted_auto_contributions_note">Yalnızca konukların açıkça seçtiği parçalar paylaşılır.</string>
+    <string name="hosted_guest_controls">Konukların oynatmayı kontrol etmesine izin ver</string>
+</resources>

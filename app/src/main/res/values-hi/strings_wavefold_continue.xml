@@ -1,0 +1,4 @@
+<resources>
+    <string name="wavefold_continue_playback">जहाँ छोड़ा था वहीं से जारी रखें</string>
+    <string name="wavefold_continue_playback_subtitle">बिना प्लेबैक शुरू किए पिछली कतार और प्लेबैक की स्थिति बहाल करता है।</string>
+</resources>

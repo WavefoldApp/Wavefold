@@ -414,6 +414,7 @@ object TopPicks {
             artistName = best.artist.name,
             images = listOfNotNull(best.item.thumbnailUrl),
             browseId = best.item.browseId,
+            isExplicit = best.item.isExplicit,
         )
     }
 

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_playlist_editor_title">Çalma listesini düzenle</string>
+    <string name="local_playlist_editor_name">Ad</string>
+    <string name="local_playlist_editor_description">Açıklama</string>
+    <string name="local_playlist_editor_cover">Kapak seç</string>
+    <string name="local_playlist_editor_reset_cover">Otomatik kapak kullan</string>
+    <string name="local_playlist_editor_error">Çalma listesi kaydedilemedi. Daha küçük bir görsel dene veya kapağı kaldır.</string>
+</resources>

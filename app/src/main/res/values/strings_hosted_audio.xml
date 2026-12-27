@@ -1,0 +1,20 @@
+<resources>
+    <string name="hosted_audio_title">Share a track</string>
+    <string name="hosted_audio_notice">Only the selected audio file is shared with admitted members. Encrypted temporary transfer (up to 256 MiB per track; 512 MiB total).</string>
+    <string name="hosted_audio_pick_host">Choose an audio file</string>
+    <string name="hosted_audio_pick_guest">Suggest an audio file</string>
+    <string name="hosted_audio_sending">Preparing audio: %1$d%%</string>
+    <string name="hosted_audio_sent">Track sent. Waiting for host approval.</string>
+    <string name="hosted_audio_downloading">Receiving authenticated audio…</string>
+    <string name="hosted_audio_failed">Audio unavailable. Check the file or private connection.</string>
+    <string name="hosted_audio_pending">Guest suggestion: %1$s</string>
+    <string name="hosted_audio_ready">Guests ready: %1$d/%2$d</string>
+    <string name="hosted_audio_wait_ready">Wait for guests to finish receiving the audio before starting playback.</string>
+    <string name="hosted_audio_play">Play together</string>
+    <string name="hosted_audio_generic_title">Private room audio</string>
+    <string name="hosted_audio_start_anyway">Start anyway</string>
+    <string name="hosted_audio_start_confirm">Some guests are still receiving. They will catch up after receiving the file.</string>
+    <string name="hosted_queue_title">Up next</string>
+    <string name="hosted_queue_remove">Remove</string>
+    <string name="hosted_queue_next">Next track</string>
+</resources>

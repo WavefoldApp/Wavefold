@@ -22,4 +22,7 @@
     <locale android:name="sv" />
     <locale android:name="fa" />
 
+    <locale android:name="nl" />
+    <locale android:name="uk" />
+    <locale android:name="ar" />
 </locale-config>

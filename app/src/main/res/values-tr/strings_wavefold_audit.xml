@@ -1,0 +1,28 @@
+<resources>
+    <string name="wavefold_audit_title">Müzik düzenleme</string>
+    <string name="wavefold_audit_subtitle">Olası kopyaları, eksik etiketleri ve bölünmüş yayınları incele</string>
+    <string name="wavefold_audit_intro">Yerel kitaplığını çevrimdışı incele. Öneriler dizinlenmiş üst verilere dayanır ve kayıtların aynı olduğunu kanıtlamaz. Dosyalar ve çalma listeleri değiştirilmez veya silinmez.</string>
+    <string name="wavefold_audit_scanned">Kontrol edilen parçalar: %1$d</string>
+    <string name="wavefold_audit_scanning">Seçilen müzik kitaplığı kontrol ediliyor…</string>
+    <string name="wavefold_audit_failed">Kitaplık okunamadı. Müzik klasörüne erişimi kontrol edip yeniden dene.</string>
+    <string name="wavefold_audit_refresh">Tekrar kontrol et</string>
+    <string name="wavefold_audit_selected">Seçili</string>
+    <string name="wavefold_audit_duplicates">Olası kopyalar</string>
+    <string name="wavefold_audit_duplicates_hint">Parça ve yayın bilgileri eşleşen ayrı dosyalar</string>
+    <string name="wavefold_audit_duplicates_advice">Silmeden önce dosyaları, sürümleri ve ses kalitesini karşılaştır. Farklı kayıtlar aynı etiketlere sahip olabilir; ses karşılaştırılmaz.</string>
+    <string name="wavefold_audit_incomplete">Eksik üst veriler</string>
+    <string name="wavefold_audit_incomplete_hint">Bilgileri eksik veya sınırlı parçalar</string>
+    <string name="wavefold_audit_incomplete_advice">İncelenecek alanları görmek için parçaya dokun. Tekliler ve bağımsız kayıtlarda bazı bilgiler bulunmayabilir.</string>
+    <string name="wavefold_audit_fragmented">Olası bölünmüş yayınlar</string>
+    <string name="wavefold_audit_fragmented_hint">Ayrı kitaplık girdilerinde eşleşen albüm bilgileri</string>
+    <string name="wavefold_audit_fragmented_advice">Albüm sanatçısını, yayın tarihlerini ve disk ya da parça numaralarını karşılaştır. Ayrı sürümler kasıtlı olabilir; albümler otomatik birleştirilmez.</string>
+    <string name="wavefold_audit_no_results">Bu kategoride öneri yok.</string>
+    <string name="wavefold_audit_examples">Örnekler: %1$d · Gruptaki parçalar: %2$d</string>
+    <string name="wavefold_audit_page">Sayfa %1$d / %2$d</string>
+    <string name="wavefold_audit_field_title">Başlık eksik</string>
+    <string name="wavefold_audit_field_filename_title">Başlık dosya adı olabilir</string>
+    <string name="wavefold_audit_field_artist">Sanatçı eksik</string>
+    <string name="wavefold_audit_field_album">Albüm eksik</string>
+    <string name="wavefold_audit_field_duration">Süre eksik</string>
+    <string name="wavefold_audit_field_track">Parça numarası eksik</string>
+</resources>

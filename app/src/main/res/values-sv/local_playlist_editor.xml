@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_playlist_editor_title">Redigera spellista</string>
+    <string name="local_playlist_editor_name">Namn</string>
+    <string name="local_playlist_editor_description">Beskrivning</string>
+    <string name="local_playlist_editor_cover">Välj omslag</string>
+    <string name="local_playlist_editor_reset_cover">Använd automatiskt omslag</string>
+    <string name="local_playlist_editor_error">Spellistan kunde inte sparas. Prova en mindre bild eller ta bort omslaget.</string>
+</resources>

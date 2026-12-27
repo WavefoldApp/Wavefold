@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wavefold_audit_compare">เปรียบเทียบไฟล์</string>
+    <string name="wavefold_audit_compare_scope">เปรียบเทียบตัวอย่างที่แสดง %1$d รายการด้วยขนาดไฟล์ทั้งหมดและ SHA-256 อาจใช้เวลา เนื้อหาที่ต่างกันอาจเกิดจากเวอร์ชัน การเข้ารหัส หรือแท็กที่ต่างกัน</string>
+    <string name="wavefold_audit_compare_identical">เนื้อหาไฟล์เหมือนกัน · กลุ่ม %1$d</string>
+    <string name="wavefold_audit_compare_different">เนื้อหาไฟล์ต่างกัน (ไม่จำเป็นต้องเป็นการบันทึกเสียงคนละรายการ)</string>
+    <string name="wavefold_audit_compare_unavailable">ไฟล์ไม่พร้อมใช้งาน อ่านไม่ได้ หรือเปลี่ยนแปลงระหว่างการเปรียบเทียบ</string>
+    <string name="wavefold_audit_compare_unconfirmed">ไม่มีไฟล์อื่นที่อ่านได้สำหรับเปรียบเทียบ</string>
+    <string name="wavefold_audit_field_release_date">ไม่ได้ระบุวันที่เผยแพร่</string>
+</resources>

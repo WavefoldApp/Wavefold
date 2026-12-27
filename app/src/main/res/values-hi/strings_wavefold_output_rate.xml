@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="wavefold_rate_active">सक्रिय आउटपुट</string>
+  <string name="wavefold_rate_negotiated">तय की गई दर</string>
+  <string name="wavefold_rate_mixer">सिस्टम मिक्सर की दर</string>
+  <string name="wavefold_rate_default">सिस्टम की डिफ़ॉल्ट दर</string>
+</resources>

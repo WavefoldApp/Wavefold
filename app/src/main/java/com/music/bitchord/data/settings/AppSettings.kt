@@ -14,7 +14,6 @@ import com.music.bitchord.BuildConfig
 import com.music.bitchord.auth.AuthStore
 import com.music.bitchord.data.Http
 import com.music.bitchord.data.scrobbling.ScrobbleRetry
-import com.music.bitchord.data.canvas.SpotifyToken
 import com.music.bitchord.data.innertube.StreamResolver
 import com.music.bitchord.data.proxy.ProxyConfig
 import com.music.bitchord.data.proxy.ProxyProtocol
@@ -163,6 +162,7 @@ enum class EqualizerMode {
 
 /** Stable persisted ordering for each on-device music library. */
 enum class LocalMusicSort {
+    DISCOGRAPHY,
     TITLE_ASC,
     TITLE_DESC,
     DATE_ADDED,
@@ -518,6 +518,8 @@ object AppSettings {
 
     /** Automatically resume playback when a Bluetooth audio device connects. */
     val autoPlayOnBluetoothConnection = MutableStateFlow(false)
+    /** Cold start queue and position restoration, on by default. */
+    val continuePlayback = MutableStateFlow(true)
 
     /** Whether the queue is held in shuffled order (Mix button). */
     val shuffleEnabled = MutableStateFlow(false)
@@ -539,31 +541,6 @@ object AppSettings {
 
     /** Keep the screen awake while the Now Playing sheet is open. */
     val keepScreenOn = MutableStateFlow(false)
-
-    /**
-     * Stand the full-screen lock screen player over the keyguard when the
-     * screen goes off while music plays. Off until asked for: it needs the
-     * "display over other apps" access to start from the background.
-     */
-    val lockScreenPlayer = MutableStateFlow(false)
-
-    /** Bring the lock screen player up for a paused track too, not only one that is playing. */
-    val lockScreenWhenPaused = MutableStateFlow(false)
-
-    /** The lock screen player's clock: one compact line, or the large stacked clock. */
-    val lockScreenLargeClock = MutableStateFlow(true)
-
-    /** Play a track's Canvas or motion cover on the lock screen when it has one. */
-    val lockScreenAnimatedArtwork = MutableStateFlow(true)
-
-    /** Crop a still cover to a tall 3:4 on the lock screen rather than showing it square. */
-    val lockScreenTallArtwork = MutableStateFlow(true)
-
-    /** The flashlight and camera buttons under the lock screen player's card. */
-    val lockScreenQuickActions = MutableStateFlow(true)
-
-    /** Keep the screen on for as long as the lock screen player shows. */
-    val lockScreenKeepAwake = MutableStateFlow(false)
 
     /** Freezes the main player's mesh gradient instead of letting it drift/crossfade. */
     val reduceAnimation = MutableStateFlow(false)
@@ -606,6 +583,7 @@ object AppSettings {
 
     /** Swiping a song row plays it next instead of adding it to the end of the queue. */
     val swipeToPlayNext = MutableStateFlow(false)
+    val playerSwipeSkipsTracks = MutableStateFlow(true)
 
     /** Once a song has been suggested or played this session, AutoPlay won't offer it again. */
     val dontRepeatSuggestions = MutableStateFlow(false)
@@ -622,6 +600,10 @@ object AppSettings {
 
     /** Music videos come off the Home feed, along with any shelf left with nothing else on it. */
     val hideHomeVideos = MutableStateFlow(false)
+    // Explicit filtering was retired: old saved preferences cannot hide tracks.
+    val hideExplicitContent = MutableStateFlow(false).asStateFlow()
+    val onlineTrackMetadata = MutableStateFlow(true)
+    val autoWriteTrackCredits = MutableStateFlow(false)
 
     /** Home's Top Picks for You shelf. */
     val hideTopPicks = MutableStateFlow(false)
@@ -669,7 +651,10 @@ object AppSettings {
      * much for: the bar's rim, shadow, tint and motion all stay. A Liquid Glass
      * option, honoured only while [liquidGlass] is on.
      */
-    val glassPerformance = MutableStateFlow(false)
+    val glassPerformance = MutableStateFlow(true)
+
+    /** Keeps the expanded bar fixed when disabled, regardless of the glass finish. */
+    val compactBarOnScroll = MutableStateFlow(true)
 
     /**
      * Blurs what scrolls under the status bar and the top controls, easing out
@@ -724,7 +709,7 @@ object AppSettings {
      */
     val canvasOverCellular = MutableStateFlow(false)
 
-    val disableSpotifyCanvas = MutableStateFlow(false)
+    val disableSpotifyCanvas = MutableStateFlow(true)
 
     /** Automatically collapses the lower controls after Spotify Canvas settles. */
     val spotifyCanvasAutoHide = MutableStateFlow(true)
@@ -860,13 +845,15 @@ object AppSettings {
 
     /** Hides short clips, recorder output and non-music formats from Local Music. */
     val filterNonMusicAudio = MutableStateFlow(true)
+    val localArtistAlbums = MutableStateFlow(false)
 
-    val localMusicSort = MutableStateFlow(LocalMusicSort.TITLE_ASC)
-    val downloadedMusicSort = MutableStateFlow(LocalMusicSort.TITLE_ASC)
+    val localMusicSort = MutableStateFlow(LocalMusicSort.DISCOGRAPHY)
+    val downloadedMusicSort = MutableStateFlow(LocalMusicSort.DISCOGRAPHY)
     val localMusicViewType = MutableStateFlow(LibraryViewType.LIST)
     val downloadedMusicViewType = MutableStateFlow(LibraryViewType.LIST)
     /** Layout used by the Recents shelf on Play; compact tracks are the default. */
     val librarySort = MutableStateFlow(LibrarySort.DEFAULT)
+    val libraryCollectionViewType = MutableStateFlow(LibraryViewType.GRID)
 
     /**
      * Each album/playlist page's track-list order, keyed by browse id —
@@ -977,6 +964,7 @@ object AppSettings {
      * Only the mirror is here — the persisted copy is encrypted, because unlike
      * a scrobbler key this one is the account itself.
      */
+    val legacyDiscordEnabled = false // Official SDK registration required; never request session token.
     val discordToken = MutableStateFlow("")
 
     /**
@@ -1313,19 +1301,13 @@ object AppSettings {
         }.getOrDefault(AppFont.DEFAULT)
         autoplay.value = prefs.getBoolean(KEY_AUTOPLAY, true)
         autoPlayOnBluetoothConnection.value = prefs.getBoolean(KEY_AUTO_PLAY_ON_BLUETOOTH_CONNECTION, false)
+        configureContinuePlayback(prefs.getBoolean(KEY_CONTINUE_PLAYBACK, true))
         shuffleEnabled.value = prefs.getBoolean(KEY_SHUFFLE_ENABLED, false)
         repeatMode.value = prefs.getInt(KEY_REPEAT_MODE, Player.REPEAT_MODE_OFF)
         showNerdStats.value = prefs.getBoolean(KEY_NERD_STATS, false)
         showBestPart.value = prefs.getBoolean(KEY_BEST_PART, true)
-        showListenTogetherButton.value = prefs.getBoolean(KEY_LISTEN_TOGETHER_BUTTON, false)
+        showListenTogetherButton.value = false
         keepScreenOn.value = prefs.getBoolean(KEY_KEEP_SCREEN_ON, false)
-        lockScreenPlayer.value = prefs.getBoolean(KEY_LOCK_SCREEN_PLAYER, false)
-        lockScreenWhenPaused.value = prefs.getBoolean(KEY_LOCK_SCREEN_WHEN_PAUSED, false)
-        lockScreenLargeClock.value = prefs.getBoolean(KEY_LOCK_SCREEN_LARGE_CLOCK, true)
-        lockScreenAnimatedArtwork.value = prefs.getBoolean(KEY_LOCK_SCREEN_ANIMATED_ARTWORK, true)
-        lockScreenTallArtwork.value = prefs.getBoolean(KEY_LOCK_SCREEN_TALL_ARTWORK, true)
-        lockScreenQuickActions.value = prefs.getBoolean(KEY_LOCK_SCREEN_QUICK_ACTIONS, true)
-        lockScreenKeepAwake.value = prefs.getBoolean(KEY_LOCK_SCREEN_KEEP_AWAKE, false)
         reduceAnimation.value = prefs.getBoolean(KEY_REDUCE_ANIMATION, false)
         onboardingComplete.value = prefs.getBoolean(KEY_ONBOARDING_COMPLETE, false)
         highPerformanceMode.value = prefs.getBoolean(KEY_HIGH_PERFORMANCE_MODE, false)
@@ -1341,10 +1323,13 @@ object AppSettings {
         lyricsCardLogo.value = prefs.getBoolean(KEY_LYRICS_CARD_LOGO, true)
         showQueueHistory.value = prefs.getBoolean(KEY_SHOW_QUEUE_HISTORY, false)
         swipeToPlayNext.value = prefs.getBoolean(KEY_SWIPE_TO_PLAY_NEXT, false)
+        playerSwipeSkipsTracks.value = prefs.getBoolean(KEY_PLAYER_SWIPE_SKIPS_TRACKS, true)
         dontRepeatSuggestions.value = prefs.getBoolean(KEY_DONT_REPEAT_SUGGESTIONS, false)
         preferMusicOnly.value = prefs.getBoolean(KEY_PREFER_MUSIC_ONLY, false)
         hideRecents.value = prefs.getBoolean(KEY_HIDE_RECENTS, false)
         hideHomeVideos.value = prefs.getBoolean(KEY_HIDE_HOME_VIDEOS, false)
+        onlineTrackMetadata.value = prefs.getBoolean(KEY_ONLINE_TRACK_METADATA, true)
+        autoWriteTrackCredits.value = prefs.getBoolean(KEY_AUTO_WRITE_TRACK_CREDITS, false)
         hideTopPicks.value = prefs.getBoolean(KEY_HIDE_TOP_PICKS, false)
         homeSpeedDial.value = prefs.getBoolean(KEY_HOME_SPEED_DIAL, false)
         karaokeFeature.value = prefs.getBoolean(KEY_KARAOKE_FEATURE, false)
@@ -1361,7 +1346,8 @@ object AppSettings {
         reduceDynamicBlur.value = prefs.getBoolean(KEY_REDUCE_BLUR, false)
         disableBlendEffects.value = prefs.getBoolean(KEY_DISABLE_BLEND_EFFECTS, false)
         liquidGlass.value = prefs.getBoolean(KEY_LIQUID_GLASS, false)
-        glassPerformance.value = prefs.getBoolean(KEY_GLASS_PERFORMANCE, false)
+        glassPerformance.value = prefs.getBoolean(KEY_GLASS_PERFORMANCE, true)
+        compactBarOnScroll.value = prefs.getBoolean(KEY_COMPACT_BAR_ON_SCROLL, true)
         progressiveBlur.value = prefs.getBoolean(KEY_PROGRESSIVE_BLUR, false)
         lyricsBlur.value = prefs.getBoolean(KEY_LYRICS_BLUR, true)
         lyricsOffsetMs.value = prefs.getInt(KEY_LYRICS_OFFSET_MS, 0)
@@ -1374,9 +1360,9 @@ object AppSettings {
         animatedCanvas.value = prefs.getBoolean(KEY_ANIMATED_CANVAS, true)
         disableArtistVideo.value = prefs.getBoolean(KEY_DISABLE_ARTIST_VIDEO, false)
         canvasOverCellular.value = prefs.getBoolean(KEY_CANVAS_OVER_CELLULAR, false)
-        disableSpotifyCanvas.value = prefs.getBoolean(KEY_DISABLE_SPOTIFY_CANVAS, false)
+        disableSpotifyCanvas.value = true
         spotifyCanvasAutoHide.value = prefs.getBoolean(KEY_SPOTIFY_CANVAS_AUTO_HIDE, true)
-        prioritizeSpotifyCanvas.value = prefs.getBoolean(KEY_PRIORITIZE_SPOTIFY_CANVAS, false)
+        prioritizeSpotifyCanvas.value = false
         updateEffectiveSpotifyCanvasSettings()
         signatureApiEnabled.value = prefs.getBoolean(KEY_SIGNATURE_API_ENABLED, false)
         signatureApiUrl.value = normalizeSignatureApiUrl(prefs.getString(KEY_SIGNATURE_API_URL, "").orEmpty())
@@ -1424,13 +1410,15 @@ object AppSettings {
         resonanceThresholdPercent.value =
             prefs.getInt(KEY_RESONANCE_THRESHOLD_PERCENT, DEFAULT_RESONANCE_THRESHOLD_PERCENT)
                 .coerceIn(MIN_RESONANCE_THRESHOLD_PERCENT, MAX_RESONANCE_THRESHOLD_PERCENT)
-        spotifySpdcToken.value = secret(KEY_SPOTIFY_SPDC_TOKEN)
+        spotifySpdcToken.value = "" // Retired provider; do not load the legacy session.
         replayGenres.value = prefs.getBoolean(KEY_REPLAY_GENRES, true)
         filterNonMusicAudio.value = prefs.getBoolean(KEY_FILTER_NON_MUSIC_AUDIO, true)
+        localArtistAlbums.value = prefs.getBoolean(KEY_LOCAL_ARTIST_ALBUMS, false)
         localMusicSort.value = readLocalMusicSort(KEY_LOCAL_MUSIC_SORT)
         downloadedMusicSort.value = readLocalMusicSort(KEY_DOWNLOADED_MUSIC_SORT)
         localMusicViewType.value = readLibraryViewType(KEY_LOCAL_MUSIC_VIEW_TYPE)
         downloadedMusicViewType.value = readLibraryViewType(KEY_DOWNLOADED_MUSIC_VIEW_TYPE)
+        libraryCollectionViewType.value = readLibraryViewType(KEY_LIBRARY_COLLECTION_VIEW_TYPE, LibraryViewType.GRID)
         librarySort.value = prefs.getString(KEY_LIBRARY_SORT, null)
             ?.let { saved -> LibrarySort.entries.firstOrNull { it.name == saved } }
             ?: LibrarySort.DEFAULT
@@ -1457,7 +1445,6 @@ object AppSettings {
             webdavPassword.value,
         )
         pinnedPlaylists.value = readPinnedPlaylists()
-        dropDiscordLoginFromAndroidIdentity()
         discordToken.value = authStore.discordToken.orEmpty()
         discordUsername.value = prefs.getString(KEY_DISCORD_USERNAME, "").orEmpty()
         discordName.value = prefs.getString(KEY_DISCORD_NAME, "").orEmpty()
@@ -1575,6 +1562,19 @@ object AppSettings {
     fun setAutoplay(value: Boolean) {
         autoplay.value = value
         prefs.edit().putBoolean(KEY_AUTOPLAY, value).apply()
+    }
+
+    fun setContinuePlayback(value: Boolean) {
+        // Persist the choice before clearing: a process killed during opt-out
+        // will still clear the dormant state on its next initialization.
+        prefs.edit().putBoolean(KEY_CONTINUE_PLAYBACK, value).commit()
+        configureContinuePlayback(value)
+    }
+
+    private fun configureContinuePlayback(value: Boolean) {
+        com.music.bitchord.playback.LastPlayed.setEnabled(value)
+        com.music.bitchord.playback.BoundedContextPersistence.setEnabled(value)
+        continuePlayback.value = value
     }
 
     fun setAutoPlayOnBluetoothConnection(value: Boolean) {
@@ -1814,8 +1814,8 @@ object AppSettings {
     }
 
     fun setShowListenTogetherButton(value: Boolean) {
-        showListenTogetherButton.value = value
-        prefs.edit().putBoolean(KEY_LISTEN_TOGETHER_BUTTON, value).apply()
+        showListenTogetherButton.value = false
+        prefs.edit().putBoolean(KEY_LISTEN_TOGETHER_BUTTON, false).apply()
     }
 
     fun setKeepScreenOn(value: Boolean) {
@@ -1823,40 +1823,7 @@ object AppSettings {
         prefs.edit().putBoolean(KEY_KEEP_SCREEN_ON, value).apply()
     }
 
-    fun setLockScreenPlayer(value: Boolean) {
-        lockScreenPlayer.value = value
-        prefs.edit().putBoolean(KEY_LOCK_SCREEN_PLAYER, value).apply()
-    }
 
-    fun setLockScreenWhenPaused(value: Boolean) {
-        lockScreenWhenPaused.value = value
-        prefs.edit().putBoolean(KEY_LOCK_SCREEN_WHEN_PAUSED, value).apply()
-    }
-
-    fun setLockScreenLargeClock(value: Boolean) {
-        lockScreenLargeClock.value = value
-        prefs.edit().putBoolean(KEY_LOCK_SCREEN_LARGE_CLOCK, value).apply()
-    }
-
-    fun setLockScreenAnimatedArtwork(value: Boolean) {
-        lockScreenAnimatedArtwork.value = value
-        prefs.edit().putBoolean(KEY_LOCK_SCREEN_ANIMATED_ARTWORK, value).apply()
-    }
-
-    fun setLockScreenTallArtwork(value: Boolean) {
-        lockScreenTallArtwork.value = value
-        prefs.edit().putBoolean(KEY_LOCK_SCREEN_TALL_ARTWORK, value).apply()
-    }
-
-    fun setLockScreenQuickActions(value: Boolean) {
-        lockScreenQuickActions.value = value
-        prefs.edit().putBoolean(KEY_LOCK_SCREEN_QUICK_ACTIONS, value).apply()
-    }
-
-    fun setLockScreenKeepAwake(value: Boolean) {
-        lockScreenKeepAwake.value = value
-        prefs.edit().putBoolean(KEY_LOCK_SCREEN_KEEP_AWAKE, value).apply()
-    }
 
     fun setThemeMode(value: ThemeMode) {
         themeMode.value = value
@@ -1921,6 +1888,11 @@ object AppSettings {
         prefs.edit().putBoolean(KEY_SHOW_QUEUE_HISTORY, value).apply()
     }
 
+    fun setPlayerSwipeSkipsTracks(value: Boolean) {
+        playerSwipeSkipsTracks.value = value
+        prefs.edit().putBoolean(KEY_PLAYER_SWIPE_SKIPS_TRACKS, value).apply()
+    }
+
     fun setSwipeToPlayNext(value: Boolean) {
         swipeToPlayNext.value = value
         prefs.edit().putBoolean(KEY_SWIPE_TO_PLAY_NEXT, value).apply()
@@ -1939,6 +1911,16 @@ object AppSettings {
     fun setHideRecents(value: Boolean) {
         hideRecents.value = value
         prefs.edit().putBoolean(KEY_HIDE_RECENTS, value).apply()
+    }
+
+    fun setAutoWriteTrackCredits(value:Boolean) {
+        autoWriteTrackCredits.value=value
+        prefs.edit().putBoolean(KEY_AUTO_WRITE_TRACK_CREDITS,value).apply()
+    }
+
+    fun setOnlineTrackMetadata(value: Boolean) {
+        onlineTrackMetadata.value = value
+        prefs.edit().putBoolean(KEY_ONLINE_TRACK_METADATA,value).apply()
     }
 
     fun setHideHomeVideos(value: Boolean) {
@@ -2016,6 +1998,11 @@ object AppSettings {
         prefs.edit().putBoolean(KEY_GLASS_PERFORMANCE, value).apply()
     }
 
+    fun setCompactBarOnScroll(value: Boolean) {
+        compactBarOnScroll.value = value
+        prefs.edit().putBoolean(KEY_COMPACT_BAR_ON_SCROLL, value).apply()
+    }
+
     fun setProgressiveBlur(value: Boolean) {
         progressiveBlur.value = value
         prefs.edit().putBoolean(KEY_PROGRESSIVE_BLUR, value).apply()
@@ -2065,9 +2052,10 @@ object AppSettings {
     }
 
     fun setLyricsSources(value: Set<LyricsSource>) {
-        lyricsSources.value = value
+        val offered = value.filterNot { it.hidden }.toSet()
+        lyricsSources.value = offered
         prefs.edit()
-            .putString(KEY_LYRICS_SOURCES, value.joinToString(",") { it.name })
+            .putString(KEY_LYRICS_SOURCES, offered.joinToString(",") { it.name })
             // Everything that was on the list this choice was made from, so a
             // later build can tell a source the user turned off from one they
             // have never been shown. See [readLyricsSources].
@@ -2118,8 +2106,9 @@ object AppSettings {
     )
 
     fun setLyricsSourceOrder(value: List<LyricsSource>) {
-        lyricsSourceOrder.value = value
-        prefs.edit().putString(KEY_LYRICS_SOURCE_ORDER, value.joinToString(",") { it.name }).apply()
+        val offered = LyricsSource.ordered(value)
+        lyricsSourceOrder.value = offered
+        prefs.edit().putString(KEY_LYRICS_SOURCE_ORDER, offered.joinToString(",") { it.name }).apply()
     }
 
     /**
@@ -2169,9 +2158,8 @@ object AppSettings {
     }
 
     fun setDisableSpotifyCanvas(value: Boolean) {
-        disableSpotifyCanvas.value = value
+        disableSpotifyCanvas.value = true
         updateEffectiveSpotifyCanvasSettings()
-        prefs.edit().putBoolean(KEY_DISABLE_SPOTIFY_CANVAS, value).apply()
     }
 
     fun setSpotifyCanvasAutoHide(value: Boolean) {
@@ -2181,9 +2169,8 @@ object AppSettings {
     }
 
     fun setPrioritizeSpotifyCanvas(value: Boolean) {
-        prioritizeSpotifyCanvas.value = value
+        prioritizeSpotifyCanvas.value = false
         updateEffectiveSpotifyCanvasSettings()
-        prefs.edit().putBoolean(KEY_PRIORITIZE_SPOTIFY_CANVAS, value).apply()
     }
 
     fun setSignatureApiEnabled(value: Boolean) {
@@ -2283,9 +2270,7 @@ object AppSettings {
     }
 
     fun setSpotifySpdcToken(value: String) {
-        spotifySpdcToken.value = value
-        putSecret(KEY_SPOTIFY_SPDC_TOKEN, value)
-        SpotifyToken.invalidate()
+        spotifySpdcToken.value = ""
     }
 
     fun setLastfmScrobbleEnabled(value: Boolean) {
@@ -2518,6 +2503,11 @@ object AppSettings {
         prefs.edit().putBoolean(KEY_FILTER_NON_MUSIC_AUDIO, value).apply()
     }
 
+    fun setLocalArtistAlbums(value: Boolean) {
+        localArtistAlbums.value = value
+        prefs.edit().putBoolean(KEY_LOCAL_ARTIST_ALBUMS, value).apply()
+    }
+
     fun setLocalMusicSort(value: LocalMusicSort) {
         localMusicSort.value = value
         prefs.edit().putString(KEY_LOCAL_MUSIC_SORT, value.name).apply()
@@ -2526,6 +2516,11 @@ object AppSettings {
     fun setDownloadedMusicSort(value: LocalMusicSort) {
         downloadedMusicSort.value = value
         prefs.edit().putString(KEY_DOWNLOADED_MUSIC_SORT, value.name).apply()
+    }
+
+    fun setLibraryCollectionViewType(value: LibraryViewType) {
+        libraryCollectionViewType.value = value
+        prefs.edit().putString(KEY_LIBRARY_COLLECTION_VIEW_TYPE, value.name).apply()
     }
 
     fun setLibrarySort(value: LibrarySort) {
@@ -2646,15 +2641,25 @@ object AppSettings {
         )
     }
 
-    private fun readLocalMusicSort(key: String): LocalMusicSort =
-        prefs.getString(key, null)
-            ?.let { saved -> LocalMusicSort.entries.firstOrNull { it.name == saved } }
-            ?: LocalMusicSort.TITLE_ASC
+    private fun readLocalMusicSort(key: String): LocalMusicSort {
+        val saved = prefs.getString(key, null)
+        // Move the old title default once. Later, an explicitly selected title
+        // order remains selected across restarts; other saved orders survive.
+        val migrated = "$key.discography_default_v1"
+        if (!prefs.getBoolean(migrated, false)) {
+            val next = if (saved == null || saved == LocalMusicSort.TITLE_ASC.name) {
+                LocalMusicSort.DISCOGRAPHY.name
+            } else saved
+            prefs.edit().putString(key, next).putBoolean(migrated, true).apply()
+            return LocalMusicSort.entries.firstOrNull { it.name == next } ?: LocalMusicSort.DISCOGRAPHY
+        }
+        return LocalMusicSort.entries.firstOrNull { it.name == saved } ?: LocalMusicSort.DISCOGRAPHY
+    }
 
-    private fun readLibraryViewType(key: String): LibraryViewType =
+    private fun readLibraryViewType(key: String, default: LibraryViewType = LibraryViewType.LIST): LibraryViewType =
         prefs.getString(key, null)
             ?.let { saved -> LibraryViewType.entries.firstOrNull { it.name == saved } }
-            ?: LibraryViewType.LIST
+            ?: default
 
     /**
      * Pins or unpins [browseId], returning whether it is pinned afterwards.
@@ -2676,6 +2681,11 @@ object AppSettings {
         return browseId in updated
     }
 
+    /** Deleting a saved playlist must not leave a hidden pin taking up a slot. */
+    fun unpinPlaylist(browseId: String) {
+        if (browseId in pinnedPlaylists.value) togglePinnedPlaylist(browseId)
+    }
+
     private fun readDetailSongSorts(): Map<String, SongSort> =
         prefs.getString(KEY_DETAIL_SONG_SORTS, null)
             ?.split(",")
@@ -2690,32 +2700,6 @@ object AppSettings {
     private fun readPinnedPlaylists(): List<String> {
         val stored = prefs.getString(KEY_PINNED_PLAYLISTS, null) ?: return emptyList()
         return stored.split(",").filter { it.isNotBlank() }
-    }
-
-    /**
-     * Signs out, once, a Discord login saved before the app identified as
-     * Discord's web client.
-     *
-     * Those builds presented the web login's token as Discord's Android app,
-     * and Discord revoked it at the first gateway connection. The saved token
-     * is therefore dead, but the screens still showed the account as
-     * connected, with no presence and nothing to say why. Dropping it shows
-     * the sign-in instead. The WebView's Discord login goes too, so signing in
-     * again starts clean rather than reading the revoked token back out of it.
-     */
-    private fun dropDiscordLoginFromAndroidIdentity() {
-        if (authStore.discordToken.isNullOrEmpty() || authStore.discordTokenHasWebIdentity) return
-        authStore.discordToken = null
-        prefs.edit()
-            .remove(KEY_DISCORD_USERNAME)
-            .remove(KEY_DISCORD_NAME)
-            .remove(KEY_DISCORD_AVATAR)
-            .apply()
-        // Posted: CookieManager loads the WebView provider, which is not
-        // worth holding up launch for.
-        android.os.Handler(android.os.Looper.getMainLooper()).post {
-            runCatching { com.music.bitchord.auth.clearDiscordWebSession() }
-        }
     }
 
     /** Forgets the account: token and cached profile. */
@@ -2746,6 +2730,30 @@ object AppSettings {
     fun exportPrefs(): Map<String, Any?> {
         if (!this::prefs.isInitialized) return emptyMap()
         return prefs.all.filterKeys { it !in SECRETS && it !in DEVICE_LOCAL }
+    }
+
+    /** Full local backup only: do not clear device grants, authentication,
+     * server settings, or any preferences outside the portable allowlist. */
+    internal fun replacePortablePrefs(values: Map<String, Any?>): Boolean {
+        if (!this::prefs.isInitialized) return false
+        val keys = com.music.bitchord.data.backup.PortableSettings.keys
+        require(values.keys.all { it in keys })
+        val saved = prefs.edit().apply {
+            keys.forEach { remove(it) }
+            values.forEach { (key, value) ->
+                when (value) {
+                    is Boolean -> putBoolean(key,value)
+                    is Int -> putInt(key,value)
+                    is Long -> putLong(key,value)
+                    is Float -> putFloat(key,value)
+                    is String -> putString(key,value)
+                    is Set<*> -> putStringSet(key,value.filterIsInstance<String>().toSet())
+                    else -> Unit
+                }
+            }
+        }.commit()
+        if(saved) reload()
+        return saved
     }
 
     /**
@@ -2882,19 +2890,13 @@ object AppSettings {
     private const val KEY_APP_FONT = "app_font"
     private const val KEY_AUTOPLAY = "autoplay"
     private const val KEY_AUTO_PLAY_ON_BLUETOOTH_CONNECTION = "auto_play_on_bluetooth_connection"
+    private const val KEY_CONTINUE_PLAYBACK = "wavefold_continue_playback"
     private const val KEY_SHUFFLE_ENABLED = "shuffle_enabled"
     private const val KEY_REPEAT_MODE = "repeat_mode"
     private const val KEY_NERD_STATS = "show_nerd_stats"
     private const val KEY_BEST_PART = "show_best_part"
     private const val KEY_LISTEN_TOGETHER_BUTTON = "show_listen_together_button"
     private const val KEY_KEEP_SCREEN_ON = "keep_screen_on"
-    private const val KEY_LOCK_SCREEN_PLAYER = "lock_screen_player"
-    private const val KEY_LOCK_SCREEN_WHEN_PAUSED = "lock_screen_when_paused"
-    private const val KEY_LOCK_SCREEN_LARGE_CLOCK = "lock_screen_large_clock"
-    private const val KEY_LOCK_SCREEN_ANIMATED_ARTWORK = "lock_screen_animated_artwork"
-    private const val KEY_LOCK_SCREEN_TALL_ARTWORK = "lock_screen_tall_artwork"
-    private const val KEY_LOCK_SCREEN_QUICK_ACTIONS = "lock_screen_quick_actions"
-    private const val KEY_LOCK_SCREEN_KEEP_AWAKE = "lock_screen_keep_awake"
     private const val KEY_CACHE_LIMIT = "audio_cache_limit_bytes"
     private const val KEY_REDUCE_ANIMATION = "reduce_animation"
     private const val KEY_ONBOARDING_COMPLETE = "onboarding_complete"
@@ -2909,10 +2911,14 @@ object AppSettings {
     private const val KEY_LYRICS_CARD_LOGO = "lyrics_card_logo"
     private const val KEY_SHOW_QUEUE_HISTORY = "show_queue_history"
     private const val KEY_SWIPE_TO_PLAY_NEXT = "swipe_to_play_next"
+    private const val KEY_PLAYER_SWIPE_SKIPS_TRACKS = "player_swipe_skips_tracks"
     private const val KEY_DONT_REPEAT_SUGGESTIONS = "dont_repeat_suggestions"
     private const val KEY_PREFER_MUSIC_ONLY = "prefer_music_only"
     private const val KEY_HIDE_RECENTS = "hide_recents"
     private const val KEY_HIDE_HOME_VIDEOS = "hide_home_videos"
+    private const val KEY_HIDE_EXPLICIT_CONTENT = "hide_explicit_content"
+    private const val KEY_AUTO_WRITE_TRACK_CREDITS = "wavefold_auto_write_track_credits"
+    private const val KEY_ONLINE_TRACK_METADATA = "online_explicit_metadata"
     private const val KEY_HIDE_TOP_PICKS = "hide_top_picks"
     private const val KEY_HOME_SPEED_DIAL = "home_speed_dial"
     private const val KEY_KARAOKE_FEATURE = "karaoke_feature"
@@ -2925,6 +2931,7 @@ object AppSettings {
     private const val KEY_DISABLE_BLEND_EFFECTS = "disable_blend_effects"
     private const val KEY_LIQUID_GLASS = "liquid_glass"
     private const val KEY_GLASS_PERFORMANCE = "glass_performance"
+    private const val KEY_COMPACT_BAR_ON_SCROLL = "compact_bar_on_scroll"
     private const val KEY_PROGRESSIVE_BLUR = "progressive_blur"
     private const val KEY_LYRICS_BLUR = "lyrics_blur"
     private const val KEY_LYRICS_OFFSET_MS = "lyrics_offset_ms"
@@ -2953,8 +2960,10 @@ object AppSettings {
     private const val KEY_FILTER_NON_MUSIC_AUDIO = "filter_non_music_audio"
     private const val KEY_SHOW_CACHE_FOLDER = "show_cache_folder"
     private const val KEY_LOCAL_MUSIC_SORT = "local_music_sort"
+    private const val KEY_LOCAL_ARTIST_ALBUMS = "local_artist_albums_preview"
     private const val KEY_DOWNLOADED_MUSIC_SORT = "downloaded_music_sort"
     private const val KEY_LIBRARY_SORT = "library_sort"
+    private const val KEY_LIBRARY_COLLECTION_VIEW_TYPE = "wavefold_library_collection_view_type"
     private const val KEY_DETAIL_SONG_SORTS = "detail_song_sorts"
     private const val KEY_LOCAL_MUSIC_VIEW_TYPE = "local_music_view_type"
     private const val KEY_DOWNLOADED_MUSIC_VIEW_TYPE = "downloaded_music_view_type"

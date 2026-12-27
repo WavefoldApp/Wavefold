@@ -130,7 +130,7 @@ data class SourceConfig(
  * disabled — it needs no configuration, so a "remove" would delete something
  * the user could not then re-create by typing anything in, it would just be a
  * switch that hides itself. Addons are entirely optional: with none
- * configured, YouTube is the only active source on a fresh install. JioSaavn
+ * configured, a fresh install has no active online source. JioSaavn
  * is present but off until the user accepts its catalogue-matching risk.
  */
 object SourceRegistry {
@@ -143,6 +143,17 @@ object SourceRegistry {
 
     /** Every configured source, enabled or not. */
     val configs = MutableStateFlow<List<SourceConfig>>(emptyList())
+    val addonsEnabled = MutableStateFlow(true)
+    fun setAddonsEnabled(value:Boolean) {
+        addonsEnabled.value=value
+        prefs.edit().putBoolean("wavefold_addons_enabled",value).apply()
+    }
+
+    fun effectiveConfigs():List<SourceConfig> = configs.value.map { if(!addonsEnabled.value && it.kind.isUserAdded)it.copy(enabled=false) else it }
+
+    fun youtubeEnabled(sources: List<SourceConfig> = configs.value): Boolean =
+        false
+
 
     /**
      * Built instances, keyed by config id, rebuilt whenever [configs] changes.
@@ -156,6 +167,7 @@ object SourceRegistry {
     fun init(context: Context) {
         // Same repair and degradation as AuthStore; see EncryptedPrefs.
         prefs = EncryptedPrefs.open(context, "bitchord_sources", "bitchord_sources_plain")
+        addonsEnabled.value=prefs.getBoolean("wavefold_addons_enabled",true)
 
         val stored = prefs.getString(KEY_SOURCES, null)?.let(::decodeStored) ?: emptyList()
         val jioOptInMigrationDone = prefs.getBoolean(KEY_JIOSAAVN_OPT_IN_V1, false)
@@ -188,18 +200,17 @@ object SourceRegistry {
     ): List<SourceConfig> {
         // Seeded rather than persisted-on-first-write, so a build adding a new
         // built-in kind picks it up for existing installs too. SourceConfig's
-        // default is the policy: JioSaavn off, YouTube on.
+        // seeding below leaves both built-in network providers off on fresh installs.
         val seeded = stored + BUILT_IN_KINDS
             .filter { kind -> stored.none { it.kind == kind } }
-            .map { SourceConfig(kind = it) }
+            .map { SourceConfig(kind = it, enabled = false) }
 
         // The retired built-in module is removed, while a custom module entered
         // by the user is preserved.
         return seeded
-            .filterNot { it.kind == SourceKind.MODULE }
+            .filterNot { it.kind == SourceKind.MODULE || it.kind == SourceKind.YOUTUBE }
             .map { config ->
                 when {
-                    config.kind == SourceKind.YOUTUBE && !config.enabled -> config.copy(enabled = true)
                     config.kind == SourceKind.JIOSAAVN && forceJioSaavnOff -> config.copy(enabled = false)
                     else -> config
                 }
@@ -342,7 +353,7 @@ object SourceRegistry {
 
     /** The common eligibility gate used by playback and download source walks. */
     internal fun enabledConfigs(configs: List<SourceConfig>): List<SourceConfig> =
-        configs.filter { it.enabled && it.isComplete }
+        configs.filter { it.kind != SourceKind.YOUTUBE && it.enabled && it.isComplete && (addonsEnabled.value || !it.kind.isUserAdded) }
 
     /**
      * [active], minus the sources the ceiling on the connection in hand does
@@ -433,19 +444,11 @@ object SourceRegistry {
         publish(configs.value.filterNot { it.id == configId })
     }
 
-    /**
-     * Turns one source on or off.
-     *
-     * YouTube is not switchable and silently ignores a request to disable it.
-     * It is the only source that can supply a home feed, radio or related
-     * tracks, and nothing else holds the full catalogue — switching it off
-     * doesn't even stop it being played, because a YouTube-queued track whose
-     * substitutes all miss still falls back to it. A switch that cannot honour
-     * its own off position is worse than no switch, so it isn't offered one:
-     * see [SourcesScreen][com.music.bitchord.ui.screens.SourcesScreen].
-     */
+    /** Enabled for new catalogue requests and streams. Disabling retains the saved account. */
+    val youtubeEnabled: Boolean
+        get() = false
+
     fun setEnabled(configId: String, enabled: Boolean) {
-        if (!enabled && config(configId)?.kind == SourceKind.YOUTUBE) return
         publish(configs.value.map { if (it.id == configId) it.copy(enabled = enabled) else it })
     }
 
@@ -476,7 +479,8 @@ object SourceRegistry {
         publish(reordered + configs.value.filterNot { it.kind.isUserAdded })
     }
 
-    private fun publish(next: List<SourceConfig>, persist: Boolean = true) {
+    private fun publish(candidate: List<SourceConfig>, persist: Boolean = true) {
+        val next = candidate.filterNot { it.kind == SourceKind.YOUTUBE }
         configs.value = next
         val proxyRoutes = next
             .filter { it.kind.isUserAdded && it.baseUrl.isNotBlank() }
@@ -612,7 +616,9 @@ object SourceRegistry {
      * old address, which is precisely the state the user is in the middle of
      * correcting.
      */
-    suspend fun probeCandidate(config: SourceConfig): SourceHealth = build(config).health()
+    suspend fun probeCandidate(config: SourceConfig): SourceHealth =
+        if (config.kind == SourceKind.YOUTUBE) SourceHealth.Rejected("Music service no longer supported")
+        else build(config).health()
 
     private fun build(config: SourceConfig): MusicSource = when (config.kind) {
         SourceKind.ADDON -> AddonSource(config)
@@ -620,7 +626,7 @@ object SourceRegistry {
         SourceKind.CUSTOM_MODULE -> ModuleSource(config)
         SourceKind.MODULE -> ModuleSource(config)
         SourceKind.JIOSAAVN -> JioSaavnSource(config)
-        SourceKind.YOUTUBE -> YouTubeSource(config)
+        SourceKind.YOUTUBE -> error("Retired music service")
     }
 
     /**
@@ -664,7 +670,7 @@ object SourceRegistry {
             .build()
             .toString()
 
-    private val BUILT_IN_KINDS = listOf(SourceKind.JIOSAAVN, SourceKind.YOUTUBE)
+    private val BUILT_IN_KINDS = listOf(SourceKind.JIOSAAVN)
 
     private const val KEY_SOURCES = "sources"
     /** One-shot migration: existing users must explicitly opt in again. */

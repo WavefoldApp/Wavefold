@@ -1,0 +1,8 @@
+<resources>
+
+
+    <string name="online_track_metadata">Метадані онлайн</string>
+    <string name="online_track_metadata_subtitle">Шукає відсутніх виконавців у відкритих каталогах Apple і MusicBrainz. Аудіо не надсилається.</string>
+    <string name="auto_write_track_credits">Автоматично записувати виконавців</string>
+    <string name="auto_write_track_credits_subtitle">Безпечно оновлює підтверджені дані у файлах із доступом на запис; інакше зберігає у Wavefold.</string>
+</resources>

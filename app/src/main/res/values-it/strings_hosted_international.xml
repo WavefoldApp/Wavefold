@@ -1,0 +1,6 @@
+<resources>
+    <string name="hosted_experimental_settings">Stanza privata sperimentale, anche con ospiti a distanza</string>
+    <string name="hosted_audio_rights_title">Condividere questo audio locale?</string>
+    <string name="hosted_audio_rights_notice">Condividi solo audio che sei autorizzato a distribuire a questi partecipanti. Riceveranno una copia temporanea crittografata; l’app non può garantire che nessun partecipante ne conservi una copia.</string>
+    <string name="hosted_audio_rights_confirm">Ho l’autorizzazione — condividi</string>
+</resources>

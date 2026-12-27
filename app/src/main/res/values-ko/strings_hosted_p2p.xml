@@ -1,0 +1,6 @@
+<resources>
+    <string name="hosted_direct_opt_in">직접 P2P 오디오 허용</string>
+    <string name="hosted_direct_warning">양쪽이 동의하면 더 빠릅니다. 상대방과 Cloudflare STUN에 IP가 노출될 수 있습니다. 그 외에는 Tor를 사용합니다.</string>
+    <string name="hosted_direct_active">직접 P2P 오디오</string>
+    <string name="hosted_direct_tor">Tor를 통한 비공개 오디오</string>
+</resources>

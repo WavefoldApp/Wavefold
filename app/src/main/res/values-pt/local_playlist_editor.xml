@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_playlist_editor_title">Editar playlist</string>
+    <string name="local_playlist_editor_name">Nome</string>
+    <string name="local_playlist_editor_description">Descrição</string>
+    <string name="local_playlist_editor_cover">Escolher capa</string>
+    <string name="local_playlist_editor_reset_cover">Usar capa automática</string>
+    <string name="local_playlist_editor_error">Não foi possível salvar a playlist. Tente uma imagem menor ou remova a capa.</string>
+</resources>

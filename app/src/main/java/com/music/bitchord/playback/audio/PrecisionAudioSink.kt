@@ -74,6 +74,7 @@ class PrecisionAudioSink(
      * sink's to write; the spare stays quiet.
      */
     private val isAudible: () -> Boolean = { true },
+    private val mixedRateConversion: (Int) -> Boolean = { false },
 ) : ForwardingAudioSink(delegate) {
 
     /** Whether the precision Float32 DSP path is currently active for the configured format. */
@@ -640,7 +641,8 @@ class PrecisionAudioSink(
      * that while [DefaultAudioSink] is doing the writing.
      */
     private fun publishOutputExactness(source: PcmEncoding, target: PcmEncoding) {
-        val exact = when (source) {
+        val rateConverted = target == PcmEncoding.PCM_16BIT && mixedRateConversion(configuredSampleRate)
+        val exact = !rateConverted && when (source) {
             PcmEncoding.PCM_16BIT -> target == PcmEncoding.PCM_16BIT
             PcmEncoding.PCM_24BIT_PACKED -> target == PcmEncoding.PCM_FLOAT
             PcmEncoding.PCM_FLOAT -> target == PcmEncoding.PCM_FLOAT
@@ -649,6 +651,7 @@ class PrecisionAudioSink(
         }
         val sourceLabel = encodingLabel(mapFromPcmEncoding(source))
         val detail = when {
+            rateConverted -> "${configuredSampleRate} Hz → 48000 Hz"
             exact -> "$sourceLabel → ${encodingLabel(mapFromPcmEncoding(target))}"
             source == PcmEncoding.PCM_32BIT ->
                 "32-bit PCM exceeds what AudioTrack can carry; 8 bits lost"

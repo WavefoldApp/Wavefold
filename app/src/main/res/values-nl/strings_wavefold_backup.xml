@@ -1,0 +1,18 @@
+<resources>
+    <string name="wavefold_backup_export_title">Back-up exporteren</string>
+    <string name="wavefold_backup_import_title">Back-up herstellen</string>
+    <string name="wavefold_backup_export_subtitle">Afspeellijsten, mappen, favorieten, luistergeschiedenis, instellingen en lokaal profiel. Geen account of audio nodig.</string>
+    <string name="wavefold_backup_import_subtitle">Herstel een Wavefold-back-up of een oudere back-up van luistergeschiedenis.</string>
+    <string name="wavefold_backup_export_done">Back-up opgeslagen • %1$d afspeellijsten, %2$d maanden</string>
+    <string name="wavefold_backup_restore_done">Back-up hersteld • %1$d afspeellijsten, %2$d maanden</string>
+    <string name="wavefold_backup_processing">Back-up voorbereiden…</string>
+    <string name="wavefold_backup_confirm_title">Deze back-up herstellen?</string>
+    <string name="wavefold_backup_confirm_summary">%1$d afspeellijsten, %2$d maanden luisteren</string>
+    <string name="wavefold_backup_confirm_warning">De back-up vervangt lokale afspeellijsten, mappen, luistergeschiedenis, overdraagbare instellingen en profiel. Accounts, bestanden en maprechten blijven intact. Kies op een ander apparaat eerst je muziekmap.</string>
+    <string name="wavefold_backup_legacy_warning">Deze oudere back-up bevat alleen luistergeschiedenis en overdraagbare instellingen. Afspeellijsten, mappen en profiel blijven intact.</string>
+    <string name="wavefold_backup_restore_button">Herstellen</string>
+    <string name="wavefold_backup_invalid">Geen geldige back-up gelezen. Er zijn geen gegevens gewijzigd.</string>
+    <string name="wavefold_backup_failed">Back-up niet voltooid. Controleer vrije ruimte en bestandstoegang.</string>
+    <string name="wavefold_backup_restore_failed">Back-up niet hersteld. Eerdere gegevens zijn waar mogelijk behouden.</string>
+    <string name="wavefold_backup_missing_tracks">%1$d verwijzingen naar lokale nummers konden niet op dit apparaat worden herkend.</string>
+</resources>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hosted_library_title">Musica della stanza</string>
+    <string name="hosted_library_notice">Scegli brani, album, EP o playlist dalla libreria. La stanza usa il lettore e la coda condivisa.</string>
+    <string name="hosted_library_player_queue">Aggiungi coda attuale</string>
+    <string name="hosted_library_limit">Fino a 20 brani per selezione e 512 MiB per stanza; vengono condivisi solo i brani locali selezionati.</string>
+    <string name="hosted_library_selected">Brani selezionati: %1$d</string>
+    <string name="hosted_auto_contributions">Approva automaticamente i brani</string>
+    <string name="hosted_auto_contributions_note">Vengono condivisi solo i brani scelti esplicitamente dagli ospiti.</string>
+    <string name="hosted_guest_controls">Consenti agli ospiti di controllare la riproduzione</string>
+</resources>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hosted_library_title">Музика кімнати</string>
+    <string name="hosted_library_notice">Виберіть треки, альбоми, EP або плейлисти з медіатеки. Кімната використовує програвач і спільну чергу.</string>
+    <string name="hosted_library_player_queue">Додати поточну чергу</string>
+    <string name="hosted_library_limit">До 20 треків за вибір і 512 МіБ на кімнату; передаються лише вибрані локальні треки.</string>
+    <string name="hosted_library_selected">Вибрано треків: %1$d</string>
+    <string name="hosted_auto_contributions">Автоматично схвалювати треки</string>
+    <string name="hosted_auto_contributions_note">Передаються лише треки, явно вибрані гостями.</string>
+    <string name="hosted_guest_controls">Дозволити гостям керувати відтворенням</string>
+</resources>

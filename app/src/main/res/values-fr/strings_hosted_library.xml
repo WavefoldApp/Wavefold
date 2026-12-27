@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hosted_library_title">Musique du salon</string>
+    <string name="hosted_library_notice">Choisissez des titres, albums, EP ou playlists de votre bibliothèque. Le salon utilise le lecteur et la file partagée.</string>
+    <string name="hosted_library_player_queue">Ajouter la file actuelle</string>
+    <string name="hosted_library_limit">20 titres maximum par sélection et 512 Mio par salon ; seuls les titres locaux choisis sont partagés.</string>
+    <string name="hosted_library_selected">Titres sélectionnés : %1$d</string>
+    <string name="hosted_auto_contributions">Approuver automatiquement les titres</string>
+    <string name="hosted_auto_contributions_note">Seuls les titres expressément choisis par les invités sont partagés.</string>
+    <string name="hosted_guest_controls">Autoriser les invités à contrôler la lecture</string>
+</resources>

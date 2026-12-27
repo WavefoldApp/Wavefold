@@ -1,0 +1,28 @@
+<resources>
+    <string name="wavefold_audit_title">ארגון מוזיקה</string>
+    <string name="wavefold_audit_subtitle">בדיקת כפילויות אפשריות, תגיות חסרות ומהדורות מפוצלות</string>
+    <string name="wavefold_audit_intro">בדיקת הספרייה המקומית ללא אינטרנט. ההצעות מבוססות על מטא־נתונים שנוספו לאינדקס ואינן מוכיחות שההקלטות זהות. קבצים ופלייליסטים אינם משתנים או נמחקים.</string>
+    <string name="wavefold_audit_scanned">רצועות שנבדקו: %1$d</string>
+    <string name="wavefold_audit_scanning">בודק את ספריית המוזיקה שנבחרה…</string>
+    <string name="wavefold_audit_failed">לא ניתן לקרוא את הספרייה. בדוק את הגישה לתיקיית המוזיקה ונסה שוב.</string>
+    <string name="wavefold_audit_refresh">בדיקה חוזרת</string>
+    <string name="wavefold_audit_selected">נבחר</string>
+    <string name="wavefold_audit_duplicates">כפילויות אפשריות</string>
+    <string name="wavefold_audit_duplicates_hint">קבצים נפרדים עם פרטי רצועה ומהדורה תואמים</string>
+    <string name="wavefold_audit_duplicates_advice">השווה קבצים, גרסאות ואיכות שמע לפני מחיקה. להקלטות שונות יכולות להיות תגיות זהות; השמע אינו מושווה.</string>
+    <string name="wavefold_audit_incomplete">מטא־נתונים חסרים</string>
+    <string name="wavefold_audit_incomplete_hint">רצועות עם מידע חסר או מוגבל</string>
+    <string name="wavefold_audit_incomplete_advice">הקש על רצועה כדי לראות שדות שמומלץ לבדוק. בסינגלים ובהקלטות עצמאיות ייתכן שחסר מידע.</string>
+    <string name="wavefold_audit_fragmented">מהדורות שאולי פוצלו</string>
+    <string name="wavefold_audit_fragmented_hint">פרטי אלבום תואמים ברשומות נפרדות</string>
+    <string name="wavefold_audit_fragmented_advice">השווה את אמן האלבום, תאריכי ההוצאה ומספרי הדיסקים או הרצועות. מהדורות נפרדות עשויות להיות מכוונות; אין מיזוג אוטומטי.</string>
+    <string name="wavefold_audit_no_results">אין הצעות בקטגוריה זו.</string>
+    <string name="wavefold_audit_examples">דוגמאות: %1$d · רצועות בקבוצה: %2$d</string>
+    <string name="wavefold_audit_page">עמוד %1$d מתוך %2$d</string>
+    <string name="wavefold_audit_field_title">כותרת חסרה</string>
+    <string name="wavefold_audit_field_filename_title">הכותרת עשויה להיות שם הקובץ</string>
+    <string name="wavefold_audit_field_artist">אמן חסר</string>
+    <string name="wavefold_audit_field_album">אלבום חסר</string>
+    <string name="wavefold_audit_field_duration">משך חסר</string>
+    <string name="wavefold_audit_field_track">מספר רצועה חסר</string>
+</resources>

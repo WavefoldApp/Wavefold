@@ -1,0 +1,6 @@
+<resources>
+    <string name="hosted_experimental_settings">Experimenteller privater Raum, auch mit Gästen aus der Ferne</string>
+    <string name="hosted_audio_rights_title">Diese lokale Audiodatei teilen?</string>
+    <string name="hosted_audio_rights_notice">Teile nur Audio, das du an diese Teilnehmer weitergeben darfst. Sie erhalten eine temporäre, verschlüsselte Kopie. Die App kann nicht garantieren, dass niemand eine Kopie behält.</string>
+    <string name="hosted_audio_rights_confirm">Ich habe die Erlaubnis — teilen</string>
+</resources>

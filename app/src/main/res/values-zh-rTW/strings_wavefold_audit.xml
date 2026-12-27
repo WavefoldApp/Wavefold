@@ -1,0 +1,28 @@
+<resources>
+    <string name="wavefold_audit_title">音樂整理</string>
+    <string name="wavefold_audit_subtitle">檢查可能的重複曲目、缺少標籤和分割的發行版本</string>
+    <string name="wavefold_audit_intro">離線檢查本機音樂庫。建議依據已建立索引的中繼資料，不代表錄音完全相同。此工具不會修改或刪除檔案與播放清單。</string>
+    <string name="wavefold_audit_scanned">已檢查曲目：%1$d</string>
+    <string name="wavefold_audit_scanning">正在檢查所選音樂庫…</string>
+    <string name="wavefold_audit_failed">無法讀取音樂庫。請檢查音樂資料夾權限後再試一次。</string>
+    <string name="wavefold_audit_refresh">重新檢查</string>
+    <string name="wavefold_audit_selected">已選取</string>
+    <string name="wavefold_audit_duplicates">可能重複</string>
+    <string name="wavefold_audit_duplicates_hint">曲目與發行資訊相符的不同檔案</string>
+    <string name="wavefold_audit_duplicates_advice">刪除前請比較檔案、版本與音質。不同錄音可能具有相同標籤；不比較音訊內容。</string>
+    <string name="wavefold_audit_incomplete">中繼資料不完整</string>
+    <string name="wavefold_audit_incomplete_hint">缺少資訊或資訊有限的曲目</string>
+    <string name="wavefold_audit_incomplete_advice">點選曲目查看建議檢查的欄位。單曲與獨立錄音可能沒有部分資訊。</string>
+    <string name="wavefold_audit_fragmented">可能分割的發行版本</string>
+    <string name="wavefold_audit_fragmented_hint">不同音樂庫項目中相符的專輯資訊</string>
+    <string name="wavefold_audit_fragmented_advice">比較專輯演出者、發行日期及光碟或曲目編號。不同版本可能是刻意區分的；不會自動合併專輯。</string>
+    <string name="wavefold_audit_no_results">此類別沒有建議。</string>
+    <string name="wavefold_audit_examples">範例：%1$d · 群組曲目：%2$d</string>
+    <string name="wavefold_audit_page">第 %1$d 頁，共 %2$d 頁</string>
+    <string name="wavefold_audit_field_title">缺少標題</string>
+    <string name="wavefold_audit_field_filename_title">標題可能是檔案名稱</string>
+    <string name="wavefold_audit_field_artist">缺少演出者</string>
+    <string name="wavefold_audit_field_album">缺少專輯</string>
+    <string name="wavefold_audit_field_duration">缺少長度</string>
+    <string name="wavefold_audit_field_track">缺少曲目編號</string>
+</resources>

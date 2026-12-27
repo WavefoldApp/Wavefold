@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="membership_badges">ตราสมาชิก</string>
+  <string name="membership_age">อายุบัญชี</string>
+  <string name="membership_current">ปัจจุบัน</string>
+  <string name="membership_next">ถัดไป</string>
+  <string name="membership_unlocked">ปลดล็อกแล้ว</string>
+  <string name="membership_locked">ล็อกอยู่</string>
+  <string name="membership_milestones">ตราทั้งหมด</string>
+  <string name="membership_remaining">เหลือ %1$s</string>
+  <string name="membership_starter">ผู้เริ่มต้น</string>
+  <string name="membership_ruby">ทับทิม</string>
+  <string name="membership_topaz">โทแพซ</string>
+  <string name="membership_citrine">ซิทริน</string>
+  <string name="membership_emerald">มรกต</string>
+  <string name="membership_turquoise">เทอร์ควอยซ์</string>
+  <string name="membership_sapphire">ไพลิน</string>
+  <string name="membership_amethyst">อเมทิสต์</string>
+  <string name="membership_rose_quartz">โรสควอตซ์</string>
+  <string name="membership_opal">โอปอล</string>
+  <string name="membership_prism">ปริซึม</string>
+  <string name="membership_prism_number">ปริซึม %1$d</string>
+</resources>

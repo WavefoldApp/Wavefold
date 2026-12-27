@@ -21,6 +21,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalDensity
@@ -40,6 +43,15 @@ import androidx.compose.ui.unit.dp
 
 /** Whether the liquid glass nav bar is turned on — see [AppSettings.liquidGlass]. */
 val LocalLiquidGlassEnabled = staticCompositionLocalOf { false }
+
+/** Use the same floating shapes without sampling scrolling local content. */
+internal val LocalStaticScrollChrome = compositionLocalOf { false }
+
+@Composable
+internal fun useSolidScrollChrome(): Boolean {
+    val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
+    return reduceDynamicBlur || LocalStaticScrollChrome.current
+}
 
 /** The backdrop content (app UI) that a liquid glass surface samples from. */
 val LocalAppBackdrop = staticCompositionLocalOf<Backdrop> { error("No AppBackdrop provided") }
@@ -70,7 +82,7 @@ private const val SURFACE_OPACITY = 0.4f
 /**
  * Resolution fraction the glass surface records and processes its backdrop at.
  *
- * A third, which is what Echo's `glassResolutionScale` comes to at this blur
+ * Slightly below a third by default. It was originally a third, which is what Echo's `glassResolutionScale` comes to at this blur
  * radius. It was briefly raised to a half while the sharp-text bug was being
  * chased — wrongly, as it turned out: the cause was a transparent backdrop, not
  * the resample (see MainActivity's `paintBackdrop`). A third is nine times fewer
@@ -78,16 +90,7 @@ private const val SURFACE_OPACITY = 0.4f
  * shader, on as many as six surfaces at once in the middle of a fold, and the
  * blur is what hides the upscale.
  */
-private const val GLASS_RESOLUTION_SCALE = 0.33f
-
-/**
- * The blur and resolution under [AppSettings.glassPerformance]. With no lens to
- * bend what is behind it, the frost alone has to break up a page's text, so it
- * is twice the radius — and that wider blur hides a smaller recording, which
- * takes the surface from about 11% of its pixels to about 6%.
- */
-private const val FROST_BLUR_RADIUS_DP = 16f
-private const val FROST_RESOLUTION_SCALE = 0.25f
+private const val GLASS_RESOLUTION_SCALE = 0.30f
 
 /**
  * The hairline along a bar's edge, and what stands in for the glass rim
@@ -192,6 +195,28 @@ fun Modifier.liquidGlassRim(shape: CornerBasedShape): Modifier {
 }
 
 /**
+ * A contrast-safe glass finish without sampling or an intermediate layer.
+ * Build the palette over the current theme, and use a cached gradient to
+ * keep a distinct glass finish with enough opacity to retain contrast on feeds.
+ */
+@Composable
+private fun Modifier.fastGlass(shape: CornerBasedShape, surfaceTint: Color?): Modifier {
+    val surface = MaterialTheme.colorScheme.surface
+    val light = surface.luminance() > 0.5f
+    val sliver = if (light) Color.White else Color(0xFF414141)
+    val tint = surfaceTint?.compositeOver(surface) ?: surface
+    val base = tint.copy(alpha = if (light) 0.86f else 0.82f)
+    val glint = sliver.copy(alpha = if (light) 0.65f else 0.42f).compositeOver(base)
+    val brush = remember(glint, base) {
+        Brush.verticalGradient(0f to glint, 0.38f to base, 1f to base)
+    }
+    val outline = if (light) Color.Black.copy(alpha = 0.12f) else GLASS_EDGE_COLOR
+    return clip(shape)
+        .drawBehind { drawRect(brush) }
+        .border(GLASS_EDGE_WIDTH, outline, shape)
+}
+
+/**
  * Renders this composable as a liquid glass surface sampling [LocalAppBackdrop]:
  * vibrancy, blur and lens refraction, then a theme-adaptive surface tint (light
  * glass on light theme, dark on dark). Returns the receiver unchanged on devices
@@ -204,9 +229,8 @@ fun Modifier.liquidGlassRim(shape: CornerBasedShape): Modifier {
  * recording the backdrop layer when it is on, and a surface that still tried to
  * sample would be sampling a layer nothing is drawing into.
  *
- * Under [AppSettings.glassPerformance] the lens goes and the blur frosts instead,
- * for phones that can't spare the refraction shader. The vibrancy, tint, rim and
- * shadow are the same either way.
+ * [AppSettings.glassPerformance] uses a pre-tinted gradient and a hairline, with
+ * no live capture, refraction, blur or offscreen shadow pass.
  *
  * [shape] is restricted to [CornerBasedShape] because the backdrop's lens effect
  * throws for any other shape type.
@@ -224,12 +248,12 @@ fun Modifier.liquidGlass(
             .border(GLASS_EDGE_WIDTH, GLASS_EDGE_COLOR, shape)
     }
     val glassPerformance by AppSettings.glassPerformance.collectAsStateWithLifecycle()
+    if (glassPerformance || LocalStaticScrollChrome.current) return fastGlass(shape, surfaceTint)
     val backdrop = LocalAppBackdrop.current
     val exportedBackdrop = LocalGlassExport.current
     val density = LocalDensity.current
-    val resolutionScale = if (glassPerformance) FROST_RESOLUTION_SCALE else GLASS_RESOLUTION_SCALE
-    val blurRadiusDp = if (glassPerformance) FROST_BLUR_RADIUS_DP else BLUR_RADIUS_DP
-    val blurPx = with(density) { blurRadiusDp.dp.toPx() } * resolutionScale
+    val resolutionScale = GLASS_RESOLUTION_SCALE
+    val blurPx = with(density) { BLUR_RADIUS_DP.dp.toPx() } * resolutionScale
     val lensHeightPx = with(density) { (LENS_HEIGHT * LENS_MAX_DP).dp.toPx() } * resolutionScale
     val lensAmountPx = with(density) { (LENS_AMOUNT * LENS_MAX_DP).dp.toPx() } * resolutionScale
     val themeTint = if (MaterialTheme.colorScheme.surface.luminance() > 0.5f) {
@@ -245,12 +269,14 @@ fun Modifier.liquidGlass(
         effects = {
             colorControls(saturation = 1f + 0.5f * VIBRANCY)
             blur(blurPx)
-            if (!glassPerformance && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 lens(
                     refractionHeight = lensHeightPx,
                     refractionAmount = lensAmountPx,
                     depthEffect = true,
-                    chromaticAberration = true,
+                    // One sample instead of seven near the edge, with the
+                    // same curved refraction. The highlight still draws the rim.
+                    chromaticAberration = false,
                 )
             }
         },

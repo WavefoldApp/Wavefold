@@ -1,0 +1,36 @@
+<resources>
+    <string name="metadata_editor">Edit metadata</string>
+    <string name="metadata_editor_intro">Edit tag tanpa mengubah audio atau sampul. Perubahan hanya ditulis saat disimpan.</string>
+    <string name="metadata_editor_title">Judul</string>
+    <string name="metadata_editor_artist">Artis</string>
+    <string name="metadata_editor_album_artist">Artis album</string>
+    <string name="metadata_editor_disc">Nomor cakram</string>
+    <string name="metadata_editor_loading">Membaca tag…</string>
+    <string name="metadata_editor_saving">Menyimpan perubahan…</string>
+    <string name="metadata_editor_unsupported">Tag file ini tidak dapat diedit dengan aman pada versi ini.</string>
+    <string name="metadata_editor_invalid">Periksa nomor lagu dan cakram (contoh 2/12) serta tanggal.</string>
+    <string name="metadata_editor_permission">Izinkan pengeditan file</string>
+    <string name="metadata_editor_copy">Simpan salinan yang diedit</string>
+    <string name="metadata_editor_done">Metadata disimpan.</string>
+    <string name="metadata_editor_copy_done">Salinan disimpan. Asli tidak berubah.</string>
+    <string name="metadata_editor_no_permission">Akses tulis diperlukan. Izinkan pengeditan atau simpan salinan jika tersedia.</string>
+    <string name="metadata_editor_changed">File telah berubah. Muat ulang sebelum menyimpan.</string>
+    <string name="metadata_editor_need_copy">Tag memerlukan ruang lebih. Simpan salinan untuk menjaga file asli.</string>
+    <string name="metadata_editor_no_space">Tag tidak dapat ditulis ulang dengan aman dalam ruang atau format yang tersedia.</string>
+    <string name="metadata_editor_failed">Penyimpanan tidak dapat diverifikasi. Periksa file sebelum mencoba lagi.</string>
+    <string name="metadata_editor_read_permission">File tidak dapat dibaca langsung. Izinkan kembali foldernya di Pengaturan → Musik lokal, lalu coba lagi.</string>
+    <string name="metadata_editor_read_only">Metadata hanya-baca</string>
+    <string name="metadata_batch_title">Edit metadata secara massal</string>
+    <string name="metadata_batch_scope">%1$d trek lokal dipilih</string>
+    <string name="metadata_batch_intro">Pilih kolom yang akan diterapkan ke semua trek pilihan. Judul dan nomor trek tetap sama.</string>
+    <string name="metadata_batch_invalid">Masukkan nilai untuk setiap kolom pilihan. Gunakan tahun empat digit dan nomor cakram yang valid.</string>
+    <string name="metadata_batch_preview">Pratinjau perubahan</string>
+    <string name="metadata_batch_progress">%1$d dari %2$d trek diproses</string>
+    <string name="metadata_batch_counts">Perubahan: %1$d · Identik: %2$d · Perlu salinan: %3$d · Tidak dapat diakses: %4$d · Tidak didukung: %5$d</string>
+    <string name="metadata_batch_copy_hint">Trek yang memerlukan lebih banyak ruang tag dilewati. Gunakan editor individual untuk menyimpan salinan edit terpisah.</string>
+    <string name="metadata_batch_confirm">Hanya perubahan yang ditampilkan yang akan ditulis. File identik, tidak dapat diakses, dan tidak didukung tetap utuh.</string>
+    <string name="metadata_batch_save">Simpan perubahan pada %1$d trek</string>
+    <string name="metadata_batch_results">Disimpan: %1$d · Perlu izin: %2$d · Tidak disimpan: %3$d</string>
+    <string name="metadata_batch_permission">Izinkan penulisan pada %1$d trek</string>
+    <string name="metadata_batch_retry">Coba tulis ulang %1$d trek</string>
+</resources>

@@ -1,0 +1,8 @@
+<resources>
+
+
+    <string name="online_track_metadata">線上中繼資料</string>
+    <string name="online_track_metadata_subtitle">在 Apple 和 MusicBrainz 的公開目錄中查找缺少的曲目藝人。不會傳送音訊。</string>
+    <string name="auto_write_track_credits">自動寫入藝人資訊</string>
+    <string name="auto_write_track_credits_subtitle">在安全且可寫入的檔案中更新已確認的藝人資訊，否則儲存在 Wavefold 中。</string>
+</resources>

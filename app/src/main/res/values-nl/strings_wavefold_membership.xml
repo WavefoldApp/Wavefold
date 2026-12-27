@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="membership_badges">Lidmaatschapsbadges</string>
+  <string name="membership_age">Accountleeftijd</string>
+  <string name="membership_current">Huidig</string>
+  <string name="membership_next">Volgende</string>
+  <string name="membership_unlocked">Ontgrendeld</string>
+  <string name="membership_locked">Vergrendeld</string>
+  <string name="membership_milestones">Alle badges</string>
+  <string name="membership_remaining">Nog %1$s</string>
+  <string name="membership_starter">Beginner</string>
+  <string name="membership_ruby">Robijn</string>
+  <string name="membership_topaz">Topaas</string>
+  <string name="membership_citrine">Citrien</string>
+  <string name="membership_emerald">Smaragd</string>
+  <string name="membership_turquoise">Turkoois</string>
+  <string name="membership_sapphire">Saffier</string>
+  <string name="membership_amethyst">Amethist</string>
+  <string name="membership_rose_quartz">Rozenkwarts</string>
+  <string name="membership_opal">Opaal</string>
+  <string name="membership_prism">Prisma</string>
+  <string name="membership_prism_number">Prisma %1$d</string>
+</resources>

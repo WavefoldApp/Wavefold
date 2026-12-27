@@ -930,7 +930,7 @@ class CrossfadeController(
         val step = if (AppSettings.mixViewOpen.value) IDLE_STEP_MS else PAUSED_MARKER_STEP_MS
         if (now - pausedMarkerAt < step) return
         pausedMarkerAt = now
-        if (versionSwapActive() || mixingHeld()) return
+        if (versionSwapActive() || mixingHeld() || BitPerfectOutput.status.value.active || BitPerfectOutput.ready.value) return
         if (!player.hasNextMediaItem() || player.repeatMode == Player.REPEAT_MODE_ONE) return
         // A queue restored paused is not prepared yet, so the player has no
         // duration until play: the runtime the item was queued with stands in,
@@ -991,7 +991,7 @@ class CrossfadeController(
         }
         // Bit-perfect output carries one stream to the DAC, unchanged. A blend
         // needs two, with gain on both, so the queue plays gapless instead.
-        if (BitPerfectOutput.status.value.active) {
+        if (BitPerfectOutput.status.value.active || BitPerfectOutput.ready.value) {
             AppSettings.smartTransitionWindow.value = null
             return
         }
@@ -1042,6 +1042,11 @@ class CrossfadeController(
         // Repeat-all over a one-item queue resolves "next" to the current item:
         // blending it would be the same recording played against itself.
         if (isSelfTransition(player.currentMediaItemIndex, player.nextMediaItemIndex)) return
+        val current = player.currentMediaItem ?: return
+        val next = player.getMediaItemAt(player.nextMediaItemIndex)
+        // The sleep timer still fades to silence. Otherwise continuous albums
+        // use the native gapless boundary, rather than overlap the recording.
+        if (!SleepTimer.afterTrack.value && preserveAlbum(current, next)) return
         val fade = fadeFor(duration)
         if (fade <= 0L) return
 
@@ -1094,6 +1099,17 @@ class CrossfadeController(
         if (currentItem.isVideoOrigin || nextItem.isVideoOrigin) {
             AppSettings.smartTransitionWindow.value = null
             AppSettings.smartMixInProgress.value = false
+            return
+        }
+        // The next track is already available in the native timeline.
+        // An album seam needs neither decoding for analysis, cue/tempo
+        // modification, nor the old 80ms two-player overlap.
+        if (!SleepTimer.afterTrack.value && preserveAlbum(currentItem, nextItem)) {
+            AppSettings.smartTransitionWindow.value = null
+            AppSettings.smartMixPreview.value = null
+            mixPreviewIds = null
+            mixPreviewKey = ""
+            lastSmartPlan = null
             return
         }
         val nextDuration = nextItemDurationMs(nextIndex, nextItem)
@@ -1259,7 +1275,7 @@ class CrossfadeController(
      * its mix.
      */
     private fun seamReason(current: MediaItem, next: MediaItem, durationSec: Double, mixOutSec: Double): String? {
-        if (!AppSettings.automixSameAlbum.value && sameAlbum(current, next)) {
+        if (preserveAlbum(current, next)) {
             return "same album: gapless, as the album runs"
         }
         val (id, sec) = seekTarget ?: return null
@@ -1269,13 +1285,19 @@ class CrossfadeController(
         return null
     }
 
-    private fun sameAlbum(a: MediaItem, b: MediaItem): Boolean {
-        val albumA = a.mediaMetadata.albumTitle?.toString()?.trim().orEmpty()
-        val albumB = b.mediaMetadata.albumTitle?.toString()?.trim().orEmpty()
-        if (albumA.isEmpty() || !albumA.equals(albumB, ignoreCase = true)) return false
-        val artistA = (a.mediaMetadata.albumArtist ?: a.mediaMetadata.artist)?.toString()?.trim().orEmpty()
-        val artistB = (b.mediaMetadata.albumArtist ?: b.mediaMetadata.artist)?.toString()?.trim().orEmpty()
-        return artistA.equals(artistB, ignoreCase = true)
+    private fun preserveAlbum(a: MediaItem, b: MediaItem): Boolean =
+        AudioPlaybackPolicy.preserveAlbum(
+            AppSettings.automixSameAlbum.value,
+            a.mediaMetadata.albumTitle?.toString(),
+            (a.mediaMetadata.albumArtist ?: a.mediaMetadata.artist)?.toString(),
+            b.mediaMetadata.albumTitle?.toString(),
+            (b.mediaMetadata.albumArtist ?: b.mediaMetadata.artist)?.toString(),
+            releaseIdentity(a),releaseIdentity(b),
+        )
+
+    private fun releaseIdentity(item:MediaItem):String? = item.mediaMetadata.extras?.let { extras ->
+        extras.getString(EXTRA_LOCAL_ALBUM_PAGE_ID)?.takeIf{it.isNotBlank()}?.let{"local:$it"}
+            ?: extras.getString(EXTRA_ALBUM_ID)?.takeIf{it.isNotBlank()}?.let{"catalogue:$it"}
     }
 
     /**
@@ -1295,7 +1317,7 @@ class CrossfadeController(
         val nextIndex = player.nextMediaItemIndex
         if (nextIndex == C.INDEX_UNSET) return
         val nextItem = player.getMediaItemAt(nextIndex)
-        if (currentItem.isVideoOrigin || nextItem.isVideoOrigin) return
+        if (currentItem.isVideoOrigin || nextItem.isVideoOrigin || preserveAlbum(currentItem, nextItem)) return
         requestAnalysis(currentItem, duration)
         requestAnalysis(nextItem, nextItemDurationMs(nextIndex, nextItem))
     }
@@ -2477,6 +2499,9 @@ class CrossfadeController(
     private fun describeAutomix(player: ExoPlayer, item: MediaItem): String {
         val nextIndex = player.nextMediaItemIndex
         val next = if (nextIndex == C.INDEX_UNSET) null else player.getMediaItemAt(nextIndex)
+        if (next != null && preserveAlbum(item, next) && !SleepTimer.afterTrack.value) {
+            return "Automix · gapless album"
+        }
         val plan = lastSmartPlan
         val seam = plan?.mixStyle == MixStyleId.SEAM.id
         if (plan != null && next != null && (AppSettings.smartTransitionWindow.value != null || seam)) {

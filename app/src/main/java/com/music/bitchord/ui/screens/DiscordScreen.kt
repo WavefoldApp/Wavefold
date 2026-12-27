@@ -164,6 +164,13 @@ fun DiscordScreen(
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
 ) {
+    if(!AppSettings.legacyDiscordEnabled) {
+        Column(modifier.fillMaxWidth().padding(contentPadding).padding(20.dp)) {
+            Text("Discord",style=MaterialTheme.typography.headlineMedium)
+            Text(stringResource(R.string.wavefold_discord_pending),color=MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        return
+    }
     val token by AppSettings.discordToken.collectAsStateWithLifecycle()
     val username by AppSettings.discordUsername.collectAsStateWithLifecycle()
     val name by AppSettings.discordName.collectAsStateWithLifecycle()

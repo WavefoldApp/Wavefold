@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hosted_library_title">Rummets musik</string>
+    <string name="hosted_library_notice">Välj låtar, album, EP-skivor eller spellistor från biblioteket. Rummet använder spelaren och en gemensam kö.</string>
+    <string name="hosted_library_player_queue">Lägg till aktuell kö</string>
+    <string name="hosted_library_limit">Högst 20 låtar per val och 512 MiB per rum; endast valda lokala låtar delas.</string>
+    <string name="hosted_library_selected">Valda låtar: %1$d</string>
+    <string name="hosted_auto_contributions">Godkänn låtar automatiskt</string>
+    <string name="hosted_auto_contributions_note">Bara låtar som gästerna uttryckligen väljer delas.</string>
+    <string name="hosted_guest_controls">Låt gäster styra uppspelningen</string>
+</resources>

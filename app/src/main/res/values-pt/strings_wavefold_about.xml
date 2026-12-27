@@ -1,0 +1,23 @@
+<resources>
+    <string name="wavefold_about">Sobre</string>
+    <string name="wavefold_app_version">Versão do aplicativo</string>
+    <string name="wavefold_updates">Atualizações</string>
+    <string name="wavefold_updates_preview">Canal de prévias · atualização por APK até existir uma fonte oficial.</string>
+    <string name="wavefold_socials">Redes sociais</string>
+    <string name="wavefold_socials_pending">Os perfis oficiais do Wavefold ainda não foram publicados.</string>
+    <string name="wavefold_about_app">Wavefold</string>
+    <string name="wavefold_about_credits">Projeto original e créditos</string>
+    <string name="wavefold_original_project">Código-fonte do BitChord</string>
+    <string name="wavefold_original_credit">Wavefold é um fork independente do BitChord, GPLv3.</string>
+    <string name="wavefold_original_developer">Desenvolvedor original</string>
+    <string name="wavefold_original_discord">Discord do projeto original</string>
+    <string name="wavefold_original_website">Site do projeto original</string>
+    <string name="wavefold_credits">Créditos</string>
+    <string name="wavefold_credits_subtitle">Projeto original, colaboradores e licenças</string>
+    <string name="wavefold_credits_independent">Adaptação independente, sem vínculo oficial com o projeto original.</string>
+    <string name="wavefold_credits_creator">Criador e mantenedor do projeto original.</string>
+    <string name="wavefold_credits_contributors">Colaboradores do BitChord</string>
+    <string name="wavefold_credits_contributors_note">Colaboradores registrados no código-fonte do projeto original.</string>
+    <string name="wavefold_credits_licenses">Licenças e projeto original</string>
+    <string name="wavefold_credits_license_note">BitChord e este fork utilizam a GPLv3. Os componentes de terceiros mantêm suas respectivas licenças; os avisos acompanham o código-fonte.</string>
+</resources>

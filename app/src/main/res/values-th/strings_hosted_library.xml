@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hosted_library_title">เพลงในห้อง</string>
+    <string name="hosted_library_notice">เลือกเพลง อัลบั้ม EP หรือเพลย์ลิสต์จากคลัง ห้องใช้เครื่องเล่นและคิวร่วมกัน</string>
+    <string name="hosted_library_player_queue">เพิ่มคิวปัจจุบัน</string>
+    <string name="hosted_library_limit">สูงสุด 20 เพลงต่อการเลือกและ 512 MiB ต่อห้อง แชร์เฉพาะเพลงในเครื่องที่เลือก</string>
+    <string name="hosted_library_selected">เพลงที่เลือก: %1$d</string>
+    <string name="hosted_auto_contributions">อนุมัติเพลงโดยอัตโนมัติ</string>
+    <string name="hosted_auto_contributions_note">แชร์เฉพาะเพลงที่ผู้เข้าร่วมเลือกโดยตรงเท่านั้น</string>
+    <string name="hosted_guest_controls">อนุญาตให้ผู้เข้าร่วมควบคุมการเล่น</string>
+</resources>

@@ -1,0 +1,18 @@
+<resources>
+    <string name="wavefold_backup_export_title">Eksportuj kopię zapasową</string>
+    <string name="wavefold_backup_import_title">Przywróć kopię zapasową</string>
+    <string name="wavefold_backup_export_subtitle">Playlisty, foldery, ulubione, historia słuchania, ustawienia i profil lokalny. Bez konta i plików audio.</string>
+    <string name="wavefold_backup_import_subtitle">Przywróć kopię Wavefold lub starszą kopię historii słuchania.</string>
+    <string name="wavefold_backup_export_done">Zapisano kopię • %1$d playlist, %2$d mies.</string>
+    <string name="wavefold_backup_restore_done">Przywrócono kopię • %1$d playlist, %2$d mies.</string>
+    <string name="wavefold_backup_processing">Przygotowywanie kopii…</string>
+    <string name="wavefold_backup_confirm_title">Przywrócić tę kopię?</string>
+    <string name="wavefold_backup_confirm_summary">%1$d playlist, %2$d mies. słuchania</string>
+    <string name="wavefold_backup_confirm_warning">Kopia zastąpi lokalne playlisty, foldery, historię, przenośne ustawienia i profil. Konta, pliki i uprawnienia folderów nie zmienią się. Na innym urządzeniu najpierw wybierz folder muzyki.</string>
+    <string name="wavefold_backup_legacy_warning">Starsza kopia zawiera tylko historię i przenośne ustawienia. Playlisty, foldery i profil pozostaną bez zmian.</string>
+    <string name="wavefold_backup_restore_button">Przywróć</string>
+    <string name="wavefold_backup_invalid">Nie można odczytać prawidłowej kopii. Dane nie zostały zmienione.</string>
+    <string name="wavefold_backup_failed">Nie można ukończyć kopii. Sprawdź wolne miejsce i dostęp do pliku.</string>
+    <string name="wavefold_backup_restore_failed">Nie można przywrócić kopii. W miarę możliwości zachowano poprzednie dane.</string>
+    <string name="wavefold_backup_missing_tracks">Nie można dopasować %1$d odwołań do lokalnych utworów na tym urządzeniu.</string>
+</resources>

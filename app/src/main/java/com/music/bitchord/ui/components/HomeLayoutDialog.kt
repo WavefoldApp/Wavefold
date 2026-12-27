@@ -85,7 +85,9 @@ fun HomeLayoutDialog(
 ) {
     val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
     val saved by AppSettings.homeLayout.collectAsStateWithLifecycle()
-    val editable = remember(saved, sections) { saved.editableSections(sections) }
+    // Local-only Home must not surface saved rows from the retired online feed.
+    val availableKeys=remember(sections){sections.mapTo(hashSetOf()){it.key}}
+    val editable = remember(saved, sections) { saved.editableSections(sections).filter{it.key in availableKeys} }
     val shape = RoundedCornerShape(ALERT_CORNER)
 
     Box(
@@ -155,7 +157,7 @@ fun HomeLayoutDialog(
                 onToggle = { section ->
                     // Read the whole list afresh: a reorder may have saved one
                     // since this row's callback was made.
-                    val current = AppSettings.homeLayout.value.editableSections(sections)
+                    val current = AppSettings.homeLayout.value.editableSections(sections).filter{it.key in availableKeys}
                     AppSettings.setHomeLayout(
                         HomeLayout(
                             current.map { row ->

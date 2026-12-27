@@ -52,6 +52,7 @@ import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.materials.ExperimentalHazeMaterialsApi
 import dev.chrisbanes.haze.materials.HazeMaterials
 import java.util.Locale
+import java.text.Collator
 
 /** How much of the screen the list may take before it scrolls inside the card. */
 private val LIST_MAX_HEIGHT = 340.dp
@@ -87,7 +88,12 @@ fun TranslationLanguageDialog(
     // list is long, the platform lookup is not free, and the filter below reads
     // every one of them on every keystroke.
     val named = remember(appLocale) {
+        val collator = Collator.getInstance(appLocale)
         TRANSLATION_LANGUAGES.map { it to translationLanguageName(it.code, appLocale) }
+            .sortedWith { a, b ->
+                val result = collator.compare(a.second, b.second)
+                if (result != 0) result else a.first.code.compareTo(b.first.code)
+            }
     }
     val shown = remember(named, query) {
         val needle = query.trim()

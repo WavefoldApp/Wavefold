@@ -1,0 +1,8 @@
+<resources>
+
+
+    <string name="online_track_metadata">在线元数据</string>
+    <string name="online_track_metadata_subtitle">在 Apple 和 MusicBrainz 的公开目录中查找缺失的曲目艺人。不会发送音频。</string>
+    <string name="auto_write_track_credits">自动写入艺人信息</string>
+    <string name="auto_write_track_credits_subtitle">在安全且可写的文件中更新已确认的艺人信息，否则保存在 Wavefold 中。</string>
+</resources>

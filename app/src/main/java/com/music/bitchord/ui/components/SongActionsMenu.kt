@@ -109,8 +109,8 @@ fun SongActionsMenu(
     likeStatus: LikeStatus,
     onPlayNext: () -> Unit,
     onAddToQueue: () -> Unit,
-    onStartRadio: () -> Unit,
-    onDownload: () -> Unit,
+    onStartRadio: (() -> Unit)?,
+    onDownload: (() -> Unit)?,
     /**
      * Copies this track to the WebDAV server. Null hides the row — the caller
      * passes one only for a readable device file while a server is
@@ -129,6 +129,8 @@ fun SongActionsMenu(
      */
     onOpenArtist: (List<ArtistRef>) -> Unit,
     modifier: Modifier = Modifier,
+    albumDestination: String? = song.albumId,
+    artistDestinations: List<ArtistRef> = song.openableArtists(),
     onRemoveFromPlaylist: (() -> Unit)? = null,
     /**
      * Takes this track out of the song cache. Null hides the row — the caller
@@ -194,11 +196,10 @@ fun SongActionsMenu(
     resolvingLinks: Boolean = false,
     /** Queue rows already belong to the queue, so hide its insertion actions. */
     fromQueue: Boolean = false,
+    onEditMetadata: (() -> Unit)? = null,
+    onSongInfo: () -> Unit,
 ) {
-    var showingSongInfo by remember(song.videoId) { mutableStateOf(false) }
     var pickingSleepTimer by remember { mutableStateOf(false) }
-    // A menu has no pages to swap, so Song Info opens as a dialog.
-    if (showingSongInfo) SongInfoDialog(song) { showingSongInfo = false }
     // Neutral rather than the sleeve's colours: the panel floats over the page
     // or the player, and an accent pitched against the artwork's tint is not
     // guaranteed to read against the panel.
@@ -224,7 +225,7 @@ fun SongActionsMenu(
             IosMenuQuickActions {
                 if (canRate) {
                     IosMenuQuickAction(
-                        icon = if (liked) SfIcons.StarFill else SfIcons.Star,
+                        icon = if (liked) SfIcons.HeartFill else SfIcons.Heart,
                         label = stringResource(R.string.like),
                         tint = if (liked) palette.accent else null,
                         onClick = onToggleLike,
@@ -312,16 +313,14 @@ fun SongActionsMenu(
         // playlist's answer there, not YouTube's, and neither needs an account.
         // Remove stands without an account too: a playlist imported onto
         // this device is the user's to edit while signed out.
-        if (canRate || onRemoveFromPlaylist != null) {
+        run {
             if (startsGroup()) IosMenuSeparator()
-            if (canRate) {
-                ActionRow(
-                    icon = SfIcons.AddToPlaylist,
-                    label = stringResource(R.string.add_to_playlist),
-                    accent = palette.accent,
-                    onClick = onAddToPlaylist,
-                )
-            }
+            ActionRow(
+                icon = SfIcons.AddToPlaylist,
+                label = stringResource(R.string.add_to_playlist),
+                accent = palette.accent,
+                onClick = onAddToPlaylist,
+            )
             onRemoveFromPlaylist?.let {
                 ActionRow(
                     icon = SfIcons.RemoveFromPlaylist,
@@ -336,12 +335,14 @@ fun SongActionsMenu(
         // ride in this group rather than one of their own because for a
         // device file they can all be absent, and a group may not be empty.
         if (startsGroup()) IosMenuSeparator()
-        ActionRow(
-            icon = SfIcons.Radio,
-            label = stringResource(R.string.start_radio),
-            accent = palette.accent,
-            onClick = onStartRadio,
-        )
+        onStartRadio?.let {
+            ActionRow(
+                icon = SfIcons.Radio,
+                label = stringResource(R.string.start_radio),
+                accent = palette.accent,
+                onClick = it,
+            )
+        }
         if (!fromQueue) {
             ActionRow(
                 icon = SfIcons.PlayNext,
@@ -356,7 +357,7 @@ fun SongActionsMenu(
                 onClick = onAddToQueue,
             )
         }
-        DownloadRow(song, palette, isOffline, onDownload)
+        onDownload?.let { DownloadRow(song, palette, isOffline, it) }
         onRemoveFromCache?.let {
             ActionRow(
                 icon = SfIcons.Trash,
@@ -369,7 +370,7 @@ fun SongActionsMenu(
 
         if (startsGroup()) IosMenuSeparator()
         // Names where each one leads under it, as a menu's "Go to" does.
-        when (val id = song.albumId) {
+        when (val id = albumDestination) {
             null -> if (resolvingLinks) {
                 LoadingActionRow(SfIcons.Album, stringResource(R.string.open_album), palette)
             }
@@ -380,21 +381,24 @@ fun SongActionsMenu(
                 description = song.albumName,
             ) { onOpenAlbum(id) }
         }
-        val creditedArtists = song.openableArtists()
+        val creditedArtists = artistDestinations
         if (creditedArtists.isEmpty()) {
             if (resolvingLinks) {
-                LoadingActionRow(SfIcons.Artist, stringResource(R.string.open_artist), palette)
+                LoadingActionRow(SfIcons.Person, stringResource(R.string.open_artist), palette)
             }
         } else {
             ActionRow(
-                SfIcons.Artist,
+                SfIcons.Person,
                 stringResource(R.string.open_artist),
                 accent = palette.accent,
                 description = song.artist.takeIf { it.isNotBlank() },
             ) { onOpenArtist(creditedArtists) }
         }
+        onEditMetadata?.let {
+            ActionRow(SfIcons.Pencil, stringResource(R.string.metadata_editor), accent = palette.accent, onClick = it)
+        }
         ActionRow(SfIcons.Info, stringResource(R.string.song_info), accent = palette.accent) {
-            showingSongInfo = true
+            onSongInfo()
         }
 
         // The player's own: about the track playing right now rather than

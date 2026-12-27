@@ -1,0 +1,6 @@
+<resources>
+    <string name="hosted_experimental_settings">Experimentellt privat rum, även med gäster på distans</string>
+    <string name="hosted_audio_rights_title">Dela det här lokala ljudet?</string>
+    <string name="hosted_audio_rights_notice">Dela endast ljud som du har tillstånd att distribuera till dessa deltagare. De får en tillfällig krypterad kopia; appen kan inte garantera att ingen deltagare behåller en kopia.</string>
+    <string name="hosted_audio_rights_confirm">Jag har tillstånd — dela</string>
+</resources>

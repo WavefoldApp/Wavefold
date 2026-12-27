@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wavefold_audit_compare">Bestanden vergelijken</string>
+    <string name="wavefold_audit_compare_scope">Vergelijk de %1$d getoonde voorbeelden op volledige bestandsgrootte en SHA-256. Dit kan even duren. Verschillende inhoud kan wijzen op andere versies, codering of tags.</string>
+    <string name="wavefold_audit_compare_identical">Identieke bestandsinhoud · groep %1$d</string>
+    <string name="wavefold_audit_compare_different">Verschillende bestandsinhoud (niet per se een andere opname)</string>
+    <string name="wavefold_audit_compare_unavailable">Bestand niet beschikbaar, onleesbaar of gewijzigd tijdens de vergelijking</string>
+    <string name="wavefold_audit_compare_unconfirmed">Geen ander leesbaar bestand om mee te vergelijken</string>
+    <string name="wavefold_audit_field_release_date">Releasedatum niet opgegeven</string>
+</resources>

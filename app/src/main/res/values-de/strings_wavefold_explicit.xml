@@ -1,0 +1,8 @@
+<resources>
+
+
+    <string name="online_track_metadata">Online-Metadaten</string>
+    <string name="online_track_metadata_subtitle">Sucht fehlende mitwirkende Künstler in den öffentlichen Katalogen von Apple und MusicBrainz. Kein Audio wird gesendet.</string>
+    <string name="auto_write_track_credits">Künstler automatisch speichern</string>
+    <string name="auto_write_track_credits_subtitle">Aktualisiert bestätigte Mitwirkende in beschreibbaren Dateien, wenn es sicher ist; sonst in Wavefold.</string>
+</resources>

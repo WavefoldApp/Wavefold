@@ -1,0 +1,4 @@
+<resources>
+    <string name="wavefold_continue_playback">Reprendre la lecture</string>
+    <string name="wavefold_continue_playback_subtitle">Restaure la dernière file et la position de lecture sans lancer la lecture.</string>
+</resources>

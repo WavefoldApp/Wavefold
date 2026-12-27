@@ -1,0 +1,8 @@
+<resources>
+
+
+    <string name="online_track_metadata">온라인 메타데이터</string>
+    <string name="online_track_metadata_subtitle">Apple 및 MusicBrainz 공개 카탈로그에서 누락된 아티스트를 찾습니다. 오디오는 전송하지 않습니다.</string>
+    <string name="auto_write_track_credits">아티스트 자동 기록</string>
+    <string name="auto_write_track_credits_subtitle">안전하게 쓸 수 있는 파일의 확인된 크레딧을 업데이트하고, 그 외에는 Wavefold에 저장합니다.</string>
+</resources>

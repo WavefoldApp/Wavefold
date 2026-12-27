@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wavefold_diary_title">संगीत डायरी</string>
+    <string name="wavefold_diary_subtitle">दिन-प्रतिदिन अपने सुने हुए संगीत को देखें</string>
+    <string name="wavefold_diary_local">इस डिवाइस पर दर्ज सुनने का इतिहास। विवरण देखने के लिए आज का या कोई पिछला दिन चुनें।</string>
+    <string name="wavefold_diary_today">आज</string>
+    <string name="wavefold_diary_previous_month">पिछला महीना</string>
+    <string name="wavefold_diary_next_month">अगला महीना</string>
+    <string name="wavefold_diary_time">सुनने का समय</string>
+    <string name="wavefold_diary_tracks">दर्ज किए गए ट्रैक</string>
+    <string name="wavefold_diary_plays">प्ले</string>
+    <string name="wavefold_diary_top_tracks">आपने क्या सुना</string>
+    <string name="wavefold_diary_order">दैनिक कुल समय के आधार पर सबसे अधिक सुने गए ट्रैक पहले</string>
+    <string name="wavefold_diary_empty">इस दिन सुनने का कोई रिकॉर्ड नहीं है।</string>
+    <string name="wavefold_diary_partial">कुछ पुराने रिकॉर्ड में दैनिक ट्रैक विवरण या प्ले की संख्या नहीं है। केवल उपलब्ध डेटा दिखाया जाता है।</string>
+    <string name="wavefold_diary_loading">सुनने की डायरी लोड हो रही है…</string>
+    <string name="wavefold_diary_failed">सुनने का डेटा पढ़ा नहीं जा सका। फिर कोशिश करें।</string>
+    <string name="wavefold_diary_refresh">डायरी रीफ़्रेश करें</string>
+</resources>

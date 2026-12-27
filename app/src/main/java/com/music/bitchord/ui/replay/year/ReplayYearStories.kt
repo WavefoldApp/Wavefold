@@ -111,6 +111,9 @@ fun ReplayYearStories(
     onShare: (YearSlide) -> Unit,
     /** Holds everything while something (the share sheet) is up in front. */
     paused: Boolean = false,
+    savePlaylistLabel: String? = null,
+    onSavePlaylist: (() -> Unit)? = null,
+    savePlaylistMessage: String? = null,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -118,6 +121,7 @@ fun ReplayYearStories(
     val reduceMotion by AppSettings.reduceAnimation.collectAsStateWithLifecycle()
 
     var index by remember { mutableIntStateOf(0) }
+    var playlistPage by remember { mutableStateOf(false) }
     var forward by remember { mutableStateOf(true) }
     var held by remember { mutableStateOf(false) }
     var ready by remember { mutableStateOf(false) }
@@ -163,8 +167,8 @@ fun ReplayYearStories(
 
     val slide = slides[index.coerceIn(0, slides.lastIndex)]
 
-    LaunchedEffect(index, ready) {
-        if (!ready) return@LaunchedEffect
+    LaunchedEffect(index, ready, playlistPage) {
+        if (playlistPage || !ready) return@LaunchedEffect
         player.play(clipOf(player, year.clips[slide], starts, slide))
         // The next card's clip waits on the deck that is still fading this one's
         // predecessor out, then loads; by the time this card ends it is ready.
@@ -173,7 +177,8 @@ fun ReplayYearStories(
             player.prime(clipOf(player, year.clips[next], starts, next))
         }
     }
-    LaunchedEffect(held, paused, hidden) { player.hold(held || paused || hidden) }
+    val finished = index == slides.lastIndex && progress >= 1f
+    LaunchedEffect(held, paused, hidden, finished, playlistPage) { player.hold(held || paused || hidden || finished || playlistPage) }
 
     // The card's haptics, written down by its own animations as it composes
     // (see [SlideClock.beat]) and struck here as its clock passes each one, so
@@ -203,18 +208,37 @@ fun ReplayYearStories(
 
     fun step(ahead: Boolean) {
         if (ahead && index == slides.lastIndex) {
-            onClose()
+            playlistPage = true
             return
         }
         goTo(index + if (ahead) 1 else -1)
     }
 
-    LaunchedEffect(index, held, paused, hidden, ready) {
-        if (!ready || held || paused || hidden) return@LaunchedEffect
+    LaunchedEffect(index, held, paused, hidden, ready, playlistPage) {
+        if (playlistPage || !ready || held || paused || hidden) return@LaunchedEffect
         val remaining = ((1f - progress) * PAGE_MS).toInt().coerceAtLeast(0)
         animate(progress, 1f, animationSpec = tween(remaining, easing = LinearEasing)) { value, _ -> progress = value }
-        // The last card waits out its time and then closes, as the Replay story does.
-        if (index == slides.lastIndex) onClose() else goTo(index + 1)
+        if (index != slides.lastIndex) goTo(index + 1)
+        else playlistPage = true
+    }
+
+    // The ending is a separate untimed page, not an overlay on the summary.
+    if (playlistPage) {
+        val back = {
+            progress = 0f
+            held = false
+            playlistPage = false
+        }
+        androidx.activity.compose.BackHandler(onBack = back)
+        ReplayRecapPlaylistPage(
+            year = year.year,
+            label = savePlaylistLabel,
+            message = savePlaylistMessage,
+            onSave = onSavePlaylist,
+            onBack = back,
+            onClose = onClose,
+        )
+        return
     }
 
     val palette = paletteFor(year, slide)
@@ -294,7 +318,7 @@ fun ReplayYearStories(
                     onClose = onClose,
                 )
 
-                if (ready) {
+                if (ready && year.canShare(slide)) {
                     Box(
                         Modifier
                             .align(Alignment.BottomEnd)
@@ -437,7 +461,7 @@ private fun YearChrome(
         Spacer(Modifier.height(14.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                text = "Replay ${year % 100}",
+                text = "Replay $year",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.W700,
                 color = Color.White,
@@ -451,7 +475,7 @@ private fun YearChrome(
             )
             Spacer(Modifier.width(7.dp))
             Text(
-                text = "BitChord",
+                text = "Wavefold",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.W700,
                 color = Color.White.copy(alpha = 0.9f),

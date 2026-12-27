@@ -1,0 +1,28 @@
+<resources>
+    <string name="wavefold_audit_title">Sắp xếp nhạc</string>
+    <string name="wavefold_audit_subtitle">Xem các bản có thể trùng, thẻ thiếu và bản phát hành bị tách</string>
+    <string name="wavefold_audit_intro">Kiểm tra thư viện cục bộ ngoại tuyến. Gợi ý dựa trên siêu dữ liệu đã lập chỉ mục, không chứng minh bản ghi giống nhau. Không sửa hoặc xóa tệp hay danh sách phát.</string>
+    <string name="wavefold_audit_scanned">Số bài đã kiểm tra: %1$d</string>
+    <string name="wavefold_audit_scanning">Đang kiểm tra thư viện nhạc đã chọn…</string>
+    <string name="wavefold_audit_failed">Không thể đọc thư viện. Kiểm tra quyền truy cập thư mục nhạc rồi thử lại.</string>
+    <string name="wavefold_audit_refresh">Kiểm tra lại</string>
+    <string name="wavefold_audit_selected">Đã chọn</string>
+    <string name="wavefold_audit_duplicates">Có thể trùng lặp</string>
+    <string name="wavefold_audit_duplicates_hint">Tệp riêng biệt có thông tin bài hát và bản phát hành trùng khớp</string>
+    <string name="wavefold_audit_duplicates_advice">So sánh tệp, phiên bản và chất lượng âm thanh trước khi xóa. Bản ghi khác nhau có thể có cùng thẻ; âm thanh không được so sánh.</string>
+    <string name="wavefold_audit_incomplete">Siêu dữ liệu chưa đầy đủ</string>
+    <string name="wavefold_audit_incomplete_hint">Bài hát thiếu hoặc ít thông tin</string>
+    <string name="wavefold_audit_incomplete_advice">Chạm vào bài hát để xem các trường cần kiểm tra. Đĩa đơn và bản ghi độc lập có thể thiếu dữ liệu.</string>
+    <string name="wavefold_audit_fragmented">Bản phát hành có thể bị tách</string>
+    <string name="wavefold_audit_fragmented_hint">Thông tin album giống nhau ở các mục riêng</string>
+    <string name="wavefold_audit_fragmented_advice">So sánh nghệ sĩ album, ngày phát hành và số đĩa hoặc bài. Các ấn bản riêng có thể là chủ ý; không tự động hợp nhất album.</string>
+    <string name="wavefold_audit_no_results">Không có gợi ý trong danh mục này.</string>
+    <string name="wavefold_audit_examples">Ví dụ: %1$d · Bài hát trong nhóm: %2$d</string>
+    <string name="wavefold_audit_page">Trang %1$d trên %2$d</string>
+    <string name="wavefold_audit_field_title">Thiếu tiêu đề</string>
+    <string name="wavefold_audit_field_filename_title">Tiêu đề có thể là tên tệp</string>
+    <string name="wavefold_audit_field_artist">Thiếu nghệ sĩ</string>
+    <string name="wavefold_audit_field_album">Thiếu album</string>
+    <string name="wavefold_audit_field_duration">Thiếu thời lượng</string>
+    <string name="wavefold_audit_field_track">Thiếu số bài hát</string>
+</resources>

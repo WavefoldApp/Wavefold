@@ -1,0 +1,4 @@
+<resources>
+    <string name="wavefold_continue_playback">ادامه از محل توقف</string>
+    <string name="wavefold_continue_playback_subtitle">صف و موقعیت پخش قبلی را بدون شروع پخش بازیابی می‌کند.</string>
+</resources>

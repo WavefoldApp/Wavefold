@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_playlist_editor_title">แก้ไขเพลย์ลิสต์</string>
+    <string name="local_playlist_editor_name">ชื่อ</string>
+    <string name="local_playlist_editor_description">คำอธิบาย</string>
+    <string name="local_playlist_editor_cover">เลือกภาพปก</string>
+    <string name="local_playlist_editor_reset_cover">ใช้ภาพปกอัตโนมัติ</string>
+    <string name="local_playlist_editor_error">บันทึกเพลย์ลิสต์ไม่ได้ ลองใช้ภาพที่เล็กลงหรือลบภาพปก</string>
+</resources>

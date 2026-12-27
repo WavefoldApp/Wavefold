@@ -1,5 +1,7 @@
 package com.music.bitchord.ui.screens
 
+import com.music.bitchord.ui.components.ExplicitHomeSubtitle
+
 import com.music.bitchord.ui.components.trackArtSize
 import com.music.bitchord.ui.components.contextClick
 import com.music.bitchord.ui.AppUi
@@ -29,7 +31,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
@@ -99,6 +100,9 @@ import com.music.bitchord.ui.components.PullToRefresh
 import com.music.bitchord.ui.components.SHELF_CARD_WIDTH
 import com.music.bitchord.ui.components.VideoThumbnails
 import com.music.bitchord.ui.components.SearchPlayingBars
+import com.music.bitchord.ui.components.LocalMusicCollectionCover
+import com.music.bitchord.ui.components.DownloadsCollectionCover
+import com.music.bitchord.ui.components.LikedMusicCollectionCover
 import com.music.bitchord.ui.components.SignInBanner
 import com.music.bitchord.ui.components.feedMoreSkeleton
 import com.music.bitchord.ui.components.feedSkeleton
@@ -107,21 +111,6 @@ import com.music.bitchord.ui.components.thumbnailBorder
 import com.music.bitchord.ui.components.trackColumnWidth
 import com.music.bitchord.ui.player.MeshGradientBackground
 import com.music.bitchord.ui.player.MeshPalette
-import com.music.bitchord.ui.components.CAP_BRIM_X
-import com.music.bitchord.ui.components.CAP_BRIM_Y
-import com.music.bitchord.ui.components.CAP_BRIM_WIDTH
-import com.music.bitchord.ui.components.CAP_UNITS_H
-import com.music.bitchord.ui.components.CAP_UNITS_W
-import com.music.bitchord.ui.components.SantaCap
-import com.music.bitchord.ui.components.Snowfall
-import com.music.bitchord.ui.components.isHolidaySeason
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.spring
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.graphics.TransformOrigin
-import androidx.compose.ui.graphics.graphicsLayer
-import kotlinx.coroutines.launch
 
 /** How far the Listen now heading and feed sit above the shared top inset. */
 private val HOME_TITLE_LIFT = 28.dp
@@ -204,23 +193,7 @@ fun HomeScreen(
      * feed, which is YouTube's category page rather than the listener's Home.
      */
     homeLayout: HomeLayout = HomeLayout.Default,
-    /**
-     * Over the holidays the wordmark wears a Santa cap, and tapping it calls
-     * this (the caller plays something festive) while snow falls over Home.
-     * Null for no cap, whatever the date.
-     */
-    onSantaCapTap: (() -> Unit)? = null,
 ) {
-    // Read once: the season does not turn over while Home is on screen.
-    val holiday = remember { isHolidaySeason() }
-    // Each tap of the cap starts a fresh flurry.
-    var snowBurst by remember { mutableIntStateOf(0) }
-    val capTap: (() -> Unit)? = onSantaCapTap?.takeIf { holiday }?.let { tap ->
-        {
-            snowBurst++
-            tap()
-        }
-    }
     // YouTube's Listen again drawn as Speed dial, a grid at the head of Home
     // (see [SpeedDialShelf]); off leaves the shelf as the feed's other rows are.
     val speedDialOn by SpeedDialSetting.enabled.collectAsState()
@@ -239,12 +212,11 @@ fun HomeScreen(
     // LocalArtworkScrolling for why that is asked rather than provided.
     PausedWhileScrolling(listState) {
 
-    Box(modifier) {
     PullToRefresh(
         refreshing = refreshing,
         onRefresh = onRefresh,
         state = pullState,
-        modifier = Modifier.fillMaxSize(),
+        modifier = modifier,
     ) {
         LazyColumn(
             state = listState,
@@ -252,16 +224,13 @@ fun HomeScreen(
             // The heading sits higher than the other tabs' first row: pull the
             // whole feed up by [HOME_TITLE_LIFT] with it.
             contentPadding = if (title != null) {
-                PaddingValues(
-                    top = (contentPadding.calculateTopPadding() - HOME_TITLE_LIFT).coerceAtLeast(0.dp),
-                    bottom = contentPadding.calculateBottomPadding(),
-                )
+                homeBrandContentPadding(contentPadding)
             } else {
                 contentPadding
             },
         ) {
             if (title != null) {
-                item { HomeTitle(title, replayYear, onSantaCapTap = capTap) }
+                item { HomeBrandHeader(replayYear) }
             }
             if (!signedIn && onSignIn != null) {
                 item {
@@ -345,9 +314,6 @@ fun HomeScreen(
             }
         }
     }
-    // Over the feed; draws only, so taps and scrolls pass through it.
-    Snowfall(snowBurst)
-    }
 
     }
     }
@@ -373,7 +339,7 @@ fun HomeScreen(
 }
 
 /**
- * Home's chips: separate pills, matching Library's filter chips, in a
+ * Home's chips, as YouTube Music draws them: separate rounded rectangles in a
  * faint fill that scroll sideways, the selected one solid. There is no "All":
  * tapping the selected chip again clears it, back to the whole feed.
  */
@@ -411,11 +377,10 @@ private fun HomeChipItem(title: String, selected: Boolean, onClick: () -> Unit) 
     val label by animateColorAsState(if (selected) MaterialTheme.colorScheme.surface else ink, label = "chipLabel")
     Box(
         modifier = Modifier
-            .height(CHIP_HEIGHT)
-            .clip(CircleShape)
+            .clip(ChipShape)
             .background(fill)
             .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp),
+            .padding(horizontal = 14.dp, vertical = 8.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(
@@ -427,8 +392,7 @@ private fun HomeChipItem(title: String, selected: Boolean, onClick: () -> Unit) 
     }
 }
 
-/** Same pill as Library's Playlists / Albums / Artists chips. */
-private val CHIP_HEIGHT = 34.dp
+private val ChipShape = RoundedCornerShape(8.dp)
 private val CHIP_SPACING = 8.dp
 /** The unselected chip's fill: the page's ink, faint enough to sit on the backdrop. */
 private const val CHIP_FILL_ALPHA = 0.1f
@@ -534,6 +498,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.homeRows(
                             currentSong = currentSong,
                             isPlaying = isPlaying,
                             largeHeader = true,
+                            badgeOnSubtitle = true,
                         )
                     }
                 }
@@ -707,24 +672,16 @@ fun CompactTrackRow(
  * font size rather than a fixed dp, so the two keep their proportion under the
  * system font scale.
  */
+val LocalSeasonalBrandMark = androidx.compose.runtime.staticCompositionLocalOf<androidx.compose.ui.graphics.painter.Painter?> { null }
+
 @Composable
-private fun HomeTitle(
-    title: String,
+fun HomeBrandHeader(
     replayYear: ReplayYearBadge? = null,
-    /** The Santa cap is worn, and this is its tap. Null for no cap. */
-    onSantaCapTap: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     val style = MaterialTheme.typography.displayLarge
     val logoHeight = with(LocalDensity.current) { (style.fontSize * LOGO_TO_FONT).toDp() }
-    // The cap's brim rests along the wordmark's whole top stroke; the rest of
-    // it rises above the mark, so the heading makes room for it.
-    val capWidth = logoHeight * LOGO_ASPECT * (CAP_BRIM_TO_LOGO / CAP_BRIM_WIDTH)
-    val capHeight = capWidth * (CAP_UNITS_H / CAP_UNITS_W)
-    val capX = logoHeight * LOGO_ASPECT * CAP_ANCHOR_X - capWidth * CAP_BRIM_X
-    val capY = logoHeight * CAP_ANCHOR_Y - capHeight * CAP_BRIM_Y
-    val topPadding = if (onSantaCapTap != null) maxOf(8.dp, -capY + 4.dp) else 8.dp
-    Column(modifier = modifier.padding(start = PAGE_GUTTER, end = PAGE_GUTTER, top = topPadding, bottom = 8.dp)) {
+    Column(modifier = modifier.padding(horizontal = PAGE_GUTTER, vertical = 8.dp)) {
         // The wordmark, and the year story's button right after it when there
         // is a year to tell. Sized off the wordmark so the two keep their
         // proportion under the system font scale.
@@ -732,97 +689,40 @@ private fun HomeTitle(
             modifier = Modifier.padding(bottom = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            val scope = rememberCoroutineScope()
-            val haptics = LocalHapticFeedback.current
-            // A springy wobble on the cap's layer when it is tapped: only the
-            // layer's rotation changes, nothing is recomposed or redrawn.
-            val wobble = remember { Animatable(0f) }
-            val capTap: (() -> Unit)? = onSantaCapTap?.let { tap ->
-                {
-                    if (HapticsSettings.enabled) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                    tap()
-                    scope.launch {
-                        wobble.snapTo(0f)
-                        wobble.animateTo(0f, spring(dampingRatio = 0.28f, stiffness = 260f), initialVelocity = 420f)
-                    }
-                }
-            }
-            // Sized by the wordmark alone, so the cap, which is taller than
-            // the mark, overflows it without moving anything in the row.
-            Box(
+            val seasonalMark = LocalSeasonalBrandMark.current
+            if (seasonalMark != null) {
+                Image(painter = seasonalMark, contentDescription = null,
+                    modifier = Modifier.size(logoHeight * 1.25f))
+            } else {
+            Icon(
+                painter = painterResource(Res.drawable.ic_logo),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onBackground,
                 modifier = Modifier
                     .height(logoHeight)
-                    .aspectRatio(LOGO_ASPECT)
-                    .then(
-                        if (capTap != null) {
-                            Modifier.clickable(
-                                interactionSource = remember { MutableInteractionSource() },
-                                indication = null,
-                                onClick = capTap,
-                            )
-                        } else {
-                            Modifier
-                        },
-                    ),
-            ) {
-                Icon(
-                    painter = painterResource(Res.drawable.ic_logo),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onBackground,
-                    modifier = Modifier.fillMaxSize(),
-                )
-                if (capTap != null) {
-                    val label = stringResource(Res.string.santa_cap_play)
-                    SantaCap(
-                        Modifier
-                            .wrapContentSize(Alignment.TopStart, unbounded = true)
-                            .offset(capX, capY)
-                            .size(capWidth, capHeight)
-                            .graphicsLayer {
-                                rotationZ = CAP_TILT + wobble.value
-                                transformOrigin = TransformOrigin(CAP_BRIM_X, CAP_BRIM_Y)
-                            }
-                            .clickable(
-                                interactionSource = remember { MutableInteractionSource() },
-                                indication = null,
-                                onClickLabel = label,
-                                onClick = capTap,
-                            ),
-                    )
-                }
+                    .aspectRatio(LOGO_ASPECT),
+            )
             }
             if (replayYear != null) {
                 Spacer(Modifier.width(14.dp))
                 ReplayYearButton(replayYear, height = logoHeight * 0.68f)
             }
         }
-        // "Listen now" is hidden for now; the wordmark above stays.
-        // Text(
-        //     text = title,
-        //     style = style,
-        //     color = MaterialTheme.colorScheme.onBackground,
-        // )
+
     }
 }
+
+/** Align the local and online Início headers under the same floating chrome. */
+fun homeBrandContentPadding(contentPadding: PaddingValues): PaddingValues = PaddingValues(
+    top = (contentPadding.calculateTopPadding() - HOME_TITLE_LIFT).coerceAtLeast(0.dp),
+    bottom = contentPadding.calculateBottomPadding(),
+)
 
 /** The wordmark's height against the heading's font size. */
 private const val LOGO_TO_FONT = 0.9f
 
 /** ic_logo's viewport, 730 x 484. */
 private const val LOGO_ASPECT = 730f / 484f
-
-/** The Santa cap's brim against the wordmark's width: about as long as its top stroke. */
-private const val CAP_BRIM_TO_LOGO = 0.66f
-/**
- * Where the brim's middle sits, as fractions of the mark: tipped as it is, its
- * low left corner overhangs the top stroke's left end, clear of the stroke
- * below, and its raised right end comes down onto the top stroke rather than
- * leaving a hollow under it.
- */
-private const val CAP_ANCHOR_X = 0.52f
-private const val CAP_ANCHOR_Y = 0.21f
-/** Worn at a jaunty angle, tipped to the left. */
-private const val CAP_TILT = -18f
 
 /** Home's section headings, big and bold as on Apple Music's Home. */
 @Composable
@@ -1104,6 +1004,7 @@ internal fun Shelf(
     isPlaying: Boolean = false,
     /** Home's bigger heading; Explore and Mixes keep the smaller one. */
     largeHeader: Boolean = false,
+    badgeOnSubtitle: Boolean = false,
 ) {
     Column(Modifier.padding(bottom = 26.dp)) {
         SectionHeader(shelf.title, shelf.subtitle, large = largeHeader)
@@ -1129,6 +1030,7 @@ internal fun Shelf(
                         onLongPress = onItemLongPress?.let { { it(item) } },
                         isCurrent = isCurrentItem(item),
                         isPlaying = isCurrentItem(item) && isPlaying,
+                        badgeOnSubtitle = badgeOnSubtitle,
                     )
                 }
             }
@@ -1215,7 +1117,25 @@ internal fun NewShelfCard(
     modifier: Modifier = Modifier.width(SHELF_CARD_WIDTH),
     /** A full-colour mark drawn in place of [icon], for a card that stands for a brand. */
     logo: DrawableResource? = null,
+    listLayout: Boolean = false,
+    artwork: (@Composable (Modifier) -> Unit)? = null,
 ) {
+    if (listLayout) {
+        Row(modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 5.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Box(Modifier.size(56.dp).clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surfaceVariant),
+                contentAlignment = Alignment.Center) {
+                if (artwork != null) artwork(Modifier.matchParentSize())
+                else if (logo != null) Icon(painterResource(logo), null, tint = MaterialTheme.colorScheme.onBackground, modifier = Modifier.size(28.dp))
+                else Icon(icon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(26.dp))
+            }
+            Column(Modifier.weight(1f)) {
+                Text(label, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onBackground, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+        return
+    }
     Column(
         modifier = modifier.clickable(onClick = onClick),
     ) {
@@ -1227,7 +1147,9 @@ internal fun NewShelfCard(
                 .background(MaterialTheme.colorScheme.surfaceVariant),
             contentAlignment = Alignment.Center,
         ) {
-            if (logo != null) {
+            if (artwork != null) {
+                artwork(Modifier.matchParentSize())
+            } else if (logo != null) {
                 // The mark is a disc with the bars cut out, so tinting it
                 // leaves the bars clear: white on dark, black on light.
                 Icon(
@@ -1304,41 +1226,32 @@ internal fun ShelfCard(
     isPinned: Boolean = false,
     isCurrent: Boolean = false,
     isPlaying: Boolean = false,
+    listLayout: Boolean = false,
+    reorder: com.music.bitchord.ui.components.HoldDragCallbacks? = null,
+    dragVisual: Modifier = Modifier,
+    badgeOnSubtitle: Boolean = false,
 ) {
-    Column(
-        modifier = modifier
-            .longPressMenuClickable(onClick = onClick, onLongClick = onLongPress)
-            .contextClick(onLongPress),
-    ) {
+    val click = modifier.longPressMenuClickable(onClick = onClick, onLongClick = onLongPress, reorder = reorder)
+        .contextClick(onLongPress).then(dragVisual)
+    if (listLayout) {
+        Row(click.fillMaxWidth().padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Box(Modifier.size(56.dp)) { ShelfCardArtwork(item, isCurrent, isPlaying) }
+            Column(Modifier.weight(1f)) { ShelfCardLabels(item, isPinned, badgeOnSubtitle = false) }
+        }
+    } else Column(click) {
+        ShelfCardArtwork(item, isCurrent, isPlaying)
+        Spacer(Modifier.height(10.dp))
+        ShelfCardLabels(item, isPinned, badgeOnSubtitle)
+    }
+}
+
+@Composable
+private fun ShelfCardArtwork(item: ShelfItem, isCurrent: Boolean, isPlaying: Boolean) {
         when (item.browseId) {
-            "local:downloads" -> {
-                val palette = remember { MeshPalette(listOf(Color(0xFF1E3C72), Color(0xFF2A5298))) }
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .aspectRatio(1f)
-                        .clip(RoundedCornerShape(12.dp)),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    MeshGradientBackground(
-                        palette = palette,
-                        trackKey = "local:downloads",
-                        continuous = true,
-                        blurRadius = 24.dp,
-                    )
-                    Icon(
-                        imageVector = BitChordIcons.Download,
-                        contentDescription = null,
-                        tint = Color.White,
-                        modifier = Modifier.size(40.dp),
-                    )
-                }
-            }
-            "local:all" -> ServiceCard(
-                colors = listOf(Color(0xFF134E5E), Color(0xFF71B280)),
-                trackKey = "local:all",
-                icon = Icons.Rounded.LibraryMusic,
-            )
+            "local:downloads" -> DownloadsCollectionCover(showPlaying = isCurrent && isPlaying)
+            "local:all" -> LocalMusicCollectionCover(showPlaying = isCurrent && isPlaying)
+            "local:offline:liked" -> LikedMusicCollectionCover(showPlaying = isCurrent && isPlaying)
             "local:cache" -> ServiceCard(
                 colors = listOf(Color(0xFF42275A), Color(0xFF734B6D)),
                 trackKey = "local:cache",
@@ -1373,7 +1286,10 @@ internal fun ShelfCard(
                 }
             }
         }
-        Spacer(Modifier.height(10.dp))
+}
+
+@Composable
+private fun ShelfCardLabels(item: ShelfItem, isPinned: Boolean, badgeOnSubtitle: Boolean) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -1397,12 +1313,6 @@ internal fun ShelfCard(
             )
         }
         val displaySubtitle = localizeCardSubtitle(item.subtitle)
-        Text(
-            text = displaySubtitle,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-    }
+        ExplicitHomeSubtitle(displaySubtitle, badgeOnSubtitle && item.isExplicit == true,
+            MaterialTheme.typography.bodyMedium, MaterialTheme.colorScheme.onSurfaceVariant)
 }

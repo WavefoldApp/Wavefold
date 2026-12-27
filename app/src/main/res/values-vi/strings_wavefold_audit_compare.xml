@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wavefold_audit_compare">So sánh tệp</string>
+    <string name="wavefold_audit_compare_scope">So sánh %1$d ví dụ hiển thị theo kích thước toàn bộ tệp và SHA-256. Quá trình này có thể mất thời gian. Nội dung khác nhau có thể do phiên bản, mã hóa hoặc thẻ khác nhau.</string>
+    <string name="wavefold_audit_compare_identical">Nội dung tệp giống hệt · nhóm %1$d</string>
+    <string name="wavefold_audit_compare_different">Nội dung tệp khác nhau (không nhất thiết là bản thu khác)</string>
+    <string name="wavefold_audit_compare_unavailable">Tệp không có sẵn, không đọc được hoặc đã thay đổi trong khi so sánh</string>
+    <string name="wavefold_audit_compare_unconfirmed">Không có tệp khác đọc được để so sánh</string>
+    <string name="wavefold_audit_field_release_date">Chưa có ngày phát hành</string>
+</resources>

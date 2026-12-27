@@ -3,11 +3,12 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera.any" android:required="false" />
     <!-- Tells Wi-Fi from mobile data, so the matching quality ceiling applies. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!-- The lock screen player starts from the background when the screen turns off. -->
-    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <!-- Saving a track to Music outlives the screen it was asked from. -->
@@ -83,7 +84,7 @@
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_launcher"
-        android:label="@string/app_name"
+        android:label="${wavefoldLauncherLabel}"
         android:localeConfig="@xml/locales_config"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
@@ -152,19 +153,6 @@
           uiMode is deliberately *not* in the list: a day/night change should
           still recreate the Activity so the theme is rebuilt from resources.
         -->
-        <!-- The lock screen player, over the keyguard in a task of its own so
-             closing it never shows the library while the phone is locked. -->
-        <activity
-            android:name=".ui.lockscreen.LockScreenActivity"
-            android:exported="false"
-            android:excludeFromRecents="true"
-            android:launchMode="singleInstance"
-            android:taskAffinity=""
-            android:showWhenLocked="true"
-            android:screenOrientation="portrait"
-            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
-            android:theme="@style/Theme.BitChord" />
-
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -207,88 +195,12 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
 
-            <!--
-              YouTube Music links: a song, an album, a playlist or an artist,
-              tapped anywhere on the device.
+            
+            
 
-              Not autoVerify. Verification is a claim to *own* these domains,
-              which BitChord doesn't — and on Android 12+ an app that has
-              verified them (the YouTube Music app itself) takes the link
-              without a dialog either way. Declaring the filter is what puts
-              BitChord in the "Open with" list once the user turns YT Music's
-              "Open supported links" off; the SEND filter below is the path
-              that always works, because sharing asks rather than routing.
+            <!-- Wavefold leaves original BitChord invite links to BitChord. -->
 
-              One host, not a family of them. Every entry here becomes a line
-              the user has to tick under "Supported web addresses", so a
-              plausible-looking host that never appears in a real link (a `www.`
-              form of this one, say) is a line to tick by mistake instead of the
-              one that matters.
-
-              Schemes and paths still multiply out: every scheme × every path
-              prefix listed here is one accepted shape.
-            -->
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="http" />
-                <data android:scheme="https" />
-                <data android:host="music.youtube.com" />
-                <data android:pathPrefix="/watch" />
-                <data android:pathPrefix="/playlist" />
-                <data android:pathPrefix="/browse" />
-                <data android:pathPrefix="/channel" />
-                <data android:pathPrefix="/search" />
-            </intent-filter>
-            <!--
-              youtu.be short links, which are a bare video id and nothing else.
-              Kept in their own filter because the path there *is* the id, so it
-              can't share the path prefixes above.
-            -->
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="http" />
-                <data android:scheme="https" />
-                <data android:host="youtu.be" />
-            </intent-filter>
-
-            <!-- Public Listen Together invites. autoVerify makes a tap open
-                 BitChord directly once the domain publishes its assetlinks
-                 association for the production signing certificate. -->
-            <intent-filter android:autoVerify="true">
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data
-                    android:scheme="https"
-                    android:host="bitchord.kushagrasingh.in"
-                    android:pathPattern="/invite/......" />
-            </intent-filter>
-
-            <!-- Custom scheme for Listen Together invites on custom server deployments. -->
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data
-                    android:scheme="bitchord"
-                    android:host="party" />
-            </intent-filter>
-
-            <!--
-              Share → BitChord, from YT Music's own share sheet or from
-              anywhere a link can be sent. The text is whatever the sending app
-              wrote around the URL, so the URL is picked out of it rather than
-              parsed whole.
-            -->
-            <intent-filter>
-                <action android:name="android.intent.action.SEND" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <data android:mimeType="text/plain" />
-            </intent-filter>
+            
 
             <!--
               "Open with" for an audio file: a file manager, a downloads list, a
@@ -320,12 +232,13 @@
             android:exported="true"
             android:icon="@mipmap/ic_launcher"
             android:roundIcon="@mipmap/ic_launcher"
-            android:label="@string/app_name"
+            android:label="${wavefoldLauncherLabel}"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
         </activity-alias>
 
         <activity-alias
@@ -334,12 +247,13 @@
             android:exported="true"
             android:icon="@mipmap/ic_monochrome"
             android:roundIcon="@mipmap/ic_monochrome"
-            android:label="@string/app_name"
+            android:label="${wavefoldLauncherLabel}"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
         </activity-alias>
 
         <activity-alias
@@ -348,12 +262,13 @@
             android:exported="true"
             android:icon="@mipmap/ic_liquid_glass"
             android:roundIcon="@mipmap/ic_liquid_glass"
-            android:label="@string/app_name"
+            android:label="${wavefoldLauncherLabel}"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
         </activity-alias>
 
         <activity-alias
@@ -362,12 +277,13 @@
             android:exported="true"
             android:icon="@mipmap/ic_liquid_glass_dark"
             android:roundIcon="@mipmap/ic_liquid_glass_dark"
-            android:label="@string/app_name"
+            android:label="${wavefoldLauncherLabel}"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
         </activity-alias>
 
         <activity-alias
@@ -376,12 +292,13 @@
             android:exported="true"
             android:icon="@mipmap/ic_liquid_glass_clear"
             android:roundIcon="@mipmap/ic_liquid_glass_clear"
-            android:label="@string/app_name"
+            android:label="${wavefoldLauncherLabel}"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
         </activity-alias>
 
         <activity-alias
@@ -390,12 +307,13 @@
             android:exported="true"
             android:icon="@mipmap/ic_liquid_glass_clear_dark"
             android:roundIcon="@mipmap/ic_liquid_glass_clear_dark"
-            android:label="@string/app_name"
+            android:label="${wavefoldLauncherLabel}"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
         </activity-alias>
 
         <activity-alias
@@ -404,12 +322,13 @@
             android:exported="true"
             android:icon="@mipmap/ic_samsung_glass"
             android:roundIcon="@mipmap/ic_samsung_glass"
-            android:label="@string/app_name"
+            android:label="${wavefoldLauncherLabel}"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
         </activity-alias>
 
         <activity-alias
@@ -418,12 +337,13 @@
             android:exported="true"
             android:icon="@mipmap/ic_samsung_glass_dark"
             android:roundIcon="@mipmap/ic_samsung_glass_dark"
-            android:label="@string/app_name"
+            android:label="${wavefoldLauncherLabel}"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
         </activity-alias>
 
         <activity-alias
@@ -432,12 +352,13 @@
             android:exported="true"
             android:icon="@mipmap/ic_samsung_glass_clear"
             android:roundIcon="@mipmap/ic_samsung_glass_clear"
-            android:label="@string/app_name"
+            android:label="${wavefoldLauncherLabel}"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
         </activity-alias>
 
         <activity-alias
@@ -446,12 +367,13 @@
             android:exported="true"
             android:icon="@mipmap/ic_samsung_glass_clear_dark"
             android:roundIcon="@mipmap/ic_samsung_glass_clear_dark"
-            android:label="@string/app_name"
+            android:label="${wavefoldLauncherLabel}"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
         </activity-alias>
 
         <activity-alias
@@ -460,12 +382,13 @@
             android:exported="true"
             android:icon="@mipmap/ic_pixel_glass"
             android:roundIcon="@mipmap/ic_pixel_glass"
-            android:label="@string/app_name"
+            android:label="${wavefoldLauncherLabel}"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
         </activity-alias>
 
         <activity-alias
@@ -474,12 +397,13 @@
             android:exported="true"
             android:icon="@mipmap/ic_pixel_glass_dark"
             android:roundIcon="@mipmap/ic_pixel_glass_dark"
-            android:label="@string/app_name"
+            android:label="${wavefoldLauncherLabel}"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
         </activity-alias>
 
         <activity-alias
@@ -488,12 +412,13 @@
             android:exported="true"
             android:icon="@mipmap/ic_pixel_glass_clear"
             android:roundIcon="@mipmap/ic_pixel_glass_clear"
-            android:label="@string/app_name"
+            android:label="${wavefoldLauncherLabel}"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
         </activity-alias>
 
         <activity-alias
@@ -502,12 +427,13 @@
             android:exported="true"
             android:icon="@mipmap/ic_pixel_glass_clear_dark"
             android:roundIcon="@mipmap/ic_pixel_glass_clear_dark"
-            android:label="@string/app_name"
+            android:label="${wavefoldLauncherLabel}"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
         </activity-alias>
 
         <activity-alias
@@ -516,12 +442,13 @@
             android:exported="true"
             android:icon="@mipmap/ic_neon_silver"
             android:roundIcon="@mipmap/ic_neon_silver"
-            android:label="@string/app_name"
+            android:label="${wavefoldLauncherLabel}"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
         </activity-alias>
 
         <activity-alias
@@ -530,12 +457,13 @@
             android:exported="true"
             android:icon="@mipmap/ic_neon_cyan"
             android:roundIcon="@mipmap/ic_neon_cyan"
-            android:label="@string/app_name"
+            android:label="${wavefoldLauncherLabel}"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
         </activity-alias>
 
         <activity-alias
@@ -544,12 +472,13 @@
             android:exported="true"
             android:icon="@mipmap/ic_neon_violet"
             android:roundIcon="@mipmap/ic_neon_violet"
-            android:label="@string/app_name"
+            android:label="${wavefoldLauncherLabel}"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
         </activity-alias>
 
         <activity-alias
@@ -558,12 +487,13 @@
             android:exported="true"
             android:icon="@mipmap/ic_samsung_neon_silver"
             android:roundIcon="@mipmap/ic_samsung_neon_silver"
-            android:label="@string/app_name"
+            android:label="${wavefoldLauncherLabel}"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
         </activity-alias>
 
         <activity-alias
@@ -572,12 +502,13 @@
             android:exported="true"
             android:icon="@mipmap/ic_samsung_neon_cyan"
             android:roundIcon="@mipmap/ic_samsung_neon_cyan"
-            android:label="@string/app_name"
+            android:label="${wavefoldLauncherLabel}"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
         </activity-alias>
 
         <activity-alias
@@ -586,12 +517,13 @@
             android:exported="true"
             android:icon="@mipmap/ic_samsung_neon_violet"
             android:roundIcon="@mipmap/ic_samsung_neon_violet"
-            android:label="@string/app_name"
+            android:label="${wavefoldLauncherLabel}"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
         </activity-alias>
 
         <activity-alias
@@ -600,12 +532,13 @@
             android:exported="true"
             android:icon="@mipmap/ic_pixel_neon_silver"
             android:roundIcon="@mipmap/ic_pixel_neon_silver"
-            android:label="@string/app_name"
+            android:label="${wavefoldLauncherLabel}"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
         </activity-alias>
 
         <activity-alias
@@ -614,12 +547,13 @@
             android:exported="true"
             android:icon="@mipmap/ic_pixel_neon_cyan"
             android:roundIcon="@mipmap/ic_pixel_neon_cyan"
-            android:label="@string/app_name"
+            android:label="${wavefoldLauncherLabel}"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
         </activity-alias>
 
         <activity-alias
@@ -628,12 +562,328 @@
             android:exported="true"
             android:icon="@mipmap/ic_pixel_neon_violet"
             android:roundIcon="@mipmap/ic_pixel_neon_violet"
-            android:label="@string/app_name"
+            android:label="${wavefoldLauncherLabel}"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherPaletteRuby"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_palette_ruby"
+            android:roundIcon="@mipmap/ic_palette_ruby"
+            android:label="${wavefoldLauncherLabel}"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherPaletteCobalt"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_palette_cobalt"
+            android:roundIcon="@mipmap/ic_palette_cobalt"
+            android:label="${wavefoldLauncherLabel}"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherPaletteAurora"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_palette_aurora"
+            android:roundIcon="@mipmap/ic_palette_aurora"
+            android:label="${wavefoldLauncherLabel}"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherPaletteGlassGlacier"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_palette_glass_glacier"
+            android:roundIcon="@mipmap/ic_palette_glass_glacier"
+            android:label="${wavefoldLauncherLabel}"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherPaletteGlassRose"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_palette_glass_rose"
+            android:roundIcon="@mipmap/ic_palette_glass_rose"
+            android:label="${wavefoldLauncherLabel}"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherPaletteGlassEmerald"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_palette_glass_emerald"
+            android:roundIcon="@mipmap/ic_palette_glass_emerald"
+            android:label="${wavefoldLauncherLabel}"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherPaletteSunset"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_palette_sunset"
+            android:roundIcon="@mipmap/ic_palette_sunset"
+            android:label="${wavefoldLauncherLabel}"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherPaletteTwilight"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_palette_twilight"
+            android:roundIcon="@mipmap/ic_palette_twilight"
+            android:label="${wavefoldLauncherLabel}"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherPaletteTide"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_palette_tide"
+            android:roundIcon="@mipmap/ic_palette_tide"
+            android:label="${wavefoldLauncherLabel}"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherPalettePlum"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_palette_plum"
+            android:roundIcon="@mipmap/ic_palette_plum"
+            android:label="${wavefoldLauncherLabel}"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherPaletteSapphire"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_palette_sapphire"
+            android:roundIcon="@mipmap/ic_palette_sapphire"
+            android:label="${wavefoldLauncherLabel}"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherPaletteJade"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_palette_jade"
+            android:roundIcon="@mipmap/ic_palette_jade"
+            android:label="${wavefoldLauncherLabel}"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherPaletteEmber"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_palette_ember"
+            android:roundIcon="@mipmap/ic_palette_ember"
+            android:label="${wavefoldLauncherLabel}"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherPaletteMint"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_palette_mint"
+            android:roundIcon="@mipmap/ic_palette_mint"
+            android:label="${wavefoldLauncherLabel}"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherPaletteLavender"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_palette_lavender"
+            android:roundIcon="@mipmap/ic_palette_lavender"
+            android:label="${wavefoldLauncherLabel}"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherPaletteGraphite"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_palette_graphite"
+            android:roundIcon="@mipmap/ic_palette_graphite"
+            android:label="${wavefoldLauncherLabel}"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherPalettePapaya"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_palette_papaya"
+            android:roundIcon="@mipmap/ic_palette_papaya"
+            android:label="${wavefoldLauncherLabel}"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherPaletteLagoon"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_palette_lagoon"
+            android:roundIcon="@mipmap/ic_palette_lagoon"
+            android:label="${wavefoldLauncherLabel}"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherPaletteMulberry"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_palette_mulberry"
+            android:roundIcon="@mipmap/ic_palette_mulberry"
+            android:label="${wavefoldLauncherLabel}"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherPaletteGlassAmber"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_palette_glass_amber"
+            android:roundIcon="@mipmap/ic_palette_glass_amber"
+            android:label="${wavefoldLauncherLabel}"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".LauncherPaletteGlassIndigo"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_palette_glass_indigo"
+            android:roundIcon="@mipmap/ic_palette_glass_indigo"
+            android:label="${wavefoldLauncherLabel}"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
         </activity-alias>
 
         <service
@@ -769,7 +1019,7 @@
             android:name=".widget.PlaybackTile"
             android:exported="true"
             android:icon="@drawable/ic_notification_logo"
-            android:label="@string/app_name"
+            android:label="${wavefoldLauncherLabel}"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter>
                 <action android:name="android.service.quicksettings.action.QS_TILE" />
@@ -820,6 +1070,576 @@
         <meta-data
             android:name="com.google.android.gms.cast.framework.OPTIONS_PROVIDER_CLASS_NAME"
             android:value="com.music.bitchord.playback.cast.CastOptionsProvider" />
+
+        <activity-alias android:name=".LauncherEncaixeFigoEVinho" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_wf_figo_e_vinho" android:roundIcon="@mipmap/ic_wf_figo_e_vinho" android:label="${wavefoldLauncherLabel}" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+
+        <activity-alias android:name=".LauncherEncaixePetroleo" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_wf_petroleo" android:roundIcon="@mipmap/ic_wf_petroleo" android:label="${wavefoldLauncherLabel}" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+
+        <activity-alias android:name=".LauncherEncaixeHorizontePolar" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_wf_horizonte_polar" android:roundIcon="@mipmap/ic_wf_horizonte_polar" android:label="${wavefoldLauncherLabel}" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+
+        <activity-alias android:name=".LauncherEncaixeCafeECobre" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_wf_cafe_e_cobre" android:roundIcon="@mipmap/ic_wf_cafe_e_cobre" android:label="${wavefoldLauncherLabel}" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+
+        <activity-alias android:name=".LauncherEncaixeIrisEletrica" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_wf_iris_eletrica" android:roundIcon="@mipmap/ic_wf_iris_eletrica" android:label="${wavefoldLauncherLabel}" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+
+        <activity-alias android:name=".LauncherEncaixeAmeixaAzul" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_wf_ameixa_azul" android:roundIcon="@mipmap/ic_wf_ameixa_azul" android:label="${wavefoldLauncherLabel}" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+
+        <activity-alias android:name=".LauncherEncaixePeonia" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_wf_peonia" android:roundIcon="@mipmap/ic_wf_peonia" android:label="${wavefoldLauncherLabel}" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+
+        <activity-alias android:name=".LauncherEncaixeMataAtlantica" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_wf_mata_atlantica" android:roundIcon="@mipmap/ic_wf_mata_atlantica" android:label="${wavefoldLauncherLabel}" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+
+        <activity-alias android:name=".LauncherEncaixeTempestade" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_wf_tempestade" android:roundIcon="@mipmap/ic_wf_tempestade" android:label="${wavefoldLauncherLabel}" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+
+        <activity-alias android:name=".LauncherEncaixeNevoaDeLavanda" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_wf_nevoa_de_lavanda" android:roundIcon="@mipmap/ic_wf_nevoa_de_lavanda" android:label="${wavefoldLauncherLabel}" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+
+        <activity-alias android:name=".LauncherEncaixeAreiaFria" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_wf_areia_fria" android:roundIcon="@mipmap/ic_wf_areia_fria" android:label="${wavefoldLauncherLabel}" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+
+        <activity-alias android:name=".LauncherEncaixeAtlanticoNoturno" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_wf_atlantico_noturno" android:roundIcon="@mipmap/ic_wf_atlantico_noturno" android:label="${wavefoldLauncherLabel}" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+
+        <activity-alias android:name=".LauncherEncaixeAzulArdosia" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_wf_azul_ardosia" android:roundIcon="@mipmap/ic_wf_azul_ardosia" android:label="${wavefoldLauncherLabel}" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+
+        <activity-alias android:name=".LauncherEncaixeOlivaSeco" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_wf_oliva_seco" android:roundIcon="@mipmap/ic_wf_oliva_seco" android:label="${wavefoldLauncherLabel}" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+
+        <activity-alias android:name=".LauncherEncaixeBorgonha" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_wf_borgonha" android:roundIcon="@mipmap/ic_wf_borgonha" android:label="${wavefoldLauncherLabel}" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+
+        <activity-alias android:name=".LauncherEncaixePerola" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_wf_perola" android:roundIcon="@mipmap/ic_wf_perola" android:label="${wavefoldLauncherLabel}" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+
+        <activity-alias android:name=".LauncherEncaixeVidroChampanhe" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_wf_vidro_champanhe" android:roundIcon="@mipmap/ic_wf_vidro_champanhe" android:label="${wavefoldLauncherLabel}" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+
+        <activity-alias android:name=".LauncherEncaixeVidroFume" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_wf_vidro_fume" android:roundIcon="@mipmap/ic_wf_vidro_fume" android:label="${wavefoldLauncherLabel}" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+
+        <activity-alias android:name=".LauncherEncaixeVidroLapisLazuli" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_wf_vidro_lapis_lazuli" android:roundIcon="@mipmap/ic_wf_vidro_lapis_lazuli" android:label="${wavefoldLauncherLabel}" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+
+        <activity-alias android:name=".LauncherEncaixeVidroOrquidea" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_wf_vidro_orquidea" android:roundIcon="@mipmap/ic_wf_vidro_orquidea" android:label="${wavefoldLauncherLabel}" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+
+        <activity-alias android:name=".LauncherEncaixePrataEscovada" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_wf_prata_escovada" android:roundIcon="@mipmap/ic_wf_prata_escovada" android:label="${wavefoldLauncherLabel}" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+
+        <activity-alias android:name=".LauncherEncaixeFosforo" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_wf_fosforo" android:roundIcon="@mipmap/ic_wf_fosforo" android:label="${wavefoldLauncherLabel}" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+
+        <activity-alias android:name=".LauncherEncaixeOuroNoturno" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_wf_ouro_noturno" android:roundIcon="@mipmap/ic_wf_ouro_noturno" android:label="${wavefoldLauncherLabel}" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+
+        <activity-alias android:name=".LauncherEncaixeCeramicaAzul" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_wf_ceramica_azul" android:roundIcon="@mipmap/ic_wf_ceramica_azul" android:label="${wavefoldLauncherLabel}" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+        <activity-alias android:name=".LauncherAnniversary13" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_wf_anniversary_13" android:roundIcon="@mipmap/ic_wf_anniversary_13" android:label="${wavefoldLauncherLabel}" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+        <activity-alias android:name=".LauncherAnniversaryGradient01" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_wf_anniversary_gradient_01" android:roundIcon="@mipmap/ic_wf_anniversary_gradient_01" android:label="${wavefoldLauncherLabel}" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+        <activity-alias android:name=".LauncherAnniversaryGradient02" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_wf_anniversary_gradient_02" android:roundIcon="@mipmap/ic_wf_anniversary_gradient_02" android:label="${wavefoldLauncherLabel}" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+        <activity-alias android:name=".LauncherAnniversaryGradient03" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_wf_anniversary_gradient_03" android:roundIcon="@mipmap/ic_wf_anniversary_gradient_03" android:label="${wavefoldLauncherLabel}" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+        <activity-alias android:name=".LauncherAnniversaryGradient04" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_wf_anniversary_gradient_04" android:roundIcon="@mipmap/ic_wf_anniversary_gradient_04" android:label="${wavefoldLauncherLabel}" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+        <activity-alias android:name=".LauncherAnniversaryGradient05" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_wf_anniversary_gradient_05" android:roundIcon="@mipmap/ic_wf_anniversary_gradient_05" android:label="${wavefoldLauncherLabel}" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+        <activity-alias android:name=".LauncherAnniversaryGradient06" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_wf_anniversary_gradient_06" android:roundIcon="@mipmap/ic_wf_anniversary_gradient_06" android:label="${wavefoldLauncherLabel}" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+        <activity-alias android:name=".LauncherAnniversaryGradient07" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_wf_anniversary_gradient_07" android:roundIcon="@mipmap/ic_wf_anniversary_gradient_07" android:label="${wavefoldLauncherLabel}" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+        <activity-alias android:name=".LauncherAnniversaryGradient08" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_wf_anniversary_gradient_08" android:roundIcon="@mipmap/ic_wf_anniversary_gradient_08" android:label="${wavefoldLauncherLabel}" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+        <activity-alias android:name=".LauncherAnniversaryGradient09" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_wf_anniversary_gradient_09" android:roundIcon="@mipmap/ic_wf_anniversary_gradient_09" android:label="${wavefoldLauncherLabel}" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+        <activity-alias android:name=".LauncherAnniversaryGradient10" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_wf_anniversary_gradient_10" android:roundIcon="@mipmap/ic_wf_anniversary_gradient_10" android:label="${wavefoldLauncherLabel}" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+        <activity-alias android:name=".LauncherAnniversaryGradient11" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_wf_anniversary_gradient_11" android:roundIcon="@mipmap/ic_wf_anniversary_gradient_11" android:label="${wavefoldLauncherLabel}" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+        <activity-alias android:name=".LauncherAnniversaryGradient12" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_wf_anniversary_gradient_12" android:roundIcon="@mipmap/ic_wf_anniversary_gradient_12" android:label="${wavefoldLauncherLabel}" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+        <activity-alias android:name=".LauncherAnniversaryGlass01" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_wf_anniversary_glass_01" android:roundIcon="@mipmap/ic_wf_anniversary_glass_01" android:label="${wavefoldLauncherLabel}" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+        <activity-alias android:name=".LauncherAnniversaryGlass02" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_wf_anniversary_glass_02" android:roundIcon="@mipmap/ic_wf_anniversary_glass_02" android:label="${wavefoldLauncherLabel}" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+        <activity-alias android:name=".LauncherAnniversaryGlass03" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_wf_anniversary_glass_03" android:roundIcon="@mipmap/ic_wf_anniversary_glass_03" android:label="${wavefoldLauncherLabel}" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+        <activity-alias android:name=".LauncherAnniversaryGlass04" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_wf_anniversary_glass_04" android:roundIcon="@mipmap/ic_wf_anniversary_glass_04" android:label="${wavefoldLauncherLabel}" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+        <activity-alias android:name=".LauncherAnniversaryGlass05" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_wf_anniversary_glass_05" android:roundIcon="@mipmap/ic_wf_anniversary_glass_05" android:label="${wavefoldLauncherLabel}" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+        <activity-alias android:name=".LauncherAnniversaryGlass06" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_wf_anniversary_glass_06" android:roundIcon="@mipmap/ic_wf_anniversary_glass_06" android:label="${wavefoldLauncherLabel}" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+        <activity-alias android:name=".LauncherAnniversaryGlass07" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_wf_anniversary_glass_07" android:roundIcon="@mipmap/ic_wf_anniversary_glass_07" android:label="${wavefoldLauncherLabel}" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+        <activity-alias android:name=".LauncherAnniversaryGlass08" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_wf_anniversary_glass_08" android:roundIcon="@mipmap/ic_wf_anniversary_glass_08" android:label="${wavefoldLauncherLabel}" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+        <activity-alias android:name=".LauncherAnniversaryGlass09" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_wf_anniversary_glass_09" android:roundIcon="@mipmap/ic_wf_anniversary_glass_09" android:label="${wavefoldLauncherLabel}" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+        <activity-alias android:name=".LauncherAnniversaryGlass10" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_wf_anniversary_glass_10" android:roundIcon="@mipmap/ic_wf_anniversary_glass_10" android:label="${wavefoldLauncherLabel}" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+        <activity-alias android:name=".LauncherAnniversaryGlass11" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_wf_anniversary_glass_11" android:roundIcon="@mipmap/ic_wf_anniversary_glass_11" android:label="${wavefoldLauncherLabel}" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+        <activity-alias android:name=".LauncherAnniversaryGlass12" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_wf_anniversary_glass_12" android:roundIcon="@mipmap/ic_wf_anniversary_glass_12" android:label="${wavefoldLauncherLabel}" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+        <activity-alias android:name=".LauncherAnniversaryMono01" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_wf_anniversary_mono_01" android:roundIcon="@mipmap/ic_wf_anniversary_mono_01" android:label="${wavefoldLauncherLabel}" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+        <activity-alias android:name=".LauncherAnniversaryMono02" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_wf_anniversary_mono_02" android:roundIcon="@mipmap/ic_wf_anniversary_mono_02" android:label="${wavefoldLauncherLabel}" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+        <activity-alias android:name=".LauncherAnniversaryMono03" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_wf_anniversary_mono_03" android:roundIcon="@mipmap/ic_wf_anniversary_mono_03" android:label="${wavefoldLauncherLabel}" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+        <activity-alias android:name=".LauncherAnniversaryMono04" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_wf_anniversary_mono_04" android:roundIcon="@mipmap/ic_wf_anniversary_mono_04" android:label="${wavefoldLauncherLabel}" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+        <activity-alias android:name=".LauncherAnniversaryMono05" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_wf_anniversary_mono_05" android:roundIcon="@mipmap/ic_wf_anniversary_mono_05" android:label="${wavefoldLauncherLabel}" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+        <activity-alias android:name=".LauncherAnniversaryMono06" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_wf_anniversary_mono_06" android:roundIcon="@mipmap/ic_wf_anniversary_mono_06" android:label="${wavefoldLauncherLabel}" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+        <activity-alias android:name=".LauncherAnniversaryMono07" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_wf_anniversary_mono_07" android:roundIcon="@mipmap/ic_wf_anniversary_mono_07" android:label="${wavefoldLauncherLabel}" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+        <activity-alias android:name=".LauncherAnniversaryMono08" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_wf_anniversary_mono_08" android:roundIcon="@mipmap/ic_wf_anniversary_mono_08" android:label="${wavefoldLauncherLabel}" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+        <activity-alias android:name=".LauncherAnniversaryMono09" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_wf_anniversary_mono_09" android:roundIcon="@mipmap/ic_wf_anniversary_mono_09" android:label="${wavefoldLauncherLabel}" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+        <activity-alias android:name=".LauncherAnniversaryMono10" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_wf_anniversary_mono_10" android:roundIcon="@mipmap/ic_wf_anniversary_mono_10" android:label="${wavefoldLauncherLabel}" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+        <activity-alias android:name=".LauncherAnniversaryMono11" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_wf_anniversary_mono_11" android:roundIcon="@mipmap/ic_wf_anniversary_mono_11" android:label="${wavefoldLauncherLabel}" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+        <activity-alias android:name=".LauncherAnniversaryMono12" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_wf_anniversary_mono_12" android:roundIcon="@mipmap/ic_wf_anniversary_mono_12" android:label="${wavefoldLauncherLabel}" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+        <activity-alias android:name=".LauncherAnniversary01" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_wf_anniversary_01" android:roundIcon="@mipmap/ic_wf_anniversary_01" android:label="${wavefoldLauncherLabel}" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+        <activity-alias android:name=".LauncherAnniversary02" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_wf_anniversary_02" android:roundIcon="@mipmap/ic_wf_anniversary_02" android:label="${wavefoldLauncherLabel}" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+        <activity-alias android:name=".LauncherAnniversary03" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_wf_anniversary_03" android:roundIcon="@mipmap/ic_wf_anniversary_03" android:label="${wavefoldLauncherLabel}" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+        <activity-alias android:name=".LauncherAnniversary04" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_wf_anniversary_04" android:roundIcon="@mipmap/ic_wf_anniversary_04" android:label="${wavefoldLauncherLabel}" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+        <activity-alias android:name=".LauncherAnniversary05" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_wf_anniversary_05" android:roundIcon="@mipmap/ic_wf_anniversary_05" android:label="${wavefoldLauncherLabel}" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+        <activity-alias android:name=".LauncherAnniversary06" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_wf_anniversary_06" android:roundIcon="@mipmap/ic_wf_anniversary_06" android:label="${wavefoldLauncherLabel}" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+        <activity-alias android:name=".LauncherAnniversary07" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_wf_anniversary_07" android:roundIcon="@mipmap/ic_wf_anniversary_07" android:label="${wavefoldLauncherLabel}" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+        <activity-alias android:name=".LauncherAnniversary08" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_wf_anniversary_08" android:roundIcon="@mipmap/ic_wf_anniversary_08" android:label="${wavefoldLauncherLabel}" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+        <activity-alias android:name=".LauncherAnniversary09" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_wf_anniversary_09" android:roundIcon="@mipmap/ic_wf_anniversary_09" android:label="${wavefoldLauncherLabel}" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+        <activity-alias android:name=".LauncherAnniversary10" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_wf_anniversary_10" android:roundIcon="@mipmap/ic_wf_anniversary_10" android:label="${wavefoldLauncherLabel}" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+        <activity-alias android:name=".LauncherAnniversary11" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_wf_anniversary_11" android:roundIcon="@mipmap/ic_wf_anniversary_11" android:label="${wavefoldLauncherLabel}" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+        <activity-alias android:name=".LauncherAnniversary12" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_wf_anniversary_12" android:roundIcon="@mipmap/ic_wf_anniversary_12" android:label="${wavefoldLauncherLabel}" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+        <activity-alias android:name=".LauncherSeasonRecap" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher" android:label="${wavefoldLauncherLabel}" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+        <activity-alias android:name=".LauncherSeasonChristmas" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_wf_season_christmas" android:roundIcon="@mipmap/ic_wf_season_christmas" android:label="${wavefoldLauncherLabel}" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+        <activity-alias android:name=".LauncherSeasonNewYear" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_wf_season_new_year" android:roundIcon="@mipmap/ic_wf_season_new_year" android:label="${wavefoldLauncherLabel}" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+        <activity-alias android:name=".LauncherSeasonEaster" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_wf_season_easter" android:roundIcon="@mipmap/ic_wf_season_easter" android:label="${wavefoldLauncherLabel}" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
+        <activity-alias android:name=".LauncherSeasonHalloween" android:enabled="false" android:exported="true" android:icon="@mipmap/ic_wf_season_halloween" android:roundIcon="@mipmap/ic_wf_season_halloween" android:label="${wavefoldLauncherLabel}" android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/wavefold_shortcuts" />
+        </activity-alias>
     </application>
 
 </manifest>

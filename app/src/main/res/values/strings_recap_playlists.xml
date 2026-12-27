@@ -1,0 +1,26 @@
+<resources>
+    <string name="wavefold_loop_mix">On loop</string>
+    <string name="wavefold_replay_mix">Replay</string>
+    <string name="wavefold_repeat_mix_description">Tracks you have played repeatedly in the last 14 days.</string>
+    <string name="wavefold_replay_mix_description">Your favorite listens from the last 30 days.</string>
+    <string name="wavefold_auto_mixes">Your mixes</string>
+    <string name="wavefold_recap">Recap</string>
+    <string name="wavefold_recaps">Recaps</string>
+    <string name="wavefold_recap_title">Recap %1$d</string>
+    <string name="wavefold_recap_save">Save playlist</string>
+    <string name="wavefold_recap_update">Update playlist</string>
+    <string name="wavefold_recap_saving">Saving…</string>
+    <string name="wavefold_recap_saved">Playlist saved</string>
+    <string name="wavefold_recap_no_tracks">No recorded songs</string>
+    <string name="wavefold_recap_save_error">Couldn\'t save. Try again.</string>
+    <string name="wavefold_recap_previous">Go back to recap</string>
+    <string name="wavefold_recap_final_description">Keep your year in music. Save the tracks you listened to in your Library.</string>
+    <string name="wavefold_recap_finish">Finish</string>
+    <string name="wavefold_recap_playlist_description">The songs you listened to in %1$d.</string>
+    <string name="wavefold_recap_already_saved_description">Your annual playlist is in your Library.</string>
+    <string name="wavefold_recap_first_next_year">Your first Recap will be in %1$d</string>
+    <string name="wavefold_recap_next_year">Your next Recap will be in %1$d</string>
+    <string name="wavefold_recap_empty_explanation">There is no recorded listening before this cycle closed in December. Your new listens count toward the next Recap.</string>
+    <string name="wavefold_recap_keep_listening">Keep listening</string>
+    <string name="wavefold_recap_read_error">Could not prepare Recap. Close and try again.</string>
+</resources>

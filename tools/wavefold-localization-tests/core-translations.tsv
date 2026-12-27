@@ -1,0 +1,185 @@
+# key|nl|uk|ar
+home|Start|Головна|الرئيسية
+listen_now|Nu luisteren|Слухати зараз|استمع الآن
+library|Bibliotheek|Медіатека|المكتبة
+search|Zoeken|Пошук|بحث
+settings|Instellingen|Налаштування|الإعدادات
+local_music|Lokale muziek|Локальна музика|الموسيقى المحلية
+audio_files_on_device|Audiobestanden op dit apparaat|Аудіофайли на пристрої|ملفات الصوت على الجهاز
+on_device|Op apparaat|На пристрої|على الجهاز
+songs|Nummers|Композиції|الأغاني
+artists|Artiesten|Виконавці|الفنانون
+albums|Albums|Альбоми|الألبومات
+playlists|Afspeellijsten|Списки відтворення|قوائم التشغيل
+playlist|afspeellijst|список відтворення|قائمة تشغيل
+playlist_action|Afspeellijst|Список відтворення|قائمة تشغيل
+new_playlist|Nieuwe afspeellijst|Новий список відтворення|قائمة تشغيل جديدة
+create_playlist|Afspeellijst maken|Створити список відтворення|إنشاء قائمة تشغيل
+playlist_name|Naam afspeellijst|Назва списку|اسم قائمة التشغيل
+open_playlist|Afspeellijst openen|Відкрити список|فتح قائمة التشغيل
+delete_playlist|Afspeellijst verwijderen|Видалити список|حذف قائمة التشغيل
+rename_playlist|Afspeellijst hernoemen|Перейменувати список|إعادة تسمية قائمة التشغيل
+add_to_playlist|Toevoegen aan afspeellijst|Додати до списку відтворення|إضافة إلى قائمة تشغيل
+remove_from_playlist|Uit deze lijst verwijderen|Видалити з цього списку|إزالة من قائمة التشغيل
+add_to_library|Toevoegen aan bibliotheek|Додати до медіатеки|إضافة إلى المكتبة
+remove_from_library|Uit bibliotheek verwijderen|Прибрати з медіатеки|إزالة من المكتبة
+auto_liked|Favoriete nummers|Улюблені композиції|الأغاني المفضلة
+auto_empty_liked_title|Geen favoriete nummers|Немає улюблених композицій|لا توجد أغانٍ مفضلة
+auto_empty_liked_subtitle|Nummers die je leuk vindt verschijnen hier|Улюблені композиції з’являться тут|ستظهر هنا الأغاني التي تعجبك
+offline_liked_empty|Favorieten op dit apparaat verschijnen hier|Тут будуть улюблені композиції з пристрою|تظهر هنا المفضلات على هذا الجهاز
+no_playlists_yet|Nog geen afspeellijsten. Maak er hierboven een.|Списків ще немає. Створіть список вище.|لا توجد قوائم تشغيل بعد. أنشئ قائمة من الأعلى.
+local_user_profile|Profiel|Профіль|الملف الشخصي
+open_local_user_profile|Profiel openen|Відкрити профіль|فتح الملف الشخصي
+local_profile_on_device|Op dit apparaat|На цьому пристрої|على هذا الجهاز
+local_profile_edit|Profiel bewerken|Редагувати профіль|تعديل الملف الشخصي
+local_profile_name|Weergavenaam|Ім’я профілю|اسم العرض
+local_profile_save|Opslaan|Зберегти|حفظ
+local_profile_change_photo|Foto wijzigen|Змінити фото|تغيير الصورة
+local_profile_remove_photo|Foto verwijderen|Видалити фото|إزالة الصورة
+local_profile_change_banner|Banner wijzigen|Змінити банер|تغيير الغلاف
+local_profile_remove_banner|Banner verwijderen|Видалити банер|إزالة الغلاف
+local_profile_minutes|Minuten|Хвилини|الدقائق
+local_profile_plays|Afgespeeld|Прослуховування|مرات التشغيل
+local_profile_artists|Artiesten|Виконавці|الفنانون
+history|Geschiedenis|Історія|السجل
+history_empty|Nog niets afgespeeld|Ще нічого не відтворено|لم يتم تشغيل أي شيء بعد
+listening_history|Luistergeschiedenis|Історія прослуховувань|سجل الاستماع
+listening_statistics|Statistieken|Статистика|الإحصاءات
+replay_period_weekly|Wekelijks|За тиждень|أسبوعيًا
+replay_period_monthly|Maandelijks|За місяць|شهريًا
+replay_period_yearly|Jaarlijks|За рік|سنويًا
+replay_period_lifetime|Altijd|За весь час|كل الوقت
+replay_this_week|Deze week|Цього тижня|هذا الأسبوع
+all_time|Altijd|За весь час|كل الوقت
+your_replay|Je Replay|Ваш Replay|Replay الخاص بك
+replay_subtitle|Je favoriete nummers, artiesten, albums en genres|Ваші найкращі композиції, виконавці, альбоми й жанри|أبرز أغانيك وفنانيك وألبوماتك وأنواعك الموسيقية
+cancel|Annuleren|Скасувати|إلغاء
+save|Opslaan|Зберегти|حفظ
+close|Sluiten|Закрити|إغلاق
+back|Terug|Назад|رجوع
+done|Gereed|Готово|تم
+delete|Verwijderen|Видалити|حذف
+rename|Hernoemen|Перейменувати|إعادة تسمية
+name|Naam|Назва|الاسم
+more|Meer|Більше|المزيد
+retry|Opnieuw proberen|Спробувати знову|إعادة المحاولة
+clear|Wissen|Очистити|مسح
+select_all|Alles selecteren|Вибрати все|تحديد الكل
+selected|Geselecteerd|Вибрано|محدّد
+share|Delen|Поділитися|مشاركة
+pin|Vastzetten|Закріпити|تثبيت
+unpin|Losmaken|Відкріпити|إلغاء التثبيت
+pinned|Vastgezet|Закріплені|المثبّتة
+folder|Map|Папка|مجلد
+sort_library|Sorteren|Сортувати|ترتيب
+sort_music|Muziek sorteren|Сортувати музику|ترتيب الموسيقى
+sort_songs|Nummers sorteren|Сортувати композиції|ترتيب الأغاني
+sort_default|Standaardvolgorde|Типовий порядок|الترتيب الافتراضي
+sort_date_added|Datum toegevoegd (nieuwste eerst)|Дата додавання (найновіші першими)|تاريخ الإضافة (الأحدث أولًا)
+sort_date_added_oldest|Datum toegevoegd (oudste eerst)|Дата додавання (найстаріші першими)|تاريخ الإضافة (الأقدم أولًا)
+sort_title_ascending|Alfabetisch (A–Z)|За алфавітом (А–Я)|أبجديًا (تصاعدي)
+sort_title_descending|Alfabetisch (Z–A)|За алфавітом (Я–А)|أبجديًا (تنازلي)
+grid_view|Raster|Сітка|شبكة
+list_view|Lijst|Список|قائمة
+switch_to_grid_view|Overschakelen naar raster|Перейти до сітки|التبديل إلى الشبكة
+switch_to_list_view|Overschakelen naar lijst|Перейти до списку|التبديل إلى القائمة
+drag_to_reorder|Sleep om te herordenen|Перетягніть для зміни порядку|اسحب لإعادة الترتيب
+play|Afspelen|Відтворити|تشغيل
+pause|Pauzeren|Призупинити|إيقاف مؤقت
+now_playing|Speelt nu|Зараз грає|قيد التشغيل
+previously_played|Eerder afgespeeld|Прослухані раніше|تم تشغيلها سابقًا
+queue|Wachtrij|Черга|قائمة الانتظار
+play_next|Hierna afspelen|Відтворити наступною|تشغيل التالي
+add_to_queue|Toevoegen aan wachtrij|Додати до черги|إضافة إلى قائمة الانتظار
+remove_from_queue|Uit wachtrij verwijderen|Видалити з черги|إزالة من قائمة الانتظار
+up_next|Hierna|Далі|التالي
+next_in_queue|Volgende in de wachtrij|Наступне в черзі|التالي في قائمة الانتظار
+queue_shuffle|Willekeurig|Випадково|عشوائي
+queue_repeat|Herhalen|Повтор|تكرار
+queue_is_empty|Wachtrij is leeg|Черга порожня|قائمة الانتظار فارغة
+shuffle|Willekeurig|Випадково|عشوائي
+repeat_all|Alles herhalen|Повторювати все|تكرار الكل
+repeat_one|Eén herhalen|Повторювати одну|تكرار أغنية واحدة
+repeat_off|Herhalen uit|Повтор вимкнено|إيقاف التكرار
+shuffle_on|Willekeurig aan|Випадковий порядок увімкнено|تشغيل الترتيب العشوائي
+shuffle_off|Willekeurig uit|Випадковий порядок вимкнено|إيقاف الترتيب العشوائي
+widget_next|Volgende|Наступна|التالي
+widget_previous|Vorige|Попередня|السابق
+like|Vind ik leuk|Подобається|إعجاب
+remove_from_liked|Uit favorieten verwijderen|Видалити з улюблених|إزالة من المفضلة
+dislike|Vind ik niet leuk|Не подобається|عدم إعجاب
+open_lyrics|Songteksten|Текст пісні|كلمات الأغنية
+lyrics_not_available|Geen songtekst beschikbaar|Текст пісні недоступний|كلمات الأغنية غير متاحة
+no_lyrics_for_track|Geen songtekst voor dit nummer|Немає тексту цієї пісні|لا تتوفر كلمات لهذه الأغنية
+no_lyrics_found|Geen songtekst gevonden|Текст пісні не знайдено|لم يتم العثور على الكلمات
+close_lyrics|Songteksten sluiten|Закрити текст пісні|إغلاق الكلمات
+show_original_lyrics|Originele songtekst tonen|Показати оригінальний текст|عرض الكلمات الأصلية
+translate_lyrics|Songtekst vertalen|Перекласти текст пісні|ترجمة الكلمات
+lyrics_offset|Songtekstvertraging|Зсув тексту пісні|إزاحة توقيت الكلمات
+lyrics_offset_reset|Herstellen|Скинути|إعادة الضبط
+search_library_hint|Nummers, artiesten en albums|Композиції, виконавці й альбоми|الأغاني والفنانون والألبومات
+search_library_empty|Zoek nummers in je lokale muziekmap.|Шукайте композиції в папці локальної музики.|ابحث عن الأغاني في مجلد الموسيقى المحلية.
+search_library_no_results|Geen lokale muziek gevonden voor ‘%1$s’.|У локальній музиці немає результатів для «%1$s».|لا توجد نتائج في الموسيقى المحلية لـ «%1$s».
+no_results|Geen resultaten|Немає результатів|لا توجد نتائج
+clear_search|Zoekopdracht wissen|Очистити пошук|مسح البحث
+recent_searches|Recente zoekopdrachten|Нещодавні пошуки|عمليات البحث الأخيرة
+search_hint|Artiesten, nummers, songteksten en meer|Виконавці, пісні, тексти й інше|الفنانون والأغاني والكلمات والمزيد
+show_all|Alles tonen|Показати все|عرض الكل
+shelf_recents|Recent|Нещодавні|الأخيرة
+shelf_listen_again|Opnieuw luisteren|Послухати знову|الاستماع مجددًا
+shelf_from_your_library|Uit je bibliotheek|З вашої медіатеки|من مكتبتك
+shelf_for_you|Voor jou|Для вас|من أجلك
+explore|Ontdekken|Огляд|استكشاف
+radio|Radio|Радіо|الراديو
+downloads|Downloads|Завантаження|التنزيلات
+downloaded|Gedownload|Завантажені|تم التنزيل
+download|Downloaden|Завантажити|تنزيل
+downloaded_songs|Gedownloade nummers|Завантажені композиції|الأغاني المنزّلة
+account_integrations|Account en integraties|Обліковий запис та інтеграції|الحساب وعمليات التكامل
+connect_to_pc|Verbinden met pc|Підключити до ПК|الاتصال بالكمبيوتر
+audio_quality|Audiokwaliteit|Якість аудіо|جودة الصوت
+playback|Afspelen|Відтворення|التشغيل
+appearance|Uiterlijk|Вигляд|المظهر
+performance|Prestaties|Швидкодія|الأداء
+storage|Opslag|Сховище|التخزين
+network|Netwerk|Мережа|الشبكة
+your_data|Back-up en herstel|Резервне копіювання й відновлення|النسخ الاحتياطي والاستعادة
+source|Bronnen|Джерела|المصادر
+content_preferences|Inhoudsvoorkeuren|Налаштування вмісту|تفضيلات المحتوى
+app_language|App-taal|Мова застосунку|لغة التطبيق
+language|Taal|Мова|اللغة
+theme|Thema|Тема|السمة
+light|Licht|Світла|فاتحة
+dark|Donker|Темна|داكنة
+system|Systeem|Системна|النظام
+font|Lettertype|Шрифт|الخط
+app_icon|App-pictogram|Значок застосунку|أيقونة التطبيق
+liquid_glass|Vloeibaar glas|Рідке скло|الزجاج السائل
+equalizer|Equalizer|Еквалайзер|معادل الصوت
+local_music_folder|Lokale muziekmap|Папка локальної музики|مجلد الموسيقى المحلية
+sign_in|Inloggen|Увійти|تسجيل الدخول
+sign_out|Uitloggen|Вийти|تسجيل الخروج
+sign_in_with_google|Inloggen met Google|Увійти через Google|تسجيل الدخول باستخدام Google
+onboarding_name_prompt|Hoe mogen we je noemen?|Як до вас звертатися?|ماذا تحب أن نناديك؟
+onboarding_name_hint|Je naam|Ваше ім’я|اسمك
+onboarding_next|Volgende|Далі|التالي
+onboarding_back|Terug|Назад|رجوع
+onboarding_profile_media|Maak het persoonlijk|Налаштуйте профіль|خصّص ملفك
+onboarding_profile_done|Aan de slag|Почати|لنبدأ
+onboarding_profile_skip|Voor nu overslaan|Поки пропустити|تخطّي الآن
+onboarding_connect_title|Verbind je YouTube-account|Підключіть обліковий запис YouTube|ربط حساب YouTube
+onboarding_sign_in_google|Inloggen met Google|Увійти через Google|تسجيل الدخول باستخدام Google
+onboarding_skip_sign_in|Aanmelding overslaan|Пропустити вхід|تخطّي تسجيل الدخول
+onboarding_connect_body|Meld je aan voor je YouTube Music-bibliotheek, afspeellijsten en mixes. Dit is optioneel.|Увійдіть, щоб отримати доступ до медіатеки, списків і міксів YouTube Music. Це необов’язково.|سجّل الدخول للوصول إلى مكتبة YouTube Music وقوائم التشغيل والمزيجات. هذه خطوة اختيارية.
+local_home_permission|Geef toegang tot muziek op dit apparaat om je mixes te maken.|Надайте доступ до музики на пристрої для створення міксів.|اسمح بالوصول إلى الموسيقى على الجهاز لإنشاء المزيجات.
+local_home_allow_audio|Muziektoegang toestaan|Дозволити доступ до музики|السماح بالوصول إلى الموسيقى
+local_home_loading|Je selectie voorbereiden…|Підготовка рекомендацій…|جارٍ إعداد اختياراتك…
+local_home_empty|Speel muziek uit je bibliotheek om hier persoonlijke selecties te zien.|Слухайте музику з медіатеки, щоб тут з’явилися персональні добірки.|شغّل الموسيقى من مكتبتك لعرض اختياراتك الشخصية هنا.
+local_home_open_library|Bibliotheek openen|Відкрити медіатеку|فتح المكتبة
+local_home_on_repeat|Op herhaling|На повторі|على التكرار
+local_home_recent|Recent afgespeeld|Нещодавно прослухане|آخر ما تم تشغيله
+local_home_top|Meest afgespeeld|Найчастіше прослухані|الأكثر تشغيلًا
+local_home_play_selection|%1$s afspelen|Відтворити %1$s|تشغيل %1$s
+local_home_statistics_hint|Je luistergeschiedenis en trends|Ваша історія й тенденції прослуховувань|سجل الاستماع والاتجاهات
+onboarding_profile_media_hint|Voeg een foto en banner toe of sla dit over. Ze blijven op dit apparaat.|Додайте фото й банер або пропустіть цей крок. Вони залишаться на пристрої.|أضف صورة وغلافًا أو تخطّ هذه الخطوة. سيبقيان على هذا الجهاز.
+onboarding_title|Jouw muziek, op jouw manier|Ваша музика, по-вашому|موسيقاك، بطريقتك

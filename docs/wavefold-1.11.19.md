@@ -1,0 +1,37 @@
+# 1.11.19 — desenvolvimento, não distribuir
+
+Base: prévia 1.11.18 build 71, incluindo 68 ícones, Home, pasta de música, filtro do WhatsApp e ajustes das telas de opções. A pedido do Mark, a reorganização das Configurações foi retirada: a tela, ordem e controles são os mesmos da build 71.
+
+Mudança em desenvolvimento: Ouvir Junto privado, apenas por convite, sem Google. Os controles de nome, foto e cartão são independentes e começam desligados. O app não transmite biblioteca, histórico ou estatísticas. O serviço legado continua indisponível em todas as variantes.
+
+Os novos componentes internos conseguem cifrar e assinar um estado mínimo de reprodução para cada destinatário cujas chaves já tenham sido autenticadas. O cliente de desenvolvimento usa exclusivamente um listener SOCKS local e um serviço onion configurado pela aplicação, sem tentar DNS direto ou redirecionamentos. Não existe serviço publicado nem a conexão com os botões, o player e o fluxo de admissão do app. Não é um APK de produção; ver critérios em wavefold-ouvir-junto-privado.md.
+
+## Verificação
+
+- 14 testes JVM dos componentes do Ouvir Junto, incluindo sincronização anfitrião → convidado pelo manipulador real da caixa postal com SOCKS simulado localmente. O servidor de teste recebeu apenas o quadro cifrado. O convidado com a chave errada não o abriu. A verificação cobriu repetição, adulteração, sala/época diferentes, destino onion sem DNS local e falhas sem conexão direta.
+- 4 testes Python do relay; 5 testes de regressão na base (filtro do WhatsApp e vídeo no modo local).
+- Para o teste integrado, rode a tarefa de testes do módulo app por meio de `python backend/private_relay/test_socks_bridge.py ./gradlew --no-daemon :app:testProdReleaseUnitTest --tests '*PrivatePlaybackChannelTest'`. A execução isolada sem fixture não é teste da integração.
+- Sem validação de Tor real, do pacote Android completo ou entre dois Galaxy/aparelhos. O servidor de produção, a admissão de convidados e o UI/player seguem desativados.
+
+## Vários participantes (22/12/2026 UTC)
+
+- Uma sala lógica privada comporta convidados admitidos individualmente, sem constante fixando quantidade de participantes na sala. Cada convidado recebe seu próprio mailbox, cifrado com a sua chave e assinado pelo anfitrião. A admissão nunca entrega a capacidade de escrita; a retirada do convidado interrompe o envio de estados novos a ele.
+- Até quatro operações de envio simultâneas, em lotes, independentemente do tamanho da sala. Falhas individuais são reportadas sem reenviar estados antigos. O custo de transmissão cresce com o número de membros; o protótipo não é uma rede de distribuição de áudio e não promete capacidade infinita.
+- O limite de caixas postais por nó do relay é configurável (`--capacity`) e protege a memória do serviço; não é um limite por sala. É possível escolher canais em nós confiáveis diferentes para destinatários diferentes, mas ainda não há descoberta de nós nem balanceamento de produção.
+- Teste integrado verificou 100 convidados em uma sala, IDs separados, todos receberam o estado inicial, chave de outro membro não conseguiu ler, retirada individual e 99 convidados receberam o estado seguinte. Um total de 15 testes JVM e 5 do relay passou. SOCKS simulado em loopback, não Tor real.
+- A interface, aprovação dos convites, fotos/perfis em grupo e sincronização com o player ainda precisam de integração e teste em aparelhos. Sem APK liberado.
+
+## Integração de admissão e player (22/12/2026 UTC)
+
+- Convites individuais de uso único, validade de cinco minutos, canceláveis. A confirmação precisa comparar a impressão completa da chave do convidado por canal previamente autenticado (presencial ou conversa confiável). Não confia em uma chave recebida só pelo relay. O texto do convite é compacto e cabe em um QR; o pacote maior de aprovação precisa de transferência própria. Esses textos ainda não são tratados pelo roteador de links nem pelo seletor de QR.
+- O anfitrião só cria a caixa postal após aprovação; a capacidade de leitura fica dentro de um envelope cifrado para o convidado e assinado pelo anfitrião, em domínio separado do estado do player. Convite ou resposta repetida, chave errada, expiração e cancelamento são rejeitados. Nenhum cadastro Google.
+- O serviço de áudio Android inicializa o adaptador Media3 para o fluxo privado. Não dispara rede, nem modifica a reprodução ao inicializar. O adaptador lê apenas a faixa atual quando é local, resolve o identificador na biblioteca do próprio convidado, sem caminho transmitido, e não carrega links online. Cache de correspondência evita reprocessar bibliotecas gigantes a cada tick; duplicidades são consideradas ambíguas. Controle da faixa, posição, reproduzir/pausar; não há transferência de áudio.
+- Agendador de sessão ligado ao ciclo do serviço: envio periódico de estado recente, polling com espera progressiva, suspensão da faixa que a sala controla quando faltam mensagens válidas durante 12 segundos (após o retorno da operação de rede), encerramento se a assinatura não confere. A operação normal do app fica inalterada por padrão.
+- 19 testes JVM e 5 do relay, incluindo o percurso convite → aprovação → envelope → relay real de teste → dois players simulados, sessão com 100 convidados e parada do polling ao sair. A compilação do código fonte Android foi validada; ainda não reproduzimos em aparelhos físicos.
+- **Ainda bloqueante:** construir UI para troca autenticada automática dos pedidos e aprovações por link/código/QR, relay onion e cliente Tor confiável de produção, validação Android real em dois aparelhos, tratamento de fila pessoal, remoção/reconexão pela UI e sincronização temporal calibrada. Foto/nome/perfil ainda não passam pela sala. O gate de produção permanece fechado. Sem APK novo neste checkpoint; use a prévia anterior só para conferir os controles locais.
+
+## Interface de convites: QR, código e link
+
+Prévia privada build 73: página Ouvir Junto / Modo privado preserva os controles de visibilidade e acrescenta a preparação de convite local com chave autêntica, código copiável e link `wavefold-private://invite/...`. O QR é renderizado com módulos sólidos, margem de quatro módulos e correção M; o leitor usa ZXing localmente, pela câmera do sistema ou por imagem escolhida, sem upload. Código e link têm o mesmo ticket de cinco minutos; o QR carrega o link. O ticket é copiável, não um PIN curto adivinhável. O aplicativo consome e retira o conteúdo do Intent antes do roteador genérico; a tela reconhece o convite e oferece preparar pedido de entrada e copiar a impressão da chave. Não entra automaticamente nem aceita endereço de servidor vindo do ticket. O esquema Android é específico do Wavefold (não é um HTTPS App Link verificado), portanto alguns mensageiros podem exigir copiar e colar.
+
+Em dispositivo sem suporte às primitivas pós-quânticas, a geração real apresenta aviso: jamais usa um algoritmo inferior ou chave de exemplo como convite real. A interface está marcada como prévia: preparação/validação offline, sem criação de sala de rede. O passo de aprovação pelo relay, o cliente Tor confiável e a verificação em dois aparelhos ainda não foram liberados. O código atual testa o mesmo raster produzido e lido (round trip ZXing) e os três formatos, incluindo rejeição de endereços e query strings. 22 testes JVM e 5 do relay aprovados; Kotlin Android compilou com a nova interface. Não houve teste da câmera, roteamento de intents, suporte PQ no Galaxy ou reprodução coletiva no aparelho.

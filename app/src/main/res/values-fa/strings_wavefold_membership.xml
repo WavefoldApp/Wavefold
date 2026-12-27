@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="membership_badges">نشان‌های عضویت</string>
+  <string name="membership_age">عمر حساب</string>
+  <string name="membership_current">فعلی</string>
+  <string name="membership_next">بعدی</string>
+  <string name="membership_unlocked">باز شده</string>
+  <string name="membership_locked">قفل شده</string>
+  <string name="membership_milestones">همه نشان‌ها</string>
+  <string name="membership_remaining">%1$s باقی مانده</string>
+  <string name="membership_starter">تازه‌کار</string>
+  <string name="membership_ruby">یاقوت سرخ</string>
+  <string name="membership_topaz">توپاز</string>
+  <string name="membership_citrine">سیترین</string>
+  <string name="membership_emerald">زمرد</string>
+  <string name="membership_turquoise">فیروزه</string>
+  <string name="membership_sapphire">یاقوت کبود</string>
+  <string name="membership_amethyst">آمتیست</string>
+  <string name="membership_rose_quartz">کوارتز صورتی</string>
+  <string name="membership_opal">اوپال</string>
+  <string name="membership_prism">منشور</string>
+  <string name="membership_prism_number">منشور %1$d</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wavefold_audit_compare">Confronta file</string>
+    <string name="wavefold_audit_compare_scope">Confronta i %1$d esempi visualizzati in base alla dimensione del file completo e al SHA-256. Potrebbe richiedere tempo. Contenuti diversi possono indicare versioni, codifiche o tag diversi.</string>
+    <string name="wavefold_audit_compare_identical">Contenuto del file identico · gruppo %1$d</string>
+    <string name="wavefold_audit_compare_different">Contenuto del file diverso (non necessariamente una registrazione diversa)</string>
+    <string name="wavefold_audit_compare_unavailable">File non disponibile, illeggibile o modificato durante il confronto</string>
+    <string name="wavefold_audit_compare_unconfirmed">Nessun altro file leggibile da confrontare</string>
+    <string name="wavefold_audit_field_release_date">Data di pubblicazione non indicata</string>
+</resources>

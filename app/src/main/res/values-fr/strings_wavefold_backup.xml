@@ -1,0 +1,18 @@
+<resources>
+    <string name="wavefold_backup_export_title">Exporter une sauvegarde</string>
+    <string name="wavefold_backup_import_title">Restaurer une sauvegarde</string>
+    <string name="wavefold_backup_export_subtitle">Playlists, dossiers, favoris, historique, paramètres et profil local. Sans compte ni audio.</string>
+    <string name="wavefold_backup_import_subtitle">Restaurer une sauvegarde Wavefold ou une ancienne sauvegarde de l’historique.</string>
+    <string name="wavefold_backup_export_done">Sauvegarde enregistrée • %1$d playlists, %2$d mois</string>
+    <string name="wavefold_backup_restore_done">Sauvegarde restaurée • %1$d playlists, %2$d mois</string>
+    <string name="wavefold_backup_processing">Préparation de la sauvegarde…</string>
+    <string name="wavefold_backup_confirm_title">Restaurer cette sauvegarde ?</string>
+    <string name="wavefold_backup_confirm_summary">%1$d playlists, %2$d mois d’écoute</string>
+    <string name="wavefold_backup_confirm_warning">Cette sauvegarde remplace les playlists locales, les dossiers, l’historique, les paramètres portables et le profil. Les comptes, fichiers et autorisations de dossier restent inchangés. Sur un autre appareil, sélectionnez d’abord le dossier de musique.</string>
+    <string name="wavefold_backup_legacy_warning">Cette ancienne sauvegarde contient uniquement l’historique et les paramètres portables. Les playlists, dossiers et le profil restent inchangés.</string>
+    <string name="wavefold_backup_restore_button">Restaurer</string>
+    <string name="wavefold_backup_invalid">Aucune sauvegarde valide n’a pu être lue. Aucune donnée modifiée.</string>
+    <string name="wavefold_backup_failed">Impossible de terminer la sauvegarde. Vérifiez l’espace libre et l’accès au fichier.</string>
+    <string name="wavefold_backup_restore_failed">Impossible de restaurer la sauvegarde. Les données précédentes ont été conservées si possible.</string>
+    <string name="wavefold_backup_missing_tracks">%1$d références de morceaux locaux n’ont pas pu être associées sur cet appareil.</string>
+</resources>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hosted_library_title">Musik ruang</string>
+    <string name="hosted_library_notice">Pilih lagu, album, EP, atau daftar putar dari pustaka. Ruang menggunakan pemutar dan antrean bersama.</string>
+    <string name="hosted_library_player_queue">Tambahkan antrean saat ini</string>
+    <string name="hosted_library_limit">Maksimal 20 lagu per pilihan dan 512 MiB per ruang; hanya lagu lokal yang dipilih yang dibagikan.</string>
+    <string name="hosted_library_selected">Lagu dipilih: %1$d</string>
+    <string name="hosted_auto_contributions">Setujui lagu secara otomatis</string>
+    <string name="hosted_auto_contributions_note">Hanya lagu yang dipilih secara eksplisit oleh tamu yang dibagikan.</string>
+    <string name="hosted_guest_controls">Izinkan tamu mengontrol pemutaran</string>
+</resources>

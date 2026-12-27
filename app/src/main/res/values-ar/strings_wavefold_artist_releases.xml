@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wavefold_artist_singles">الأغاني المنفردة</string>
+    <string name="wavefold_artist_eps">الأسطوانات المطولة</string>
+    <string name="wavefold_artist_appears_on">يظهر في</string>
+</resources>

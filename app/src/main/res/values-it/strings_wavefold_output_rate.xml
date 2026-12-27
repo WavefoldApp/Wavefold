@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="wavefold_rate_active">Uscita attiva</string>
+  <string name="wavefold_rate_negotiated">Frequenza negoziata</string>
+  <string name="wavefold_rate_mixer">Frequenza del mixer di sistema</string>
+  <string name="wavefold_rate_default">Frequenza predefinita di sistema</string>
+</resources>

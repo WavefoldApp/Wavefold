@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wavefold_audit_compare">ファイルを比較</string>
+    <string name="wavefold_audit_compare_scope">表示された%1$d件の例をファイル全体のサイズとSHA-256で比較します。時間がかかる場合があります。内容が異なる理由は、バージョン、エンコード、タグの違いなどです。</string>
+    <string name="wavefold_audit_compare_identical">ファイル内容が一致・グループ%1$d</string>
+    <string name="wavefold_audit_compare_different">ファイル内容が異なる（別の録音とは限りません）</string>
+    <string name="wavefold_audit_compare_unavailable">ファイルを読み取れないか、利用できないか、比較中に変更されました</string>
+    <string name="wavefold_audit_compare_unconfirmed">比較できる他の読み取り可能なファイルがありません</string>
+    <string name="wavefold_audit_field_release_date">リリース日が未記載</string>
+</resources>

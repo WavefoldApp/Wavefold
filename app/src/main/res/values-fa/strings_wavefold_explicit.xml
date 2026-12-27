@@ -1,0 +1,8 @@
+<resources>
+
+
+    <string name="online_track_metadata">فراداده آنلاین</string>
+    <string name="online_track_metadata_subtitle">هنرمندان جاافتاده را در فهرست‌های عمومی Apple و MusicBrainz پیدا می‌کند. صدا ارسال نمی‌شود.</string>
+    <string name="auto_write_track_credits">ثبت خودکار هنرمندان</string>
+    <string name="auto_write_track_credits_subtitle">اطلاعات تأییدشده را در فایل‌های قابل نوشتن به‌صورت ایمن به‌روز می‌کند؛ در غیر این صورت در Wavefold ذخیره می‌کند.</string>
+</resources>

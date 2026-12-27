@@ -163,6 +163,7 @@ object YtMusicRepository {
                     thumbnailUrl = it.thumbnailUrl,
                     videoId = it.videoId,
                     browseId = null,
+                    isExplicit = it.isExplicit,
                 )
             },
         )
@@ -721,6 +722,15 @@ object YtMusicRepository {
             .map { it.item }
             .firstOrNull { it.type == BrowseType.ARTIST && isExactArtistMatch(it.title, name) }
             ?.browseId
+    }
+
+    /** Metadata-only enrichment for local artists: refuse multiple exact channel matches. */
+    suspend fun findUniqueArtistPageId(name: String): Result<String?> = call("localArtistByName:$name") {
+        if (normalizedArtistName(name).isEmpty()) return@call null
+        val rows = InnertubeParser.parseSearchPage(
+            Innertube.search(name, SearchFilter.ARTISTS.params),
+        ).rows.filterIsInstance<SearchResult.Browse>().map { it.item }
+        com.music.bitchord.data.model.uniqueArtistBrowseId(name, rows)
     }
 
     /**
@@ -1319,6 +1329,7 @@ object YtMusicRepository {
 
     private suspend fun <T> call(label: String, block: suspend () -> T): Result<T> =
         withContext(Dispatchers.IO) {
+            if (!RetiredMusicServices.youtubeAvailable) return@withContext Result.failure(java.io.IOException("Music service no longer supported"))
             runCatching { block() }.recoverCatching { failure ->
                 // Context cookies can rotate while a process is alive. Refresh
                 // once and retry; never loop or silently sign the listener out.

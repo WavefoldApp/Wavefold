@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_playlist_editor_title">Modifier la playlist</string>
+    <string name="local_playlist_editor_name">Nom</string>
+    <string name="local_playlist_editor_description">Description</string>
+    <string name="local_playlist_editor_cover">Choisir la pochette</string>
+    <string name="local_playlist_editor_reset_cover">Utiliser la pochette automatique</string>
+    <string name="local_playlist_editor_error">Impossible d’enregistrer la playlist. Essayez une image plus petite ou retirez la pochette.</string>
+</resources>

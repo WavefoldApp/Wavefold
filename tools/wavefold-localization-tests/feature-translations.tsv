@@ -1,0 +1,170 @@
+# key|es|fr|de|nl|uk|ar
+settings_group_connections|Conexiones|Connexions|Verbindungen|Verbindingen|Підключення|الاتصالات
+settings_group_audio|Audio y reproducción|Audio et lecture|Audio und Wiedergabe|Audio en afspelen|Аудіо й відтворення|الصوت والتشغيل
+settings_group_library|Biblioteca y contenido|Bibliothèque et contenu|Mediathek und Inhalte|Bibliotheek en inhoud|Медіатека й вміст|المكتبة والمحتوى
+settings_group_appearance|Apariencia y rendimiento|Apparence et performances|Darstellung und Leistung|Uiterlijk en prestaties|Вигляд і швидкодія|المظهر والأداء
+settings_group_data|Red y datos|Réseau et données|Netzwerk und Daten|Netwerk en gegevens|Мережа й дані|الشبكة والبيانات
+settings_group_general|General|Général|Allgemein|Algemeen|Загальні|عام
+settings_page_player|Reproductor|Lecteur|Player|Speler|Програвач|المشغّل
+settings_page_lyrics|Letras|Paroles|Songtexte|Songteksten|Тексти пісень|كلمات الأغاني
+settings_page_sources|Fuentes y catálogos|Sources et catalogues|Quellen und Kataloge|Bronnen en catalogi|Джерела й каталоги|المصادر والفهارس
+settings_page_stats|Escuchas y estadísticas|Écoutes et statistiques|Hörverlauf und Statistiken|Luistergedrag en statistieken|Прослуховування й статистика|الاستماع والإحصاءات
+settings_block_stream_quality|Calidad de transmisión|Qualité du streaming|Streamingqualität|Streamingkwaliteit|Якість потокового відтворення|جودة البث
+settings_block_audio_output|Salida de audio y DAC|Sortie audio et DAC|Audioausgabe und DAC|Audio-uitvoer en DAC|Аудіовихід і ЦАП|إخراج الصوت ومحوّل DAC
+settings_block_sound_processing|Procesamiento de audio|Traitement audio|Audioverarbeitung|Geluidsverwerking|Обробка звуку|معالجة الصوت
+settings_block_transitions|Transiciones y reproducción|Transitions et lecture|Übergänge und Wiedergabe|Overgangen en afspelen|Переходи й відтворення|الانتقالات والتشغيل
+settings_block_queue_behavior|Cola y sugerencias|File d’attente et suggestions|Warteschlange und Vorschläge|Wachtrij en suggesties|Черга й рекомендації|قائمة الانتظار والاقتراحات
+settings_block_automatic_playback|Reproducción automática y temporizador|Lecture automatique et minuterie|Autoplay und Timer|Automatisch afspelen en timer|Автовідтворення й таймер|التشغيل التلقائي والمؤقت
+settings_block_advanced_audio|Automix y karaoke|Automix et karaoké|Automix und Karaoke|Automix en karaoke|Automix і караоке|Automix والكاريوكي
+settings_block_player_visuals|Portada y fondo|Pochette et arrière-plan|Cover und Hintergrund|Hoes en achtergrond|Обкладинка й фон|الغلاف والخلفية
+settings_block_player_controls|Controles e información|Commandes et informations|Steuerung und Informationen|Bediening en informatie|Керування й відомості|عناصر التحكم والمعلومات
+settings_block_player_display|Pantalla|Écran|Bildschirm|Scherm|Екран|الشاشة
+settings_block_lyrics_display|Visualización de letras|Affichage des paroles|Anzeige von Songtexten|Songtekstweergave|Показ текстів пісень|عرض الكلمات
+settings_block_lyrics_services|Fuentes y traducción|Sources et traduction|Quellen und Übersetzung|Bronnen en vertaling|Джерела й переклад|المصادر والترجمة
+settings_block_music_folders|Carpetas y filtros de audio|Dossiers et filtrage audio|Ordner und Audiofilter|Mappen en audiofilter|Папки й фільтрація аудіо|المجلدات وتصفية الصوت
+settings_block_library_management|Biblioteca y listas|Bibliothèque et playlists|Mediathek und Playlists|Bibliotheek en afspeellijsten|Медіатека й списки відтворення|المكتبة وقوائم التشغيل
+settings_block_catalog_sources|Fuentes de música|Sources musicales|Musikquellen|Muziekbronnen|Джерела музики|مصادر الموسيقى
+settings_block_home_content|Contenido de inicio|Contenu de l’accueil|Startseiteninhalte|Inhoud startpagina|Вміст головної сторінки|محتوى الصفحة الرئيسية
+settings_block_content_artwork|Miniaturas e imágenes de artistas|Miniatures et images d’artistes|Vorschaubilder und Künstlerbilder|Miniaturen en artiestenafbeeldingen|Мініатюри й зображення виконавців|الصور المصغرة وصور الفنانين
+settings_block_download_rules|Calidad y almacenamiento|Qualité et stockage|Qualität und Speicher|Kwaliteit en opslag|Якість і сховище|الجودة والتخزين
+settings_block_automatic_downloads|Descargas automáticas|Téléchargements automatiques|Automatische Downloads|Automatische downloads|Автозавантаження|التنزيلات التلقائية
+settings_block_app_style|Tema, fuente e icono|Thème, police et icône|Design, Schrift und Symbol|Thema, lettertype en pictogram|Тема, шрифт і значок|السمة والخط والأيقونة
+settings_block_navigation_style|Navegación y efectos visuales|Navigation et effets visuels|Navigation und visuelle Effekte|Navigatie en visuele effecten|Навігація й візуальні ефекти|التنقل والمؤثرات البصرية
+settings_block_refresh_animation|Frecuencia de actualización y animación|Fréquence d’affichage et animations|Bildwiederholrate und Animationen|Vernieuwingssnelheid en animaties|Частота оновлення й анімації|معدل التحديث والحركة
+settings_block_listening_stats|Resumen de escuchas|Résumé des écoutes|Hörübersicht|Luisteroverzicht|Огляд прослуховувань|ملخص الاستماع
+settings_block_network_access|Conexiones y red|Connexions et réseau|Verbindungen und Netzwerk|Verbindingen en netwerk|Підключення й мережа|الاتصالات والشبكة
+settings_block_cache_management|Caché y espacio libre|Cache et espace libre|Cache und freier Speicher|Cache en vrije ruimte|Кеш і вільне місце|ذاكرة التخزين المؤقت والمساحة الحرة
+settings_block_backup_local|Copia de seguridad local|Sauvegarde locale|Lokale Sicherung|Lokale back-up|Локальна резервна копія|نسخ احتياطي محلي
+settings_block_backup_cloud|Copia en la nube|Sauvegarde dans le cloud|Cloud-Sicherung|Cloudback-up|Резервна копія в хмарі|نسخ احتياطي سحابي
+settings_block_app_language_group|Idioma de la aplicación|Langue de l’application|App-Sprache|App-taal|Мова застосунку|لغة التطبيق
+compact_bar_on_scroll|Barra compacta al desplazarse|Barre compacte au défilement|Kompakte Leiste beim Scrollen|Compacte balk bij scrollen|Компактна панель при прокручуванні|شريط مصغّر عند التمرير
+compact_bar_on_scroll_subtitle|Combina la navegación y el mini reproductor al bajar.|Combine la navigation et le mini-lecteur en faisant défiler vers le bas.|Fasst Navigation und Miniplayer beim Scrollen nach unten zusammen.|Combineert navigatie en minispeler bij omlaag scrollen.|Об’єднує навігацію й мініпрогравач під час прокручування вниз.|يدمج شريط التنقل والمشغّل المصغّر عند التمرير لأسفل.
+glass_performance_subtitle|Conserva el efecto cristal y las barras flotantes sin desenfoque en tiempo real.|Conserve l’effet verre et les barres flottantes sans flou en temps réel.|Glaseffekt und schwebende Leisten ohne Echtzeitunschärfe.|Behoudt het glaseffect en zwevende balken zonder live vervaging.|Зберігає ефект скла й плаваючі панелі без розмиття в реальному часі.|يحافظ على تأثير الزجاج والأشرطة العائمة دون تمويه مباشر.
+artwork_app_theme|Colores de la portada en toda la aplicación|Couleurs de la pochette dans toute l’application|Coverfarben in der gesamten App|Hoeskleuren in de hele app|Кольори обкладинки в усьому застосунку|ألوان الغلاف في التطبيق بالكامل
+wavefold_import_local|Importar archivo de lista|Importer un fichier de playlist|Playlistdatei importieren|Afspeellijstbestand importeren|Імпортувати файл списку відтворення|استيراد ملف قائمة تشغيل
+wavefold_enable_addons|Activar complementos|Activer les extensions|Erweiterungen aktivieren|Add-ons inschakelen|Увімкнути доповнення|تفعيل الإضافات
+wavefold_discord_pending|La integración oficial de Discord aún no está disponible.|L’intégration officielle de Discord n’est pas encore disponible.|Die offizielle Discord-Integration ist noch nicht verfügbar.|De officiële Discord-integratie is nog niet beschikbaar.|Офіційна інтеграція Discord ще недоступна.|تكامل Discord الرسمي غير متاح بعد.
+wavefold_daily|Diario|Jour|Täglich|Dagelijks|За день|يوميًا
+wavefold_daily_empty|Hoy no hay escuchas registradas.|Aucune écoute enregistrée aujourd’hui.|Heute wurden noch keine Hörvorgänge erfasst.|Vandaag zijn geen luistersessies geregistreerd.|Сьогодні немає записаних прослуховувань.|لم يُسجّل أي استماع اليوم.
+wavefold_bio|Biografía|Bio|Bio|Bio|Біографія|نبذة
+wavefold_top_tracks|Canciones más escuchadas|Titres les plus écoutés|Meistgehörte Titel|Meest beluisterde nummers|Найпопулярніші композиції|الأغاني الأكثر استماعًا
+wavefold_top_artists|Artistas más escuchados|Artistes les plus écoutés|Meistgehörte Künstler|Meest beluisterde artiesten|Найпопулярніші виконавці|الفنانون الأكثر استماعًا
+wavefold_top_albums|Álbumes más escuchados|Albums les plus écoutés|Meistgehörte Alben|Meest beluisterde albums|Найпопулярніші альбоми|الألبومات الأكثر استماعًا
+wavefold_recent|Escuchado recientemente|Écoutés récemment|Zuletzt gehört|Onlangs afgespeeld|Нещодавно прослухане|آخر ما تم تشغيله
+wavefold_about|Acerca de|À propos|Über|Over|Про застосунок|حول التطبيق
+wavefold_app_version|Versión de la aplicación|Version de l’application|App-Version|App-versie|Версія застосунку|إصدار التطبيق
+wavefold_updates|Actualizaciones|Mises à jour|Updates|Updates|Оновлення|التحديثات
+wavefold_updates_preview|Canal de pruebas · actualización manual por APK hasta publicar una fuente oficial.|Canal de préversion · mise à jour manuelle par APK en attendant une source officielle.|Vorschaukanal · manuelle APK-Updates bis zur Veröffentlichung einer offiziellen Quelle.|Previewkanaal · handmatige APK-updates tot er een officiële bron is.|Канал попередніх версій · ручне оновлення APK до появи офіційного джерела.|قناة المعاينة · تحديث يدوي عبر APK حتى نشر مصدر رسمي.
+wavefold_socials|Redes sociales|Réseaux sociaux|Soziale Medien|Sociale media|Соціальні мережі|وسائل التواصل الاجتماعي
+wavefold_socials_pending|Aún no se han publicado las cuentas oficiales de Wavefold.|Les comptes officiels de Wavefold ne sont pas encore publiés.|Offizielle Wavefold-Konten wurden noch nicht veröffentlicht.|Officiële Wavefold-accounts zijn nog niet gepubliceerd.|Офіційні облікові записи Wavefold ще не опубліковано.|لم تُنشر حسابات Wavefold الرسمية بعد.
+wavefold_about_app|Wavefold|Wavefold|Wavefold|Wavefold|Wavefold|Wavefold
+wavefold_about_credits|Proyecto original y créditos|Projet d’origine et crédits|Originalprojekt und Mitwirkende|Oorspronkelijk project en credits|Оригінальний проєкт і подяки|المشروع الأصلي والمساهمون
+wavefold_original_project|Código fuente de BitChord|Code source de BitChord|BitChord-Quellcode|BitChord-broncode|Вихідний код BitChord|الشيفرة المصدرية لـ BitChord
+wavefold_original_credit|Wavefold es un fork independiente de BitChord, con licencia GPLv3.|Wavefold est un fork indépendant de BitChord sous GPLv3.|Wavefold ist ein unabhängiger Fork von BitChord unter GPLv3.|Wavefold is een onafhankelijke fork van BitChord onder GPLv3.|Wavefold — незалежний форк BitChord під ліцензією GPLv3.|Wavefold مشروع مستقل مشتق من BitChord بترخيص GPLv3.
+wavefold_original_developer|Desarrollador original|Développeur d’origine|Ursprünglicher Entwickler|Oorspronkelijke ontwikkelaar|Розробник оригіналу|المطوّر الأصلي
+wavefold_original_discord|Discord del proyecto original|Discord du projet d’origine|Discord des Originalprojekts|Discord van het oorspronkelijke project|Discord оригінального проєкту|Discord للمشروع الأصلي
+wavefold_original_website|Sitio web del proyecto original|Site du projet d’origine|Website des Originalprojekts|Website van het oorspronkelijke project|Сайт оригінального проєкту|موقع المشروع الأصلي
+wavefold_credits|Créditos|Crédits|Mitwirkende|Credits|Подяки|المساهمون
+wavefold_credits_subtitle|Proyecto original, colaboradores y licencias|Projet d’origine, contributeurs et licences|Originalprojekt, Mitwirkende und Lizenzen|Oorspronkelijk project, bijdragers en licenties|Оригінальний проєкт, учасники й ліцензії|المشروع الأصلي والمساهمون والتراخيص
+wavefold_credits_independent|Adaptación independiente sin afiliación al proyecto original.|Adaptation indépendante, sans affiliation au projet d’origine.|Unabhängige Anpassung ohne Verbindung zum Originalprojekt.|Onafhankelijke aanpassing, niet verbonden aan het oorspronkelijke project.|Незалежна адаптація без офіційного зв’язку з оригінальним проєктом.|نسخة مستقلة غير تابعة للمشروع الأصلي.
+wavefold_credits_creator|Creador y responsable del proyecto original.|Créateur et mainteneur du projet d’origine.|Ersteller und Betreuer des Originalprojekts.|Maker en beheerder van het oorspronkelijke project.|Автор і супровідник оригінального проєкту.|منشئ المشروع الأصلي والمسؤول عن صيانته.
+wavefold_credits_contributors|Colaboradores de BitChord|Contributeurs de BitChord|BitChord-Mitwirkende|BitChord-bijdragers|Учасники BitChord|المساهمون في BitChord
+wavefold_credits_contributors_note|Colaboradores registrados en el código fuente del proyecto original.|Contributeurs répertoriés dans le code du projet d’origine.|Im Quellcode des Originalprojekts aufgeführte Mitwirkende.|Bijdragers vermeld in de broncode van het oorspronkelijke project.|Учасники, зазначені у вихідному коді оригінального проєкту.|المساهمون المدرجون في الشيفرة المصدرية للمشروع الأصلي.
+wavefold_credits_licenses|Licencias y proyecto original|Licences et projet d’origine|Lizenzen und Originalprojekt|Licenties en oorspronkelijk project|Ліцензії й оригінальний проєкт|التراخيص والمشروع الأصلي
+wavefold_credits_license_note|BitChord y este fork usan GPLv3. Los componentes de terceros conservan sus licencias; los avisos se incluyen con el código fuente.|BitChord et ce fork sont sous GPLv3. Les composants tiers gardent leurs licences ; les mentions figurent dans le code source.|BitChord und dieser Fork stehen unter GPLv3. Drittkomponenten behalten ihre Lizenzen; Hinweise liegen dem Quellcode bei.|BitChord en deze fork vallen onder GPLv3. Externe onderdelen behouden hun licenties; kennisgevingen staan bij de broncode.|BitChord і цей форк використовують GPLv3. Сторонні компоненти зберігають свої ліцензії; повідомлення додаються до вихідного коду.|يخضع BitChord وهذا المشروع لترخيص GPLv3. تحتفظ مكونات الجهات الخارجية بتراخيصها، وترد الإشعارات مع الشيفرة المصدرية.
+wavefold_folders|Carpetas|Dossiers|Ordner|Mappen|Папки|المجلدات
+wavefold_new_folder|Nueva carpeta|Nouveau dossier|Neuer Ordner|Nieuwe map|Нова папка|مجلد جديد
+wavefold_folder_create_hint|Organiza tus listas|Organisez vos playlists|Playlists organisieren|Orden je afspeellijsten|Упорядкуйте списки відтворення|نظّم قوائم التشغيل
+wavefold_archived_playlists|Listas archivadas|Playlists archivées|Archivierte Playlists|Gearchiveerde afspeellijsten|Архівовані списки|قوائم التشغيل المؤرشفة
+wavefold_edit_folder|Editar carpeta|Modifier le dossier|Ordner bearbeiten|Map bewerken|Редагувати папку|تعديل المجلد
+wavefold_folder_name|Nombre de la carpeta|Nom du dossier|Ordnername|Mapnaam|Назва папки|اسم المجلد
+wavefold_folder_color|Color de la carpeta|Couleur du dossier|Ordnerfarbe|Mapkleur|Колір папки|لون المجلد
+wavefold_folder_name_error|Elige un nombre de carpeta distinto.|Choisissez un nom de dossier différent.|Wähle einen eindeutigen Ordnernamen.|Kies een unieke mapnaam.|Виберіть унікальну назву папки.|اختر اسمًا فريدًا للمجلد.
+wavefold_folder_delete|Eliminar carpeta|Supprimer le dossier|Ordner löschen|Map verwijderen|Видалити папку|حذف المجلد
+wavefold_folder_delete_detail|¿Eliminar %1$s? Las listas volverán a la biblioteca. No se eliminarán listas ni canciones.|Supprimer %1$s ? Les playlists reviendront dans la bibliothèque. Aucune playlist ni chanson ne sera supprimée.|%1$s löschen? Playlists kehren in die Mediathek zurück. Keine Playlists oder Titel werden gelöscht.|%1$s verwijderen? Afspeellijsten gaan terug naar de bibliotheek. Er worden geen lijsten of nummers verwijderd.|Видалити %1$s? Списки повернуться до медіатеки. Жоден список або пісня не буде видалено.|حذف %1$s؟ ستعود القوائم إلى المكتبة. لن تُحذف أي قائمة أو أغنية.
+wavefold_folder_save|Guardar|Enregistrer|Speichern|Opslaan|Зберегти|حفظ
+wavefold_organize_playlist|Organizar lista|Organiser la playlist|Playlist organisieren|Afspeellijst ordenen|Упорядкувати список|تنظيم قائمة التشغيل
+wavefold_move_to|Mover a|Déplacer vers|Verschieben nach|Verplaatsen naar|Перемістити до|نقل إلى
+wavefold_move_root|Biblioteca|Bibliothèque|Mediathek|Bibliotheek|Медіатека|المكتبة
+wavefold_restore_playlist|Restaurar lista|Restaurer la playlist|Playlist wiederherstellen|Afspeellijst herstellen|Відновити список|استعادة قائمة التشغيل
+wavefold_archive_playlist|Archivar lista|Archiver la playlist|Playlist archivieren|Afspeellijst archiveren|Архівувати список|أرشفة قائمة التشغيل
+wavefold_archive_explanation|La lista se oculta de la biblioteca. Puedes restaurarla cuando quieras.|La playlist est masquée dans la bibliothèque. Vous pouvez la restaurer à tout moment.|Die Playlist wird in der Mediathek ausgeblendet. Du kannst sie jederzeit wiederherstellen.|De lijst wordt verborgen in de bibliotheek. Je kunt deze altijd herstellen.|Список приховується в медіатеці. Його можна відновити будь-коли.|تُخفى القائمة من المكتبة ويمكن استعادتها في أي وقت.
+wavefold_folder_empty|Esta carpeta está vacía. Mueve listas aquí desde su menú.|Ce dossier est vide. Déplacez des playlists ici depuis leur menu.|Dieser Ordner ist leer. Verschiebe Playlists über ihr Menü hierher.|Deze map is leeg. Verplaats afspeellijsten hierheen via hun menu.|Ця папка порожня. Перемістіть сюди списки з їхнього меню.|هذا المجلد فارغ. انقل قوائم التشغيل إليه من قوائمها.
+wavefold_archive_empty|No hay listas archivadas.|Aucune playlist archivée.|Keine archivierten Playlists.|Geen gearchiveerde afspeellijsten.|Немає архівованих списків.|لا توجد قوائم مؤرشفة.
+wavefold_color_blue|Azul|Bleu|Blau|Blauw|Синій|أزرق
+wavefold_color_rose|Rosa|Rose|Rosa|Roze|Рожевий|وردي
+wavefold_color_green|Verde|Vert|Grün|Groen|Зелений|أخضر
+wavefold_color_amber|Ámbar|Ambre|Bernstein|Amber|Бурштиновий|كهرماني
+wavefold_color_slate|Pizarra|Ardoise|Schiefer|Leisteen|Грифельний|رمادي أردوازي
+wavefold_color_lilac|Lila|Lilas|Flieder|Lila|Бузковий|أرجواني فاتح
+wavefold_remove_from_library|Quitar de la biblioteca|Retirer de la bibliothèque|Aus Mediathek entfernen|Uit bibliotheek verwijderen|Прибрати з медіатеки|إزالة من المكتبة
+wavefold_folder_color_preview|Vista previa de la carpeta|Aperçu du dossier|Ordnervorschau|Mapvoorbeeld|Попередній перегляд папки|معاينة المجلد
+wavefold_folder_solid|Color sólido|Couleur unie|Einfarbig|Effen|Суцільний колір|لون موحّد
+wavefold_folder_gradient|Degradado|Dégradé|Farbverlauf|Kleurverloop|Градієнт|تدرّج
+wavefold_folder_color_custom|Personalizar colores|Personnaliser les couleurs|Farben anpassen|Kleuren aanpassen|Налаштувати кольори|تخصيص الألوان
+wavefold_folder_color_hide_custom|Ocultar controles|Masquer les commandes|Regler ausblenden|Bediening verbergen|Приховати елементи керування|إخفاء عناصر التحكم
+wavefold_folder_color_start|Color inicial|Couleur de départ|Startfarbe|Beginkleur|Початковий колір|لون البداية
+wavefold_folder_color_end|Color final|Couleur de fin|Endfarbe|Eindkleur|Кінцевий колір|لون النهاية
+wavefold_folder_gradient_direction|Dirección del degradado|Direction du dégradé|Verlaufsrichtung|Verlooprichting|Напрямок градієнта|اتجاه التدرّج
+wavefold_folder_hex|Color hexadecimal (RRGGBB)|Couleur hexadécimale (RRGGBB)|Hex-Farbe (RRGGBB)|Hexkleur (RRGGBB)|Шістнадцятковий колір (RRGGBB)|اللون الست عشري (RRGGBB)
+wavefold_folder_hue|Tono|Teinte|Farbton|Tint|Відтінок|درجة اللون
+wavefold_folder_saturation|Saturación|Saturation|Sättigung|Verzadiging|Насиченість|التشبّع
+wavefold_folder_brightness|Brillo|Luminosité|Helligkeit|Helderheid|Яскравість|السطوع
+wavefold_pinned_playlists|Fijados|Épinglés|Angeheftet|Vastgezet|Закріплені|المثبّتة
+wavefold_folder_pin|Fijar carpeta|Épingler le dossier|Ordner anheften|Map vastzetten|Закріпити папку|تثبيت المجلد
+wavefold_folder_unpin|Desfijar carpeta|Désépingler le dossier|Ordner lösen|Map losmaken|Відкріпити папку|إلغاء تثبيت المجلد
+wavefold_folder_move_up|Mover arriba|Déplacer vers le haut|Nach oben verschieben|Omhoog verplaatsen|Перемістити вгору|نقل لأعلى
+wavefold_folder_move_down|Mover abajo|Déplacer vers le bas|Nach unten verschieben|Omlaag verplaatsen|Перемістити вниз|نقل لأسفل
+wavefold_folder_order|Posición %1$d de %2$d|Position %1$d sur %2$d|Position %1$d von %2$d|Positie %1$d van %2$d|Позиція %1$d із %2$d|الموضع %1$d من %2$d
+wavefold_pin_limit|Solo puedes fijar %1$d listas o carpetas|Vous pouvez épingler jusqu’à %1$d playlists ou dossiers|Du kannst höchstens %1$d Playlists oder Ordner anheften|Je kunt maximaal %1$d afspeellijsten of mappen vastzetten|Можна закріпити не більше %1$d списків або папок|يمكن تثبيت ما يصل إلى %1$d قائمة أو مجلد
+wavefold_folder_saved_locally|Guardado en este dispositivo|Enregistré sur cet appareil|Auf diesem Gerät gespeichert|Opgeslagen op dit apparaat|Збережено на цьому пристрої|محفوظ على هذا الجهاز
+wavefold_folder_open|Abrir carpeta|Ouvrir le dossier|Ordner öffnen|Map openen|Відкрити папку|فتح المجلد
+wavefold_folder_delete_confirm|Confirmar eliminación de carpeta|Confirmer la suppression du dossier|Ordnerlöschung bestätigen|Map verwijderen bevestigen|Підтвердити видалення папки|تأكيد حذف المجلد
+wavefold_loop_mix|En bucle|En boucle|In Dauerschleife|Op herhaling|На повторі|على التكرار
+wavefold_replay_mix|Replay|Replay|Replay|Replay|Replay|Replay
+wavefold_repeat_mix_description|Las canciones que más repetiste en los últimos 14 días.|Les titres que vous avez le plus répétés ces 14 derniers jours.|Deine meistwiederholten Titel der letzten 14 Tage.|De nummers die je de afgelopen 14 dagen vaak herhaalde.|Композиції, які ви найчастіше повторювали за останні 14 днів.|الأغاني التي كررت تشغيلها خلال آخر 14 يومًا.
+wavefold_replay_mix_description|Tus canciones más escuchadas en los últimos 30 días.|Vos titres les plus écoutés ces 30 derniers jours.|Deine meistgehörten Titel der letzten 30 Tage.|Je meest beluisterde nummers van de afgelopen 30 dagen.|Найчастіше прослухані композиції за останні 30 днів.|الأغاني الأكثر استماعًا خلال آخر 30 يومًا.
+wavefold_auto_mixes|Tus mixes|Vos mixes|Deine Mixe|Je mixes|Ваші мікси|المزيجات الخاصة بك
+wavefold_recap|Recap|Recap|Recap|Recap|Recap|Recap
+wavefold_recaps|Recaps|Recaps|Recaps|Recaps|Recaps|Recaps
+wavefold_recap_title|Recap %1$d|Recap %1$d|Recap %1$d|Recap %1$d|Recap %1$d|Recap %1$d
+wavefold_recap_save|Guardar lista|Enregistrer la playlist|Playlist speichern|Afspeellijst opslaan|Зберегти список відтворення|حفظ قائمة التشغيل
+wavefold_recap_update|Actualizar lista|Mettre à jour la playlist|Playlist aktualisieren|Afspeellijst bijwerken|Оновити список|تحديث قائمة التشغيل
+wavefold_recap_saving|Guardando…|Enregistrement…|Wird gespeichert…|Opslaan…|Збереження…|جارٍ الحفظ…
+wavefold_recap_saved|Lista guardada|Playlist enregistrée|Playlist gespeichert|Afspeellijst opgeslagen|Список збережено|تم حفظ القائمة
+wavefold_recap_no_tracks|No hay canciones registradas|Aucun titre enregistré|Keine Titel erfasst|Geen nummers geregistreerd|Немає записаних композицій|لا توجد أغانٍ مسجّلة
+wavefold_recap_save_error|No se pudo guardar. Inténtalo de nuevo.|Impossible d’enregistrer. Réessayez.|Speichern fehlgeschlagen. Versuche es erneut.|Opslaan mislukt. Probeer opnieuw.|Не вдалося зберегти. Спробуйте ще раз.|تعذّر الحفظ. حاول مجددًا.
+wavefold_recap_previous|Volver al recap|Revenir au recap|Zurück zum Recap|Terug naar Recap|Назад до Recap|العودة إلى الملخص
+wavefold_recap_final_description|Conserva tu año en música. Guarda en tu biblioteca las canciones que escuchaste.|Gardez votre année en musique. Enregistrez les titres écoutés dans votre bibliothèque.|Bewahre dein Musikjahr. Speichere die gehörten Titel in deiner Mediathek.|Bewaar je muziekjaar. Sla de beluisterde nummers op in je bibliotheek.|Збережіть свій музичний рік. Додайте прослухані композиції до медіатеки.|احتفظ بعامك الموسيقي. احفظ الأغاني التي استمعت إليها في مكتبتك.
+wavefold_recap_finish|Terminar|Terminer|Fertig|Voltooien|Завершити|إنهاء
+wavefold_recap_playlist_description|Las canciones que escuchaste en %1$d.|Les titres écoutés en %1$d.|Die Titel, die du %1$d gehört hast.|De nummers waarnaar je in %1$d luisterde.|Композиції, які ви слухали у %1$d році.|الأغاني التي استمعت إليها في %1$d.
+wavefold_recap_already_saved_description|Tu lista anual está en tu biblioteca.|Votre playlist annuelle est dans votre bibliothèque.|Deine Jahresplaylist ist in deiner Mediathek.|Je jaarlijkse afspeellijst staat in je bibliotheek.|Ваш річний список у медіатеці.|قائمتك السنوية موجودة في مكتبتك.
+wavefold_recap_first_next_year|Tu primer Recap será en %1$d|Votre premier Recap sera en %1$d|Dein erster Recap kommt %1$d|Je eerste Recap komt in %1$d|Ваш перший Recap буде у %1$d році|سيكون أول Recap لك في %1$d
+wavefold_recap_next_year|Tu próximo Recap será en %1$d|Votre prochain Recap sera en %1$d|Dein nächster Recap kommt %1$d|Je volgende Recap komt in %1$d|Ваш наступний Recap буде у %1$d році|سيكون Recap التالي لك في %1$d
+wavefold_recap_empty_explanation|No hay escuchas registradas antes del cierre del 7 de diciembre. Tus nuevas escuchas cuentan para el próximo Recap.|Aucune écoute avant la clôture du 7 décembre. Vos nouvelles écoutes compteront pour le prochain Recap.|Bis zum Stichtag 7. Dezember sind keine Hörvorgänge erfasst. Neue Wiedergaben zählen zum nächsten Recap.|Geen luistergeschiedenis vóór de afsluiting op 7 december. Nieuwe luisterbeurten tellen mee voor de volgende Recap.|Немає прослуховувань до завершення циклу 7 грудня. Нові прослуховування врахуються в наступному Recap.|لا توجد عمليات استماع مسجّلة قبل إغلاق الدورة في 7 ديسمبر. تُحتسب عمليات الاستماع الجديدة في Recap التالي.
+wavefold_recap_keep_listening|Seguir escuchando|Continuer à écouter|Weiterhören|Blijven luisteren|Продовжити слухати|مواصلة الاستماع
+wavefold_recap_read_error|No se pudo preparar el Recap. Cierra e inténtalo de nuevo.|Impossible de préparer le Recap. Fermez et réessayez.|Recap konnte nicht erstellt werden. Schließen und erneut versuchen.|Recap kon niet worden voorbereid. Sluit en probeer opnieuw.|Не вдалося підготувати Recap. Закрийте й спробуйте ще раз.|تعذّر إعداد Recap. أغلقه وحاول مجددًا.
+replay_export_aspect|Formato de imagen|Format d’image|Bildformat|Beeldverhouding|Формат зображення|نسبة أبعاد الصورة
+replay_export_story|Historia · 9:16|Story · 9:16|Story · 9:16|Story · 9:16|Історія · 9:16|قصة · 9:16
+replay_export_feed|Vertical · 4:5|Portrait · 4:5|Hochformat · 4:5|Staand · 4:5|Вертикальний · 4:5|عمودي · 4:5
+replay_export_square|Cuadrado · 1:1|Carré · 1:1|Quadrat · 1:1|Vierkant · 1:1|Квадрат · 1:1|مربع · 1:1
+replay_export_landscape|Horizontal · 16:9|Paysage · 16:9|Querformat · 16:9|Liggend · 16:9|Горизонтальний · 16:9|أفقي · 16:9
+replay_export_file_type|Tipo de archivo|Type de fichier|Dateityp|Bestandstype|Тип файлу|نوع الملف
+replay_export_failed|No se pudo exportar la imagen. Inténtalo de nuevo.|Impossible d’exporter l’image. Réessayez.|Bild konnte nicht exportiert werden. Versuche es erneut.|Afbeelding exporteren mislukt. Probeer opnieuw.|Не вдалося експортувати зображення. Спробуйте ще раз.|تعذّر تصدير الصورة. حاول مجددًا.
+onboarding_music_folder_title|¿Dónde está tu música?|Où est votre musique ?|Wo ist deine Musik?|Waar staat je muziek?|Де ваша музика?|أين توجد موسيقاك؟
+onboarding_music_folder_hint|Elige una carpeta de música, incluidas sus subcarpetas. También puedes hacerlo más tarde. El audio de WhatsApp queda fuera del escaneo automático.|Choisissez un dossier musical et ses sous-dossiers. Vous pouvez le faire plus tard. Les fichiers audio WhatsApp sont exclus de l’analyse automatique.|Wähle einen Musikordner samt Unterordnern. Das geht auch später. WhatsApp-Audio wird bei der automatischen Suche ausgeschlossen.|Kies een muziekmap inclusief submappen. Dit kan ook later. WhatsApp-audio valt buiten de automatische scan.|Виберіть папку музики разом із підпапками. Це можна зробити пізніше. Аудіо WhatsApp не додається під час автоматичного сканування.|اختر مجلد الموسيقى ومجلداته الفرعية. يمكنك اختياره لاحقًا. تُستبعد ملفات WhatsApp الصوتية من الفحص التلقائي.
+onboarding_music_folder_selected|Carpeta seleccionada: %1$s|Dossier sélectionné : %1$s|Gewählter Ordner: %1$s|Gekozen map: %1$s|Вибрана папка: %1$s|المجلد المحدد: %1$s
+onboarding_music_folder_unavailable|Elige una carpeta de este dispositivo o tarjeta SD.|Choisissez un dossier sur cet appareil ou sa carte SD.|Wähle einen Ordner auf diesem Gerät oder seiner SD-Karte.|Kies een map op dit apparaat of de SD-kaart.|Виберіть папку на пристрої або SD-картці.|اختر مجلدًا على هذا الجهاز أو بطاقة SD.
+onboarding_music_folder_choose|Elegir carpeta|Choisir un dossier|Ordner auswählen|Map kiezen|Вибрати папку|اختيار مجلد
+onboarding_music_folder_change|Cambiar carpeta|Changer de dossier|Ordner ändern|Map wijzigen|Змінити папку|تغيير المجلد
+onboarding_music_folder_later|Configurar más tarde|Configurer plus tard|Später einrichten|Later instellen|Налаштувати пізніше|الإعداد لاحقًا
+app_icon_group_standard|Estándar y sólidos|Standard et unis|Standard und einfarbig|Standaard en effen|Стандартні й однотонні|قياسية وألوان موحّدة
+app_icon_group_gradients|Degradados|Dégradés|Farbverläufe|Kleurverlopen|Градієнти|تدرّجات
+app_icon_group_glass|Cristal|Verre|Glas|Glas|Скло|زجاجية
+app_icon_group_extras|Extras|Extras|Extras|Extra’s|Додаткові|إضافية
+local_artist_albums_preview|Mostrar primero los álbumes de artistas (prueba)|Afficher d’abord les albums des artistes (aperçu)|Alben zuerst auf Künstlerseiten anzeigen (Vorschau)|Albums eerst tonen bij artiesten (preview)|Спочатку показувати альбоми виконавців (попередня версія)|عرض الألبومات أولًا في صفحة الفنان (معاينة)
+local_artist_albums_preview_subtitle|Empieza las páginas de artistas locales con álbumes en vez de canciones.|Commencer les pages d’artistes locaux par les albums plutôt que les titres.|Lokale Künstlerseiten beginnen mit Alben statt Titeln.|Begin lokale artiestenpagina’s met albums in plaats van nummers.|Починати сторінки локальних виконавців з альбомів замість пісень.|ابدأ صفحات الفنانين المحليين بالألبومات بدل الأغاني.
+wavefold_in_your_library|En tu biblioteca|Dans votre bibliothèque|In deiner Mediathek|In je bibliotheek|У вашій медіатеці|في مكتبتك
+search_addons_hint|Buscar en complementos|Rechercher dans les extensions|Erweiterungen durchsuchen|Zoeken in add-ons|Пошук у доповненнях|البحث في الإضافات
+search_addons_empty|Busca en todos los complementos activados. Las canciones se reproducen desde el complemento.|Recherchez dans toutes les extensions activées. Les titres sont lus depuis l’extension.|Durchsuche alle aktivierten Erweiterungen. Titel werden direkt aus der Erweiterung abgespielt.|Doorzoek alle ingeschakelde add-ons. Nummers spelen rechtstreeks vanuit de add-on.|Шукайте в усіх увімкнених доповненнях. Композиції відтворюються з доповнення.|ابحث في جميع الإضافات المفعّلة. تُشغّل الأغاني مباشرة من الإضافة.
+search_addons_no_results|Ningún complemento tiene «%1$s».|Aucune extension ne contient « %1$s ».|Keine Erweiterung enthält „%1$s“.|Geen add-on bevat ‘%1$s’.|Жодне доповнення не містить «%1$s».|لا تحتوي أي إضافة على «%1$s».

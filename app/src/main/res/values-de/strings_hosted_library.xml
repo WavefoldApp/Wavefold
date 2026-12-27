@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hosted_library_title">Raummusik</string>
+    <string name="hosted_library_notice">Wähle Titel, Alben, EPs oder Playlists aus deiner Mediathek. Der Raum nutzt den Player und die gemeinsame Warteschlange.</string>
+    <string name="hosted_library_player_queue">Aktuelle Warteschlange hinzufügen</string>
+    <string name="hosted_library_limit">Bis zu 20 Titel pro Auswahl und 512 MiB pro Raum; nur ausgewählte lokale Titel werden geteilt.</string>
+    <string name="hosted_library_selected">Ausgewählte Titel: %1$d</string>
+    <string name="hosted_auto_contributions">Titel automatisch genehmigen</string>
+    <string name="hosted_auto_contributions_note">Nur ausdrücklich von Gästen ausgewählte Titel werden geteilt.</string>
+    <string name="hosted_guest_controls">Gästen die Wiedergabesteuerung erlauben</string>
+</resources>

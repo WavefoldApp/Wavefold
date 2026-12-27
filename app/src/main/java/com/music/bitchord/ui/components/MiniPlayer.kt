@@ -371,7 +371,7 @@ fun MiniPlayer(
     modifier: Modifier = Modifier,
     autoMixArtwork: (@Composable (String?, Modifier) -> Unit)? = null,
 ) {
-    val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
+    val reduceDynamicBlur = useSolidScrollChrome()
     val haptics = rememberHaptics()
     val reduceAnimation by AppSettings.reduceAnimation.collectAsStateWithLifecycle()
     val nextMotion = rememberPlayerSkipMotion(active = animationsActive, reduceMotion = reduceAnimation)
@@ -532,7 +532,7 @@ internal fun MiniPlayerArtwork(song: Song, autoMixArtwork: (@Composable (String?
     if (autoMixArtwork != null) {
         autoMixArtwork(model, modifier)
     } else {
-        AsyncImage(model = model, contentDescription = null, contentScale = ContentScale.Crop, modifier = modifier)
+        AsyncImage(model = model, contentDescription = null, contentScale = ContentScale.Fit, modifier = modifier)
     }
 }
 

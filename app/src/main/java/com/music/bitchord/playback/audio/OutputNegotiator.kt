@@ -236,6 +236,28 @@ object OutputNegotiator {
             )
         }
 
+        // Honor requested Float32 over a direct route of lesser precision.
+        // The mixed Float32 track can be opened on a compatible external route.
+        val btCodecBitDepth = bluetoothTelemetry?.takeIf { it.isConnected && it.isAuthoritative }?.bitDepth
+        val canUseFloat = AudioOutputPolicy.shouldUseFloatOutput(
+            requestedMode,
+            routeKind,
+            advertisesFloat,
+            bluetoothCodecBitDepth = btCodecBitDepth,
+        ) && delegateSupportsFloat
+        if (canUseFloat) {
+            return OutputDescriptor(
+                transport = TransportType.AUDIO_TRACK,
+                encoding = PcmEncoding.PCM_FLOAT,
+                sampleRateHz = sampleRateHz,
+                channelCount = channelCount,
+                isDirect = false,
+                systemMixerRateHz = knownSystemMixerRateHz,
+                fallbackReason = FallbackReason.NONE,
+                fallbackDetail = null,
+            )
+        }
+
         // Priority 3B: Direct PCM24
         val isSourceHighRes = (source.bitDepth ?: 16) > 16
         if (requestedMode != OutputPcmMode.PCM_16 && isSourceHighRes && directSupport.supportsPcm24 && delegateSupportsPcm24) {
@@ -288,28 +310,6 @@ object OutputNegotiator {
                 systemMixerRateHz = null,
                 fallbackReason = fallbackReason,
                 fallbackDetail = fallbackDetail,
-            )
-        }
-
-        // 3. External Route Advertised Capabilities (Normal AudioTrack with framework mixing)
-        // Check Float32 advertised:
-        val btCodecBitDepth = bluetoothTelemetry?.takeIf { it.isConnected && it.isAuthoritative }?.bitDepth
-        val canUseFloat = AudioOutputPolicy.shouldUseFloatOutput(
-            requestedMode,
-            routeKind,
-            advertisesFloat,
-            bluetoothCodecBitDepth = btCodecBitDepth,
-        ) && delegateSupportsFloat
-        if (canUseFloat) {
-            return OutputDescriptor(
-                transport = TransportType.AUDIO_TRACK,
-                encoding = PcmEncoding.PCM_FLOAT,
-                sampleRateHz = sampleRateHz,
-                channelCount = channelCount,
-                isDirect = false,
-                systemMixerRateHz = knownSystemMixerRateHz,
-                fallbackReason = FallbackReason.NONE,
-                fallbackDetail = null,
             )
         }
 

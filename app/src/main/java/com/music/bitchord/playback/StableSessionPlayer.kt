@@ -41,6 +41,8 @@ internal class StableSessionPlayer(
     looper: Looper = Looper.getMainLooper(),
     /** What controllers are shown of each item's metadata; the delegate keeps its own. */
     private val artwork: (MediaMetadata) -> MediaMetadata = { it },
+    /** Display-only metadata for the current system media card, never queue items. */
+    private val nowPlayingMetadata: (MediaMetadata) -> MediaMetadata = artwork,
     /** What controllers are shown of the delegate's playback speed; see PlaybackService. */
     private val shownParameters: (PlaybackParameters) -> PlaybackParameters = { it },
     /**
@@ -118,6 +120,11 @@ internal class StableSessionPlayer(
         invalidateState()
     }
 
+    /** A changed advisory updates the controller's display, not its audio or queue. */
+    fun refreshPresentation() {
+        if (!released) invalidateState()
+    }
+
     override fun getState(): State {
         if (released) return State.Builder().build()
         val p = delegate
@@ -155,7 +162,7 @@ internal class StableSessionPlayer(
             .setPlaylist(
                 if (timeline.isEmpty) timeline else QueueOrderTimeline(timeline, artwork, p.currentMediaItemIndex),
                 p.currentTracks,
-                artwork(p.mediaMetadata),
+                nowPlayingMetadata(p.mediaMetadata),
             )
             .setPlaylistMetadata(p.playlistMetadata)
             .setCurrentMediaItemIndex(p.currentMediaItemIndex)

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="automix_same_album">Albumtracks mixen</string>
+    <string name="automix_same_album_subtitle">Mix opeenvolgende nummers van hetzelfde album in plaats van ze zonder onderbreking af te spelen</string>
+    <string name="connect_download_pc">BitChord voor pc downloaden</string>
+    <string name="connect_download_pc_subtitle">De gratis desktopapp op GitHub</string>
+    <string name="karaoke_reason_32bit">Alleen 32-bits (64-bits vereist)</string>
+    <string name="karaoke_reason_cores">CPU-kernen: %1$d (%2$d vereist)</string>
+    <string name="karaoke_reason_low_ram">Android geeft aan dat dit toestel weinig geheugen heeft</string>
+    <string name="karaoke_reason_memory">Geheugen: %1$s GB (%2$d GB vereist)</string>
+    <string name="karaoke_reason_too_slow">Snelheid: %1$s× afspeelsnelheid op %2$d threads (%3$s× vereist)</string>
+    <string name="karaoke_reason_too_slow_untimed">Te traag om het afspelen bij te houden</string>
+    <string name="karaoke_setting_vocals_only">Met de microfoon bij de songtekst pas je het zangvolume aan. Drums, bas en instrumenten vereisen een sneller toestel</string>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    <string name="smart_track_buffering">Slim bufferen</string>
+    <string name="smart_track_buffering_subtitle">Slaat het volledige nummer tijdelijk op om onderbrekingen te voorkomen. Gebruikt extra opslag en data</string>
+    <string name="local_profile_photo_error">Kan deze afbeelding niet openen. Probeer een kleinere foto.</string>
+</resources>

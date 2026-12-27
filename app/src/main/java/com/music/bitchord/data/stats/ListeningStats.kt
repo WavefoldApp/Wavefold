@@ -2,6 +2,7 @@ package com.music.bitchord.data.stats
 
 import android.content.Context
 import android.util.Log
+import android.util.AtomicFile
 import com.music.bitchord.data.model.Song
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -90,6 +91,9 @@ object ListeningStats {
      */
     private val writer = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val writeLock = Mutex()
+    @Volatile private var restoreGeneration = 0L
+    private val recapLock = Mutex()
+    @Volatile private var frozenRecap: FrozenRecap? = null
 
     /**
      * Bumped by every completed write and every import, so [summary] can tell
@@ -122,6 +126,91 @@ object ListeningStats {
 
     private val ready: Boolean get() = this::directory.isInitialized
 
+    private val _localHomeRevision = MutableStateFlow(0)
+    internal val localHomeRevision: StateFlow<Int> = _localHomeRevision.asStateFlow()
+
+    private data class LocalHomeMonthStamp(val key: String, val modified: Long, val bytes: Long)
+    private data class LocalHomeHistory(
+        val ids: Set<String>,
+        val day: LocalDate,
+        val stamps: List<LocalHomeMonthStamp>,
+        val scores: Map<String, LocalHomeScore>,
+    )
+    @Volatile
+    private var localHomeHistory: LocalHomeHistory? = null
+
+    /** Stats for playable files only, with no peer sync or remote artwork. */
+    internal suspend fun localHomeScores(ids: Set<String>): List<LocalHomeScore> = withContext(Dispatchers.IO) {
+        if (!ready || ids.isEmpty()) return@withContext emptyList()
+        val today = LocalDate.now()
+        val cutoff = today.minusDays(13).toString()
+        val todayKey = today.toString()
+        val monthCutoff = today.minusDays(29).toString()
+        val sums = mutableMapOf<String, LocalHomeScore>()
+
+        fun add(score: LocalHomeScore) {
+            val old = sums[score.id]
+            sums[score.id] = if (old == null) score else LocalHomeScore(
+                id = score.id,
+                last = maxOf(old.last, score.last),
+                totalPlays = old.totalPlays + score.totalPlays,
+                recentPlays = old.recentPlays + score.recentPlays,
+                monthPlays = old.monthPlays + score.monthPlays,
+            )
+        }
+        fun accumulate(entry: TrackEntry) {
+            if (entry.id !in ids || entry.podcast) return
+            add(
+                LocalHomeScore(
+                    id = entry.id,
+                    last = entry.last,
+                    totalPlays = entry.plays.toLong(),
+                    recentPlays = entry.days.entries.sumOf {
+                        if (it.key in cutoff..todayKey) it.value.plays.toLong() else 0L
+                    },
+                    monthPlays = entry.days.entries.sumOf {
+                        if (it.key in monthCutoff..todayKey) it.value.plays.toLong() else 0L
+                    },
+                ),
+            )
+        }
+        // Use in-memory counters for the active month, including plays not yet
+        // flushed, but do not hold its lock while reading any archive file.
+        val openKey = synchronized(lock) {
+            open?.let { bucket ->
+                bucket.tracks.values.forEach(::accumulate)
+                bucket.key
+            }
+        }
+        val live = sums.values.toList()
+        sums.clear()
+        val stamps = months().asSequence().map(YearMonth::toString)
+            .filter { it != openKey }
+            .map { key ->
+                val file = File(directory, "$key.json")
+                LocalHomeMonthStamp(key, file.lastModified(), file.length())
+            }.toList()
+        val cachedHistory = localHomeHistory?.takeIf {
+            it.day == today && it.ids == ids && it.stamps == stamps
+        }
+        if (cachedHistory != null) {
+            sums.putAll(cachedHistory.scores)
+        } else {
+            var complete = true
+            for (month in stamps) {
+                val history = read(month.key)
+                if (history == null) complete = false else history.tracks.forEach(::accumulate)
+            }
+            if (complete) {
+                // Copy so neither merging the live month nor a later read can
+                // mutate the archived-only snapshot.
+                localHomeHistory = LocalHomeHistory(ids, today, stamps, sums.toMap())
+            }
+        }
+        live.forEach(::add)
+        sums.values.toList()
+    }
+
     // ── Writing ─────────────────────────────────────────────────────────────
 
     /**
@@ -138,8 +227,17 @@ object ListeningStats {
         if (playedMs <= 0 && !countsAsPlay) return
         if (song.videoId.isBlank()) return
         val now = System.currentTimeMillis()
-        val at = Instant.ofEpochMilli(now).atZone(ZoneId.systemDefault())
-        val dayKey = "${at.year}-${"%02d".format(at.monthValue)}-${"%02d".format(at.dayOfMonth)}"
+        val zone = ZoneId.systemDefault()
+        val midnight = Instant.ofEpochMilli(now).atZone(zone).toLocalDate().atStartOfDay(zone).toInstant().toEpochMilli()
+        val elapsed = playedMs.coerceAtLeast(0)
+        val before = (midnight - (now - elapsed)).coerceIn(0L, elapsed)
+        if (before > 0L) recordAt(song, before, false, midnight - 1, zone)
+        if (elapsed > before || countsAsPlay) recordAt(song, elapsed - before, countsAsPlay, now, zone)
+    }
+
+    private fun recordAt(song: Song, playedMs: Long, countsAsPlay: Boolean, now: Long, zone: ZoneId) {
+        val at = Instant.ofEpochMilli(now).atZone(zone)
+        val dayKey = at.toLocalDate().toString()
         synchronized(lock) {
             val bucket = bucketFor(YearMonth.from(at))
             val track = bucket.tracks.getOrPut(song.videoId) {
@@ -241,8 +339,12 @@ object ListeningStats {
 
             bucket.hours[at.hour] += playedMs
             val day = at.dayOfMonth
+            // Only December straddles the Recap boundary; preserve exact
+            // hourly totals there without an extra event log or periodic task.
+            if (at.monthValue == 12) bucket.hoursByDay.getOrPut(day) { LongArray(24) }[at.hour] += playedMs
             bucket.days[day] = (bucket.days[day] ?: 0L) + playedMs
             dirty = true
+            if (countsAsPlay) _localHomeRevision.value++
         }
     }
 
@@ -254,22 +356,22 @@ object ListeningStats {
      * than re-serialising a month every time a track ticks over.
      */
     fun flush() {
-        pending()?.let { (key, snapshot) -> writer.launch { write(key, snapshot) } }
+        pending()?.let { (key, snapshot, generation) -> writer.launch { write(key, snapshot, generation) } }
     }
 
     /** As [flush], for a caller that is about to read back what it wrote. */
     private suspend fun flushAndAwait() {
-        pending()?.let { (key, snapshot) -> writer.launch { write(key, snapshot) }.join() }
+        pending()?.let { (key, snapshot, generation) -> writer.launch { write(key, snapshot, generation) }.join() }
     }
 
     /** The open month as bytes-to-be, or null when nothing has changed. */
-    private fun pending(): Pair<String, StoredBucket>? {
+    private fun pending(): Triple<String, StoredBucket, Long>? {
         if (!ready) return null
         return synchronized(lock) {
             if (!dirty) return null
             val bucket = open ?: return null
             dirty = false
-            bucket.key to bucket.snapshot()
+            Triple(bucket.key, bucket.snapshot(), restoreGeneration)
         }
     }
 
@@ -285,7 +387,8 @@ object ListeningStats {
      * Written aside and renamed, so a kill mid-write leaves the previous
      * month rather than a truncated one.
      */
-    private suspend fun write(key: String, snapshot: StoredBucket) = writeLock.withLock {
+    private suspend fun write(key: String, snapshot: StoredBucket, generation: Long) = writeLock.withLock {
+        if (generation != restoreGeneration) return@withLock
         runCatching {
             directory.mkdirs()
             val file = File(directory, "$key.json")
@@ -308,7 +411,8 @@ object ListeningStats {
         // has to reach disk before it is dropped on the floor.
         open?.let { previous ->
             val stale = previous.snapshot()
-            writer.launch { write(previous.key, stale) }
+            val generation = restoreGeneration
+            writer.launch { write(previous.key, stale, generation) }
         }
         val loaded = read(key) ?: StoredBucket(month = key)
         return OpenBucket.of(key, loaded).also {
@@ -368,65 +472,99 @@ object ListeningStats {
         }
     }
 
-    /**
-     * One calendar [year] in full, for the Replay year story.
-     *
-     * Apart from [summary] because it needs a year the periods can't name: from
-     * January the 1st to the 15th the story is still about the year that just
-     * ended, and [ReplayPeriod.THIS_YEAR] has already moved on. Not cached:
-     * it is read once each time the story's button appears, a dozen month files
-     * at most, and caching it here would evict the Library's Lifetime summary
-     * from [cached] every time Home was opened.
-     *
-     * Peers are merged in exactly as [summary] does, so the year is every
-     * synced device's year.
-     */
-    suspend fun year(year: Int): ReplayYearData = withContext(Dispatchers.IO) {
-        flushAndAwait()
-        val today = LocalDate.now()
-        val months = allMonths().filter { it.year == year }
-        val merged = MergedBucket()
-        val dayMs = HashMap<String, Long>()
-        val monthTops = ArrayList<ReplayMonthTop>()
-        months.forEach { month ->
-            val buckets = bucketsOf(month)
-            buckets.forEach(merged::add)
-            buckets.forEach { bucket ->
-                bucket.days.forEach { (day, ms) ->
-                    val date = "${bucket.month}-%02d".format(Locale.ROOT, day)
-                    dayMs[date] = (dayMs[date] ?: 0L) + ms
-                }
+    /** Diary reads one local month, never peer accounts or online catalogue data.
+     * Flush the local recorder before reading so its latest stored daily totals
+     * are included. Keep the expensive conversion off the UI and disk writer. */
+    internal suspend fun diaryMonth(month: YearMonth): DiaryMonth {
+        val bucket = withContext(Dispatchers.IO) {
+            if (!ready) return@withContext null
+            if (month == YearMonth.now()) flushAndAwait()
+            writeLock.withLock {
+                val key = month.toString()
+                val stored = read(key)
+                if (stored == null && File(directory, "$key.json").exists()) error("Unreadable diary month")
+                stored
             }
-            // A month on its own, for its top song only. Ranked by the same
-            // merge as the year, so a month's chart agrees with the Replay's.
-            val single = MergedBucket().apply { buckets.forEach(::add) }
-            single.toSummary(ReplayPeriod.THIS_YEAR, today).songs.firstOrNull()
-                ?.let { monthTops += ReplayMonthTop(month, it) }
         }
-        val summary = merged.toSummary(ReplayPeriod.THIS_YEAR, today).copy(label = year.toString())
-        // The song that carried the busiest day: the track that ranks first on
-        // that date's time and plays, as [rankedByTimeAndPlays] weighs them.
-        // Months recorded before tracks kept per-day entries have none, and
-        // the story picks another song.
-        val busiestDaySong = summary.busiestDay?.let { date ->
-            val month = runCatching { YearMonth.parse(date.take(7)) }.getOrNull() ?: return@let null
-            val best = bucketsOf(month).flatMap { it.tracks }
-                .groupBy { it.id }
-                .filterValues { entries -> entries.none { it.countsAsPodcast() } }
-                .map { (id, entries) ->
-                    Triple(
-                        id,
-                        entries.sumOf { it.days[date]?.ms ?: 0L },
-                        entries.sumOf { it.days[date]?.plays ?: 0 },
-                    )
+        return withContext(Dispatchers.Default) { MusicDiary.fromBucket(month, bucket) }
+    }
+
+    /** The story and the playlist always come from the same frozen annual snapshot. */
+    suspend fun year(year: Int): ReplayYearData = recapSnapshot(year).story()
+
+    internal suspend fun recapTracks(year: Int): List<Song> = recapSnapshot(year).playlistTracks()
+
+    private suspend fun recapSnapshot(year: Int): FrozenRecap = withContext(Dispatchers.IO) {
+        require(LocalDate.now() > RecapCycle.end(year)) { "Recap cycle not closed" }
+        recapLock.withLock {
+            frozenRecap?.takeIf { it.year == year }?.let { return@withLock it }
+            val file = AtomicFile(File(directory, "recap-frozen-$year.json"))
+            runCatching { json.decodeFromString(FrozenRecap.serializer(), file.readFully().decodeToString()) }
+                .getOrNull()?.takeIf { it.year == year && it.schema == 1 }?.let {
+                    frozenRecap = it
+                    return@withLock it
                 }
-                .filter { it.second > 0 }
-                .rankedByTimeAndPlays(ms = { it.second }, plays = { it.third })
-                .firstOrNull()
-                ?.first ?: return@let null
-            summary.songs.firstOrNull { it.song.videoId == best }?.song
+
+            flushAndAwait()
+            val merged = MergedBucket()
+            val dayMs = HashMap<String, Long>()
+            val monthTops = ArrayList<ReplayMonthTop>()
+            val localTracks = ArrayList<TrackEntry>()
+            val clipped = linkedMapOf<YearMonth, List<StoredBucket>>()
+            var clockComplete = true
+            RecapCycle.months(year).forEach { month ->
+                val key = month.toString()
+                // Read the local portion and peer copies independently. The
+                // playlist continues to contain playable local identities and
+                // existing online references, exactly as prior versions did.
+                val own = read(key)?.let { RecapCycle.slice(it, year) }
+                own?.bucket?.tracks?.let(localTracks::addAll)
+                val slices = listOfNotNull(own) + PeerListening.buckets(key).mapNotNull { RecapCycle.slice(it, year) }
+                val buckets = slices.map { it.bucket }
+                if (slices.any { !it.clockComplete }) clockComplete = false
+                clipped[month] = buckets
+                buckets.forEach(merged::add)
+                buckets.forEach { bucket ->
+                    bucket.days.forEach { (day, ms) ->
+                        val date = "${bucket.month}-%02d".format(Locale.ROOT, day)
+                        dayMs[date] = (dayMs[date] ?: 0L) + ms
+                    }
+                }
+                val single = MergedBucket().apply { buckets.forEach(::add) }
+                single.toSummary(ReplayPeriod.THIS_YEAR, RecapCycle.end(year)).songs.firstOrNull()
+                    ?.let { monthTops += ReplayMonthTop(month, it) }
+            }
+            val summary = merged.toSummary(ReplayPeriod.THIS_YEAR, RecapCycle.end(year)).let {
+                it.copy(label = year.toString(), hourOfDay = if (clockComplete) it.hourOfDay else List(24) { 0L })
+            }
+            val busiestDaySong = summary.busiestDay?.let { date ->
+                val month = runCatching { YearMonth.parse(date.take(7)) }.getOrNull() ?: return@let null
+                val best = clipped[month].orEmpty().flatMap { it.tracks }
+                    .groupBy { it.id }
+                    .filterValues { entries -> entries.none { it.countsAsPodcast() } }
+                    .map { (id, entries) -> Triple(id, entries.sumOf { it.days[date]?.ms ?: 0L },
+                        entries.sumOf { it.days[date]?.plays ?: 0 }) }
+                    .filter { it.second > 0 }
+                    .rankedByTimeAndPlays(ms = { it.second }, plays = { it.third })
+                    .firstOrNull()?.first ?: return@let null
+                summary.songs.firstOrNull { it.song.videoId == best }?.song
+            }
+            val snapshot = FrozenRecap.of(ReplayYearData(year, summary, dayMs, monthTops, busiestDaySong),
+                recapPlaylistTracks(localTracks))
+            // Atomic write before publishing the answer. A process death
+            // cannot leave a half-written snapshot or trigger a normal refresh.
+            directory.mkdirs()
+            val output = file.startWrite()
+            try {
+                output.write(json.encodeToString(FrozenRecap.serializer(), snapshot).toByteArray(Charsets.UTF_8))
+                file.finishWrite(output)
+            } catch (e: Exception) {
+                file.failWrite(output)
+                throw e
+            }
+            frozenRecap = snapshot
+            snapshot
         }
-        ReplayYearData(year, summary, dayMs, monthTops, busiestDaySong)
     }
 
     /** This device's copy of [month], then every other device's. See [summary]. */
@@ -491,7 +629,8 @@ object ListeningStats {
             }
         }
         val bucket = open ?: return
-        bucket.tracks.trimTo(MAX_TRACKS) { it.ms }
+        // Annual Recap playlists need every recorded track, not merely the top 600.
+        // Keep monthly track identities for the existing retention window.
         bucket.artists.trimTo(MAX_NAMES) { it.ms }
         bucket.albums.trimTo(MAX_NAMES) { it.ms }
     }
@@ -554,6 +693,8 @@ object ListeningStats {
             directory.mkdirs()
             version++
             cached = null
+            localHomeHistory = null
+            frozenRecap = null
             buckets.forEach { bucket ->
                 val key = runCatching { YearMonth.parse(bucket.month).toString() }.getOrNull()
                     ?: return@forEach
@@ -562,6 +703,50 @@ object ListeningStats {
                         .writeText(json.encodeToString(StoredBucket.serializer(), bucket))
                 }.onFailure { Log.w(TAG, "Could not import bucket $key", it) }
             }
+            _localHomeRevision.value++
+        }
+    }
+
+    /**
+     * The full local backup stages all months on the same filesystem and swaps
+     * the directory under the writer lock. Queued writes from the old timeline
+     * are invalidated so they cannot resurrect listening after a restore.
+     */
+    internal suspend fun replaceFromLocalBackup(buckets: List<StoredBucket>) = withContext(Dispatchers.IO) {
+        check(ready)
+        val parent=directory.parentFile ?: error("No listening directory")
+        val stage=java.nio.file.Files.createTempDirectory(parent.toPath(), "listening-stage-").toFile()
+        val previous=File(parent, "listening-before-${java.util.UUID.randomUUID()}")
+        try {
+            val seen=HashSet<String>()
+            for(bucket in buckets) {
+                val month=YearMonth.parse(bucket.month).toString()
+                require(seen.add(month))
+                File(stage,"$month.json").writeText(json.encodeToString(StoredBucket.serializer(),bucket))
+            }
+            writeLock.withLock {
+                synchronized(lock) {
+                    val existed=directory.exists()
+                    if(existed && !directory.renameTo(previous)) error("Could not prepare listening restore")
+                    if(!stage.renameTo(directory)) {
+                        if(existed && !previous.renameTo(directory)) error("Could not recover prior listening data")
+                        error("Could not install listening restore")
+                    }
+                    restoreGeneration++
+                    open=null
+                    dirty=false
+                    version++
+                    cached=null
+                    localHomeHistory=null
+                    frozenRecap=null
+                    _localHomeRevision.value++
+                }
+            }
+        } finally {
+            stage.deleteRecursively()
+            // A failed rollback leaves a recoverable older directory rather
+            // than deleting the only copy of the user's listening history.
+            if(directory.exists()) previous.deleteRecursively()
         }
     }
 
@@ -586,6 +771,7 @@ object ListeningStats {
         val trackDays: MutableMap<String, DayStats> = mutableMapOf(),
         val artistDays: MutableMap<String, DayStats> = mutableMapOf(),
         val albumDays: MutableMap<String, DayStats> = mutableMapOf(),
+        val hoursByDay: MutableMap<Int, LongArray> = mutableMapOf(),
     ) {
         fun snapshot() = StoredBucket(
             month = key,
@@ -597,6 +783,7 @@ object ListeningStats {
             trackDays = trackDays.mapValues { it.value },
             artistDays = artistDays.mapValues { it.value },
             albumDays = albumDays.mapValues { it.value },
+            hoursByDay = hoursByDay.takeIf { it.isNotEmpty() }?.mapValues { it.value.toList() },
         )
 
         companion object {
@@ -615,6 +802,9 @@ object ListeningStats {
                 trackDays = stored.trackDays?.toMutableMap() ?: mutableMapOf(),
                 artistDays = stored.artistDays?.toMutableMap() ?: mutableMapOf(),
                 albumDays = stored.albumDays?.toMutableMap() ?: mutableMapOf(),
+                hoursByDay = stored.hoursByDay?.mapValuesTo(mutableMapOf()) { (_, hours) ->
+                    LongArray(24) { hours.getOrElse(it) { 0L } }
+                } ?: mutableMapOf(),
             )
         }
     }
@@ -636,15 +826,15 @@ object ListeningStats {
 
         fun add(bucket: StoredBucket) {
             bucket.tracks.forEach { entry ->
-                tracks.merge(mergeKey(entry), entry.copy()) { a, b -> a.also { it.absorb(b) } }
+                tracks.merge(mergeKey(entry), entry.copy(days = entry.days.mapValuesTo(mutableMapOf()) { it.value.copy() })) { a, b -> a.also { it.absorb(b) } }
             }
             bucket.artists.forEach { entry ->
-                val lead = entry.copy(name = primaryArtist(entry.name) ?: entry.name)
+                val lead = entry.copy(name = primaryArtist(entry.name) ?: entry.name, days = entry.days.mapValuesTo(mutableMapOf()) { it.value.copy() })
                 artists.merge(lead.name.lowercase(Locale.ROOT), lead) { a, b -> a.also { it.absorb(b) } }
             }
             bucket.albums.forEach { entry ->
                 val key = albumKey(entry.id, entry.name, entry.sub.orEmpty())
-                albums.merge(key, entry.copy()) { a, b -> a.also { it.absorb(b) } }
+                albums.merge(key, entry.copy(days = entry.days.mapValuesTo(mutableMapOf()) { it.value.copy() })) { a, b -> a.also { it.absorb(b) } }
             }
             repeat(24) { hours[it] += bucket.hours.getOrElse(it) { 0L } }
             bucket.days.forEach { (day, ms) ->
@@ -671,15 +861,15 @@ object ListeningStats {
         fun add(bucket: StoredBucket, range: Pair<LocalDate, LocalDate>) {
             // Merge entity-level data (tracks/artists/albums) so weekRange() can read them.
             bucket.tracks.forEach { entry ->
-                tracks.merge(mergeKey(entry), entry.copy()) { a, b -> a.also { it.absorb(b) } }
+                tracks.merge(mergeKey(entry), entry.copy(days = entry.days.mapValuesTo(mutableMapOf()) { it.value.copy() })) { a, b -> a.also { it.absorb(b) } }
             }
             bucket.artists.forEach { entry ->
-                val lead = entry.copy(name = primaryArtist(entry.name) ?: entry.name)
+                val lead = entry.copy(name = primaryArtist(entry.name) ?: entry.name, days = entry.days.mapValuesTo(mutableMapOf()) { it.value.copy() })
                 artists.merge(lead.name.lowercase(Locale.ROOT), lead) { a, b -> a.also { it.absorb(b) } }
             }
             bucket.albums.forEach { entry ->
                 val key = albumKey(entry.id, entry.name, entry.sub.orEmpty())
-                albums.merge(key, entry.copy()) { a, b -> a.also { it.absorb(b) } }
+                albums.merge(key, entry.copy(days = entry.days.mapValuesTo(mutableMapOf()) { it.value.copy() })) { a, b -> a.also { it.absorb(b) } }
             }
             // Merge day-level sub-buckets for the flat days map and cross-month totals.
             addDaySubs(bucket)
@@ -847,6 +1037,7 @@ object ListeningStats {
                 distinctArtists = rankedArtists.size,
                 distinctAlbums = rankedAlbums.size,
                 since = earliest,
+                dailyListening=days.toMap(),
             )
         }
     }
@@ -978,7 +1169,6 @@ object ListeningStats {
      * Per-month caps. Generous enough that nobody reaches them by listening,
      * tight enough that a bucket stays well under a hundred kilobytes.
      */
-    private const val MAX_TRACKS = 600
     private const val MAX_NAMES = 400
 }
 
@@ -1053,7 +1243,7 @@ data class TrackEntry(
             }
         } else {
             // Legacy data: .days was never populated — use overall totals.
-            return ms to plays
+            return 0L to 0
         }
         return totalMs to totalPlays
     }
@@ -1114,7 +1304,7 @@ data class NameEntry(
             }
         } else {
             // Legacy data: .days was never populated — use overall totals.
-            return ms to plays
+            return 0L to 0
         }
         return totalMs to totalPlays
     }
@@ -1138,9 +1328,12 @@ data class StoredBucket(
     val artistDays: Map<String, DayStats>? = null,
     /** Per-day sub-buckets for albums. Key: "YYYY-MM-DD". */
     val albumDays: Map<String, DayStats>? = null,
+    /** Exact per-day hours for December boundaries. Old months may omit this. */
+    val hoursByDay: Map<Int, List<Long>>? = null,
 )
 
 /** A row on one of the four charts. */
+@Serializable
 data class RankedEntry(
     val title: String,
     val subtitle: String?,
@@ -1189,6 +1382,7 @@ internal fun <T> List<T>.rankedByTimeAndPlays(ms: (T) -> Long, plays: (T) -> Int
 
 /** How far back a Replay reaches. */
 enum class ReplayPeriod(val chip: String) {
+    TODAY("Today"),
     THIS_WEEK("This week"),
     THIS_MONTH("This month"),
     THIS_YEAR("This year"),
@@ -1197,8 +1391,9 @@ enum class ReplayPeriod(val chip: String) {
 
     /** The inclusive date range this period covers. Null for ALL_TIME. */
     fun range(today: LocalDate): Pair<LocalDate, LocalDate>? = when (this) {
+        TODAY -> today to today
         THIS_WEEK -> {
-            val start = today.with(java.time.DayOfWeek.MONDAY)
+            val start = today.minusDays((today.dayOfWeek.value % 7).toLong())
             start to today
         }
         THIS_MONTH -> {
@@ -1210,9 +1405,10 @@ enum class ReplayPeriod(val chip: String) {
     }
 
     fun covers(month: YearMonth, today: LocalDate): Boolean = when (this) {
+        TODAY -> month == YearMonth.from(today)
         THIS_WEEK -> {
             val range = month.atDay(1)..month.atEndOfMonth()
-            val weekStart = today.with(java.time.DayOfWeek.MONDAY)
+            val weekStart = today.minusDays((today.dayOfWeek.value % 7).toLong())
             val weekEnd = today
             !(weekEnd < range.start || weekStart > range.endInclusive)
         }
@@ -1222,9 +1418,10 @@ enum class ReplayPeriod(val chip: String) {
     }
 
     /** Whether this period needs day-level filtering (week spans potentially multiple months). */
-    fun needsDayFilter(): Boolean = this == THIS_WEEK
+    fun needsDayFilter(): Boolean = this == THIS_WEEK || this == TODAY
 
     fun label(today: LocalDate): String = when (this) {
+        TODAY -> today.toString()
         THIS_WEEK -> "This week"
         THIS_MONTH -> YearMonth.from(today).month.name.lowercase(Locale.ROOT)
             .replaceFirstChar { it.uppercase(Locale.ROOT) } + " ${today.year}"
@@ -1258,6 +1455,7 @@ data class ReplaySummary(
     val distinctAlbums: Int,
     /** The earliest month with anything in it, `YYYY-MM`. */
     val since: String?,
+    val dailyListening:Map<String,Long> = emptyMap(),
 ) {
     val minutes: Long get() = totalMs / 60_000
     val hours: Long get() = totalMs / 3_600_000

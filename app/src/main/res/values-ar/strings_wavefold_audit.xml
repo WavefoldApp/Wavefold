@@ -1,0 +1,28 @@
+<resources>
+    <string name="wavefold_audit_title">تنظيم الموسيقى</string>
+    <string name="wavefold_audit_subtitle">راجع التكرارات المحتملة والوسوم الناقصة والإصدارات المنقسمة</string>
+    <string name="wavefold_audit_intro">راجع مكتبتك المحلية دون اتصال. تعتمد الاقتراحات على البيانات الوصفية المفهرسة ولا تثبت تطابق التسجيلات. لا تعدّل هذه الأداة الملفات أو قوائم التشغيل ولا تحذفها.</string>
+    <string name="wavefold_audit_scanned">المقاطع التي تم فحصها: %1$d</string>
+    <string name="wavefold_audit_scanning">جارٍ فحص مكتبة الموسيقى المحددة…</string>
+    <string name="wavefold_audit_failed">تعذرت قراءة المكتبة. تحقق من إذن الوصول إلى مجلد الموسيقى وأعد المحاولة.</string>
+    <string name="wavefold_audit_refresh">إعادة الفحص</string>
+    <string name="wavefold_audit_selected">محدد</string>
+    <string name="wavefold_audit_duplicates">تكرارات محتملة</string>
+    <string name="wavefold_audit_duplicates_hint">ملفات منفصلة تتطابق فيها بيانات المقطع والإصدار</string>
+    <string name="wavefold_audit_duplicates_advice">قارن الملفات والنسخ وجودة الصوت قبل حذف أي شيء. قد تحمل تسجيلات مختلفة الوسوم نفسها؛ لا تتم مقارنة الصوت.</string>
+    <string name="wavefold_audit_incomplete">بيانات وصفية ناقصة</string>
+    <string name="wavefold_audit_incomplete_hint">مقاطع بمعلومات ناقصة أو محدودة</string>
+    <string name="wavefold_audit_incomplete_advice">اضغط على مقطع لعرض الحقول المقترحة للمراجعة. قد تخلو الأغاني المنفردة والتسجيلات المستقلة من بعض المعلومات.</string>
+    <string name="wavefold_audit_fragmented">إصدارات منقسمة محتملة</string>
+    <string name="wavefold_audit_fragmented_hint">بيانات ألبوم متطابقة في إدخالات منفصلة</string>
+    <string name="wavefold_audit_fragmented_advice">قارن فنان الألبوم وتواريخ الإصدار وأرقام الأقراص أو المقاطع. قد يكون فصل الإصدارات مقصودًا؛ لا تدمج الألبومات تلقائيًا.</string>
+    <string name="wavefold_audit_no_results">لا اقتراحات في هذه الفئة.</string>
+    <string name="wavefold_audit_examples">أمثلة: %1$d · مقاطع في المجموعة: %2$d</string>
+    <string name="wavefold_audit_page">صفحة %1$d من %2$d</string>
+    <string name="wavefold_audit_field_title">العنوان مفقود</string>
+    <string name="wavefold_audit_field_filename_title">قد يكون العنوان اسم الملف</string>
+    <string name="wavefold_audit_field_artist">الفنان مفقود</string>
+    <string name="wavefold_audit_field_album">الألبوم مفقود</string>
+    <string name="wavefold_audit_field_duration">المدة مفقودة</string>
+    <string name="wavefold_audit_field_track">رقم المقطع مفقود</string>
+</resources>

@@ -1,0 +1,26 @@
+package com.music.bitchord.data.model
+
+fun main() {
+ val explicit = Song(videoId="tagged", title="Tag", artist="Fixture", thumbnailUrl=null, fromAutoplay=false, isExplicit=true)
+ val clean = Song(videoId="clean", title="Clean", artist="Fixture", thumbnailUrl=null, fromAutoplay=false, isExplicit=false)
+ val unknown = Song(videoId="unrated", title="Unrated", artist="Fixture", thumbnailUrl=null, fromAutoplay=false)
+ val songs=listOf(explicit, clean, unknown)
+ check(songs.visibleSongs(false)===songs)
+ check(songs.visibleSongs(true)==listOf(clean,unknown))
+ val explicitAlbum=ShelfItem("EP", "Artist", null, null, "MPRE123", isExplicit=true)
+ val unknownAlbum=ShelfItem("Single", "Artist", null, null, "MPRE456")
+ val shelf=HomeShelf("Releases", listOf(explicitAlbum,unknownAlbum))
+ check(listOf(shelf).visibleShelves(true).single().items==listOf(unknownAlbum))
+ check(listOf(shelf).visibleShelves(false).single().items.size==2)
+ val page=DetailPage("MPRE123","EP","Artist",null,UiState.Success(songs),BrowseType.ALBUM)
+ check(page.visibleDetail(false).isExplicit==true)
+ check(page.copy(songs=UiState.Success(listOf(clean.copy(localReleaseExplicit=true)))).visibleDetail(false).isExplicit==true)
+ check(clean.copy(localReleaseExplicit=true).isExplicit==false)
+ val filtered=page.visibleDetail(true)
+ check(filtered.isExplicit==true)
+ check((filtered.songs as UiState.Success).data==listOf(clean,unknown))
+ check((page.songs as UiState.Success).data.size==3)
+ val entries=listOf(SearchResult.Track(explicit),SearchResult.Browse(BrowseItem("MPRE123","EP","Artist",null,BrowseType.ALBUM,true)),SearchResult.Track(unknown))
+ check(entries.filter { explicitAllowed(it.explicitRating(), true) }.size==1)
+ println("PASS: visibility policy preserves unknown, clean and original data; marks explicit EP with known explicit track.")
+}

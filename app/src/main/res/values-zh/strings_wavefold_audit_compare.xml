@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wavefold_audit_compare">比较文件</string>
+    <string name="wavefold_audit_compare_scope">按整个文件的大小和 SHA-256 比较显示的 %1$d 个示例。这可能需要一些时间。内容不同可能是版本、编码或标签不同。</string>
+    <string name="wavefold_audit_compare_identical">文件内容完全相同 · 第 %1$d 组</string>
+    <string name="wavefold_audit_compare_different">文件内容不同（不一定是不同的录音）</string>
+    <string name="wavefold_audit_compare_unavailable">文件不可用、无法读取或在比较时已更改</string>
+    <string name="wavefold_audit_compare_unconfirmed">没有其他可读取的文件可供比较</string>
+    <string name="wavefold_audit_field_release_date">未提供发行日期</string>
+</resources>

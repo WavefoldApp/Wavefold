@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hosted_library_title">Room music</string>
+    <string name="hosted_library_notice">Select tracks, albums, EPs or playlists from your library. The room uses the player and its shared queue.</string>
+    <string name="hosted_library_player_queue">Add current player queue</string>
+    <string name="hosted_library_limit">Up to 20 tracks per selection and 512 MiB per room; only the selected local tracks are shared.</string>
+    <string name="hosted_library_selected">Selected tracks: %1$d</string>
+    <string name="hosted_auto_contributions">Automatically approve tracks</string>
+    <string name="hosted_auto_contributions_note">Only tracks explicitly selected by guests are shared.</string>
+    <string name="hosted_guest_controls">Allow guests to control playback</string>
+</resources>

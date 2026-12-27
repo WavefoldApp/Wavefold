@@ -1,0 +1,27 @@
+<resources>
+    <string name="smart_playlist_create">Neue intelligente Playlist</string>
+    <string name="smart_playlist_edit">Intelligente Playlist bearbeiten</string>
+    <string name="smart_playlist_desc">Wähle mindestens eine Regel. Titel müssen alle Regeln erfüllen. Die Playlist aktualisiert sich automatisch mit der lokalen Mediathek und dem Hörverlauf.</string>
+    <string name="smart_playlist_artist">Künstler enthält (optional)</string>
+    <string name="smart_playlist_genre">Genre enthält (optional)</string>
+    <string name="smart_playlist_year_start">Ab Jahr</string>
+    <string name="smart_playlist_year_end">Bis Jahr</string>
+    <string name="smart_playlist_quality">Audioqualität</string>
+    <string name="smart_playlist_any">Beliebig</string>
+    <string name="smart_playlist_lossless">Verlustfrei</string>
+    <string name="smart_playlist_high">Hoch</string>
+    <string name="smart_playlist_standard">Standard</string>
+    <string name="smart_playlist_quality_hint">Verlustfrei laut Codec. Hoch: verlustbehaftetes Audio ab 256 kbps. Standard: unter 256 kbps. Unbekannte Metadaten erfüllen keine ausgewählte Qualität.</string>
+    <string name="smart_playlist_frequency">Hörhäufigkeit</string>
+    <string name="smart_playlist_all_time">Gesamter Zeitraum</string>
+    <string name="smart_playlist_month">Letzte 30 Tage</string>
+    <string name="smart_playlist_fortnight">Letzte 14 Tage</string>
+    <string name="smart_playlist_min_plays">Mindestens Wiedergaben</string>
+    <string name="smart_playlist_max_plays">Höchstens Wiedergaben</string>
+    <string name="smart_playlist_frequency_hint">Lasse ein Feld leer, wenn keine Grenze gilt. Maximum 0 findet Titel, die du im gewählten Zeitraum nicht gehört hast.</string>
+    <string name="smart_playlist_invalid">Prüfe die Jahres- und Wiedergabebereiche.</string>
+    <string name="smart_playlist_save_error">Regeln konnten nicht gespeichert werden.</string>
+    <string name="smart_playlist_empty">Keine lokalen Titel entsprechen diesen Regeln.</string>
+    <string name="smart_playlist_updating">Wird aktualisiert… %1$d%%</string>
+    <string name="smart_playlist_detail_desc">Diese Playlist wird automatisch aus der Musik deines Geräts erzeugt. Bearbeite die Regeln, um die Auswahl zu ändern.</string>
+</resources>

@@ -1,0 +1,8 @@
+<resources>
+
+
+    <string name="online_track_metadata">オンラインメタデータ</string>
+    <string name="online_track_metadata_subtitle">Apple と MusicBrainz の公開カタログから不足している参加アーティストを検索します。音声は送信されません。</string>
+    <string name="auto_write_track_credits">アーティストを自動書き込み</string>
+    <string name="auto_write_track_credits_subtitle">安全に書き込めるファイルの確認済みクレジットを更新し、それ以外は Wavefold に保存します。</string>
+</resources>

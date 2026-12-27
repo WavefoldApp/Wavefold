@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wavefold_diary_title">Dziennik muzyczny</string>
+    <string name="wavefold_diary_subtitle">Odkrywaj swoje odsłuchy dzień po dniu</string>
+    <string name="wavefold_diary_local">Odsłuchy zapisane na tym urządzeniu. Wybierz dzisiejszy lub dowolny wcześniejszy dzień, aby zobaczyć szczegóły.</string>
+    <string name="wavefold_diary_today">Dzisiaj</string>
+    <string name="wavefold_diary_previous_month">Poprzedni miesiąc</string>
+    <string name="wavefold_diary_next_month">Następny miesiąc</string>
+    <string name="wavefold_diary_time">Czas słuchania</string>
+    <string name="wavefold_diary_tracks">Zapisane utwory</string>
+    <string name="wavefold_diary_plays">Odtworzenia</string>
+    <string name="wavefold_diary_top_tracks">Czego słuchano</string>
+    <string name="wavefold_diary_order">Najczęściej słuchane na początku, według sum dziennych</string>
+    <string name="wavefold_diary_empty">Brak zarejestrowanych odsłuchów tego dnia.</string>
+    <string name="wavefold_diary_partial">Niektóre starsze wpisy nie zawierają dziennych szczegółów utworów lub liczby odtworzeń. Wyświetlane są tylko dostępne dane.</string>
+    <string name="wavefold_diary_loading">Wczytywanie dziennika odsłuchów…</string>
+    <string name="wavefold_diary_failed">Nie udało się odczytać danych odsłuchów. Spróbuj ponownie.</string>
+    <string name="wavefold_diary_refresh">Odśwież dziennik</string>
+</resources>

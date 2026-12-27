@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_playlist_editor_title">Edit playlist</string>
+    <string name="local_playlist_editor_name">Name</string>
+    <string name="local_playlist_editor_description">Description</string>
+    <string name="local_playlist_editor_cover">Choose cover</string>
+    <string name="local_playlist_editor_reset_cover">Use automatic cover</string>
+    <string name="local_playlist_editor_error">Could not save the playlist. Try a smaller image or remove the cover.</string>
+</resources>

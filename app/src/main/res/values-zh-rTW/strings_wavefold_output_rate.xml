@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="wavefold_rate_active">目前輸出</string>
+  <string name="wavefold_rate_negotiated">協商取樣率</string>
+  <string name="wavefold_rate_mixer">系統混音器取樣率</string>
+  <string name="wavefold_rate_default">系統預設取樣率</string>
+</resources>

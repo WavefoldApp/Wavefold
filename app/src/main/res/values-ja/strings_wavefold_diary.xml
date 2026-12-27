@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wavefold_diary_title">音楽日記</string>
+    <string name="wavefold_diary_subtitle">日ごとのリスニング履歴を振り返る</string>
+    <string name="wavefold_diary_local">この端末に記録されたリスニング履歴です。今日または過去の日付を選ぶと詳細を表示できます。</string>
+    <string name="wavefold_diary_today">今日</string>
+    <string name="wavefold_diary_previous_month">前の月</string>
+    <string name="wavefold_diary_next_month">次の月</string>
+    <string name="wavefold_diary_time">再生時間</string>
+    <string name="wavefold_diary_tracks">記録された曲</string>
+    <string name="wavefold_diary_plays">再生回数</string>
+    <string name="wavefold_diary_top_tracks">聴いた曲</string>
+    <string name="wavefold_diary_order">その日の合計再生時間が長い順</string>
+    <string name="wavefold_diary_empty">この日のリスニング記録はありません。</string>
+    <string name="wavefold_diary_partial">古い記録の一部には日ごとの曲の詳細や再生回数がありません。利用可能なデータのみを表示します。</string>
+    <string name="wavefold_diary_loading">リスニング日記を読み込み中…</string>
+    <string name="wavefold_diary_failed">リスニングデータを読み込めませんでした。もう一度お試しください。</string>
+    <string name="wavefold_diary_refresh">日記を更新</string>
+</resources>

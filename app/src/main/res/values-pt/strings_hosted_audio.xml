@@ -1,0 +1,20 @@
+<resources>
+    <string name="hosted_audio_title">Compartilhar faixa</string>
+    <string name="hosted_audio_notice">Apenas o áudio escolhido é compartilhado com os membros aprovados. Transferência temporária criptografada (até 256 MiB por faixa; 512 MiB no total).</string>
+    <string name="hosted_audio_pick_host">Escolher um arquivo de áudio</string>
+    <string name="hosted_audio_pick_guest">Sugerir um arquivo de áudio</string>
+    <string name="hosted_audio_sending">Preparando áudio: %1$d%%</string>
+    <string name="hosted_audio_sent">Faixa enviada. Aguardando aprovação do anfitrião.</string>
+    <string name="hosted_audio_downloading">Recebendo áudio autenticado…</string>
+    <string name="hosted_audio_failed">Áudio indisponível. Confira o arquivo ou a conexão privada.</string>
+    <string name="hosted_audio_pending">Sugestão de convidado: %1$s</string>
+    <string name="hosted_audio_ready">Convidados prontos: %1$d/%2$d</string>
+    <string name="hosted_audio_wait_ready">Aguarde os convidados receberem o áudio antes de iniciar a reprodução.</string>
+    <string name="hosted_audio_play">Ouvir juntos</string>
+    <string name="hosted_audio_generic_title">Áudio da sala privada</string>
+    <string name="hosted_audio_start_anyway">Iniciar mesmo assim</string>
+    <string name="hosted_audio_start_confirm">Alguns convidados ainda estão recebendo. Eles acompanharão após receber o arquivo.</string>
+    <string name="hosted_queue_title">A seguir</string>
+    <string name="hosted_queue_remove">Remover</string>
+    <string name="hosted_queue_next">Próxima faixa</string>
+</resources>

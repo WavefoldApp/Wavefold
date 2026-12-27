@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wavefold_diary_title">יומן מוזיקה</string>
+    <string name="wavefold_diary_subtitle">סקירת ההאזנות שלך יום אחר יום</string>
+    <string name="wavefold_diary_local">האזנות שתועדו במכשיר זה. יש לבחור את היום או יום קודם כדי לראות את פרטיו.</string>
+    <string name="wavefold_diary_today">היום</string>
+    <string name="wavefold_diary_previous_month">החודש הקודם</string>
+    <string name="wavefold_diary_next_month">החודש הבא</string>
+    <string name="wavefold_diary_time">זמן האזנה</string>
+    <string name="wavefold_diary_tracks">רצועות שתועדו</string>
+    <string name="wavefold_diary_plays">השמעות</string>
+    <string name="wavefold_diary_top_tracks">מה שמעת</string>
+    <string name="wavefold_diary_order">הרצועות המושמעות ביותר תחילה, לפי הסכומים היומיים</string>
+    <string name="wavefold_diary_empty">לא תועדו האזנות ביום זה.</string>
+    <string name="wavefold_diary_partial">בחלק מהנתונים הישנים חסרים פרטי רצועות או מספר השמעות יומי. רק נתונים זמינים מוצגים.</string>
+    <string name="wavefold_diary_loading">יומן ההאזנה נטען…</string>
+    <string name="wavefold_diary_failed">לא ניתן לקרוא את נתוני ההאזנה. יש לנסות שוב.</string>
+    <string name="wavefold_diary_refresh">רענון היומן</string>
+</resources>

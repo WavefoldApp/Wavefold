@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hosted_library_title">ルームの音楽</string>
+    <string name="hosted_library_notice">ライブラリから曲、アルバム、EP、プレイリストを選択します。プレイヤーと共有キューを使用します。</string>
+    <string name="hosted_library_player_queue">現在のキューを追加</string>
+    <string name="hosted_library_limit">1回に20曲まで、ルームあたり512 MiB。選択したローカル曲のみ共有します。</string>
+    <string name="hosted_library_selected">選択した曲：%1$d</string>
+    <string name="hosted_auto_contributions">曲を自動承認</string>
+    <string name="hosted_auto_contributions_note">ゲストが明示的に選んだ曲だけが共有されます。</string>
+    <string name="hosted_guest_controls">ゲストによる再生操作を許可</string>
+</resources>

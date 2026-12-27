@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="membership_badges">תגי חברות</string>
+  <string name="membership_age">גיל החשבון</string>
+  <string name="membership_current">נוכחי</string>
+  <string name="membership_next">הבא</string>
+  <string name="membership_unlocked">נפתח</string>
+  <string name="membership_locked">נעול</string>
+  <string name="membership_milestones">כל התגים</string>
+  <string name="membership_remaining">נותרו %1$s</string>
+  <string name="membership_starter">מתחיל</string>
+  <string name="membership_ruby">אודם</string>
+  <string name="membership_topaz">טופז</string>
+  <string name="membership_citrine">סיטרין</string>
+  <string name="membership_emerald">ברקת</string>
+  <string name="membership_turquoise">טורקיז</string>
+  <string name="membership_sapphire">ספיר</string>
+  <string name="membership_amethyst">אמתיסט</string>
+  <string name="membership_rose_quartz">קוורץ ורוד</string>
+  <string name="membership_opal">אופל</string>
+  <string name="membership_prism">מנסרה</string>
+  <string name="membership_prism_number">מנסרה %1$d</string>
+</resources>

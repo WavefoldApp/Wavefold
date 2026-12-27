@@ -1,0 +1,8 @@
+<resources>
+
+
+    <string name="online_track_metadata">ข้อมูลเมตาออนไลน์</string>
+    <string name="online_track_metadata_subtitle">ค้นหาศิลปินที่ขาดหายในแค็ตตาล็อกสาธารณะของ Apple และ MusicBrainz โดยไม่ส่งเสียง</string>
+    <string name="auto_write_track_credits">บันทึกศิลปินโดยอัตโนมัติ</string>
+    <string name="auto_write_track_credits_subtitle">อัปเดตเครดิตที่ยืนยันแล้วในไฟล์ที่เขียนได้เมื่อปลอดภัย มิฉะนั้นจะเก็บใน Wavefold</string>
+</resources>

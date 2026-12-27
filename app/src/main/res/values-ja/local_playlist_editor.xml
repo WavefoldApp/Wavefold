@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_playlist_editor_title">プレイリストを編集</string>
+    <string name="local_playlist_editor_name">名前</string>
+    <string name="local_playlist_editor_description">説明</string>
+    <string name="local_playlist_editor_cover">カバーを選択</string>
+    <string name="local_playlist_editor_reset_cover">自動カバーを使う</string>
+    <string name="local_playlist_editor_error">プレイリストを保存できませんでした。小さい画像を試すか、カバーを外してください。</string>
+</resources>

@@ -1,0 +1,6 @@
+<resources>
+    <string name="hosted_experimental_settings">Экспериментальная приватная комната, в том числе с удалёнными гостями</string>
+    <string name="hosted_audio_rights_title">Поделиться этим локальным аудио?</string>
+    <string name="hosted_audio_rights_notice">Делитесь только аудио, на распространение которого среди этих участников у вас есть разрешение. Они получат временную зашифрованную копию; приложение не может гарантировать, что участники не сохранят копию.</string>
+    <string name="hosted_audio_rights_confirm">У меня есть разрешение — поделиться</string>
+</resources>

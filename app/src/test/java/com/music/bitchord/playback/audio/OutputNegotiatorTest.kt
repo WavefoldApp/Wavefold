@@ -118,7 +118,7 @@ class OutputNegotiatorTest {
             deviceName = "Sony WH-1000XM4",
             advertisedEncodings = listOf(AudioFormat.ENCODING_PCM_16BIT),
             advertisedSampleRates = listOf(44100, 48000),
-            requestedMode = OutputPcmMode.PCM_16,
+            requestedMode = OutputPcmMode.FLOAT_32,
             bluetoothTelemetry = ldac24,
             delegateSupportsFloat = true,
         )
@@ -134,7 +134,7 @@ class OutputNegotiatorTest {
             deviceName = "Sony WH-1000XM4",
             advertisedEncodings = listOf(AudioFormat.ENCODING_PCM_16BIT),
             advertisedSampleRates = listOf(44100, 48000),
-            requestedMode = OutputPcmMode.PCM_16,
+            requestedMode = OutputPcmMode.FLOAT_32,
             bluetoothTelemetry = ldac24.copy(isAuthoritative = false),
             delegateSupportsFloat = true,
         )
@@ -149,7 +149,7 @@ class OutputNegotiatorTest {
             deviceName = "Sony WH-1000XM4",
             advertisedEncodings = listOf(AudioFormat.ENCODING_PCM_16BIT),
             advertisedSampleRates = listOf(44100, 48000),
-            requestedMode = OutputPcmMode.PCM_16,
+            requestedMode = OutputPcmMode.FLOAT_32,
             bluetoothTelemetry = ldac24,
             delegateSupportsFloat = false,
         )
@@ -299,10 +299,12 @@ class OutputNegotiatorTest {
             advertisedSampleRates = listOf(96000),
             requestedMode = OutputPcmMode.FLOAT_32,
             delegateSupportsFloat = true,
+            directSupport = DirectAudioProbe.DirectSupport.NONE.copy(supportsPcm16 = true),
         )
 
         assertEquals("Float32", result.dsp.format)
         assertEquals(PcmEncoding.PCM_FLOAT, result.output.encoding)
+        assertFalse(result.output.isDirect)
         assertEquals(FallbackReason.NONE, result.output.fallbackReason)
     }
 

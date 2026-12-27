@@ -50,6 +50,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.layout.layout
@@ -97,6 +98,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
+import coil3.compose.LocalPlatformContext
+import coil3.request.ImageRequest
+import coil3.request.crossfade
 import com.music.bitchord.data.model.ROW_ART_PX
 import com.music.bitchord.data.model.Song
 import com.music.bitchord.data.model.isMatchPending
@@ -329,6 +333,8 @@ fun SongRow(
      * different catalogues sit side by side: the Addons search.
      */
     showSourceQuality: Boolean = false,
+    /** Lists of device files do not crossfade thumbnail requests as a row enters the viewport. */
+    lowCostScrolling: Boolean = false,
     /**
      * A control of the page's own, drawn just ahead of the ⋮ — the Cached
      * songs folder's per-track download button. Null on every other list.
@@ -338,6 +344,7 @@ fun SongRow(
     SwipeToQueueBox(
         onSwipeToQueue = onSwipeToQueue,
         modifier = modifier,
+        deferReveal = lowCostScrolling,
     ) {
         SongRowContent(
             song = song,
@@ -355,6 +362,7 @@ fun SongRow(
             selected = selected,
             showSourceQuality = showSourceQuality,
             trailing = trailing,
+            lowCostScrolling = lowCostScrolling,
         )
     }
 }
@@ -369,6 +377,7 @@ fun SongRow(
 fun SwipeToQueueBox(
     onSwipeToQueue: (() -> Unit)?,
     modifier: Modifier = Modifier,
+    deferReveal: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     if (onSwipeToQueue == null) {
@@ -425,7 +434,21 @@ fun SwipeToQueueBox(
     SwipeToDismissBox(
         state = swipeState,
         modifier = modifier.onSizeChanged { boxWidth = it.width.toFloat() },
-        backgroundContent = { QueueSwipeBackground(swipeState) },
+        backgroundContent = {
+            // These labels and their collectors are only needed when the
+            // row moves horizontally, not when a vertical fling binds it.
+            if (!deferReveal) {
+                QueueSwipeBackground(swipeState)
+            } else {
+                val revealing by remember(swipeState) {
+                    derivedStateOf {
+                        val offset = runCatching { swipeState.requireOffset() }.getOrDefault(0f)
+                        abs(offset) > 0.5f
+                    }
+                }
+                if (revealing) QueueSwipeBackground(swipeState)
+            }
+        },
     ) {
         content()
     }
@@ -496,6 +519,7 @@ private fun SongRowContent(
     selected: Boolean = false,
     showSourceQuality: Boolean = false,
     trailing: (@Composable () -> Unit)? = null,
+    lowCostScrolling: Boolean,
 ) {
     val titleColor by animateColorAsState(
         targetValue = if (isCurrent && !searchPlayingStyle) activeTint else MaterialTheme.colorScheme.onBackground,
@@ -551,10 +575,15 @@ private fun SongRowContent(
             }
         } else {
             Box(Modifier.trackArtSize(52.dp, song.isVideo)) {
+                val cover = com.music.bitchord.ui.player.rememberRemoteArtworkUrl(song)?.artworkAt(ROW_ART_PX)
+                val model = if (lowCostScrolling && cover != null) {
+                    val context = LocalPlatformContext.current
+                    remember(context, cover) { ImageRequest.Builder(context).data(cover).crossfade(false).build() }
+                } else cover
                 AsyncImage(
-                    model = com.music.bitchord.ui.player.rememberRemoteArtworkUrl(song)?.artworkAt(ROW_ART_PX),
+                    model = model,
                     contentDescription = null,
-                    contentScale = ContentScale.Crop,
+                    contentScale = ContentScale.Fit,
                     modifier = Modifier
                         .matchParentSize()
                         .clip(RoundedCornerShape(8.dp))

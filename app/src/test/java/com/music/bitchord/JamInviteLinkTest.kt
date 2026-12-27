@@ -1,6 +1,7 @@
 package com.music.bitchord
 
 import com.music.bitchord.data.listentogether.JamInviteLink
+import com.music.bitchord.data.listentogether.ParsedJamInvite
 import com.music.bitchord.data.listentogether.ListenTogether
 import com.music.bitchord.data.listentogether.ProbeResult
 import com.music.bitchord.data.listentogether.ServerConnectionState
@@ -18,6 +19,24 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class JamInviteLinkTest {
+
+    @Test
+    fun `disabled room routes are recognized without accepting invite contents`() {
+        assertTrue(JamInviteLink.isInviteRoute("wavefold://party/not-a-valid-code?server=secret"))
+        assertTrue(JamInviteLink.isInviteRoute("bitchord://party"))
+        assertTrue(JamInviteLink.isInviteRoute("http://bitchord.kushagrasingh.in/invite"))
+        assertTrue(JamInviteLink.isInviteRoute("https://bitchord.kushagrasingh.in/invite/ABC123"))
+        assertFalse(JamInviteLink.isInviteRoute("https://example.com/invite/ABC123"))
+        assertFalse(JamInviteLink.isInviteRoute("https://bitchord.kushagrasingh.in/download"))
+        assertFalse(JamInviteLink.isInviteRoute("https://www.youtube.com/watch?v=ABC123"))
+        assertFalse(JamInviteLink.isInviteRoute(null))
+    }
+
+    @Test
+    fun `invite diagnostics never contain capability or relay address`() {
+        val invite = ParsedJamInvite("ABC123", "https://private.example")
+        assertEquals("ParsedJamInvite([redacted])", invite.toString())
+    }
 
     @Test
     fun `parses and normalizes a public invite`() {

@@ -1,0 +1,4 @@
+<resources>
+    <string name="crossfade_subtitle">Laat nummers in elkaar overlopen; uit behoudt naadloos afspelen.</string>
+    <string name="loudness_normalization_subtitle">Past het volume van ondersteunde nummers aan met metadata (ReplayGain voor lokale bestanden).</string>
+</resources>

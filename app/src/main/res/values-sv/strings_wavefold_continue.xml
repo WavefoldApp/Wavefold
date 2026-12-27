@@ -1,0 +1,4 @@
+<resources>
+    <string name="wavefold_continue_playback">Fortsätt där du slutade</string>
+    <string name="wavefold_continue_playback_subtitle">Återställer senaste kön och uppspelningspositionen utan att starta uppspelningen.</string>
+</resources>

@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="membership_badges">Medlemsmärken</string>
+  <string name="membership_age">Kontoålder</string>
+  <string name="membership_current">Nuvarande</string>
+  <string name="membership_next">Nästa</string>
+  <string name="membership_unlocked">Upplåst</string>
+  <string name="membership_locked">Låst</string>
+  <string name="membership_milestones">Alla märken</string>
+  <string name="membership_remaining">%1$s kvar</string>
+  <string name="membership_starter">Nybörjare</string>
+  <string name="membership_ruby">Rubin</string>
+  <string name="membership_topaz">Topas</string>
+  <string name="membership_citrine">Citrin</string>
+  <string name="membership_emerald">Smaragd</string>
+  <string name="membership_turquoise">Turkos</string>
+  <string name="membership_sapphire">Safir</string>
+  <string name="membership_amethyst">Ametist</string>
+  <string name="membership_rose_quartz">Rosenkvarts</string>
+  <string name="membership_opal">Opal</string>
+  <string name="membership_prism">Prisma</string>
+  <string name="membership_prism_number">Prisma %1$d</string>
+</resources>

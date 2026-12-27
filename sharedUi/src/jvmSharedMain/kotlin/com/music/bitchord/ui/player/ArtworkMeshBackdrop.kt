@@ -96,7 +96,7 @@ import kotlin.random.Random
  * as the old backdrop draws — would be thirty-six full-screen radial gradients.
  */
 @Immutable
-class ArtworkMesh internal constructor(internal val image: ImageBitmap)
+class ArtworkMesh internal constructor(internal val image: ImageBitmap, internal val themeAccent: Color? = null)
 
 /**
  * One pre-blurred bitmap for the full-cover player backdrop.
@@ -308,6 +308,12 @@ private fun FullBlurImage(bitmap: ImageBitmap, modifier: Modifier) {
     val painter = remember(bitmap) { BitmapPainter(bitmap) }
     Image(painter = painter, contentDescription = null, contentScale = ContentScale.Crop, modifier = modifier)
 }
+
+/** Uses the same player-sized request and the same settled mesh/cache as the
+ * default player. Never follow live Canvas frames in the application theme. */
+@Composable
+fun rememberPlayerCoverThemeAccent(imageUrl: String?): Color? =
+    rememberArtworkMesh(imageUrl, artPx = ART_PX)?.themeAccent
 
 /**
  * The mesh for the artwork at [imageUrl], or null until one has been read.
@@ -715,7 +721,7 @@ private val meshCache = object : LinkedHashMap<String, ArtworkMesh>(0, 0.75f, tr
 }
 
 private suspend fun cacheStillMesh(imageUrl: String, bitmap: ImageBitmap): ArtworkMesh? {
-    val found = withContext(Dispatchers.Default) { meshOf(bitmap, imageUrl.hashCode()) }
+    val found = withContext(Dispatchers.Default) { meshOf(bitmap, imageUrl.hashCode(), includeThemeAccent = true) }
     if (found != null) meshCache[imageUrl] = found
     return found
 }
@@ -824,7 +830,7 @@ private const val MESH_SAMPLE = 128
  * what a blur of the artwork would leave there, and a blur has no opinion about
  * which colour in the frame was the interesting one.
  */
-private fun meshOf(source: ImageBitmap, seed: Int): ArtworkMesh? {
+private fun meshOf(source: ImageBitmap, seed: Int, includeThemeAccent: Boolean = false): ArtworkMesh? {
     val width = source.width
     val height = source.height
     if (width < 1 || height < 1) return null
@@ -873,7 +879,7 @@ private fun meshOf(source: ImageBitmap, seed: Int): ArtworkMesh? {
         boxBlurPass(texels, scratch, MESH_TEX, MESH_TEX, MESH_BLUR_RADIUS, horizontal = true)
         boxBlurPass(scratch, texels, MESH_TEX, MESH_TEX, MESH_BLUR_RADIUS, horizontal = false)
     }
-    return ArtworkMesh(imageBitmapOf(texels, MESH_TEX, MESH_TEX))
+    return ArtworkMesh(imageBitmapOf(texels, MESH_TEX, MESH_TEX), if (includeThemeAccent) coverThemeAccent(texels)?.let { Color(it) } else null)
 }
 
 /**

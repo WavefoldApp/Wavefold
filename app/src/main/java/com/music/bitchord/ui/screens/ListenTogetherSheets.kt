@@ -96,8 +96,7 @@ internal sealed interface PartySheet {
  * pulse rather than something lit.
  */
 @Composable
-internal fun GlowingAvatar(
-    url: String?,
+internal fun GlowingPartyIcon(
     modifier: Modifier = Modifier,
     size: Dp = 104.dp,
     glow: Color = MaterialTheme.colorScheme.primary,
@@ -153,31 +152,20 @@ internal fun GlowingAvatar(
                     shape = CircleShape,
                 ),
         )
-        if (url != null) {
-            AsyncImage(
-                model = url,
+        Box(
+            modifier = Modifier
+                .size(size)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.surfaceVariant)
+                .border(2.dp, Color.White.copy(alpha = 0.12f), CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                com.music.bitchord.ui.icons.WavefoldPlayerIcons.ListenTogether,
                 contentDescription = null,
-                modifier = Modifier
-                    .size(size)
-                    .clip(CircleShape)
-                    .border(2.dp, Color.White.copy(alpha = 0.12f), CircleShape),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(size * 0.52f),
             )
-        } else {
-            Box(
-                modifier = Modifier
-                    .size(size)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.surfaceVariant)
-                    .border(2.dp, Color.White.copy(alpha = 0.12f), CircleShape),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    Icons.Rounded.Person,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(size * 0.45f),
-                )
-            }
         }
     }
 }
@@ -192,11 +180,11 @@ internal fun GlowingAvatar(
  */
 @Composable
 internal fun PartyLanding(
-    avatarUrl: String?,
     enabled: Boolean,
     onCreate: () -> Unit,
     onJoin: () -> Unit,
     modifier: Modifier = Modifier,
+    subtitleOverride: String? = null,
 ) {
     Column(
         modifier = modifier
@@ -205,7 +193,7 @@ internal fun PartyLanding(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Spacer(Modifier.height(28.dp))
-        GlowingAvatar(url = avatarUrl)
+        GlowingPartyIcon()
         Spacer(Modifier.height(20.dp))
         Text(
             text = stringResource(R.string.listen_together_landing_title),
@@ -218,7 +206,7 @@ internal fun PartyLanding(
         )
         Spacer(Modifier.height(8.dp))
         Text(
-            text = stringResource(R.string.listen_together_landing_subtitle),
+            text = subtitleOverride ?: stringResource(R.string.listen_together_landing_subtitle),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
@@ -434,6 +422,7 @@ internal fun JoinPartySheet(
     enabled: Boolean,
     error: String?,
     onSubmit: () -> Unit,
+    onPaste: () -> Unit,
 ) {
     Column(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp),
@@ -464,6 +453,9 @@ internal fun JoinPartySheet(
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
             )
+        }
+        TextButton(onClick = onPaste, enabled = enabled && !busy) {
+            Text(stringResource(R.string.wavefold_party_paste))
         }
         SheetError(error)
         Spacer(Modifier.height(16.dp))

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wavefold_audit_title">Music organization</string>
+    <string name="wavefold_audit_subtitle">Review possible duplicates, missing tags and split releases</string>
+    <string name="wavefold_audit_intro">Review your local library offline. These are suggestions based on indexed metadata, not proof that recordings are identical. Files and playlists are never changed or deleted by this tool.</string>
+    <string name="wavefold_audit_scanned">Tracks checked: %1$d</string>
+    <string name="wavefold_audit_scanning">Checking the selected music library…</string>
+    <string name="wavefold_audit_failed">Could not read the local library. Check access to your music folder and try again.</string>
+    <string name="wavefold_audit_refresh">Check again</string>
+    <string name="wavefold_audit_selected">Selected</string>
+    <string name="wavefold_audit_duplicates">Possible duplicates</string>
+    <string name="wavefold_audit_duplicates_hint">Separate files with matching track and release details</string>
+    <string name="wavefold_audit_duplicates_advice">Compare the files, versions and audio quality before removing anything. Alternate recordings can carry identical tags; audio is not compared.</string>
+    <string name="wavefold_audit_incomplete">Incomplete metadata</string>
+    <string name="wavefold_audit_incomplete_hint">Tracks with missing or limited information</string>
+    <string name="wavefold_audit_incomplete_advice">Tap a track to see the suggested fields to review. Singles and independent recordings may legitimately omit some information.</string>
+    <string name="wavefold_audit_fragmented">Possibly split releases</string>
+    <string name="wavefold_audit_fragmented_hint">Matching album details across separate indexed album entries</string>
+    <string name="wavefold_audit_fragmented_advice">Compare album artist, release dates and disc or track numbers. Separate editions may be intentional; no albums are merged automatically.</string>
+    <string name="wavefold_audit_no_results">No suggestions in this category.</string>
+    <string name="wavefold_audit_examples">Examples: %1$d · Indexed tracks in group: %2$d</string>
+    <string name="wavefold_audit_page">Page %1$d of %2$d</string>
+    <string name="wavefold_audit_field_title">Missing title</string>
+    <string name="wavefold_audit_field_filename_title">Title may be the file name</string>
+    <string name="wavefold_audit_field_artist">Missing artist</string>
+    <string name="wavefold_audit_field_album">Missing album</string>
+    <string name="wavefold_audit_field_duration">Missing duration</string>
+    <string name="wavefold_audit_field_track">Missing track number</string>
+</resources>

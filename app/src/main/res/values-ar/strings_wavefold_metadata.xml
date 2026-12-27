@@ -1,0 +1,36 @@
+<resources>
+    <string name="metadata_editor">تحرير البيانات الوصفية</string>
+    <string name="metadata_editor_intro">حرر الوسوم دون تغيير الصوت أو الغلاف. لا تُكتب التغييرات إلا عند الحفظ.</string>
+    <string name="metadata_editor_title">العنوان</string>
+    <string name="metadata_editor_artist">الفنان</string>
+    <string name="metadata_editor_album_artist">فنان الألبوم</string>
+    <string name="metadata_editor_disc">رقم القرص</string>
+    <string name="metadata_editor_loading">جارٍ قراءة الوسوم…</string>
+    <string name="metadata_editor_saving">جارٍ حفظ التغييرات…</string>
+    <string name="metadata_editor_unsupported">لا يمكن تحرير وسوم هذا الملف بأمان في هذا الإصدار.</string>
+    <string name="metadata_editor_invalid">تحقق من رقم المقطع والقرص (مثل 2/12) والتاريخ.</string>
+    <string name="metadata_editor_permission">السماح بتحرير الملف</string>
+    <string name="metadata_editor_copy">حفظ نسخة معدلة</string>
+    <string name="metadata_editor_done">تم حفظ البيانات الوصفية.</string>
+    <string name="metadata_editor_copy_done">تم حفظ النسخة. الملف الأصلي لم يتغير.</string>
+    <string name="metadata_editor_no_permission">يلزم إذن الكتابة. اسمح بالتحرير أو احفظ نسخة إن أمكن.</string>
+    <string name="metadata_editor_changed">تغير الملف. أعد تحميله قبل الحفظ.</string>
+    <string name="metadata_editor_need_copy">تحتاج الوسوم إلى مساحة أكبر. احفظ نسخة لحماية الملف الأصلي.</string>
+    <string name="metadata_editor_no_space">لا يمكن إعادة كتابة الوسوم بأمان ضمن المساحة أو التنسيق المتاح.</string>
+    <string name="metadata_editor_failed">تعذر التحقق من الحفظ. افحص الملف قبل إعادة المحاولة.</string>
+    <string name="metadata_editor_read_permission">تعذرت قراءة الملف مباشرة. أعد تفويض المجلد في الإعدادات ← الموسيقى المحلية ثم أعد المحاولة.</string>
+    <string name="metadata_editor_read_only">بيانات وصفية للقراءة فقط</string>
+    <string name="metadata_batch_title">محرر البيانات الوصفية الجماعي</string>
+    <string name="metadata_batch_scope">تم تحديد %1$d مقطعًا محليًا</string>
+    <string name="metadata_batch_intro">اختر الحقول لتطبيقها على كل المقاطع المحددة. تبقى عناوين المقاطع وأرقامها كما هي.</string>
+    <string name="metadata_batch_invalid">أدخل قيمة لكل حقل محدد. استخدم سنة من أربعة أرقام ورقم قرص صالحًا.</string>
+    <string name="metadata_batch_preview">معاينة التغييرات</string>
+    <string name="metadata_batch_progress">تمت معالجة %1$d من %2$d مقطعًا</string>
+    <string name="metadata_batch_counts">تغييرات: %1$d · متطابقة: %2$d · تتطلب نسخة: %3$d · غير متاحة: %4$d · غير مدعومة: %5$d</string>
+    <string name="metadata_batch_copy_hint">سيتم تجاوز المقاطع التي تحتاج مساحة أكبر للوسوم. استخدم المحرر الفردي لحفظ نسخة معدلة منفصلة.</string>
+    <string name="metadata_batch_confirm">لن تتم كتابة سوى التغييرات المدرجة. تبقى الملفات المتطابقة وغير المتاحة وغير المدعومة دون تغيير.</string>
+    <string name="metadata_batch_save">حفظ التغييرات في %1$d مقطعًا</string>
+    <string name="metadata_batch_results">تم الحفظ: %1$d · يلزم الإذن: %2$d · لم يتم الحفظ: %3$d</string>
+    <string name="metadata_batch_permission">السماح بالكتابة في %1$d مقطعًا</string>
+    <string name="metadata_batch_retry">إعادة محاولة الكتابة في %1$d مقطعًا</string>
+</resources>

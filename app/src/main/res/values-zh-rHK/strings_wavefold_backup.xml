@@ -1,0 +1,18 @@
+<resources>
+    <string name="wavefold_backup_export_title">匯出備份</string>
+    <string name="wavefold_backup_import_title">還原備份</string>
+    <string name="wavefold_backup_export_subtitle">播放清單、資料夾、喜愛歌曲、聆聽記錄、設定和本機個人資料。不需帳號或音訊。</string>
+    <string name="wavefold_backup_import_subtitle">還原 Wavefold 備份或舊版聆聽記錄備份。</string>
+    <string name="wavefold_backup_export_done">備份已儲存 • %1$d 個播放清單，%2$d 個月</string>
+    <string name="wavefold_backup_restore_done">備份已還原 • %1$d 個播放清單，%2$d 個月</string>
+    <string name="wavefold_backup_processing">正在準備備份…</string>
+    <string name="wavefold_backup_confirm_title">還原此備份？</string>
+    <string name="wavefold_backup_confirm_summary">%1$d 個播放清單，%2$d 個月聆聽記錄</string>
+    <string name="wavefold_backup_confirm_warning">備份會取代本機播放清單、資料夾、聆聽記錄、可移轉設定和個人資料。帳號、檔案與資料夾權限不會變更。在其他裝置還原前，請先選擇音樂資料夾。</string>
+    <string name="wavefold_backup_legacy_warning">舊版備份僅含聆聽記錄與可移轉設定。播放清單、資料夾與個人資料不變。</string>
+    <string name="wavefold_backup_restore_button">還原</string>
+    <string name="wavefold_backup_invalid">無法讀取有效備份。沒有變更資料。</string>
+    <string name="wavefold_backup_failed">無法完成備份。請檢查可用空間及檔案存取權限。</string>
+    <string name="wavefold_backup_restore_failed">無法還原備份。已盡可能保留原有資料。</string>
+    <string name="wavefold_backup_missing_tracks">此裝置上無法比對 %1$d 個本機曲目引用。</string>
+</resources>

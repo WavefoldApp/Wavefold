@@ -17,6 +17,8 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -85,18 +87,19 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatDelegate
 import com.music.bitchord.data.lyrics.translationLanguageName
-import androidx.compose.material3.AlertDialog
+import com.music.bitchord.ui.components.WavefoldOptionsDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import com.music.bitchord.ui.components.WavefoldFormField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import com.music.bitchord.ui.components.IosSwitch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -127,6 +130,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
@@ -134,19 +138,15 @@ import com.music.bitchord.ui.haptics.HapticsSettings
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.viewinterop.AndroidView
 import com.music.bitchord.AppIcon
+import com.music.bitchord.AppIconGroup
+import com.music.bitchord.appIconsByGroup
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.LinkAnnotation
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.TextLinkStyles
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.music.bitchord.ui.lockscreen.LockScreenAccess
 import coil3.SingletonImageLoader
 import coil3.compose.AsyncImage
 import com.music.bitchord.ui.components.PillSegmentedControl
@@ -171,11 +171,12 @@ import com.music.bitchord.playback.smart.AutomixModels
 import com.music.bitchord.R
 import com.music.bitchord.data.sources.DeviceCodecs
 import com.music.bitchord.data.settings.AudioQuality
+import com.music.bitchord.data.sources.SourceRegistry
 import com.music.bitchord.data.settings.DownloadQuality
 import com.music.bitchord.data.settings.ThemeMode
 import com.music.bitchord.data.settings.AppFont
 import com.music.bitchord.data.settings.PlayerTheme
-import com.music.bitchord.data.stats.Backup
+import com.music.bitchord.data.backup.FullLocalBackup
 import com.music.bitchord.playback.AudioCache
 import com.music.bitchord.ui.player.fullBleedArtworkAvailable
 import kotlinx.coroutines.launch
@@ -208,12 +209,9 @@ fun SettingsScreen(
     onCustomizeHome: () -> Unit,
     onTranslationLanguage: () -> Unit,
     onSources: () -> Unit,
-    onListenTogether: () -> Unit,
     onWearOs: () -> Unit,
-    /** Opens [ConnectScreen]: the BitChord desktop app on the same network. */
-    onConnect: () -> Unit = {},
-    onSpotifyCanvasAuth: () -> Unit,
     onAppLanguage: () -> Unit,
+    onCredits: () -> Unit = {},
     onEditSignatureApi: () -> Unit,
     /** Opens the app-wide proxy editor, under Network. */
     onEditProxy: () -> Unit = {},
@@ -232,12 +230,15 @@ fun SettingsScreen(
      * search field.
      */
     section: SettingsCategory? = null,
+    onImportPlaylistFile: (() -> Unit)? = null,
+    onOpenLibraryAudit: () -> Unit = {},
     /** Opens one category as a page of its own. */
     onOpenSection: (SettingsCategory) -> Unit = {},
     /** Opens a choice with more options than its row can show, as a page. */
     onOpenChoice: (SettingsChoiceKind) -> Unit = {},
 ) {
     val context = LocalContext.current
+    val uriHandler = LocalUriHandler.current
 
     val wifiQuality by AppSettings.audioQualityWifi.collectAsStateWithLifecycle()
     val cellularQuality by AppSettings.audioQualityCellular.collectAsStateWithLifecycle()
@@ -260,20 +261,13 @@ fun SettingsScreen(
     val spatialAudio by AppSettings.spatialAudio.collectAsStateWithLifecycle()
     val nerdStats by AppSettings.showNerdStats.collectAsStateWithLifecycle()
     val bestPart by AppSettings.showBestPart.collectAsStateWithLifecycle()
-    val listenTogetherButton by AppSettings.showListenTogetherButton.collectAsStateWithLifecycle()
     val keepScreenOn by AppSettings.keepScreenOn.collectAsStateWithLifecycle()
-    val lockScreenPlayer by AppSettings.lockScreenPlayer.collectAsStateWithLifecycle()
-    val lockScreenWhenPaused by AppSettings.lockScreenWhenPaused.collectAsStateWithLifecycle()
-    val lockScreenLargeClock by AppSettings.lockScreenLargeClock.collectAsStateWithLifecycle()
-    val lockScreenAnimatedArtwork by AppSettings.lockScreenAnimatedArtwork.collectAsStateWithLifecycle()
-    val lockScreenTallArtwork by AppSettings.lockScreenTallArtwork.collectAsStateWithLifecycle()
-    val lockScreenQuickActions by AppSettings.lockScreenQuickActions.collectAsStateWithLifecycle()
-    val lockScreenKeepAwake by AppSettings.lockScreenKeepAwake.collectAsStateWithLifecycle()
     val reduceAnimation by AppSettings.reduceAnimation.collectAsStateWithLifecycle()
     val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
     val disableBlendEffects by AppSettings.disableBlendEffects.collectAsStateWithLifecycle()
     val liquidGlass by AppSettings.liquidGlass.collectAsStateWithLifecycle()
     val glassPerformance by AppSettings.glassPerformance.collectAsStateWithLifecycle()
+    val compactBarOnScroll by AppSettings.compactBarOnScroll.collectAsStateWithLifecycle()
     val progressiveBlur by AppSettings.progressiveBlur.collectAsStateWithLifecycle()
     val liquidGlassSupported = isGlassSupported()
     val lyricsBlur by AppSettings.lyricsBlur.collectAsStateWithLifecycle()
@@ -313,6 +307,9 @@ fun SettingsScreen(
     val playingDolbyAtmos = playingFormat?.isDolbyAtmos == true
     val cacheLimitBytes by AppSettings.audioCacheLimitBytes.collectAsStateWithLifecycle()
     val showCacheFolder by AppSettings.showCacheFolder.collectAsStateWithLifecycle()
+    val sources by SourceRegistry.configs.collectAsStateWithLifecycle()
+    val addonsEnabled by SourceRegistry.addonsEnabled.collectAsStateWithLifecycle()
+    val downloadsEnabled = SourceRegistry.youtubeEnabled(sources)
     val downloadQuality by AppSettings.downloadQuality.collectAsStateWithLifecycle()
     val wifiOnlyDownloads by AppSettings.wifiOnlyDownloads.collectAsStateWithLifecycle()
     val exportDownloads by AppSettings.exportDownloads.collectAsStateWithLifecycle()
@@ -324,19 +321,24 @@ fun SettingsScreen(
     val hideStatusBarInPlayer by AppSettings.hideStatusBarInPlayer.collectAsStateWithLifecycle()
     val hideSongStatus by AppSettings.hideSongStatus.collectAsStateWithLifecycle()
     val autoPlayOnBluetoothConnection by AppSettings.autoPlayOnBluetoothConnection.collectAsStateWithLifecycle()
+    val continuePlayback by AppSettings.continuePlayback.collectAsStateWithLifecycle()
     val showQueueHistory by AppSettings.showQueueHistory.collectAsStateWithLifecycle()
     val swipeToPlayNext by AppSettings.swipeToPlayNext.collectAsStateWithLifecycle()
+    val playerSwipeSkipsTracks by AppSettings.playerSwipeSkipsTracks.collectAsStateWithLifecycle()
     val dontRepeatSuggestions by AppSettings.dontRepeatSuggestions.collectAsStateWithLifecycle()
     val preferMusicOnly by AppSettings.preferMusicOnly.collectAsStateWithLifecycle()
     val squareVideoThumbnails by AppSettings.squareVideoThumbnails.collectAsStateWithLifecycle()
     val hideRecents by AppSettings.hideRecents.collectAsStateWithLifecycle()
     val hideHomeVideos by AppSettings.hideHomeVideos.collectAsStateWithLifecycle()
+    val onlineTrackMetadata by AppSettings.onlineTrackMetadata.collectAsStateWithLifecycle()
+    val autoWriteTrackCredits by AppSettings.autoWriteTrackCredits.collectAsStateWithLifecycle()
     val hideTopPicks by AppSettings.hideTopPicks.collectAsStateWithLifecycle()
     val homeSpeedDial by AppSettings.homeSpeedDial.collectAsStateWithLifecycle()
     val hideHomeChips by AppSettings.hideHomeChips.collectAsStateWithLifecycle()
     val hideHomeMoods by AppSettings.hideHomeMoods.collectAsStateWithLifecycle()
     val smartVersionAlignment by AppSettings.smartVersionAlignment.collectAsStateWithLifecycle()
     val filterNonMusicAudio by AppSettings.filterNonMusicAudio.collectAsStateWithLifecycle()
+    val localArtistAlbums by AppSettings.localArtistAlbums.collectAsStateWithLifecycle()
     val localMusicFolderUri by AppSettings.localMusicFolderUri.collectAsStateWithLifecycle()
     val highPerformanceMode by AppSettings.highPerformanceMode.collectAsStateWithLifecycle()
     val performanceRefreshRate by AppSettings.performanceRefreshRate.collectAsStateWithLifecycle()
@@ -382,12 +384,18 @@ fun SettingsScreen(
     // result reports itself under the word "Export".
     var exportStatus by remember { mutableStateOf<String?>(null) }
     var importStatus by remember { mutableStateOf<String?>(null) }
-    var confirmImport by remember { mutableStateOf(false) }
+    var preparedBackup by remember { mutableStateOf<FullLocalBackup.Prepared?>(null) }
+    var backupBusy by remember { mutableStateOf(false) }
     var confirmClearSongCache by remember { mutableStateOf(false) }
     var confirmDeleteAutomixModel by remember { mutableStateOf(false) }
     var showPerformanceWarning by remember { mutableStateOf(false) }
     var showPerformanceConfirmation by remember { mutableStateOf(false) }
     val backupScope = rememberCoroutineScope()
+    DisposableEffect(Unit) {
+        onDispose {
+            if (!backupBusy) preparedBackup?.close()
+        }
+    }
 
     val batterySettingsLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartActivityForResult(),
@@ -398,12 +406,10 @@ fun SettingsScreen(
         ActivityResultContracts.OpenDocumentTree(),
     ) { folder ->
         if (folder == null) return@rememberLauncherForActivityResult
-        runCatching {
-            context.contentResolver.takePersistableUriPermission(
-                folder,
-                Intent.FLAG_GRANT_READ_URI_PERMISSION,
-            )
-        }
+        val mode=Intent.FLAG_GRANT_READ_URI_PERMISSION or
+            (if(AppSettings.autoWriteTrackCredits.value) Intent.FLAG_GRANT_WRITE_URI_PERMISSION else 0)
+        runCatching { context.contentResolver.takePersistableUriPermission(folder,mode) }
+            .onFailure { runCatching { context.contentResolver.takePersistableUriPermission(folder,Intent.FLAG_GRANT_READ_URI_PERMISSION) } }
         AppSettings.setLocalMusicFolderUri(folder.toString())
     }
 
@@ -415,33 +421,35 @@ fun SettingsScreen(
      * arrives with the document they picked.
      */
     val exportPicker = rememberLauncherForActivityResult(
-        ActivityResultContracts.CreateDocument("application/json"),
+        ActivityResultContracts.CreateDocument("application/zip"),
     ) { target ->
         if (target == null) return@rememberLauncherForActivityResult
+        backupBusy = true
         backupScope.launch {
-            exportStatus = Backup.exportTo(context, target).fold(
-                onSuccess = { months ->
-                    context.getString(R.string.export_succeeded, context.countOfMonths(months))
-                },
-                onFailure = {
-                    context.getString(R.string.export_failed, it.message ?: context.getString(R.string.unknown_error))
-                },
-            )
+            try {
+                exportStatus = FullLocalBackup.exportTo(context, target).fold(
+                    onSuccess = { result -> context.getString(R.string.wavefold_backup_export_done, result.playlists, result.months) },
+                    onFailure = { context.getString(R.string.wavefold_backup_failed) },
+                )
+            } finally { backupBusy = false }
         }
     }
     val importPicker = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument(),
     ) { source ->
         if (source == null) return@rememberLauncherForActivityResult
+        backupBusy = true
         backupScope.launch {
-            importStatus = Backup.importFrom(context, source).fold(
-                onSuccess = {
-                    context.getString(R.string.import_succeeded, context.countOfMonths(it.months), it.from)
-                },
-                onFailure = {
-                    context.getString(R.string.import_failed, it.message ?: context.getString(R.string.unknown_error))
-                },
-            )
+            try {
+                FullLocalBackup.prepare(context, source).fold(
+                    onSuccess = { previous ->
+                        preparedBackup?.close()
+                        preparedBackup = previous
+                        importStatus = null
+                    },
+                    onFailure = { importStatus = context.getString(R.string.wavefold_backup_invalid) },
+                )
+            } finally { backupBusy = false }
         }
     }
     var showListenBrainzTokenDialog by remember { mutableStateOf(false) }
@@ -461,7 +469,8 @@ fun SettingsScreen(
     // rows that answer from all of them, as the single page Settings once was.
     val search = SettingsSearch(if (section == null) searchQuery else "", inPage = section != null)
     val searching = section == null && searchQuery.isNotBlank()
-    fun shows(category: SettingsCategory) = section == category || searching
+    val layout = if (section != null || searching) GroupedSettingsLayout(context, search, section) else null
+    fun shows(category: SettingsCategory) = layout != null || section == category || searching
     val watchAvailable = remember { WatchInstaller.available(context) }
 
     // What is left after a keystroke is a different list, and the offset the
@@ -496,7 +505,7 @@ fun SettingsScreen(
                 modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 4.dp),
             )
 
-            SearchableSettingsGroup(search) {
+            SearchableSettingsGroup(search, header = if (!searching) stringResource(R.string.settings_group_connections) else null) {
                 val accountTitle = stringResource(R.string.account_integrations)
                 // What the row opens is the scrobbling screen, so the services it
                 // signs into are worth typing at this field even though none of
@@ -516,31 +525,9 @@ fun SettingsScreen(
                             }
                         },
                         title = accountTitle,
-                        subtitle = account?.email?.takeIf { it.isNotBlank() }
-                            ?: stringResource(if (signedIn) R.string.signed_in else R.string.not_signed_in),
+                        subtitle = "Last.fm · ListenBrainz",
                         onClick = onAccountScrobbling,
                     )
-                }
-                // Sits with the account rather than with Playback: a party is up to
-                // five signed-in people, and being signed in is the whole of what
-                // the row needs before it will do anything.
-                val listenTogetherTitle = stringResource(R.string.listen_together)
-                row(listenTogetherTitle, "jam", "party", "sync", "friends") {
-                    SettingsRow(
-                        icon = SfIcons.Groups,
-                        title = listenTogetherTitle,
-                        subtitle = party.code?.let {
-                            stringResource(R.string.listen_together_in_party, it)
-                        } ?: stringResource(R.string.listen_together_subtitle),
-                        badge = party.members.size.takeIf { party.inParty && it > 1 }?.toString(),
-                        onClick = onListenTogether,
-                    )
-                }
-                // The other way to play with another device: your own PC, on
-                // the same network, as Spotify Connect does it.
-                val connectTitle = stringResource(R.string.connect_to_pc)
-                row(connectTitle, "pc", "desktop", "computer", "laptop", "devices", "connect", "transfer") {
-                    ConnectSettingsRow(onClick = onConnect)
                 }
             }
 
@@ -550,10 +537,12 @@ fun SettingsScreen(
             // above lists that as the module's own row now. Lossless itself is no
             // longer a setting at all — see
             // [SourceResolver.requestForNow][com.music.bitchord.data.sources.SourceResolver.requestForNow].
-            SearchableSettingsGroup(search, header = stringResource(R.string.audio_quality)) {
+        }
+        if (layout != null || section == SettingsCategory.AUDIO_QUALITY || searching) {
+            SearchableSettingsGroup(search, header = stringResource(R.string.audio_quality), layout = layout) {
                 val sourceTitle = stringResource(R.string.source)
                 val sourceSubtitle = stringResource(R.string.sources_subtitle)
-                row(sourceTitle, sourceSubtitle, "addon", "lossless") {
+                row(sourceTitle, sourceSubtitle, "addon", "lossless", settingId = R.string.source) {
                     SettingsRow(
                         icon = SfIcons.Extension,
                         title = sourceTitle,
@@ -565,7 +554,7 @@ fun SettingsScreen(
                 // being a setting of its own, so it reads as part of Sources.
                 val directSourceTitle = stringResource(R.string.direct_source_stream)
                 // Drawn like the animated-cover cellular line: no icon, no divider.
-                row(directSourceTitle, "addon", "direct", "prefetch", "read-ahead", divided = false) {
+                row(directSourceTitle, "addon", "direct", "prefetch", "read-ahead", divided = false, settingId = R.string.direct_source_stream) {
                     // Off for the length of a party: holding every fetch until a
                     // track is about to play would leave this phone behind the
                     // others at each sync — see [DirectSourceGate.isActive].
@@ -578,21 +567,23 @@ fun SettingsScreen(
                     )
                 }
                 val onWifiTitle = stringResource(R.string.on_wifi)
-                row(onWifiTitle, "wi-fi", "streaming quality") {
+                row(onWifiTitle, "wi-fi", "streaming quality", settingId = R.string.on_wifi) {
                     SettingsRow(
                         icon = SfIcons.Wifi,
                         title = onWifiTitle,
                         badge = stringResource(R.string.in_use).takeIf { metered == false },
+                        badgeBelowTitle = true,
                         value = wifiQuality.localizedLabel(),
                         onClick = { onOpenChoice(SettingsChoiceKind.AUDIO_QUALITY_WIFI) },
                     )
                 }
                 val onMobileDataTitle = stringResource(R.string.on_mobile_data)
-                row(onMobileDataTitle, "cellular", "streaming quality") {
+                row(onMobileDataTitle, "cellular", "streaming quality", settingId = R.string.on_mobile_data) {
                     SettingsRow(
                         icon = SfIcons.SignalCellularAlt,
                         title = onMobileDataTitle,
                         badge = stringResource(R.string.in_use).takeIf { metered == true },
+                        badgeBelowTitle = true,
                         value = cellularQuality.localizedLabel(),
                         onClick = { onOpenChoice(SettingsChoiceKind.AUDIO_QUALITY_CELLULAR) },
                     )
@@ -608,7 +599,7 @@ fun SettingsScreen(
                 // second is true. The stored preference is left untouched either
                 // way — see [AppSettings.dolbyAtmos].
                 val dolbyAtmosTitle = stringResource(R.string.dolby_atmos)
-                row(dolbyAtmosTitle, "surround", "e-ac-3") {
+                row(dolbyAtmosTitle, "surround", "e-ac-3", settingId = R.string.dolby_atmos) {
                     BypassedByBitPerfect(bitPerfectReady) {
                         SettingsRow(
                             iconPainter = painterResource(R.drawable.ic_dolby_atmos),
@@ -634,16 +625,11 @@ fun SettingsScreen(
                 }
             }
 
-            // The categories, each a page of its own — until there is a query,
-            // when their rows answer here instead (below).
-            if (!searching) {
-                SettingsCategoryList(onOpen = onOpenSection)
-                if (watchAvailable) {
-                    SettingsGroup {
-                        WearOsSettingsRow(onClick = onWearOs)
-                    }
-                }
-            }
+        }
+        // Same category pages and global search; only root navigation changes.
+        if (section == null && !searching) {
+            SettingsCategoryList(downloadsEnabled=downloadsEnabled,
+                watchAvailable=watchAvailable, onOpen=onOpenSection,onWearOs=onWearOs)
         }
 
         // Its own group rather than rows bolted onto the two above, because a
@@ -651,9 +637,9 @@ fun SettingsScreen(
         // does this minute cost"; these answer "what am I keeping, and when may
         // it be fetched" — and those two questions only make sense read
         // together, which is what puts them side by side here.
-        if (shows(SettingsCategory.DOWNLOADS)) SearchableSettingsGroup(search, header = stringResource(R.string.downloads)) {
+        if (downloadsEnabled && shows(SettingsCategory.DOWNLOADS)) SearchableSettingsGroup(search, header = stringResource(R.string.downloads), layout = layout) {
             val downloadQualityTitle = stringResource(R.string.download_quality)
-            row(downloadQualityTitle, "offline", "lossless") {
+            row(downloadQualityTitle, "offline", "lossless", settingId = R.string.download_quality) {
                 SettingsRow(
                     icon = SfIcons.Download,
                     title = downloadQualityTitle,
@@ -666,7 +652,7 @@ fun SettingsScreen(
             // of its own — same treatment as Play animated cover over
             // cellular gets under Animated cover art.
             val downloadWifiOnlyTitle = stringResource(R.string.download_wifi_only)
-            row(downloadWifiOnlyTitle, "wi-fi", "cellular", divided = false) {
+            row(downloadWifiOnlyTitle, "wi-fi", "cellular", divided = false, settingId = R.string.download_wifi_only) {
                 SettingsSubRow(
                     title = downloadWifiOnlyTitle,
                     checked = wifiOnlyDownloads,
@@ -675,7 +661,7 @@ fun SettingsScreen(
                 )
             }
             val exportDownloadsTitle = stringResource(R.string.export_compatible_downloads)
-            row(exportDownloadsTitle, "music folder") {
+            row(exportDownloadsTitle, "music folder", settingId = R.string.export_compatible_downloads) {
                 SettingsSubRow(
                     title = exportDownloadsTitle,
                     checked = exportDownloads,
@@ -684,7 +670,7 @@ fun SettingsScreen(
                 )
             }
             val syncPlaylistsTitle = stringResource(R.string.sync_downloaded_playlists)
-            row(syncPlaylistsTitle, "playlist", "new songs", "background", "automatic") {
+            row(syncPlaylistsTitle, "playlist", "new songs", "background", "automatic", settingId = R.string.sync_downloaded_playlists) {
                 SettingsSubRow(
                     title = syncPlaylistsTitle,
                     checked = syncDownloadedPlaylists,
@@ -693,7 +679,7 @@ fun SettingsScreen(
                 )
             }
             val downloadLikedTitle = stringResource(R.string.download_liked_songs)
-            row(downloadLikedTitle, "liked", "favorites", "offline", "automatic") {
+            row(downloadLikedTitle, "liked", "favorites", "offline", "automatic", settingId = R.string.download_liked_songs) {
                 SettingsSubRow(
                     title = downloadLikedTitle,
                     checked = downloadLikedSongs,
@@ -707,20 +693,45 @@ fun SettingsScreen(
             search,
             header = stringResource(R.string.playback),
             footer = stringResource(R.string.bit_perfect_bypassed_footer).takeIf { bitPerfectReady },
+            layout = layout,
         ) {
             val outputPrecisionTitle = stringResource(R.string.output_precision)
-            row(outputPrecisionTitle, "pcm", "bit depth", "sample rate", "dac") {
+            row(outputPrecisionTitle, "pcm", "bit depth", "sample rate", "dac", settingId = R.string.output_precision) {
                 SettingsRow(
                     icon = SfIcons.GraphicEq,
                     title = outputPrecisionTitle,
-                    subtitle = buildString {
-                        append(outputStatus.sink)
-                        append(" · ")
-                        append(outputStatus.deviceName)
-                        (outputStatus.actualSampleRateHz ?: outputStatus.sampleRatesHz.firstOrNull())
-                            ?.let { append(" · ${it / 1000.0} kHz") }
-                        append(" · ")
-                        append(AudioOutputStatus.encodingLabel(outputStatus))
+                    subtitleContent = {
+                        val fallbackRate = remember(context,outputStatus.activeDeviceId,outputStatus.routeKind) {
+                            // AudioManager reports the primary output default, not a measured
+                            // playback rate. Do not apply it to external DACs or Bluetooth.
+                            if (outputStatus.routeKind in setOf(
+                                    com.music.bitchord.playback.AudioRouting.Kind.PHONE,
+                                    com.music.bitchord.playback.AudioRouting.Kind.WIRED
+                                )) runCatching {
+                                context.getSystemService(android.media.AudioManager::class.java)
+                                    ?.getProperty(android.media.AudioManager.PROPERTY_OUTPUT_SAMPLE_RATE)?.toIntOrNull()
+                            }.getOrNull() else null
+                        }
+                        val rate = com.music.bitchord.playback.audio.OutputRateReadout.select(
+                            bitPerfectStatus.sampleRateHz.takeIf { bitPerfectStatus.active },
+                            outputStatus.actualSampleRateHz, outputStatus.negotiationResult?.output?.sampleRateHz,
+                            outputStatus.systemMixerRateHz, fallbackRate,
+                        )
+                        val source = when(rate.source) {
+                            com.music.bitchord.playback.audio.OutputRateSource.ACTIVE -> stringResource(R.string.wavefold_rate_active)
+                            com.music.bitchord.playback.audio.OutputRateSource.NEGOTIATED -> stringResource(R.string.wavefold_rate_negotiated)
+                            com.music.bitchord.playback.audio.OutputRateSource.MIXER -> stringResource(R.string.wavefold_rate_mixer)
+                            com.music.bitchord.playback.audio.OutputRateSource.SYSTEM_DEFAULT -> stringResource(R.string.wavefold_rate_default)
+                            com.music.bitchord.playback.audio.OutputRateSource.UNKNOWN -> stringResource(R.string.pipeline_sample_rate)
+                        }
+                        Column {
+                            Text("${outputStatus.sink} · ${outputStatus.deviceName}",style=MaterialTheme.typography.bodyMedium,
+                                color=MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text("${rate.label(androidx.compose.ui.platform.LocalConfiguration.current.locales[0] ?: Locale.getDefault())} · ${if (bitPerfectStatus.active) "${bitPerfectStatus.outputBits}-bit PCM" else AudioOutputStatus.encodingLabel(outputStatus)}",
+                                modifier=Modifier.padding(top=2.dp),style=MaterialTheme.typography.bodyMedium,
+                                fontWeight=FontWeight.Medium,color=MaterialTheme.colorScheme.onBackground)
+                            Text(source,style=MaterialTheme.typography.labelSmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
                     },
                 )
                 SegmentedControl(
@@ -731,7 +742,7 @@ fun SettingsScreen(
                 )
             }
             val preferUsbDacTitle = stringResource(R.string.prefer_usb_dac)
-            row(preferUsbDacTitle, "headphone", "output") {
+            row(preferUsbDacTitle, "headphone", "output", settingId = R.string.prefer_usb_dac) {
                 SettingsSubRow(
                     title = preferUsbDacTitle,
                     checked = preferUsbDac,
@@ -740,7 +751,7 @@ fun SettingsScreen(
                 )
             }
             val bitPerfectTitle = stringResource(R.string.bit_perfect_output)
-            row(bitPerfectTitle, "usb", "dac", "exclusive", "hi-res", "bitperfect") {
+            row(bitPerfectTitle, "usb", "dac", "exclusive", "hi-res", "bitperfect", settingId = R.string.bit_perfect_output) {
                 // The mode and the device it names can both be long, so they
                 // go under the title rather than beside it, where they left
                 // the title and status no room.
@@ -771,7 +782,7 @@ fun SettingsScreen(
             // belong to Bit-perfect output, so neither is divided from it.
             dacVolume?.let { volume ->
                 val dacVolumeTitle = stringResource(R.string.dac_volume)
-                row(dacVolumeTitle, "volume", "usb", "dac", divided = false) {
+                row(dacVolumeTitle, "volume", "usb", "dac", divided = false, settingId = R.string.dac_volume) {
                     SliderRow(
                         icon = SfIcons.VolumeUp,
                         title = dacVolumeTitle,
@@ -786,7 +797,7 @@ fun SettingsScreen(
             }
             if (bitPerfectMode == BitPerfectMode.USB_DIRECT) {
                 val fixedVolumeTitle = stringResource(R.string.usb_allow_fixed_volume)
-                row(fixedVolumeTitle, "volume", "usb", "dac", divided = false) {
+                row(fixedVolumeTitle, "volume", "usb", "dac", divided = false, settingId = R.string.usb_allow_fixed_volume) {
                     SettingsSubRow(
                         title = fixedVolumeTitle,
                         subtitle = stringResource(R.string.usb_allow_fixed_volume_subtitle),
@@ -799,7 +810,7 @@ fun SettingsScreen(
             }
             if (bitPerfectMode != BitPerfectMode.OFF && bitPerfectMode.isSupported) {
                 val convertTitle = stringResource(R.string.convert_for_limited_dac)
-                row(convertTitle, "convert", "resample", "usb", "dac", "bitperfect", divided = false) {
+                row(convertTitle, "convert", "resample", "usb", "dac", "bitperfect", divided = false, settingId = R.string.convert_for_limited_dac) {
                     SettingsSubRow(
                         title = convertTitle,
                         subtitle = stringResource(R.string.convert_for_limited_dac_subtitle),
@@ -809,7 +820,7 @@ fun SettingsScreen(
                 }
             }
             val loudnessTitle = stringResource(R.string.loudness_normalization)
-            row(loudnessTitle, "loudness", "volume", "normalize", "replaygain", "lufs") {
+            row(loudnessTitle, "loudness", "volume", "normalize", "replaygain", "lufs", settingId = R.string.loudness_normalization) {
                 BypassedByBitPerfect(bitPerfectReady) {
                     SettingsRow(
                         icon = SfIcons.VolumeUp,
@@ -826,7 +837,7 @@ fun SettingsScreen(
                 }
             }
             val loudnessSpeakerTitle = stringResource(R.string.loudness_off_on_speaker)
-            row(loudnessSpeakerTitle, "loudness", "speaker", "normalize") {
+            row(loudnessSpeakerTitle, "loudness", "speaker", "normalize", settingId = R.string.loudness_off_on_speaker) {
                 BypassedByBitPerfect(bitPerfectReady) {
                     SettingsSubRow(
                         title = loudnessSpeakerTitle,
@@ -840,7 +851,7 @@ fun SettingsScreen(
             // than needing it set to anything first.
             if (!smartFade) {
                 val crossfadeTitle = stringResource(R.string.crossfade)
-                row(crossfadeTitle, "fade", "gapless") {
+                row(crossfadeTitle, "fade", "gapless", settingId = R.string.crossfade) {
                     BypassedByBitPerfect(bitPerfectReady) {
                         SliderRow(
                             icon = SfIcons.Waves,
@@ -852,6 +863,16 @@ fun SettingsScreen(
                             valueRange = 0f..12f,
                             steps = 11,
                         )
+                        if (crossfade > 0) {
+                            SettingsSubRow(
+                                title = stringResource(R.string.automix_same_album),
+                                subtitle = stringResource(R.string.automix_same_album_subtitle),
+                                checked = automixSameAlbum,
+                                onCheckedChange = AppSettings::setAutomixSameAlbum,
+                                enabled = !bitPerfectReady,
+                                subtitleEndPadding = 12.dp,
+                            )
+                        }
                     }
                 }
             }
@@ -863,7 +884,7 @@ fun SettingsScreen(
                 automixTitle, "crossfade", "smart fade", "mix", "beta",
                 automixSameAlbumTitle.takeIf { smartFade }, "album".takeIf { smartFade }, "gapless".takeIf { smartFade },
                 artTransitionTitle.takeIf { smartFade }, miniArtTransitionTitle.takeIf { smartFade },
-            ) {
+             settingId = R.string.automix) {
                 BypassedByBitPerfect(bitPerfectReady) {
                     SettingsRow(
                         icon = SfIcons.AutoAwesome,
@@ -915,7 +936,7 @@ fun SettingsScreen(
             // finds the vocals alone), and it runs hot doing it. Turning it on says so
             // first; turning it off needs no warning.
             val karaokeTitle = stringResource(R.string.karaoke_setting)
-            row(karaokeTitle, "karaoke", "sing", "stems", "vocals", "beta") {
+            row(karaokeTitle, "karaoke", "sing", "stems", "vocals", "beta", settingId = R.string.karaoke_setting) {
                 val karaokeFeature by AppSettings.karaokeFeature.collectAsStateWithLifecycle()
                 val karaokeUnsupported by com.music.bitchord.playback.karaoke.KaraokeDevice.unsupported
                     .collectAsStateWithLifecycle()
@@ -969,7 +990,7 @@ fun SettingsScreen(
             // lets them be fetched ahead of time, retried after a failure, or
             // removed to free the space.
             val automixModelTitle = stringResource(R.string.automix_model)
-            row(automixModelTitle, "automix", "karaoke", "model", "download", "storage", "free space") {
+            row(automixModelTitle, "automix", "karaoke", "model", "download", "storage", "free space", settingId = R.string.automix_model) {
                 val modelMb = (AutomixModels.totalBytes / 1_000_000).toInt()
                 when (val model = automixModels) {
                     is AutomixModels.State.Downloading -> SettingsRow(
@@ -1023,7 +1044,7 @@ fun SettingsScreen(
                 }
             }
             val automixPerformanceTitle = stringResource(R.string.automix_performance)
-            row(automixPerformanceTitle, "cpu", "battery") {
+            row(automixPerformanceTitle, "cpu", "battery", settingId = R.string.automix_performance) {
                 BypassedByBitPerfect(bitPerfectReady) {
                     SettingsRow(
                         icon = SfIcons.Tune,
@@ -1035,7 +1056,7 @@ fun SettingsScreen(
                 }
             }
             val skipSilenceTitle = stringResource(R.string.skip_silence)
-            row(skipSilenceTitle, "silence") {
+            row(skipSilenceTitle, "silence", settingId = R.string.skip_silence) {
                 BypassedByBitPerfect(bitPerfectReady) {
                     SettingsRow(
                         icon = SfIcons.VolumeOff,
@@ -1062,8 +1083,23 @@ fun SettingsScreen(
                     )
                 }
             }
+            val playerSwipeTitle = stringResource(R.string.player_swipe_skips_tracks)
+            row(playerSwipeTitle, "swipe", "gesture", "player", "deslizar", "gesto", settingId = R.string.player_swipe_skips_tracks) {
+                SettingsRow(
+                    icon = SfIcons.PlayCircle,
+                    title = playerSwipeTitle,
+                    subtitle = stringResource(R.string.player_swipe_skips_tracks_subtitle),
+                    trailing = {
+                        IosSwitch(
+                            checked = playerSwipeSkipsTracks,
+                            onCheckedChange = AppSettings::setPlayerSwipeSkipsTracks,
+                        )
+                    },
+                    onClick = { AppSettings.setPlayerSwipeSkipsTracks(!playerSwipeSkipsTracks) },
+                )
+            }
             val smartTrackBufferingTitle = stringResource(R.string.smart_track_buffering)
-            row(smartTrackBufferingTitle, "buffer", "buffering", "offline", "download", "network", "storage") {
+            row(smartTrackBufferingTitle, "buffer", "buffering", "offline", "download", "network", "storage", settingId = R.string.smart_track_buffering) {
                 SettingsRow(
                     icon = SfIcons.Download,
                     title = smartTrackBufferingTitle,
@@ -1078,7 +1114,7 @@ fun SettingsScreen(
                 )
             }
             val hapticFeedbackTitle = stringResource(R.string.haptic_feedback)
-            row(hapticFeedbackTitle, "haptic", "vibration", "feedback", "touch", "watch") {
+            row(hapticFeedbackTitle, "haptic", "vibration", "feedback", "touch", "watch", settingId = R.string.haptic_feedback) {
                 SettingsRow(
                     icon = SfIcons.SmartButton,
                     title = hapticFeedbackTitle,
@@ -1093,7 +1129,7 @@ fun SettingsScreen(
                 )
             }
             val sleepTimerFadeOutTitle = stringResource(R.string.sleep_timer_fade_out)
-            row(sleepTimerFadeOutTitle, "sleep", "timer", "fade") {
+            row(sleepTimerFadeOutTitle, "sleep", "timer", "fade", settingId = R.string.sleep_timer_fade_out) {
                 SettingsRow(
                     icon = SfIcons.SleepTimer,
                     title = sleepTimerFadeOutTitle,
@@ -1107,8 +1143,23 @@ fun SettingsScreen(
                     onClick = { AppSettings.setSleepTimerFadeOut(!sleepTimerFadeOut) },
                 )
             }
+            val continuePlaybackTitle = stringResource(R.string.wavefold_continue_playback)
+            row(continuePlaybackTitle, "restore", "queue", "resume", settingId = R.string.wavefold_continue_playback) {
+                SettingsRow(
+                    icon = SfIcons.PlayCircle,
+                    title = continuePlaybackTitle,
+                    subtitle = stringResource(R.string.wavefold_continue_playback_subtitle),
+                    trailing = {
+                        IosSwitch(
+                            checked = continuePlayback,
+                            onCheckedChange = AppSettings::setContinuePlayback,
+                        )
+                    },
+                    onClick = { AppSettings.setContinuePlayback(!continuePlayback) },
+                )
+            }
             val autoPlayOnBluetoothConnectionTitle = stringResource(R.string.auto_play_on_bluetooth_connection)
-            row(autoPlayOnBluetoothConnectionTitle, "bluetooth", "auto", "play") {
+            row(autoPlayOnBluetoothConnectionTitle, "bluetooth", "auto", "play", settingId = R.string.auto_play_on_bluetooth_connection) {
                 SettingsRow(
                     icon = BitChordIcons.BluetoothBroadcast,
                     title = autoPlayOnBluetoothConnectionTitle,
@@ -1123,7 +1174,7 @@ fun SettingsScreen(
                 )
             }
             val spatialAudioTitle = stringResource(R.string.spatial_audio)
-            row(spatialAudioTitle, "surround", "3d") {
+            row(spatialAudioTitle, "surround", "3d", settingId = R.string.spatial_audio) {
                 BypassedByBitPerfect(bitPerfectReady) {
                     SettingsRow(
                         icon = SfIcons.SurroundSound,
@@ -1156,7 +1207,7 @@ fun SettingsScreen(
             // keeps its row — but one level in, at the foot of the equaliser
             // screen, rather than as a second equaliser entry alongside ours.
             val equalizerTitle = stringResource(R.string.equalizer)
-            row(equalizerTitle, "eq", "bass", "treble") {
+            row(equalizerTitle, "eq", "bass", "treble", settingId = R.string.equalizer) {
                 BypassedByBitPerfect(bitPerfectReady) {
                     SettingsRow(
                         icon = SfIcons.Tune,
@@ -1168,9 +1219,9 @@ fun SettingsScreen(
             }
         }
 
-        if (shows(SettingsCategory.CONTENT_PREFERENCES)) SearchableSettingsGroup(search, header = stringResource(R.string.content_preferences)) {
+        if (shows(SettingsCategory.CONTENT_PREFERENCES)) SearchableSettingsGroup(search, header = stringResource(R.string.content_preferences), layout = layout) {
             val customizeHomeTitle = stringResource(R.string.customize_home)
-            row(customizeHomeTitle, "home", "feed", "sections", "reorder", "layout") {
+            row(customizeHomeTitle, "home", "feed", "sections", "reorder", "layout", settingId = R.string.customize_home) {
                 SettingsRow(
                     icon = SfIcons.Apps,
                     title = customizeHomeTitle,
@@ -1178,23 +1229,8 @@ fun SettingsScreen(
                     onClick = onCustomizeHome,
                 )
             }
-            val speedDialTitle = stringResource(R.string.speed_dial)
-            row(speedDialTitle, "speed dial", "listen again", "most played", "grid", "home", "feed") {
-                SettingsRow(
-                    icon = SfIcons.Apps,
-                    title = speedDialTitle,
-                    subtitle = stringResource(R.string.speed_dial_subtitle),
-                    trailing = {
-                        IosSwitch(
-                            checked = homeSpeedDial,
-                            onCheckedChange = AppSettings::setHomeSpeedDial,
-                        )
-                    },
-                    onClick = { AppSettings.setHomeSpeedDial(!homeSpeedDial) },
-                )
-            }
             val replaceVideosTitle = stringResource(R.string.prefer_music_only)
-            row(replaceVideosTitle, "video", "audio", "music video", "convert", "song", "replace", "track") {
+            row(replaceVideosTitle, "video", "audio", "music video", "convert", "song", "replace", "track", settingId = R.string.prefer_music_only) {
                 SettingsRow(
                     icon = SfIcons.Video,
                     title = replaceVideosTitle,
@@ -1208,79 +1244,28 @@ fun SettingsScreen(
                     onClick = { AppSettings.setPreferMusicOnly(!preferMusicOnly) },
                 )
             }
-            val hideRecentsTitle = stringResource(R.string.hide_recents)
-            row(hideRecentsTitle, "recents", "recent", "history", "feed", "home") {
-                SettingsRow(
-                    icon = SfIcons.VisibilityOff,
-                    title = hideRecentsTitle,
-                    trailing = {
-                        IosSwitch(
-                            checked = hideRecents,
-                            onCheckedChange = AppSettings::setHideRecents,
-                        )
-                    },
-                    onClick = { AppSettings.setHideRecents(!hideRecents) },
-                )
+            val onlineTrackTitle = stringResource(R.string.online_track_metadata)
+            row(onlineTrackTitle, "metadata", "artists", "feat", "local", settingId = R.string.online_track_metadata) {
+                SettingsRow(icon = SfIcons.Info, title = onlineTrackTitle,
+                    subtitle = stringResource(R.string.online_track_metadata_subtitle),
+                    trailing = { IosSwitch(checked = onlineTrackMetadata, onCheckedChange = AppSettings::setOnlineTrackMetadata) },
+                    onClick = { AppSettings.setOnlineTrackMetadata(!onlineTrackMetadata) })
             }
-            val hideHomeVideosTitle = stringResource(R.string.hide_home_videos)
-            row(hideHomeVideosTitle, "video", "music video", "feed", "home") {
-                SettingsRow(
-                    icon = SfIcons.VisibilityOff,
-                    title = hideHomeVideosTitle,
-                    subtitle = stringResource(R.string.hide_home_videos_subtitle),
-                    trailing = {
-                        IosSwitch(
-                            checked = hideHomeVideos,
-                            onCheckedChange = AppSettings::setHideHomeVideos,
-                        )
-                    },
-                    onClick = { AppSettings.setHideHomeVideos(!hideHomeVideos) },
-                )
+            val autoWriteTitle = stringResource(R.string.auto_write_track_credits)
+            fun setAutoWriteCredits(enabled:Boolean) {
+                AppSettings.setAutoWriteTrackCredits(enabled)
+                if(enabled && context.contentResolver.persistedUriPermissions.none {
+                    it.uri.toString()==localMusicFolderUri && it.isWritePermission
+                }) localMusicFolderPicker.launch(localMusicFolderUri.takeIf(String::isNotBlank)?.let(android.net.Uri::parse))
             }
-            val hideTopPicksTitle = stringResource(R.string.hide_top_picks)
-            row(hideTopPicksTitle, "top picks", "recommendations", "feed", "home") {
-                SettingsRow(
-                    icon = SfIcons.AutoAwesome,
-                    title = hideTopPicksTitle,
-                    trailing = {
-                        IosSwitch(
-                            checked = hideTopPicks,
-                            onCheckedChange = AppSettings::setHideTopPicks,
-                        )
-                    },
-                    onClick = { AppSettings.setHideTopPicks(!hideTopPicks) },
-                )
-            }
-            val hideHomeMoodsTitle = stringResource(R.string.hide_home_moods)
-            row(hideHomeMoodsTitle, "mood", "moods", "find your mood", "feed", "home") {
-                SettingsRow(
-                    icon = SfIcons.Star,
-                    title = hideHomeMoodsTitle,
-                    trailing = {
-                        IosSwitch(
-                            checked = hideHomeMoods,
-                            onCheckedChange = AppSettings::setHideHomeMoods,
-                        )
-                    },
-                    onClick = { AppSettings.setHideHomeMoods(!hideHomeMoods) },
-                )
-            }
-            val hideHomeChipsTitle = stringResource(R.string.hide_home_chips)
-            row(hideHomeChipsTitle, "chips", "categories", "tabs", "podcasts", "relax", "feed", "home") {
-                SettingsRow(
-                    icon = SfIcons.VisibilityOff,
-                    title = hideHomeChipsTitle,
-                    trailing = {
-                        IosSwitch(
-                            checked = hideHomeChips,
-                            onCheckedChange = AppSettings::setHideHomeChips,
-                        )
-                    },
-                    onClick = { AppSettings.setHideHomeChips(!hideHomeChips) },
-                )
+            row(autoWriteTitle,"metadata","artists","feat","local",settingId=R.string.auto_write_track_credits) {
+                SettingsRow(icon=SfIcons.Info,title=autoWriteTitle,
+                    subtitle=stringResource(R.string.auto_write_track_credits_subtitle),
+                    trailing={ IosSwitch(checked=autoWriteTrackCredits,onCheckedChange=::setAutoWriteCredits) },
+                    onClick={setAutoWriteCredits(!autoWriteTrackCredits)})
             }
             val squareVideoThumbnailsTitle = stringResource(R.string.square_video_thumbnails)
-            row(squareVideoThumbnailsTitle, "video", "thumbnail", "cover", "artwork", "player") {
+            row(squareVideoThumbnailsTitle, "video", "thumbnail", "cover", "artwork", "player", settingId = R.string.square_video_thumbnails) {
                 SettingsRow(
                     icon = SfIcons.Apps,
                     title = squareVideoThumbnailsTitle,
@@ -1296,9 +1281,9 @@ fun SettingsScreen(
             }
         }
 
-        if (shows(SettingsCategory.APPEARANCE)) SearchableSettingsGroup(search, header = stringResource(R.string.appearance)) {
+        if (shows(SettingsCategory.APPEARANCE)) SearchableSettingsGroup(search, header = stringResource(R.string.appearance), layout = layout) {
             val themeTitle = stringResource(R.string.theme)
-            row(themeTitle, "dark mode", "light mode") {
+            row(themeTitle, "dark mode", "light mode", settingId = R.string.theme) {
                 SettingsRow(icon = Icons.Rounded.Brightness4, title = themeTitle)
                 SegmentedControl(
                     options = ThemeMode.entries.map { it.localizedLabel() },
@@ -1307,8 +1292,16 @@ fun SettingsScreen(
                     modifier = Modifier.padding(start = ROW_INSET, end = ROW_INSET, bottom = 14.dp),
                 )
             }
+            val anniversary by com.music.bitchord.data.profile.MembershipAnniversaryStore.progress.collectAsStateWithLifecycle()
+            val anniversaryTitle = stringResource(R.string.anniversary_celebrations)
+            row(anniversaryTitle, settingId = R.string.anniversary_celebrations) {
+                SettingsRow(icon = SfIcons.Apps, title = anniversaryTitle,
+                    trailing = { IosSwitch(checked = anniversary.celebrations, onCheckedChange = {
+                        com.music.bitchord.data.profile.MembershipAnniversaryStore.setCelebrations(context, it)
+                    }) })
+            }
             val fontTitle = stringResource(R.string.font)
-            row(fontTitle, "typeface", "sf pro", "legacy") {
+            row(fontTitle, "typeface", "sf pro", "legacy", settingId = R.string.font) {
                 SettingsRow(
                     icon = SfIcons.Font,
                     title = fontTitle,
@@ -1317,8 +1310,83 @@ fun SettingsScreen(
                     onClick = { onOpenChoice(SettingsChoiceKind.FONT) },
                 )
             }
+            val appIconTitle = stringResource(R.string.app_icon)
+            row(appIconTitle, "icon", "launcher", "logo", settingId = R.string.app_icon) {
+                var selectedIcon by remember(anniversary.dayYear) { mutableStateOf(AppIcon.current(context).takeIf { it.anniversaryYear != null } ?: com.music.bitchord.data.profile.MembershipAnniversaryStore.selectedNormalIcon(context)) }
+                SettingsRow(icon = SfIcons.Apps, title = appIconTitle)
+                for (group in AppIconGroup.entries) {
+                    val normalSelection=selectedIcon.takeIf{it.anniversaryYear==null}
+                        ?: com.music.bitchord.data.profile.MembershipAnniversaryStore.selectedNormalIcon(context)
+                    val offeredBirthday=normalSelection.anniversaryEdition(anniversary.reward?.launcherVariant,anniversary.dayYear).takeIf{anniversary.celebrations}
+                    val options = appIconsByGroup.getValue(group).filter { !it.isSeasonal && (it.anniversaryYear == null || it==offeredBirthday) }
+                    if (options.isEmpty()) continue
+                    Text(
+                        text = stringResource(group.labelRes),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.padding(start = ROW_INSET, end = ROW_INSET, top = 6.dp, bottom = 2.dp),
+                    )
+                    LazyRow(
+                        modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp),
+                        contentPadding = PaddingValues(horizontal = ROW_INSET),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        items(options, key = { it.alias }) { option ->
+                            val selected = option == selectedIcon
+                            Column(
+                                modifier = Modifier
+                                    .width(84.dp)
+                                    .clip(RoundedCornerShape(16.dp))
+                                    .clickable {
+                                        if (!selected) {
+                                            AppIcon.apply(context, option)
+                                            selectedIcon = option
+                                        }
+                                    }
+                                    .padding(vertical = 6.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                            ) {
+                                // A glass foreground holds the finished icon in its own shape on the
+                                // central 72 of 108 dp: scaled 1.5× it fills the tile as designed.
+                                // Only the default goes through an adaptive mask.
+                                val preview = option.previewRes
+                                if (preview == null) {
+                                    AndroidView(
+                                        factory = { ctx ->
+                                            android.widget.ImageView(ctx).apply { setImageResource(option.iconRes) }
+                                        },
+                                        modifier = Modifier
+                                            .size(68.dp)
+                                            .clip(RoundedCornerShape(22.dp)),
+                                    )
+                                } else {
+                                    Image(
+                                        painter = painterResource(preview),
+                                        contentDescription = null,
+                                        contentScale = ContentScale.Fit,
+                                        modifier = Modifier
+                                            .size(68.dp)
+                                            .scale(1.5f),
+                                    )
+                                }
+                                Text(
+                                    text = stringResource(option.labelRes),
+                                    textAlign = TextAlign.Center,
+                                    minLines = 2,
+                                    maxLines = 2,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = if (selected) MaterialTheme.colorScheme.primary
+                                    else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                                    modifier = Modifier.padding(top = 6.dp),
+                                )
+                            }
+                        }
+                    }
+                }
+            }
             val reduceAnimationTitle = stringResource(R.string.reduce_animation)
-            row(reduceAnimationTitle, "motion") {
+            row(reduceAnimationTitle, "motion", settingId = R.string.reduce_animation) {
                 SettingsRow(
                     icon = SfIcons.MotionPhotosOff,
                     title = reduceAnimationTitle,
@@ -1333,7 +1401,7 @@ fun SettingsScreen(
                 )
             }
             val reduceDynamicBlurTitle = stringResource(R.string.reduce_dynamic_blur)
-            row(reduceDynamicBlurTitle, "blur", "performance") {
+            row(reduceDynamicBlurTitle, "blur", "performance", settingId = R.string.reduce_dynamic_blur) {
                 SettingsRow(
                     icon = SfIcons.BlurOff,
                     title = reduceDynamicBlurTitle,
@@ -1348,7 +1416,7 @@ fun SettingsScreen(
                 )
             }
             val disableBlendEffectsTitle = stringResource(R.string.disable_blend_effects)
-            row(disableBlendEffectsTitle, "blend", "blending", "colour", "color", "tint", "player", "menu") {
+            row(disableBlendEffectsTitle, "blend", "blending", "colour", "color", "tint", "player", "menu", settingId = R.string.disable_blend_effects) {
                 SettingsRow(
                     icon = SfIcons.Gradient,
                     title = disableBlendEffectsTitle,
@@ -1363,7 +1431,7 @@ fun SettingsScreen(
                 )
             }
             val liquidGlassTitle = stringResource(R.string.liquid_glass)
-            row(liquidGlassTitle, "glass", "blur") {
+            row(liquidGlassTitle, "glass", "blur", settingId = R.string.liquid_glass) {
                 SettingsRow(
                     icon = SfIcons.AutoAwesome,
                     title = liquidGlassTitle,
@@ -1387,25 +1455,41 @@ fun SettingsScreen(
             }
             // One line each, like Direct Source Stream under Sources, and only
             // while Liquid Glass is on: they qualify the glass rather than standing
-            // on their own. Progressive Blur has its own switch because it costs
-            // frames of its own. Reduce dynamic blur turns it off.
+            // on their own. Progressive blur needs a live page backdrop.
             if (liquidGlass && liquidGlassSupported) {
                 val glassPerformanceTitle = stringResource(R.string.glass_performance)
-                row(glassPerformanceTitle, "glass", "performance", "refraction", "frosted", "lag", divided = false) {
+                row(glassPerformanceTitle, "glass", "performance", "refraction", "frosted", "lag", divided = false, settingId = R.string.glass_performance) {
                     SettingsSubRow(
                         title = glassPerformanceTitle,
+                        subtitle = stringResource(R.string.glass_performance_subtitle),
                         checked = glassPerformance,
                         onCheckedChange = AppSettings::setGlassPerformance,
                     )
                 }
                 val progressiveBlurTitle = stringResource(R.string.progressive_blur)
-                row(progressiveBlurTitle, "blur", "status bar", "top", divided = false) {
+                row(progressiveBlurTitle, "blur", "status bar", "top", divided = false, settingId = R.string.progressive_blur) {
                     SettingsSubRow(
                         title = progressiveBlurTitle,
-                        checked = progressiveBlur,
+                        checked = progressiveBlur && !glassPerformance,
+                        enabled = !glassPerformance,
                         onCheckedChange = AppSettings::setProgressiveBlur,
                     )
                 }
+            }
+            val compactBarTitle = stringResource(R.string.compact_bar_on_scroll)
+            row(compactBarTitle, "scroll", "miniplayer", "barra", "rolagem", "animation", "animação", settingId = R.string.compact_bar_on_scroll) {
+                SettingsRow(
+                    icon = SfIcons.Reorder,
+                    title = compactBarTitle,
+                    subtitle = stringResource(R.string.compact_bar_on_scroll_subtitle),
+                    trailing = {
+                        IosSwitch(
+                            checked = compactBarOnScroll,
+                            onCheckedChange = AppSettings::setCompactBarOnScroll,
+                        )
+                    },
+                    onClick = { AppSettings.setCompactBarOnScroll(!compactBarOnScroll) },
+                )
             }
             // Left out where the player won't honour it: a window too wide for
             // the player to fill and too narrow to stand a page beside it keeps
@@ -1413,7 +1497,7 @@ fun SettingsScreen(
             // honour it — see [fullBleedArtworkAvailable].
             if (fullBleedArtworkAvailable(windowWidth)) {
                 val fullScreenCoverArtTitle = stringResource(R.string.full_screen_cover_art)
-                row(fullScreenCoverArtTitle, "artwork", "player") {
+                row(fullScreenCoverArtTitle, "artwork", "player", settingId = R.string.full_screen_cover_art) {
                     SettingsRow(
                         icon = SfIcons.Fullscreen,
                         title = fullScreenCoverArtTitle,
@@ -1432,7 +1516,7 @@ fun SettingsScreen(
                 // sleeve has no banner to reshape.
                 if (fullBleedArtwork) {
                     val portraitCoverArtTitle = stringResource(R.string.portrait_cover_art)
-                    row(portraitCoverArtTitle, "4:3", "3:4", "portrait", "artwork", "cover", divided = false) {
+                    row(portraitCoverArtTitle, "4:3", "3:4", "portrait", "artwork", "cover", divided = false, settingId = R.string.portrait_cover_art) {
                         SettingsSubRow(
                             title = portraitCoverArtTitle,
                             checked = portraitCoverArt,
@@ -1445,7 +1529,7 @@ fun SettingsScreen(
             // wherever a square the window's width wouldn't fit — see
             // [ReleaseHeader].
             val fullScreenDetailCoverTitle = stringResource(R.string.full_screen_detail_cover)
-            row(fullScreenDetailCoverTitle, "artwork", "album", "playlist", "cover") {
+            row(fullScreenDetailCoverTitle, "artwork", "album", "playlist", "cover", settingId = R.string.full_screen_detail_cover) {
                 SettingsRow(
                     icon = SfIcons.Fullscreen,
                     title = fullScreenDetailCoverTitle,
@@ -1460,7 +1544,7 @@ fun SettingsScreen(
                 )
             }
             val showTotalDurationTitle = stringResource(R.string.show_total_duration)
-            row(showTotalDurationTitle, "seek bar", "remaining time", "duration", "song length") {
+            row(showTotalDurationTitle, "seek bar", "remaining time", "duration", "song length", settingId = R.string.show_total_duration) {
                 SettingsRow(
                     icon = SfIcons.Clock,
                     title = showTotalDurationTitle,
@@ -1475,7 +1559,7 @@ fun SettingsScreen(
                 )
             }
             val playerThemeTitle = stringResource(R.string.player_theme)
-            row(playerThemeTitle, "background", "player", "mesh", "gradient", "legacy", "simple", "blur") {
+            row(playerThemeTitle, "background", "player", "mesh", "gradient", "legacy", "simple", "blur", settingId = R.string.player_theme) {
                 SettingsRow(
                     icon = SfIcons.Gradient,
                     title = playerThemeTitle,
@@ -1489,10 +1573,7 @@ fun SettingsScreen(
                 )
             }
             val animatedCoverArtTitle = stringResource(R.string.animated_cover_art)
-            // Carries the keywords of the rows that only appear once it is on,
-            // so searching "spotify" with animated covers switched off turns up
-            // the switch that brings the Spotify row back rather than nothing.
-            row(animatedCoverArtTitle, "canvas", "video", "spotify") {
+            row(animatedCoverArtTitle, "canvas", "video", settingId = R.string.animated_cover_art) {
                 SettingsRow(
                     icon = SfIcons.Animation,
                     title = animatedCoverArtTitle,
@@ -1507,7 +1588,7 @@ fun SettingsScreen(
                 )
             }
             val disableArtistVideoTitle = stringResource(R.string.disable_artist_video)
-            row(disableArtistVideoTitle, "artist", "video", "motion") {
+            row(disableArtistVideoTitle, "artist", "video", "motion", settingId = R.string.disable_artist_video) {
                 SettingsRow(
                     icon = SfIcons.Video,
                     title = disableArtistVideoTitle,
@@ -1528,7 +1609,7 @@ fun SettingsScreen(
             // that cost repeated on every loop — see AppSettings.canvasOverCellular.
             if (animatedCanvas) {
                 val coverCellularTitle = stringResource(R.string.animated_cover_cellular)
-                row(coverCellularTitle, "canvas", "cellular", divided = false) {
+                row(coverCellularTitle, "canvas", "cellular", divided = false, settingId = R.string.animated_cover_cellular) {
                     SettingsSubRow(
                         title = coverCellularTitle,
                         checked = canvasOverCellular,
@@ -1536,30 +1617,8 @@ fun SettingsScreen(
                     )
                 }
             }
-            if (animatedCanvas) {
-                val spotifyCanvasTitle = stringResource(R.string.integrate_spotify_canvas)
-                row(spotifyCanvasTitle, "spotify", "canvas", divided = false) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable(onClick = onSpotifyCanvasAuth)
-                            .padding(start = ROW_INSET, end = ROW_INSET, top = 4.dp, bottom = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            text = spotifyCanvasTitle,
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onBackground,
-                            modifier = Modifier.weight(1f),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        Chevron()
-                    }
-                }
-            }
             val artistSignaturesTitle = stringResource(R.string.artist_signatures)
-            row(artistSignaturesTitle, "signature", "artist", "logo") {
+            row(artistSignaturesTitle, "signature", "artist", "logo", settingId = R.string.artist_signatures) {
                 SettingsRow(
                     icon = SfIcons.Draw,
                     title = artistSignaturesTitle,
@@ -1575,7 +1634,7 @@ fun SettingsScreen(
             }
             if (signatureApiEnabled) {
                 val signatureUrlTitle = stringResource(R.string.artist_signatures_url)
-                row(signatureUrlTitle, "signature", "api", "url", divided = false) {
+                row(signatureUrlTitle, "signature", "api", "url", divided = false, settingId = R.string.artist_signatures_url) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -1608,7 +1667,7 @@ fun SettingsScreen(
                 if (!hide && !syncedLyrics) AppSettings.setSyncedLyrics(true)
             }
             val hideLyricsTitle = stringResource(R.string.hide_lyrics_preview)
-            row(hideLyricsTitle, "lyrics", "hide", "preview", "synced", "translation", "lrclib") {
+            row(hideLyricsTitle, "lyrics", "hide", "preview", "synced", "translation", "lrclib", settingId = R.string.hide_lyrics_preview) {
                 SettingsRow(
                     icon = SfIcons.VisibilityOff,
                     title = hideLyricsTitle,
@@ -1627,7 +1686,7 @@ fun SettingsScreen(
             // connection — which is the part worth being able to narrow.
             if (syncedLyrics) {
                 val lyricsBlurTitle = stringResource(R.string.blur_unfocused_lyrics)
-                row(lyricsBlurTitle, "lyrics", "blur") {
+                row(lyricsBlurTitle, "lyrics", "blur", settingId = R.string.blur_unfocused_lyrics) {
                     SettingsRow(
                         icon = SfIcons.BlurOn,
                         title = lyricsBlurTitle,
@@ -1642,7 +1701,7 @@ fun SettingsScreen(
                     )
                 }
                 val lyricsSourcesTitle = stringResource(R.string.lyrics_sources)
-                row(lyricsSourcesTitle, "lyrics", "lrclib") {
+                row(lyricsSourcesTitle, "lyrics", "lrclib", settingId = R.string.lyrics_sources) {
                     SettingsRow(
                         icon = SfIcons.Language,
                         title = lyricsSourcesTitle,
@@ -1655,7 +1714,7 @@ fun SettingsScreen(
                     )
                 }
                 val translationLanguageTitle = stringResource(R.string.translation_language)
-                row(translationLanguageTitle, "lyrics", "translate") {
+                row(translationLanguageTitle, "lyrics", "translate", settingId = R.string.translation_language) {
                     SettingsRow(
                         icon = SfIcons.Translate,
                         title = translationLanguageTitle,
@@ -1674,181 +1733,9 @@ fun SettingsScreen(
             }
         }
 
-        if (shows(SettingsCategory.LOCK_SCREEN)) SearchableSettingsGroup(
-            search,
-            header = stringResource(R.string.lock_screen),
-            footer = stringResource(R.string.lock_screen_footer),
-        ) {
-            val lockScreenPlayerTitle = stringResource(R.string.lock_screen_player)
-            row(lockScreenPlayerTitle, "lock screen", "lockscreen", "keyguard", "player") {
-                val context = LocalContext.current
-                // Read again on every return to the app: the switch it needs is
-                // turned on in the system's settings, not here.
-                var lockAccess by remember { mutableStateOf(LockScreenAccess.granted(context)) }
-                // Turning it on without the access sends the user to the system's page for
-                // it, and the switch only goes on once they come back with it granted: back
-                // without it (or by accident) leaves it off. Saveable, since that page can
-                // outlive this activity's configuration.
-                var enableOnReturn by rememberSaveable { mutableStateOf(false) }
-                androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
-                    lockAccess = LockScreenAccess.granted(context)
-                    if (enableOnReturn) {
-                        enableOnReturn = false
-                        if (lockAccess) AppSettings.setLockScreenPlayer(true)
-                    }
-                }
-                val setLockScreenPlayer: (Boolean) -> Unit = { on ->
-                    when {
-                        !on -> AppSettings.setLockScreenPlayer(false)
-                        lockAccess -> AppSettings.setLockScreenPlayer(true)
-                        else -> {
-                            // One switch at a time (MIUI has two after the overlay): each
-                            // tap opens the next one still off.
-                            enableOnReturn = true
-                            LockScreenAccess.openNextMissing(context)
-                        }
-                    }
-                }
-                SettingsRow(
-                    icon = SfIcons.Lock,
-                    title = lockScreenPlayerTitle,
-                    subtitle = stringResource(R.string.lock_screen_player_subtitle),
-                    trailing = {
-                        IosSwitch(
-                            checked = lockScreenPlayer,
-                            onCheckedChange = setLockScreenPlayer,
-                        )
-                    },
-                    onClick = { setLockScreenPlayer(!lockScreenPlayer) },
-                )
-                if (lockScreenPlayer && !lockAccess) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { LockScreenAccess.openNextMissing(context) }
-                            .padding(start = ROW_INSET, end = ROW_INSET, top = 4.dp, bottom = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Column(Modifier.weight(1f)) {
-                            Text(
-                                text = stringResource(R.string.lock_screen_player_permission),
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = MaterialTheme.colorScheme.onBackground,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                            Text(
-                                text = stringResource(R.string.lock_screen_player_permission_subtitle),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                        Chevron()
-                    }
-                }
-            }
-            val lockScreenWhenPausedTitle = stringResource(R.string.lock_screen_when_paused)
-            row(lockScreenWhenPausedTitle, "paused", "lock screen") {
-                SettingsRow(
-                    icon = SfIcons.PlayCircle,
-                    title = lockScreenWhenPausedTitle,
-                    subtitle = stringResource(R.string.lock_screen_when_paused_subtitle),
-                    trailing = {
-                        IosSwitch(
-                            checked = lockScreenWhenPaused,
-                            onCheckedChange = AppSettings::setLockScreenWhenPaused,
-                            enabled = lockScreenPlayer,
-                        )
-                    },
-                    onClick = { if (lockScreenPlayer) AppSettings.setLockScreenWhenPaused(!lockScreenWhenPaused) },
-                )
-            }
-            val lockScreenClockTitle = stringResource(R.string.lock_screen_clock)
-            row(lockScreenClockTitle, "clock", "time", "lock screen") {
-                SettingsRow(
-                    icon = SfIcons.Clock,
-                    title = lockScreenClockTitle,
-                    subtitle = stringResource(R.string.lock_screen_clock_subtitle),
-                )
-                SegmentedControl(
-                    options = listOf(
-                        stringResource(R.string.lock_screen_clock_large),
-                        stringResource(R.string.lock_screen_clock_compact),
-                    ),
-                    selectedIndex = if (lockScreenLargeClock) 0 else 1,
-                    onSelect = { AppSettings.setLockScreenLargeClock(it == 0) },
-                    enabled = lockScreenPlayer,
-                    modifier = Modifier.padding(start = ROW_INSET, end = ROW_INSET, bottom = 14.dp),
-                )
-            }
-            val lockScreenAnimatedArtworkTitle = stringResource(R.string.lock_screen_animated_artwork)
-            row(lockScreenAnimatedArtworkTitle, "canvas", "animated", "video", "lock screen") {
-                SettingsRow(
-                    icon = SfIcons.Animation,
-                    title = lockScreenAnimatedArtworkTitle,
-                    subtitle = stringResource(R.string.lock_screen_animated_artwork_subtitle),
-                    trailing = {
-                        IosSwitch(
-                            checked = lockScreenAnimatedArtwork,
-                            onCheckedChange = AppSettings::setLockScreenAnimatedArtwork,
-                            enabled = lockScreenPlayer,
-                        )
-                    },
-                    onClick = { if (lockScreenPlayer) AppSettings.setLockScreenAnimatedArtwork(!lockScreenAnimatedArtwork) },
-                )
-            }
-            val lockScreenTallArtworkTitle = stringResource(R.string.lock_screen_tall_artwork)
-            row(lockScreenTallArtworkTitle, "artwork", "portrait", "cover", "lock screen") {
-                SettingsRow(
-                    icon = SfIcons.Fullscreen,
-                    title = lockScreenTallArtworkTitle,
-                    subtitle = stringResource(R.string.lock_screen_tall_artwork_subtitle),
-                    trailing = {
-                        IosSwitch(
-                            checked = lockScreenTallArtwork,
-                            onCheckedChange = AppSettings::setLockScreenTallArtwork,
-                            enabled = lockScreenPlayer,
-                        )
-                    },
-                    onClick = { if (lockScreenPlayer) AppSettings.setLockScreenTallArtwork(!lockScreenTallArtwork) },
-                )
-            }
-            val lockScreenQuickActionsTitle = stringResource(R.string.lock_screen_quick_actions)
-            row(lockScreenQuickActionsTitle, "flashlight", "torch", "camera", "lock screen") {
-                SettingsRow(
-                    icon = SfIcons.SmartButton,
-                    title = lockScreenQuickActionsTitle,
-                    subtitle = stringResource(R.string.lock_screen_quick_actions_subtitle),
-                    trailing = {
-                        IosSwitch(
-                            checked = lockScreenQuickActions,
-                            onCheckedChange = AppSettings::setLockScreenQuickActions,
-                            enabled = lockScreenPlayer,
-                        )
-                    },
-                    onClick = { if (lockScreenPlayer) AppSettings.setLockScreenQuickActions(!lockScreenQuickActions) },
-                )
-            }
-            val lockScreenKeepAwakeTitle = stringResource(R.string.lock_screen_keep_awake)
-            row(lockScreenKeepAwakeTitle, "awake", "screen on", "timeout", "lock screen") {
-                SettingsRow(
-                    icon = SfIcons.Brightness,
-                    title = lockScreenKeepAwakeTitle,
-                    subtitle = stringResource(R.string.lock_screen_keep_awake_subtitle),
-                    trailing = {
-                        IosSwitch(
-                            checked = lockScreenKeepAwake,
-                            onCheckedChange = AppSettings::setLockScreenKeepAwake,
-                            enabled = lockScreenPlayer,
-                        )
-                    },
-                    onClick = { if (lockScreenPlayer) AppSettings.setLockScreenKeepAwake(!lockScreenKeepAwake) },
-                )
-            }
-        }
-        if (shows(SettingsCategory.PERFORMANCE)) SearchableSettingsGroup(search, header = stringResource(R.string.performance)) {
+        if (shows(SettingsCategory.PERFORMANCE)) SearchableSettingsGroup(search, header = stringResource(R.string.performance), layout = layout) {
             val highPerformanceModeTitle = stringResource(R.string.high_performance_mode)
-            row(highPerformanceModeTitle, "frame rate", "refresh rate", "hz", "battery", "smooth") {
+            row(highPerformanceModeTitle, "frame rate", "refresh rate", "hz", "battery", "smooth", settingId = R.string.high_performance_mode) {
                 SettingsRow(
                     icon = SfIcons.Performance,
                     title = highPerformanceModeTitle,
@@ -1880,7 +1767,7 @@ fun SettingsScreen(
             }
             if (highPerformanceMode) {
                 val refreshRateTitle = stringResource(R.string.refresh_rate)
-                row(refreshRateTitle, "hz", "frame rate") {
+                row(refreshRateTitle, "hz", "frame rate", settingId = R.string.refresh_rate) {
                     SettingsRow(
                         icon = SfIcons.FrameRate,
                         title = refreshRateTitle,
@@ -1901,9 +1788,13 @@ fun SettingsScreen(
             }
         }
 
-        if (shows(SettingsCategory.LOCAL_MUSIC)) SearchableSettingsGroup(search, header = stringResource(R.string.local_music)) {
+        if (shows(SettingsCategory.LOCAL_MUSIC)) SearchableSettingsGroup(search, header = stringResource(R.string.local_music), layout = layout) {
+            val importTitle=stringResource(R.string.wavefold_import_local)
+            onImportPlaylistFile?.let { action ->
+                row(importTitle, settingId = R.string.wavefold_import_local) { SettingsRow(icon=SfIcons.LibraryMusic,title=importTitle,onClick=action) }
+            }
             val localMusicFolderTitle = stringResource(R.string.local_music_folder)
-            row(localMusicFolderTitle, "folder", "offline", "files") {
+            row(localMusicFolderTitle, "folder", "offline", "files", settingId = R.string.local_music_folder) {
                 SettingsRow(
                     icon = SfIcons.Folder,
                     title = localMusicFolderTitle,
@@ -1914,7 +1805,7 @@ fun SettingsScreen(
             }
             if (localMusicFolderUri.isNotBlank()) {
                 val useAllAudioFoldersTitle = stringResource(R.string.use_all_audio_folders)
-                row(useAllAudioFoldersTitle, "folder") {
+                row(useAllAudioFoldersTitle, "folder", settingId = R.string.use_all_audio_folders) {
                     SettingsRow(
                         icon = SfIcons.LibraryMusic,
                         title = useAllAudioFoldersTitle,
@@ -1923,8 +1814,29 @@ fun SettingsScreen(
                     )
                 }
             }
+            val libraryAuditTitle = stringResource(R.string.wavefold_audit_title)
+            row(libraryAuditTitle, "metadata", "duplicates", "albums", "duplicatas", "metadados",
+                settingId = R.string.wavefold_audit_title) {
+                SettingsRow(icon = SfIcons.LibraryMusic, title = libraryAuditTitle,
+                    subtitle = stringResource(R.string.wavefold_audit_subtitle), onClick = onOpenLibraryAudit)
+            }
+            val artistAlbumsTitle = stringResource(R.string.local_artist_albums_preview)
+            row(artistAlbumsTitle, "artista", "álbum", "biblioteca", "artist", "album", "library", settingId = R.string.local_artist_albums_preview) {
+                SettingsRow(
+                    icon = SfIcons.Artist,
+                    title = artistAlbumsTitle,
+                    subtitle = stringResource(R.string.local_artist_albums_preview_subtitle),
+                    trailing = {
+                        IosSwitch(
+                            checked = localArtistAlbums,
+                            onCheckedChange = AppSettings::setLocalArtistAlbums,
+                        )
+                    },
+                    onClick = { AppSettings.setLocalArtistAlbums(!localArtistAlbums) },
+                )
+            }
             val filterNonMusicAudioTitle = stringResource(R.string.filter_non_music_audio)
-            row(filterNonMusicAudioTitle, "podcast", "recording") {
+            row(filterNonMusicAudioTitle, "podcast", "recording", settingId = R.string.filter_non_music_audio) {
                 SettingsRow(
                     icon = SfIcons.FilterAlt,
                     title = filterNonMusicAudioTitle,
@@ -1946,9 +1858,9 @@ fun SettingsScreen(
         val cacheLimitMb = if (cacheUnlimited) CACHE_UNLIMITED_STOP_MB else (cacheLimitBytes / (1024 * 1024)).toInt()
         val unlimitedLabel = stringResource(R.string.song_cache_unlimited)
         val cacheLimitLabel = if (cacheUnlimited) unlimitedLabel else formatCacheSize(cacheLimitMb)
-        if (shows(SettingsCategory.STORAGE)) SearchableSettingsGroup(search, header = stringResource(R.string.storage)) {
+        if (shows(SettingsCategory.STORAGE)) SearchableSettingsGroup(search, header = stringResource(R.string.storage), layout = layout) {
             val showCacheFolderTitle = stringResource(R.string.show_cache_folder)
-            row(showCacheFolderTitle, "cache", "cached songs", "library", "folder") {
+            row(showCacheFolderTitle, "cache", "cached songs", "library", "folder", settingId = R.string.show_cache_folder) {
                 SettingsRow(
                     icon = SfIcons.Cached,
                     title = showCacheFolderTitle,
@@ -1963,7 +1875,7 @@ fun SettingsScreen(
                 )
             }
             val songCacheLimitTitle = stringResource(R.string.song_cache_limit)
-            row(songCacheLimitTitle, "cache", "space", "unlimited") {
+            row(songCacheLimitTitle, "cache", "space", "unlimited", settingId = R.string.song_cache_limit) {
                 SliderRow(
                     icon = SfIcons.Storage,
                     title = songCacheLimitTitle,
@@ -1984,7 +1896,7 @@ fun SettingsScreen(
                 )
             }
             val clearSongCacheTitle = stringResource(R.string.clear_song_cache)
-            row(clearSongCacheTitle, "cache", "free space") {
+            row(clearSongCacheTitle, "cache", "free space", settingId = R.string.clear_song_cache) {
                 SettingsRow(
                     icon = SfIcons.DeleteSweep,
                     title = clearSongCacheTitle,
@@ -1993,7 +1905,7 @@ fun SettingsScreen(
                 )
             }
             val clearImageCacheTitle = stringResource(R.string.clear_image_cache)
-            row(clearImageCacheTitle, "cache", "artwork", "free space") {
+            row(clearImageCacheTitle, "cache", "artwork", "free space", settingId = R.string.clear_image_cache) {
                 SettingsRow(
                     icon = SfIcons.DeleteSweep,
                     title = clearImageCacheTitle,
@@ -2019,9 +1931,9 @@ fun SettingsScreen(
             }
         }
 
-        if (shows(SettingsCategory.NETWORK)) SearchableSettingsGroup(search, header = stringResource(R.string.network)) {
+        if (shows(SettingsCategory.NETWORK)) SearchableSettingsGroup(search, header = stringResource(R.string.network), layout = layout) {
             val proxyTitle = stringResource(R.string.proxy)
-            row(proxyTitle, "proxy", "http", "https", "socks5", "network", "connection") {
+            row(proxyTitle, "proxy", "http", "https", "socks5", "network", "connection", settingId = R.string.proxy) {
                 SettingsRow(
                     icon = SfIcons.Dns,
                     title = proxyTitle,
@@ -2039,9 +1951,9 @@ fun SettingsScreen(
             }
         }
 
-        if (shows(SettingsCategory.YOUR_DATA)) SearchableSettingsGroup(search, header = stringResource(R.string.your_data)) {
+        if (shows(SettingsCategory.YOUR_DATA)) SearchableSettingsGroup(search, header = stringResource(R.string.your_data), layout = layout) {
             val replayTitle = stringResource(R.string.replay)
-            row(replayTitle, "stats", "history", "wrapped") {
+            row(replayTitle, "stats", "history", "wrapped", settingId = R.string.replay) {
                 SettingsRow(
                     icon = SfIcons.BarChart,
                     title = replayTitle,
@@ -2050,7 +1962,7 @@ fun SettingsScreen(
                 )
             }
             val workOutGenresTitle = stringResource(R.string.work_out_genres)
-            row(workOutGenresTitle, "genre", "replay") {
+            row(workOutGenresTitle, "genre", "replay", settingId = R.string.work_out_genres) {
                 SettingsRow(
                     icon = SfIcons.LocalOffer,
                     title = workOutGenresTitle,
@@ -2068,35 +1980,37 @@ fun SettingsScreen(
                     onClick = { AppSettings.setReplayGenres(!replayGenres) },
                 )
             }
-            val exportDataTitle = stringResource(R.string.export_data)
-            row(exportDataTitle, "backup") {
+            val exportDataTitle = stringResource(R.string.wavefold_backup_export_title)
+            row(exportDataTitle, "backup", settingId = R.string.export_data) {
                 SettingsRow(
                     icon = SfIcons.FileUpload,
                     title = exportDataTitle,
-                    subtitle = exportStatus ?: stringResource(R.string.export_data_subtitle),
-                    onClick = { exportPicker.launch(Backup.suggestedName()) },
+                    subtitle = if (backupBusy) stringResource(R.string.wavefold_backup_processing) else exportStatus ?: stringResource(R.string.wavefold_backup_export_subtitle),
+                    enabled = !backupBusy,
+                    onClick = { exportPicker.launch(FullLocalBackup.suggestedName()) },
                 )
             }
-            val importDataTitle = stringResource(R.string.import_data)
-            row(importDataTitle, "backup", "restore") {
+            val importDataTitle = stringResource(R.string.wavefold_backup_import_title)
+            row(importDataTitle, "backup", "restore", settingId = R.string.import_data) {
                 SettingsRow(
                     icon = SfIcons.FileDownload,
                     title = importDataTitle,
-                    subtitle = importStatus ?: stringResource(R.string.import_data_subtitle),
-                    onClick = { confirmImport = true },
+                    subtitle = if (backupBusy) stringResource(R.string.wavefold_backup_processing) else importStatus ?: stringResource(R.string.wavefold_backup_import_subtitle),
+                    enabled = !backupBusy,
+                    onClick = { importPicker.launch(arrayOf("application/zip", "application/json", "text/plain", "application/octet-stream")) },
                 )
             }
             val driveBackupTitle = stringResource(R.string.drive_backup_title)
-            row(driveBackupTitle, "backup", "restore", "google", "drive", "cloud") {
+            row(driveBackupTitle, "backup", "restore", "google", "drive", "cloud", settingId = R.string.drive_backup_title) {
                 DriveBackupSettingsRow(title = driveBackupTitle, onClick = onDriveBackup)
             }
         }
 
         // No footer: it only restated the stop-on-close row's own subtitle,
         // which sits four rows above it and says the same thing in fewer words.
-        if (shows(SettingsCategory.MISCELLANEOUS)) SearchableSettingsGroup(search, header = stringResource(R.string.miscellaneous)) {
+        if (layout != null) SearchableSettingsGroup(search, header = stringResource(R.string.miscellaneous), layout = layout) {
             val playNextOnSwipeTitle = stringResource(R.string.play_next_on_swipe)
-            row(playNextOnSwipeTitle, "swipe", "queue") {
+            row(playNextOnSwipeTitle, "swipe", "queue", settingId = R.string.play_next_on_swipe) {
                 SettingsRow(
                     icon = SfIcons.PlaylistPlay,
                     title = playNextOnSwipeTitle,
@@ -2115,7 +2029,7 @@ fun SettingsScreen(
                 )
             }
             val dontRepeatSongsTitle = stringResource(R.string.dont_repeat_songs)
-            row(dontRepeatSongsTitle, "radio", "suggestions") {
+            row(dontRepeatSongsTitle, "radio", "suggestions", settingId = R.string.dont_repeat_songs) {
                 SettingsRow(
                     icon = SfIcons.History,
                     title = dontRepeatSongsTitle,
@@ -2130,7 +2044,7 @@ fun SettingsScreen(
                 )
             }
             val stopMusicOnCloseTitle = stringResource(R.string.stop_music_on_close)
-            row(stopMusicOnCloseTitle, "notification", "background") {
+            row(stopMusicOnCloseTitle, "notification", "background", settingId = R.string.stop_music_on_close) {
                 SettingsRow(
                     icon = SfIcons.MusicOff,
                     title = stopMusicOnCloseTitle,
@@ -2145,7 +2059,7 @@ fun SettingsScreen(
                 )
             }
             val hideVolumeBarTitle = stringResource(R.string.hide_volume_bar)
-            row(hideVolumeBarTitle, "volume", "player") {
+            row(hideVolumeBarTitle, "volume", "player", settingId = R.string.hide_volume_bar) {
                 SettingsRow(
                     icon = SfIcons.VolumeOff,
                     title = hideVolumeBarTitle,
@@ -2160,7 +2074,7 @@ fun SettingsScreen(
                 )
             }
             val hidePlayerHandleTitle = stringResource(R.string.hide_player_handle)
-            row(hidePlayerHandleTitle, "handle", "dash", "pill", "grabber", "player") {
+            row(hidePlayerHandleTitle, "handle", "dash", "pill", "grabber", "player", settingId = R.string.hide_player_handle) {
                 SettingsRow(
                     icon = SfIcons.DragHandle,
                     title = hidePlayerHandleTitle,
@@ -2174,23 +2088,8 @@ fun SettingsScreen(
                     onClick = { AppSettings.setHidePlayerHandle(!hidePlayerHandle) },
                 )
             }
-            val listenTogetherButtonTitle = stringResource(R.string.show_listen_together_button)
-            row(listenTogetherButtonTitle, "party", "jam", "output", "headphones", "player") {
-                SettingsRow(
-                    icon = SfIcons.Groups,
-                    title = listenTogetherButtonTitle,
-                    subtitle = stringResource(R.string.show_listen_together_button_subtitle),
-                    trailing = {
-                        IosSwitch(
-                            checked = listenTogetherButton,
-                            onCheckedChange = AppSettings::setShowListenTogetherButton,
-                        )
-                    },
-                    onClick = { AppSettings.setShowListenTogetherButton(!listenTogetherButton) },
-                )
-            }
             val keepScreenOnTitle = stringResource(R.string.keep_screen_on)
-            row(keepScreenOnTitle, "screen", "awake", "display", "timeout", "player") {
+            row(keepScreenOnTitle, "screen", "awake", "display", "timeout", "player", settingId = R.string.keep_screen_on) {
                 SettingsRow(
                     icon = SfIcons.Brightness,
                     title = keepScreenOnTitle,
@@ -2205,7 +2104,7 @@ fun SettingsScreen(
                 )
             }
             val hideStatusBarTitle = stringResource(R.string.hide_status_bar_in_player)
-            row(hideStatusBarTitle, "status bar", "immersive", "fullscreen", "player") {
+            row(hideStatusBarTitle, "status bar", "immersive", "fullscreen", "player", settingId = R.string.hide_status_bar_in_player) {
                 SettingsRow(
                     icon = SfIcons.WebAssetOff,
                     title = hideStatusBarTitle,
@@ -2220,7 +2119,7 @@ fun SettingsScreen(
                 )
             }
             val showQueueHistoryTitle = stringResource(R.string.show_queue_history)
-            row(showQueueHistoryTitle, "player", "queue", "history", "previously played") {
+            row(showQueueHistoryTitle, "player", "queue", "history", "previously played", settingId = R.string.show_queue_history) {
                 SettingsRow(
                     icon = SfIcons.History,
                     title = showQueueHistoryTitle,
@@ -2235,7 +2134,7 @@ fun SettingsScreen(
                 )
             }
             val hideSongStatusTitle = stringResource(R.string.hide_song_status)
-            row(hideSongStatusTitle, "player", "playing from", "played by") {
+            row(hideSongStatusTitle, "player", "playing from", "played by", settingId = R.string.hide_song_status) {
                 SettingsRow(
                     icon = SfIcons.VisibilityOff,
                     title = hideSongStatusTitle,
@@ -2250,7 +2149,7 @@ fun SettingsScreen(
                 )
             }
             val smartAlignmentTitle = stringResource(R.string.smart_version_alignment)
-            row(smartAlignmentTitle, "alignment", "sync", "waveform", "video", "audio", "skit", "intro") {
+            row(smartAlignmentTitle, "alignment", "sync", "waveform", "video", "audio", "skit", "intro", settingId = R.string.smart_version_alignment) {
                 SettingsRow(
                     icon = SfIcons.GraphicEq,
                     title = smartAlignmentTitle,
@@ -2265,7 +2164,7 @@ fun SettingsScreen(
                 )
             }
             val bestPartTitle = stringResource(R.string.show_best_part)
-            row(bestPartTitle, "best part", "chorus", "skip", "replayed", "highlight") {
+            row(bestPartTitle, "best part", "chorus", "skip", "replayed", "highlight", settingId = R.string.show_best_part) {
                 SettingsRow(
                     icon = SfIcons.MusicNote,
                     title = bestPartTitle,
@@ -2280,7 +2179,7 @@ fun SettingsScreen(
                 )
             }
             val showNerdStatsTitle = stringResource(R.string.show_nerd_stats)
-            row(showNerdStatsTitle, "debug", "bitrate", "codec") {
+            row(showNerdStatsTitle, "debug", "bitrate", "codec", settingId = R.string.show_nerd_stats) {
                 SettingsRow(
                     icon = SfIcons.BarChart,
                     title = showNerdStatsTitle,
@@ -2294,72 +2193,12 @@ fun SettingsScreen(
                     onClick = { AppSettings.setShowNerdStats(!nerdStats) },
                 )
             }
-            val appIconTitle = stringResource(R.string.app_icon)
-            row(appIconTitle, "icon", "launcher", "logo") {
-                var selectedIcon by remember { mutableStateOf(AppIcon.current(context)) }
-                SettingsRow(icon = SfIcons.Apps, title = appIconTitle)
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState())
-                        .padding(start = ROW_INSET, end = ROW_INSET, bottom = 14.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    AppIcon.entries.forEach { option ->
-                        val selected = option == selectedIcon
-                        Column(
-                            modifier = Modifier
-                                .width(84.dp)
-                                .clip(RoundedCornerShape(16.dp))
-                                .clickable {
-                                    selectedIcon = option
-                                    AppIcon.apply(context, option)
-                                }
-                                .padding(vertical = 6.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                        ) {
-                            // A glass foreground holds the finished icon in its own shape on the
-                            // central 72 of 108 dp: scaled 1.5× it fills the tile as designed.
-                            // Only the default goes through an adaptive mask.
-                            val preview = option.previewRes
-                            if (preview == null) {
-                                AndroidView(
-                                    factory = { ctx ->
-                                        android.widget.ImageView(ctx).apply { setImageResource(option.iconRes) }
-                                    },
-                                    modifier = Modifier
-                                        .size(68.dp)
-                                        .clip(RoundedCornerShape(22.dp)),
-                                )
-                            } else {
-                                Image(
-                                    painter = painterResource(preview),
-                                    contentDescription = null,
-                                    contentScale = ContentScale.Fit,
-                                    modifier = Modifier
-                                        .size(68.dp)
-                                        .scale(1.5f),
-                                )
-                            }
-                            Text(
-                                text = stringResource(option.labelRes),
-                                textAlign = TextAlign.Center,
-                                maxLines = 2,
-                                style = MaterialTheme.typography.labelMedium,
-                                color = if (selected) MaterialTheme.colorScheme.primary
-                                else MaterialTheme.colorScheme.onSurfaceVariant,
-                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
-                                modifier = Modifier.padding(top = 6.dp),
-                            )
-                        }
-                    }
-                }
-            }
+
         }
 
-        if (shows(SettingsCategory.LANGUAGE)) SearchableSettingsGroup(search, header = stringResource(R.string.language)) {
+        if (shows(SettingsCategory.LANGUAGE)) SearchableSettingsGroup(search, header = stringResource(R.string.language), layout = layout) {
             val appLanguageTitle = stringResource(R.string.app_language)
-            row(appLanguageTitle, "locale", "translate") {
+            row(appLanguageTitle, "locale", "translate", settingId = R.string.app_language) {
                 val selectedLanguage = AppCompatDelegate.getApplicationLocales().get(0)?.toLanguageTag()
                     ?: Locale.getDefault().toLanguageTag()
                 SettingsRow(
@@ -2371,54 +2210,43 @@ fun SettingsScreen(
             }
         }
 
+        if (shows(SettingsCategory.ABOUT)) SearchableSettingsGroup(search, header = stringResource(R.string.wavefold_about), layout = layout) {
+            val versionTitle = stringResource(R.string.wavefold_app_version)
+            row(versionTitle, "version", "versão", settingId = R.string.wavefold_app_version) {
+                SettingsRow(icon = SfIcons.Info, title = versionTitle,
+                    subtitle = "Wavefold $version",
+                    value = com.music.bitchord.BuildConfig.VERSION_CODE.toString())
+            }
+            val updatesTitle = stringResource(R.string.wavefold_updates)
+            row(updatesTitle, "updates", "apk", settingId = R.string.wavefold_updates) {
+                SettingsRow(icon = SfIcons.Cached, title = updatesTitle,
+                    subtitle = stringResource(R.string.wavefold_updates_preview))
+            }
+            val socialTitle = stringResource(R.string.wavefold_socials)
+            row(socialTitle, "redes", "social", settingId = R.string.wavefold_socials) {
+                SettingsRow(icon = SfIcons.Language, title = socialTitle,
+                    subtitle = stringResource(R.string.wavefold_socials_pending))
+            }
+            val creditsTitle = stringResource(R.string.wavefold_credits)
+            row(creditsTitle, "BitChord", "GitHub", "source", "GPL", "créditos", "colaboradores", settingId = R.string.wavefold_credits) {
+                SettingsRow(icon = SfIcons.Info, title = creditsTitle,
+                    subtitle = stringResource(R.string.wavefold_credits_subtitle), onClick = onCredits)
+            }
+        }
+
+        layout?.Render(bitPerfectReady)
+
         // Read after every group above has had its turn at the query, which is
         // what makes this an accurate "nothing here" rather than a guess.
         if (searching && !search.anyMatch) {
             MessageState(stringResource(R.string.settings_search_empty, searchQuery))
         }
 
-        // The version line is the page's colophon, not a setting: it belongs to
-        // the whole list, so it goes when the list is narrowed to a few rows.
-        if (section == null && searchQuery.isBlank()) {
-        Text(
-            text = buildAnnotatedString {
-                append("bitchord $version  ")
-                val linkStyles = TextLinkStyles(
-                    style = SpanStyle(
-                        color = MaterialTheme.colorScheme.primary,
-                        textDecoration = TextDecoration.Underline,
-                    ),
-                )
-                withLink(LinkAnnotation.Url("https://github.com/TeamBitChord/BitChord", linkStyles)) {
-                    append("GitHub")
-                }
-                append("  ")
-                withLink(LinkAnnotation.Url("https://github.com/kushagrasinghx", linkStyles)) {
-                    append("Developer")
-                }
-                append("  ")
-                withLink(LinkAnnotation.Url("https://discord.gg/pDdKfrdHY6", linkStyles)) {
-                    append("Discord")
-                }
-                append("  ")
-                withLink(LinkAnnotation.Url("https://bitchord.kushagrasingh.in/", linkStyles)) {
-                    append("Website")
-                }
-                append("\n~YouTube Music & Listen Together Backend")
-            },
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 24.dp, bottom = 8.dp),
-        )
-        }
     }
 
     // Everything in the Cached songs folder goes with it, so say so first.
     if (confirmClearSongCache) {
-        AlertDialog(
+        WavefoldOptionsDialog(
             onDismissRequest = { confirmClearSongCache = false },
             title = { Text(stringResource(R.string.clear_song_cache_title)) },
             text = { Text(stringResource(R.string.clear_song_cache_warning)) },
@@ -2443,7 +2271,7 @@ fun SettingsScreen(
     // Deleting also turns Automix and Karaoke off: left on, they would simply
     // download their models again.
     if (confirmDeleteAutomixModel) {
-        AlertDialog(
+        WavefoldOptionsDialog(
             onDismissRequest = { confirmDeleteAutomixModel = false },
             title = { Text(stringResource(R.string.automix_model_delete_title)) },
             text = {
@@ -2472,34 +2300,53 @@ fun SettingsScreen(
         )
     }
 
-    // Asked before the picker opens rather than after a file is chosen: the
-    // thing being confirmed is that this device's own history is about to be
-    // thrown away, and that is true whichever file gets picked.
-    if (confirmImport) {
-        AlertDialog(
-            onDismissRequest = { confirmImport = false },
-            title = { Text(stringResource(R.string.import_backup_title)) },
+    // Validate the actual selected file first, then ask about its contents.
+    // No preferences or statistics are changed by the document picker.
+    preparedBackup?.takeUnless { backupBusy }?.let { prepared ->
+        fun discardPrepared() {
+            prepared.close()
+            preparedBackup = null
+        }
+        WavefoldOptionsDialog(
+            onDismissRequest = ::discardPrepared,
+            title = { Text(stringResource(R.string.wavefold_backup_confirm_title)) },
             text = {
-                Text(stringResource(R.string.import_backup_warning))
+                Column {
+                    Text(stringResource(R.string.wavefold_backup_confirm_summary,
+                        prepared.summary.playlists, prepared.summary.months))
+                    Spacer(Modifier.height(12.dp))
+                    Text(stringResource(if (prepared.isLegacy) R.string.wavefold_backup_legacy_warning
+                        else R.string.wavefold_backup_confirm_warning))
+                }
             },
             confirmButton = {
                 TextButton(onClick = {
-                    confirmImport = false
-                    importPicker.launch(arrayOf("application/json", "text/plain", "*/*"))
-                }) {
-                    Text(stringResource(R.string.choose_file))
-                }
+                    backupBusy = true
+                    backupScope.launch {
+                        try {
+                            importStatus = FullLocalBackup.restore(context, prepared).fold(
+                                onSuccess = { result ->
+                                    context.getString(R.string.wavefold_backup_restore_done, result.playlists, result.months) +
+                                        if (result.missing > 0) "\n" + context.getString(R.string.wavefold_backup_missing_tracks, result.missing) else ""
+                                },
+                                onFailure = { context.getString(R.string.wavefold_backup_restore_failed) },
+                            )
+                        } finally {
+                            prepared.close()
+                            preparedBackup = null
+                            backupBusy = false
+                        }
+                    }
+                }) { Text(stringResource(R.string.wavefold_backup_restore_button)) }
             },
             dismissButton = {
-                TextButton(onClick = { confirmImport = false }) {
-                    Text(stringResource(R.string.cancel))
-                }
+                TextButton(onClick = ::discardPrepared) { Text(stringResource(R.string.cancel)) }
             },
         )
     }
 
     if (showPerformanceWarning) {
-        AlertDialog(
+        WavefoldOptionsDialog(
             onDismissRequest = { showPerformanceWarning = false },
             title = { Text(stringResource(R.string.high_performance_before_enabling)) },
             text = { Text(stringResource(R.string.high_performance_battery_warning)) },
@@ -2528,7 +2375,7 @@ fun SettingsScreen(
     }
 
     if (showPerformanceConfirmation) {
-        AlertDialog(
+        WavefoldOptionsDialog(
             onDismissRequest = { showPerformanceConfirmation = false },
             title = { Text(stringResource(R.string.enable_high_performance_title)) },
             text = { Text(stringResource(R.string.enable_high_performance_confirmation)) },
@@ -2552,15 +2399,15 @@ fun SettingsScreen(
 
     if (showListenBrainzTokenDialog) {
         var tokenInput by remember { mutableStateOf(listenBrainzToken) }
-        AlertDialog(
+        WavefoldOptionsDialog(
             onDismissRequest = { showListenBrainzTokenDialog = false },
             title = { Text(stringResource(R.string.listenbrainz_token)) },
             text = {
-                OutlinedTextField(
+                WavefoldFormField(
                     value = tokenInput,
                     onValueChange = { tokenInput = it },
-                    label = { Text(stringResource(R.string.api_token)) },
-                    singleLine = true,
+                    label = stringResource(R.string.api_token),
+                    sensitive = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
             },
@@ -2933,6 +2780,7 @@ private class SettingsSearch(
 private class SettingsGroupScope(
     private val search: SettingsSearch,
     private val header: String?,
+    private val layout: GroupedSettingsLayout? = null,
 ) {
     class Entry(val divided: Boolean, val content: @Composable () -> Unit)
 
@@ -2951,8 +2799,13 @@ private class SettingsGroupScope(
     fun row(
         vararg keywords: String?,
         divided: Boolean = true,
+        @StringRes settingId: Int? = null,
         content: @Composable () -> Unit,
     ) {
+        if (layout != null && settingId != null) {
+            layout.add(settingId, header, keywords, Entry(divided, content))
+            return
+        }
         // The header counts for every row beneath it: searching "playback"
         // should turn up the playback group entire, not nothing at all.
         if (search.matches(header, *keywords)) entries += Entry(divided, content)
@@ -2977,9 +2830,10 @@ private inline fun SearchableSettingsGroup(
     header: String? = null,
     footer: String? = null,
     topSpacing: Dp = 26.dp,
+    layout: GroupedSettingsLayout? = null,
     content: @Composable SettingsGroupScope.() -> Unit,
 ) {
-    val scope = SettingsGroupScope(search, header)
+    val scope = SettingsGroupScope(search, header, layout)
     scope.content()
     if (scope.entries.isEmpty()) return
     // A category's page is titled by its large heading; the header over its
@@ -3128,6 +2982,7 @@ internal fun SettingsRow(
     iconPainter: Painter? = null,
     iconContent: (@Composable () -> Unit)? = null,
     onClick: (() -> Unit)? = null,
+    badgeBelowTitle: Boolean = false,
     trailing: (@Composable () -> Unit)? = null,
 ) {
     Row(
@@ -3163,13 +3018,17 @@ internal fun SettingsRow(
                     text = title,
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onBackground,
-                    maxLines = 1,
+                    maxLines = if (badgeBelowTitle) Int.MAX_VALUE else 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                if (badge != null) {
+                if (badge != null && !badgeBelowTitle) {
                     Spacer(Modifier.width(8.dp))
                     Badge(badge)
                 }
+            }
+            if (badge != null && badgeBelowTitle) {
+                Spacer(Modifier.height(4.dp))
+                Badge(badge, singleLine = true)
             }
             if (subtitleContent != null) {
                 subtitleContent()
@@ -3272,11 +3131,14 @@ internal fun SettingsSubRow(
     }
 }
 
-/** Marks the connection whose ceiling is actually in force right now. */
+/** Compact label for an active connection, a status or a count. */
 @Composable
-internal fun Badge(text: String) {
+internal fun Badge(text: String, singleLine: Boolean = false) {
     Text(
         text = text.uppercase(Locale.ROOT),
+        maxLines = if (singleLine) 1 else Int.MAX_VALUE,
+        softWrap = !singleLine,
+        overflow = if (singleLine) TextOverflow.Ellipsis else TextOverflow.Clip,
         style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.primary,
         modifier = Modifier
@@ -3415,30 +3277,38 @@ enum class SettingsCategory(@param:StringRes val title: Int) {
     PLAYBACK(R.string.playback),
     CONTENT_PREFERENCES(R.string.content_preferences),
     APPEARANCE(R.string.appearance),
-    LOCK_SCREEN(R.string.lock_screen),
     PERFORMANCE(R.string.performance),
     LOCAL_MUSIC(R.string.local_music),
     STORAGE(R.string.storage),
     NETWORK(R.string.network),
     YOUR_DATA(R.string.your_data),
-    MISCELLANEOUS(R.string.miscellaneous),
     LANGUAGE(R.string.language),
+    ABOUT(R.string.wavefold_about),
+    AUDIO_QUALITY(R.string.audio_quality),
+    PLAYER(R.string.settings_page_player),
+    LYRICS(R.string.settings_page_lyrics),
+    SOURCES(R.string.settings_page_sources),
+    STATS(R.string.settings_page_stats),
     ;
 
     val icon: ImageVector
         get() = when (this) {
+            PLAYER -> SfIcons.PlayCircle
+            LYRICS -> SfIcons.Translate
+            SOURCES -> SfIcons.Extension
+            STATS -> SfIcons.BarChart
+            AUDIO_QUALITY -> SfIcons.GraphicEq
             DOWNLOADS -> SfIcons.Download
             PLAYBACK -> SfIcons.PlayCircle
             CONTENT_PREFERENCES -> SfIcons.Video
             APPEARANCE -> SfIcons.Appearance
-            LOCK_SCREEN -> SfIcons.Lock
             PERFORMANCE -> SfIcons.Performance
             LOCAL_MUSIC -> SfIcons.LibraryMusic
             STORAGE -> SfIcons.Storage
             NETWORK -> SfIcons.Dns
             YOUR_DATA -> SfIcons.YourData
-            MISCELLANEOUS -> SfIcons.Miscellaneous
             LANGUAGE -> SfIcons.Language
+            ABOUT -> SfIcons.Info
         }
 }
 
@@ -3452,17 +3322,215 @@ enum class SettingsChoiceKind(@param:StringRes val title: Int) {
     FONT(R.string.font),
 }
 
+// A setting retains its original preference, conditional visibility and action.
+// Grouped navigation assigns each row to its permanent category and card.
+private data class SettingsBlock(
+    val category: SettingsCategory,
+    @StringRes val title: Int,
+    val settings: List<Int>,
+    val bitPerfectWarning: Boolean = false,
+)
+
+private val groupedSettingsBlocks = listOf(
+    SettingsBlock(SettingsCategory.AUDIO_QUALITY, R.string.settings_block_stream_quality, listOf(
+        R.string.on_wifi, R.string.on_mobile_data, R.string.dolby_atmos,
+    )),
+    SettingsBlock(SettingsCategory.AUDIO_QUALITY, R.string.settings_block_audio_output, listOf(
+        R.string.output_precision, R.string.prefer_usb_dac, R.string.bit_perfect_output, R.string.dac_volume, R.string.usb_allow_fixed_volume, R.string.convert_for_limited_dac,
+    )),
+    SettingsBlock(SettingsCategory.AUDIO_QUALITY, R.string.settings_block_sound_processing, listOf(
+        R.string.equalizer, R.string.spatial_audio, R.string.loudness_normalization, R.string.loudness_off_on_speaker,
+    ), bitPerfectWarning = true),
+    SettingsBlock(SettingsCategory.PLAYBACK, R.string.settings_block_transitions, listOf(
+        R.string.automix, R.string.crossfade, R.string.skip_silence, R.string.smart_version_alignment,
+    ), bitPerfectWarning = true),
+    SettingsBlock(SettingsCategory.PLAYBACK, R.string.settings_block_queue_behavior, listOf(
+        R.string.play_next_on_swipe, R.string.dont_repeat_songs,
+    )),
+    SettingsBlock(SettingsCategory.PLAYBACK, R.string.settings_block_automatic_playback, listOf(
+        R.string.wavefold_continue_playback, R.string.auto_play_on_bluetooth_connection, R.string.stop_music_on_close, R.string.sleep_timer_fade_out,
+    )),
+    SettingsBlock(SettingsCategory.PLAYBACK, R.string.settings_block_advanced_audio, listOf(
+        R.string.karaoke_setting, R.string.automix_model, R.string.automix_performance,
+    ), bitPerfectWarning = true),
+    SettingsBlock(SettingsCategory.PLAYER, R.string.settings_block_player_visuals, listOf(
+        R.string.player_theme, R.string.full_screen_cover_art, R.string.portrait_cover_art, R.string.animated_cover_art, R.string.animated_cover_cellular,
+    )),
+    SettingsBlock(SettingsCategory.PLAYER, R.string.settings_block_player_controls, listOf(
+        R.string.player_swipe_skips_tracks, R.string.hide_volume_bar, R.string.hide_player_handle, R.string.show_total_duration, R.string.show_queue_history, R.string.hide_song_status, R.string.show_best_part, R.string.show_nerd_stats,
+    )),
+    SettingsBlock(SettingsCategory.PLAYER, R.string.settings_block_player_display, listOf(
+        R.string.hide_status_bar_in_player, R.string.keep_screen_on,
+    )),
+    SettingsBlock(SettingsCategory.LYRICS, R.string.settings_block_lyrics_display, listOf(
+        R.string.hide_lyrics_preview, R.string.blur_unfocused_lyrics,
+    )),
+    SettingsBlock(SettingsCategory.LYRICS, R.string.settings_block_lyrics_services, listOf(
+        R.string.lyrics_sources, R.string.translation_language,
+    )),
+    SettingsBlock(SettingsCategory.LOCAL_MUSIC, R.string.settings_block_music_folders, listOf(
+        R.string.local_music_folder, R.string.use_all_audio_folders, R.string.filter_non_music_audio,
+    )),
+    SettingsBlock(SettingsCategory.LOCAL_MUSIC, R.string.settings_block_library_management, listOf(
+        R.string.local_artist_albums_preview, R.string.show_cache_folder, R.string.wavefold_import_local, R.string.wavefold_audit_title,
+    )),
+    SettingsBlock(SettingsCategory.SOURCES, R.string.settings_block_catalog_sources, listOf(
+        R.string.source, R.string.direct_source_stream, R.string.prefer_music_only,
+    )),
+    SettingsBlock(SettingsCategory.CONTENT_PREFERENCES, R.string.settings_block_home_content, listOf(
+        R.string.customize_home, R.string.online_track_metadata, R.string.auto_write_track_credits,
+    )),
+    SettingsBlock(SettingsCategory.CONTENT_PREFERENCES, R.string.settings_block_content_artwork, listOf(
+        R.string.square_video_thumbnails, R.string.disable_artist_video, R.string.artist_signatures, R.string.artist_signatures_url,
+    )),
+    SettingsBlock(SettingsCategory.DOWNLOADS, R.string.settings_block_download_rules, listOf(
+        R.string.download_quality, R.string.download_wifi_only, R.string.export_compatible_downloads,
+    )),
+    SettingsBlock(SettingsCategory.DOWNLOADS, R.string.settings_block_automatic_downloads, listOf(
+        R.string.sync_downloaded_playlists, R.string.download_liked_songs,
+    )),
+    SettingsBlock(SettingsCategory.APPEARANCE, R.string.settings_block_app_style, listOf(
+        R.string.theme, R.string.anniversary_celebrations, R.string.font, R.string.app_icon,
+    )),
+    SettingsBlock(SettingsCategory.APPEARANCE, R.string.settings_block_navigation_style, listOf(
+        R.string.liquid_glass, R.string.glass_performance, R.string.progressive_blur, R.string.compact_bar_on_scroll, R.string.haptic_feedback, R.string.full_screen_detail_cover, R.string.disable_blend_effects,
+    )),
+    SettingsBlock(SettingsCategory.PERFORMANCE, R.string.settings_block_refresh_animation, listOf(
+        R.string.high_performance_mode, R.string.refresh_rate, R.string.reduce_animation, R.string.reduce_dynamic_blur,
+    )),
+    SettingsBlock(SettingsCategory.STATS, R.string.settings_block_listening_stats, listOf(
+        R.string.replay, R.string.work_out_genres,
+    )),
+    SettingsBlock(SettingsCategory.NETWORK, R.string.settings_block_network_access, listOf(
+        R.string.proxy, R.string.smart_track_buffering,
+    )),
+    SettingsBlock(SettingsCategory.STORAGE, R.string.settings_block_cache_management, listOf(
+        R.string.song_cache_limit, R.string.clear_song_cache, R.string.clear_image_cache,
+    )),
+    SettingsBlock(SettingsCategory.YOUR_DATA, R.string.settings_block_backup_local, listOf(
+        R.string.export_data, R.string.import_data,
+    )),
+    SettingsBlock(SettingsCategory.YOUR_DATA, R.string.settings_block_backup_cloud, listOf(
+        R.string.drive_backup_title,
+    )),
+    SettingsBlock(SettingsCategory.LANGUAGE, R.string.settings_block_app_language_group, listOf(
+        R.string.app_language,
+    )),
+    SettingsBlock(SettingsCategory.ABOUT, R.string.wavefold_about_app, listOf(
+        R.string.wavefold_app_version, R.string.wavefold_updates, R.string.wavefold_socials, R.string.wavefold_credits,
+    )),
+)
+
+private val groupedSettingsById = groupedSettingsBlocks
+    .flatMap { block -> block.settings.map { it to block } }.toMap()
+
+// Fresh on each SettingsScreen composition (like SettingsSearch), so conditional
+// rows vanish immediately and search sees the same categories as browsing.
+private class GroupedSettingsLayout(
+    private val context: Context,
+    private val search: SettingsSearch,
+    private val section: SettingsCategory?,
+) {
+    private val entries = mutableMapOf<Int, SettingsGroupScope.Entry>()
+    private val ungrouped = linkedMapOf<SettingsCategory, LinkedHashMap<Int, SettingsGroupScope.Entry>>()
+
+    fun add(id: Int, header: String?, keywords: Array<out String?>, entry: SettingsGroupScope.Entry) {
+        val block = groupedSettingsById[id]
+        // An optional row might be added before its catalog registration.
+        // Every category collects the rows before filtering; a throwing getValue
+        // here used to crash all pages, including unrelated categories.
+        if (block == null) {
+            val fallback = SettingsCategory.entries.firstOrNull { context.getString(it.title) == header }
+                ?: SettingsCategory.ABOUT
+            if (section != null && section != fallback) return
+            if (search.matches(header, context.getString(fallback.title), *keywords)) {
+                ungrouped.getOrPut(fallback) { linkedMapOf() }[id] = entry
+            }
+            return
+        }
+        if (section != null && section != block.category) return
+        if (search.matches(context.getString(block.category.title), context.getString(block.title), *keywords)) {
+            entries[id] = entry
+        }
+    }
+
+    @Composable
+    fun Render(bitPerfectReady: Boolean) {
+        // In search, each result also names its new parent category.
+        val ordered = groupedSettingsCategories.flatMap { it.second }
+        for (category in ordered) {
+            if (section != null && section != category) continue
+            for (block in groupedSettingsBlocks.filter { it.category == category }) {
+                val rows = block.settings.mapNotNull { id -> entries[id]?.let { id to it } }
+                if (rows.isEmpty()) continue
+                val header = if (section == null) {
+                    stringResource(category.title) + " · " + stringResource(block.title)
+                } else stringResource(block.title)
+                androidx.compose.runtime.key(block.title) {
+                    SettingsGroup(
+                        header = header,
+                        footer = when {
+                            bitPerfectReady && block.bitPerfectWarning -> stringResource(R.string.bit_perfect_bypassed_footer)
+                            else -> null
+                        },
+                    ) {
+                        rows.forEachIndexed { index, (id, entry) ->
+                            androidx.compose.runtime.key(id) {
+                                when {
+                                    index > 0 && entry.divided -> RowDivider()
+                                    index == 0 && !entry.divided -> Spacer(Modifier.height(10.dp))
+                                }
+                                CompositionLocalProvider(LocalSubRowStandalone provides entry.divided) {
+                                    entry.content()
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            // Keep a missing registration accessible instead of dropping it
+            // or allowing a future optional feature to crash Settings.
+            val extraRows = ungrouped[category].orEmpty()
+            if (extraRows.isNotEmpty()) androidx.compose.runtime.key("settings-extra",category) {
+                SettingsGroup(header=stringResource(category.title)) {
+                    extraRows.entries.forEachIndexed { index, (id, entry) ->
+                        androidx.compose.runtime.key(id) {
+                            if (index > 0 && entry.divided) RowDivider()
+                            else if (index == 0 && !entry.divided) Spacer(Modifier.height(10.dp))
+                            CompositionLocalProvider(LocalSubRowStandalone provides entry.divided) {
+                                entry.content()
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 /** The main page's list of categories: a glyph and a name each, and a chevron into it. */
+internal val groupedSettingsCategories = listOf(
+    R.string.settings_group_audio to listOf(SettingsCategory.AUDIO_QUALITY, SettingsCategory.PLAYBACK, SettingsCategory.PLAYER, SettingsCategory.LYRICS),
+    R.string.settings_group_library to listOf(SettingsCategory.LOCAL_MUSIC, SettingsCategory.SOURCES, SettingsCategory.CONTENT_PREFERENCES, SettingsCategory.DOWNLOADS, SettingsCategory.STATS),
+    R.string.settings_group_appearance to listOf(SettingsCategory.APPEARANCE, SettingsCategory.PERFORMANCE),
+    R.string.settings_group_data to listOf(SettingsCategory.NETWORK, SettingsCategory.STORAGE, SettingsCategory.YOUR_DATA),
+    R.string.settings_group_general to listOf(SettingsCategory.LANGUAGE, SettingsCategory.ABOUT),
+)
+
 @Composable
-private fun SettingsCategoryList(onOpen: (SettingsCategory) -> Unit) {
-    SettingsGroup {
-        SettingsCategory.entries.forEachIndexed { index, category ->
-            if (index > 0) RowDivider()
-            SettingsRow(
-                icon = category.icon,
-                title = stringResource(category.title),
-                onClick = { onOpen(category) },
-            )
+private fun SettingsCategoryList(downloadsEnabled:Boolean, watchAvailable:Boolean,
+    onOpen:(SettingsCategory)->Unit, onWearOs:()->Unit) {
+    groupedSettingsCategories.forEach { (header,categories) ->
+        val visible=categories.filter { downloadsEnabled || it!=SettingsCategory.DOWNLOADS }
+        SettingsGroup(header=stringResource(header)) {
+            visible.forEachIndexed { index,category ->
+                if(index>0)RowDivider()
+                SettingsRow(icon=category.icon,title=stringResource(category.title),onClick={onOpen(category)})
+            }
+            if(header==R.string.settings_group_general && watchAvailable) {
+                if(visible.isNotEmpty())RowDivider()
+                WearOsSettingsRow(onClick=onWearOs)
+            }
         }
     }
 }
@@ -3656,6 +3724,54 @@ internal fun <T> ChoiceGroup(
                 }
             }
         }
+    }
+}
+
+
+/** Attribution stays accessible without turning About into a long list of links. */
+@Composable
+fun WavefoldCreditsScreen(contentPadding: PaddingValues) {
+    val uri = LocalUriHandler.current
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(contentPadding)) {
+        Text(
+            text = stringResource(R.string.wavefold_credits),
+            style = MaterialTheme.typography.headlineLarge,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.padding(horizontal = 20.dp, vertical = 10.dp),
+        )
+        SettingsGroup(header = "Wavefold", topSpacing = 4.dp) {
+            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(stringResource(R.string.wavefold_original_credit), style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface)
+                Text(stringResource(R.string.wavefold_credits_independent), style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        SettingsGroup(header = stringResource(R.string.wavefold_original_developer)) {
+            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Kushagra Singh", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
+                Text("@kushagrasinghx · BitChord", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.wavefold_credits_creator), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
+                TextButton(onClick = { uri.openUri("https://github.com/kushagrasinghx") }) { Text("GitHub", color = MaterialTheme.colorScheme.onSurface) }
+            }
+        }
+        SettingsGroup(header = stringResource(R.string.wavefold_credits_contributors)) {
+            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(stringResource(R.string.wavefold_credits_contributors_note), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
+                Text("@Galaxyyss, @KabirSinghBhatia, @NeoTurcios, @itsmeadarsh2008, @MaverickRox, @penetratorcwl, @Kaaaaii, @claude, @hongducdev, @kmmiio99o, @byburak3525, @AbhiTheModder, @tadikwa, @samlehoy, @apricotbucket28, @nitinbhat972, @AngelCas04, @rairulyle, @CHEYCKIT, @tmyt105, @Mra1k3r0, @hawk200545, @hasanbkaylan, @chaudharyjatin115, @Eful97, @aryasarukkai, @AniXDex, @yxyydev, @santhoshg-io, @nxfu, @jackychan4891, @mmw1984, @Sourabhnamdev9981, @SHUBH-snippet, @prakhar3030s, @impin2rex, @nimalanrao, @Nishad-Amit, @Mickael81, @MaximeLeBesnerais, @InfantAjith96, @Elitenotavailable, @cengo12, @BernoldM, @bazilbycom, @Aimar-18", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                TextButton(onClick = { uri.openUri("https://github.com/kushagrasinghx/BitChord/graphs/contributors") }) { Text(stringResource(R.string.wavefold_credits_contributors), color = MaterialTheme.colorScheme.onSurface) }
+            }
+        }
+        SettingsGroup(header = stringResource(R.string.wavefold_credits_licenses)) {
+            Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("GPLv3", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                Text(stringResource(R.string.wavefold_credits_license_note), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
+                TextButton(onClick = { uri.openUri("https://github.com/kushagrasinghx/BitChord") }) { Text(stringResource(R.string.wavefold_original_project), color = MaterialTheme.colorScheme.onSurface) }
+                TextButton(onClick = { uri.openUri("https://bitchord.kushagrasingh.in/") }) { Text(stringResource(R.string.wavefold_original_website), color = MaterialTheme.colorScheme.onSurface) }
+                TextButton(onClick = { uri.openUri("https://discord.gg/pDdKfrdHY6") }) { Text(stringResource(R.string.wavefold_original_discord), color = MaterialTheme.colorScheme.onSurface) }
+            }
+        }
+        Spacer(Modifier.height(20.dp))
     }
 }
 

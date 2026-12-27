@@ -29,15 +29,16 @@ import com.music.bitchord.data.remote.RemoteArtworkStore
  */
 @Composable
 fun rememberRemoteArtworkUrl(song: Song?): String? {
+    // Local covers already have a MediaStore URI. Don't start one effect per
+    // visible track just to discover there is no remote artwork to fetch.
+    if (song == null || song.thumbnailUrl != null ||
+        (!song.videoId.startsWith("webdav:") && !song.videoId.startsWith("smb:"))
+    ) return song?.thumbnailUrl
     val context = LocalContext.current
-    val key = song?.let { it.videoId to it.thumbnailUrl }
-    var resolved by remember(key) { mutableStateOf(song?.thumbnailUrl) }
-    LaunchedEffect(key) {
-        if (song != null && song.thumbnailUrl == null &&
-            (song.videoId.startsWith("webdav:") || song.videoId.startsWith("smb:"))
-        ) {
-            resolved = RemoteArtworkStore.resolveArt(context, song)
-        }
+    val id = song.videoId
+    var resolved by remember(id) { mutableStateOf<String?>(null) }
+    LaunchedEffect(id) {
+        resolved = RemoteArtworkStore.resolveArt(context, song)
     }
     return resolved
 }

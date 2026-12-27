@@ -1,0 +1,18 @@
+<resources>
+    <string name="wavefold_backup_export_title">Export backup</string>
+    <string name="wavefold_backup_import_title">Restore backup</string>
+    <string name="wavefold_backup_export_subtitle">Playlists, folders, likes, listening history, settings and local profile. No account or audio required.</string>
+    <string name="wavefold_backup_import_subtitle">Restore a Wavefold backup or an older listening history backup.</string>
+    <string name="wavefold_backup_export_done">Backup saved • %1$d playlists, %2$d months</string>
+    <string name="wavefold_backup_restore_done">Backup restored • %1$d playlists, %2$d months</string>
+    <string name="wavefold_backup_processing">Preparing backup…</string>
+    <string name="wavefold_backup_confirm_title">Restore this backup?</string>
+    <string name="wavefold_backup_confirm_summary">%1$d playlists, %2$d months of listening</string>
+    <string name="wavefold_backup_confirm_warning">This replaces your local playlists, folders, listening history, portable settings and profile with the backup. Accounts, files and folder permissions are not changed. Select your music folder before restoring on another device.</string>
+    <string name="wavefold_backup_legacy_warning">This older backup contains listening history and portable settings only. Your playlists, folders and profile stay unchanged.</string>
+    <string name="wavefold_backup_restore_button">Restore</string>
+    <string name="wavefold_backup_invalid">Could not read a valid backup. No data was changed.</string>
+    <string name="wavefold_backup_failed">Could not complete the backup. Check free space and file access.</string>
+    <string name="wavefold_backup_restore_failed">Could not restore the backup. The previous data was retained where possible.</string>
+    <string name="wavefold_backup_missing_tracks">%1$d local track references could not be matched on this device.</string>
+</resources>

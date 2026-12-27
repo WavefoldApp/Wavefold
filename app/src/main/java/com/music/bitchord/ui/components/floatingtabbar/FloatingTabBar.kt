@@ -21,7 +21,7 @@
  *
  * Taken from EchoMusicApp/Echo-Music, which carries the three modifications
  * listed above; BitChord's own use of it is in
- * [com.music.bitchord.ui.components.GlassNavBar]. One further change here:
+ * [com.music.bitchord.ui.components.AdaptiveNavBar]. One further change here:
  *
  * - `tabBarContentModifier` is a `@Composable () -> Modifier` factory rather
  *   than a single Modifier value. It is applied to three surfaces of three
@@ -42,6 +42,7 @@
 
 package com.music.bitchord.ui.components.floatingtabbar
 
+import android.os.Build
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.EnterExitState
@@ -118,9 +119,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.ui.components.GlassSpring
 import com.music.bitchord.ui.components.LocalGlassExport
+import com.music.bitchord.ui.components.LocalLiquidGlassEnabled
+import com.music.bitchord.ui.components.useSolidScrollChrome
 import com.music.bitchord.ui.components.backdrop.backdrops.layerBackdrop
 import com.music.bitchord.ui.components.backdrop.backdrops.rememberLayerBackdrop
-import com.music.bitchord.ui.components.isGlassSupported
 import com.music.bitchord.ui.haptics.Haptic
 import com.music.bitchord.ui.haptics.rememberHaptics
 import kotlin.math.roundToInt
@@ -218,6 +220,8 @@ fun FloatingTabBar(
     elevations: FloatingTabBarElevations = FloatingTabBarDefaults.elevations(),
     contentKey: Any? = null,
     mergeStandaloneWhenExpanded: Boolean = false,
+    compactPrimaryKey:Any?=null,
+    compactSecondaryKey:Any?=null,
     content: FloatingTabBarScope.() -> Unit
 ) {
     val scope = remember(contentKey) { FloatingTabBarScopeImpl().apply { content() } }
@@ -233,7 +237,8 @@ fun FloatingTabBar(
             if (isInline) {
                 InlineBar(
                     scope = scope,
-                    selectedTabKey = selectedTabKey,
+                    selectedTabKey = compactPrimaryKey ?: selectedTabKey,
+                    secondaryKey = compactSecondaryKey,
                     accessory = inlineAccessory,
                     isAccessoryShared = isAccessoryShared,
                     onInlineTabClick = { scrollConnection.expand() },
@@ -418,6 +423,7 @@ interface FloatingTabBarScope {
 private fun SharedTransitionScope.InlineBar(
     scope: FloatingTabBarScopeImpl,
     selectedTabKey: Any?,
+    secondaryKey:Any?=null,
     accessory: (@Composable SharedTransitionScope.(Modifier, AnimatedVisibilityScope) -> Unit)?,
     isAccessoryShared: Boolean,
     onInlineTabClick: () -> Unit,
@@ -457,6 +463,13 @@ private fun SharedTransitionScope.InlineBar(
             )
         }
 
+        if(accessory==null && secondaryKey!=null && secondaryKey!=selectedTabKey) {
+            scope.tabs.firstOrNull{it.key==secondaryKey}?.let { second ->
+                InlineTab(inlineTab=second,onInlineTabClick=onInlineTabClick,shapes=shapes,sizes=sizes,
+                    colors=colors,elevations=elevations,animatedVisibilityScope=animatedVisibilityScope,
+                    tabBarContentModifier=tabBarContentModifier,modifier=Modifier)
+            }
+        }
         if (accessory != null) {
             InlineAccessory(
                 accessory = accessory,
@@ -765,7 +778,7 @@ private fun SharedTransitionScope.ExpandedTabs(
     val selectedTabIndex = tabs.indexOfFirst { it.key == selectedTabKey }
     val currentSelectedTabIndex by rememberUpdatedState(selectedTabIndex)
     val reduceAnimation by AppSettings.reduceAnimation.collectAsStateWithLifecycle()
-    val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
+    val reduceDynamicBlur = useSolidScrollChrome()
     val selectionSpec: AnimationSpec<Float> = if (reduceAnimation) {
         snap()
     } else {
@@ -778,7 +791,9 @@ private fun SharedTransitionScope.ExpandedTabs(
     pill.reduceMotion = reduceAnimation
     // The lens samples the recorded page, and "reduce dynamic blur" stops that
     // recording. There the flat pill carries the whole motion on its own.
-    val glassPill = isGlassSupported() && !reduceDynamicBlur
+    val glassPerformance by AppSettings.glassPerformance.collectAsStateWithLifecycle()
+    val glassPill = LocalLiquidGlassEnabled.current && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+        !reduceDynamicBlur && !glassPerformance && !reduceAnimation
     val barGlass = rememberLayerBackdrop()
     val tabRow = rememberLayerBackdrop()
 
@@ -827,6 +842,9 @@ private fun SharedTransitionScope.ExpandedTabs(
         Offset(if (isRtl) rowSize.width - x else x, rowHeightPx / 2f)
     }
     val showPill = selectedTabIndex >= 0 && tabWidthPx > 0f
+    // At rest no lens reads the captured chrome. Start recording only while
+    // the selection is travelling or lifted by a drag.
+    val liftGlassPill = glassPill && showPill && !pill.isFlat
 
     LaunchedEffect(selectedTabIndex) {
         if (selectedTabIndex >= 0) {
@@ -852,7 +870,7 @@ private fun SharedTransitionScope.ExpandedTabs(
             )
     ) {
         // The bar's glass is exported for the lens to refract.
-        CompositionLocalProvider(LocalGlassExport provides barGlass) {
+        CompositionLocalProvider(LocalGlassExport provides barGlass.takeIf { liftGlassPill }) {
             Box(
                 modifier = Modifier
                     .shadow(
@@ -868,7 +886,7 @@ private fun SharedTransitionScope.ExpandedTabs(
                     .padding(contentPadding)
                     .animateContentSize()
             ) {
-                if (showPill && (!glassPill || pill.isFlat)) {
+                if (showPill && !liftGlassPill) {
                     FlatSelectionPill(
                         color = colors.indicatorColor,
                         modifier = Modifier
@@ -885,7 +903,7 @@ private fun SharedTransitionScope.ExpandedTabs(
                     modifier = Modifier
                         .fillMaxWidth()
                         .onSizeChanged { rowSize = it }
-                        .layerBackdrop(tabRow)
+                        .then(if (liftGlassPill) Modifier.layerBackdrop(tabRow) else Modifier)
                         .pointerInput(Unit) {
                             var totalDrag = 0f
                             var dragStartIndex = currentSelectedTabIndex
@@ -996,7 +1014,7 @@ private fun SharedTransitionScope.ExpandedTabs(
             }
         }
 
-        if (glassPill && showPill && !pill.isFlat) {
+        if (liftGlassPill) {
             GlassSelectionPill(
                 motion = pill,
                 fillColor = colors.indicatorColor,

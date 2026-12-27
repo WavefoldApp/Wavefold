@@ -1,0 +1,4 @@
+<resources>
+    <string name="wavefold_continue_playback">이어서 재생</string>
+    <string name="wavefold_continue_playback_subtitle">재생을 시작하지 않고 마지막 대기열과 재생 위치를 복원합니다.</string>
+</resources>

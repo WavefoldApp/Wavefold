@@ -1,0 +1,18 @@
+<resources>
+    <string name="wavefold_backup_export_title">تصدير نسخة احتياطية</string>
+    <string name="wavefold_backup_import_title">استعادة نسخة احتياطية</string>
+    <string name="wavefold_backup_export_subtitle">قوائم التشغيل والمجلدات والمفضلة وسجل الاستماع والإعدادات والملف الشخصي المحلي. لا يلزم حساب أو صوت.</string>
+    <string name="wavefold_backup_import_subtitle">استعادة نسخة Wavefold أو نسخة قديمة من سجل الاستماع.</string>
+    <string name="wavefold_backup_export_done">تم حفظ النسخة • %1$d قائمة، %2$d شهر</string>
+    <string name="wavefold_backup_restore_done">تمت الاستعادة • %1$d قائمة، %2$d شهر</string>
+    <string name="wavefold_backup_processing">جارٍ إعداد النسخة الاحتياطية…</string>
+    <string name="wavefold_backup_confirm_title">استعادة هذه النسخة؟</string>
+    <string name="wavefold_backup_confirm_summary">%1$d قائمة تشغيل، %2$d شهر من الاستماع</string>
+    <string name="wavefold_backup_confirm_warning">تستبدل النسخة قوائم التشغيل المحلية والمجلدات والسجل والإعدادات القابلة للنقل والملف الشخصي. لن تتغير الحسابات أو الملفات أو أذونات المجلدات. اختر مجلد الموسيقى أولاً على الجهاز الآخر.</string>
+    <string name="wavefold_backup_legacy_warning">تتضمن النسخة القديمة سجل الاستماع والإعدادات القابلة للنقل فقط. تبقى القوائم والمجلدات والملف الشخصي كما هي.</string>
+    <string name="wavefold_backup_restore_button">استعادة</string>
+    <string name="wavefold_backup_invalid">تعذر قراءة نسخة صالحة. لم تتغير البيانات.</string>
+    <string name="wavefold_backup_failed">تعذر إكمال النسخ. تحقق من المساحة الحرة والوصول إلى الملف.</string>
+    <string name="wavefold_backup_restore_failed">تعذرت استعادة النسخة. تم الاحتفاظ بالبيانات السابقة قدر الإمكان.</string>
+    <string name="wavefold_backup_missing_tracks">تعذرت مطابقة %1$d مرجع لمسارات محلية على هذا الجهاز.</string>
+</resources>

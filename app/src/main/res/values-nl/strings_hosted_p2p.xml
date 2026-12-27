@@ -1,0 +1,6 @@
+<resources>
+    <string name="hosted_direct_opt_in">Directe P2P-audio toestaan</string>
+    <string name="hosted_direct_warning">Sneller als beiden akkoord gaan. De andere deelnemer en Cloudflare STUN kunnen je IP zien. Anders wordt Tor gebruikt.</string>
+    <string name="hosted_direct_active">Directe P2P-audio</string>
+    <string name="hosted_direct_tor">Privéaudio via Tor</string>
+</resources>

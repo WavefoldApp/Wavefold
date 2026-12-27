@@ -51,6 +51,10 @@ object BucketMath {
             trackDays = addDayMaps(a.trackDays, b.trackDays),
             artistDays = addDayMaps(a.artistDays, b.artistDays),
             albumDays = addDayMaps(a.albumDays, b.albumDays),
+            hoursByDay = if (a.hoursByDay == null && b.hoursByDay == null) null else
+                addMaps(a.hoursByDay.orEmpty(), b.hoursByDay.orEmpty()) { x, y ->
+                    List(24) { x.getOrElse(it) { 0L } + y.getOrElse(it) { 0L } }
+                },
         )
     }
 
@@ -89,6 +93,9 @@ object BucketMath {
             trackDays = a.trackDays?.let { subtractDays(it.toMutableMap(), b.trackDays.orEmpty()) },
             artistDays = a.artistDays?.let { subtractDays(it.toMutableMap(), b.artistDays.orEmpty()) },
             albumDays = a.albumDays?.let { subtractDays(it.toMutableMap(), b.albumDays.orEmpty()) },
+            hoursByDay = a.hoursByDay?.mapValues { (day, hours) ->
+                List(24) { (hours.getOrElse(it) { 0L } - b.hoursByDay?.get(day).orEmpty().getOrElse(it) { 0L }).coerceAtLeast(0) }
+            },
         )
     }
 

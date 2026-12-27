@@ -30,8 +30,13 @@ fun QueuePlaylistPicker(
 ) {
     val context = LocalContext.current
     val selected = remember { songs.toList() }
-    val device = remember { selected.isNotEmpty() && selected.all(::usesDevicePlaylist) }
-    val compatible = remember { if (device) selected else selected.filterNot(::usesDevicePlaylist) }
+    val sourceConfigs by com.music.bitchord.data.sources.SourceRegistry.configs.collectAsState()
+    val signedIn by viewModel.signedIn.collectAsState()
+    val canUseCloud = signedIn && sourceConfigs.any {
+        it.kind == com.music.bitchord.data.sources.SourceKind.YOUTUBE && it.enabled
+    }
+    val device = !canUseCloud || selected.any(::usesDevicePlaylist)
+    val compatible = selected
     val incompatible = selected.size - compatible.size
     var submitted by remember { mutableStateOf(false) }
     var finished by remember { mutableStateOf(false) }
@@ -64,15 +69,14 @@ fun QueuePlaylistPicker(
     val choices = if (device) {
         val playlists by OfflinePlaylists.playlists.collectAsState()
         remember(playlists, context) {
-            playlists.map { playlist ->
+            playlists.filter { !it.isProtectedCollection && (!it.isLiked || selected.all(::usesDevicePlaylist)) }.map { playlist ->
                 UserPlaylist(
                     playlistId = playlist.id,
                     title = playlist.title,
                     subtitle = context.resources.getQuantityString(
                         R.plurals.song_count_plural, playlist.songs.size, playlist.songs.size,
                     ),
-                    thumbnailUrl = playlist.songs.firstNotNullOfOrNull { it.thumbnailUrl }
-                        .takeUnless { playlist.isLiked },
+                    thumbnailUrl = OfflinePlaylists.artwork(playlist),
                 )
             }
         }
@@ -108,7 +112,7 @@ fun QueuePlaylistPicker(
                     device -> {
                         // A new playlist holds each file once; a repeated queue row is already there.
                         val created = runCatching { OfflinePlaylists.create(title, compatible) }.isSuccess
-                        val distinct = compatible.distinctBy { it.localUri }.size
+                        val distinct = compatible.distinctBy { it.localUri ?: it.videoId }.size
                         if (created) complete(distinct, compatible.size - distinct, 0)
                         else complete(0, 0, compatible.size)
                     }
@@ -132,12 +136,13 @@ private fun addToDevicePlaylists(
     picked: List<UserPlaylist>,
     songs: List<Song>,
 ): Triple<Int, Int, Int> {
-    val ids = picked.map { it.playlistId }.distinct()
+    val selectable = OfflinePlaylists.playlists.value.filterNot { it.isProtectedCollection }.map { it.id }.toSet()
+    val ids = picked.map { it.playlistId }.distinct().filter { it in selectable }
     if (ids.isEmpty()) return Triple(0, 0, songs.size)
     val held = OfflinePlaylists.playlists.value.filter { it.id in ids }
-        .map { playlist -> playlist.songs.mapNotNullTo(HashSet()) { it.localUri } }
-    val distinct = songs.distinctBy { it.localUri }
-    val alreadyThere = distinct.count { song -> held.isNotEmpty() && held.all { song.localUri in it } }
+        .map { playlist -> playlist.songs.mapTo(HashSet()) { it.localUri ?: it.videoId } }
+    val distinct = songs.distinctBy { it.localUri ?: it.videoId }
+    val alreadyThere = distinct.count { song -> held.isNotEmpty() && held.all { (song.localUri ?: song.videoId) in it } }
     if (runCatching { OfflinePlaylists.add(ids, songs) }.isFailure) return Triple(0, 0, songs.size)
     return Triple(distinct.size - alreadyThere, alreadyThere + songs.size - distinct.size, 0)
 }

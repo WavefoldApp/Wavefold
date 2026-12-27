@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wavefold_diary_title">Müzik günlüğü</string>
+    <string name="wavefold_diary_subtitle">Dinlediklerini gün gün keşfet</string>
+    <string name="wavefold_diary_local">Bu cihazda kaydedilen dinlemeler. Ayrıntıları görmek için bugünü veya geçmiş bir günü seç.</string>
+    <string name="wavefold_diary_today">Bugün</string>
+    <string name="wavefold_diary_previous_month">Önceki ay</string>
+    <string name="wavefold_diary_next_month">Sonraki ay</string>
+    <string name="wavefold_diary_time">Dinleme süresi</string>
+    <string name="wavefold_diary_tracks">Kaydedilen parçalar</string>
+    <string name="wavefold_diary_plays">Çalma sayısı</string>
+    <string name="wavefold_diary_top_tracks">Dinlediklerin</string>
+    <string name="wavefold_diary_order">Günlük toplam süreye göre en çok dinlenenler önce</string>
+    <string name="wavefold_diary_empty">Bu gün için kayıtlı dinleme yok.</string>
+    <string name="wavefold_diary_partial">Bazı eski kayıtlarda günlük parça ayrıntıları veya çalma sayıları bulunmuyor. Yalnızca mevcut veriler gösteriliyor.</string>
+    <string name="wavefold_diary_loading">Dinleme günlüğü yükleniyor…</string>
+    <string name="wavefold_diary_failed">Dinleme verileri okunamadı. Tekrar dene.</string>
+    <string name="wavefold_diary_refresh">Günlüğü yenile</string>
+</resources>

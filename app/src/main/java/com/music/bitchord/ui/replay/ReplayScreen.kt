@@ -29,6 +29,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.IosShare
+import androidx.compose.material.icons.rounded.DateRange
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -97,6 +98,7 @@ fun ReplayScreen(
     holder: String,
     onPeriodChange: (ReplayPeriod) -> Unit,
     onOpenStory: (ReplayStoryPage) -> Unit,
+    onOpenDiary: () -> Unit,
     onPlaySong: (Song) -> Unit,
     /**
      * Opens the artist's page. The browse id is null for most rows — an artist
@@ -136,7 +138,7 @@ fun ReplayScreen(
         val target = when {
             landingPage == ReplayStoryPage.INTRO || landingPage == ReplayStoryPage.MINUTES -> 0
             summary == null || summary.isEmpty -> 0
-            else -> replayChartIndex(summary, landingPage)
+            else -> replayChartIndex(summary, landingPage, state.period == ReplayPeriod.THIS_WEEK)
         }
         listState.scrollToItem(target)
         if (summary != null) landed = true
@@ -175,6 +177,33 @@ fun ReplayScreen(
             contentPadding = contentPadding,
         ) {
             item("heading") { Heading(state, onPeriodChange, dark) }
+            item("music-diary") {
+                ReplayActionRow(Icons.Rounded.DateRange, stringResource(R.string.wavefold_diary_title), dark, onOpenDiary)
+            }
+            if(state.period==ReplayPeriod.THIS_WEEK && summary!=null) item("weekly") {
+                val today=java.time.LocalDate.now()
+                val start=today.minusDays((today.dayOfWeek.value%7).toLong())
+                val days=(0..6).map{start.plusDays(it.toLong())}
+                val values=days.map{if(it>today)null else summary.dailyListening[it.toString()]?:0L}
+                val maximum=values.filterNotNull().maxOrNull()?.coerceAtLeast(1L)?:1L
+                Column(Modifier.fillMaxWidth().padding(horizontal=20.dp,vertical=12.dp)) {
+                    Text("${start.dayOfMonth}/${start.monthValue} – ${days.last().dayOfMonth}/${days.last().monthValue}",
+                        style=MaterialTheme.typography.titleMedium,color=textColor)
+                    Row(Modifier.fillMaxWidth().height(110.dp),horizontalArrangement=Arrangement.spacedBy(6.dp),
+                        verticalAlignment=Alignment.Bottom) {
+                        days.forEachIndexed{index,day->
+                            val value=values[index]
+                            Column(Modifier.weight(1f),horizontalAlignment=Alignment.CenterHorizontally) {
+                                Text(value?.let{"${it/60000}m"}?:"",style=MaterialTheme.typography.labelSmall,color=textColor)
+                                Box(Modifier.fillMaxWidth().height(if(value==null)0.dp else (2+72f*value/maximum).dp)
+                                    .clip(RoundedCornerShape(5.dp)).background(MaterialTheme.colorScheme.primary))
+                                Text(day.dayOfWeek.getDisplayName(java.time.format.TextStyle.SHORT,java.util.Locale.getDefault()).take(3),
+                                    style=MaterialTheme.typography.labelSmall,color=textColor)
+                            }
+                        }
+                    }
+                }
+            }
 
             when {
                 state.loading && summary == null -> item("loading") {
@@ -191,11 +220,6 @@ fun ReplayScreen(
                             memberSince = state.memberSince,
                             onCardClick = onOpenStory,
                         )
-                    }
-                    item("open") {
-                        ReplayActionRow(BitChordIcons.Play, stringResource(R.string.play_your_replay), dark) {
-                            onOpenStory(ReplayStoryPage.INTRO)
-                        }
                     }
 
                     chart(
@@ -247,6 +271,11 @@ fun ReplayScreen(
                     }
 
                     item("habits") { Habits(summary, dark) }
+                    item("open") {
+                        ReplayActionRow(BitChordIcons.Play, stringResource(R.string.play_your_replay), dark) {
+                            onOpenStory(ReplayStoryPage.INTRO)
+                        }
+                    }
                     item("share") {
                         ReplayActionRow(
                             Icons.Rounded.IosShare,
@@ -271,7 +300,7 @@ private fun Heading(state: ReplayState, onPeriodChange: (ReplayPeriod) -> Unit, 
     Column(Modifier.padding(horizontal = PAGE_GUTTER + 4.dp)) {
         Spacer(Modifier.height(48.dp))
         Text(
-            text = stringResource(R.string.replay),
+            text = stringResource(R.string.listening_statistics),
             style = MaterialTheme.typography.displayLarge,
             fontWeight = FontWeight.W800,
             color = textColor,
@@ -379,18 +408,20 @@ internal fun ReplayCardRow(
 }
 
 /**
- * Lazy-list index of a chart title after the heading, card row and Replay action.
+ * Lazy-list index of a chart title after the heading, diary shortcut and card row.
  * Each preceding chart contributes its title, visible rows and trailing gap.
  */
-private fun replayChartIndex(summary: ReplaySummary, page: ReplayStoryPage): Int {
+private fun replayChartIndex(summary: ReplaySummary, page: ReplayStoryPage, weeklyChart: Boolean): Int {
     val songs = summary.songRows(CHART_LENGTH)
     val artists = summary.artistRows(CHART_LENGTH)
     fun span(rows: List<ReplayRow>): Int = if (rows.isEmpty()) 0 else rows.size + 2
 
+    // Heading, diary shortcut, optional weekly chart, card row. Actions follow the charts.
+    val start = if (weeklyChart) 4 else 3
     return when (page) {
-        ReplayStoryPage.SONGS -> 3
-        ReplayStoryPage.ARTISTS -> 3 + span(songs)
-        ReplayStoryPage.ALBUMS -> 3 + span(songs) + span(artists)
+        ReplayStoryPage.SONGS -> start
+        ReplayStoryPage.ARTISTS -> start + span(songs)
+        ReplayStoryPage.ALBUMS -> start + span(songs) + span(artists)
         else -> 0
     }
 }
@@ -398,7 +429,7 @@ private fun replayChartIndex(summary: ReplaySummary, page: ReplayStoryPage): Int
 /**
  * The two things this page can do, drawn the same way.
  *
- * They sit at either end of it and are the same kind of act — open the Replay,
+ * They sit together after the charts and are the same kind of act — open the Replay,
  * send the Replay — so they have no business looking unalike. The share button
  * used to be a filled red slab, which on a page with no destructive control on
  * it was the loudest thing there and read like one.
@@ -631,6 +662,7 @@ private fun EmptyReplay(period: ReplayPeriod, dark: Boolean) {
         Spacer(Modifier.height(8.dp))
         Text(
             text = when (period) {
+                ReplayPeriod.TODAY -> stringResource(R.string.wavefold_daily_empty)
                 ReplayPeriod.THIS_WEEK -> stringResource(R.string.not_enough_this_week)
                 ReplayPeriod.THIS_MONTH -> stringResource(R.string.not_enough_this_month)
                 else -> stringResource(R.string.replay_empty_description)

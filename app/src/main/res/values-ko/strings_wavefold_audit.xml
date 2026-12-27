@@ -1,0 +1,28 @@
+<resources>
+    <string name="wavefold_audit_title">음악 정리</string>
+    <string name="wavefold_audit_subtitle">중복 가능성, 누락된 태그 및 분리된 발매 확인</string>
+    <string name="wavefold_audit_intro">로컬 라이브러리를 오프라인으로 검토합니다. 제안은 색인된 메타데이터에 기반하며 동일한 녹음의 증거가 아닙니다. 파일과 재생목록은 변경하거나 삭제하지 않습니다.</string>
+    <string name="wavefold_audit_scanned">확인한 곡: %1$d</string>
+    <string name="wavefold_audit_scanning">선택한 음악 라이브러리 확인 중…</string>
+    <string name="wavefold_audit_failed">라이브러리를 읽을 수 없습니다. 음악 폴더 접근 권한을 확인하고 다시 시도하세요.</string>
+    <string name="wavefold_audit_refresh">다시 확인</string>
+    <string name="wavefold_audit_selected">선택됨</string>
+    <string name="wavefold_audit_duplicates">중복 가능성</string>
+    <string name="wavefold_audit_duplicates_hint">트랙과 발매 정보가 일치하는 별도 파일</string>
+    <string name="wavefold_audit_duplicates_advice">삭제하기 전에 파일, 버전, 음질을 비교하세요. 다른 녹음에 동일한 태그가 있을 수 있으며 오디오는 비교하지 않습니다.</string>
+    <string name="wavefold_audit_incomplete">불완전한 메타데이터</string>
+    <string name="wavefold_audit_incomplete_hint">정보가 누락되거나 제한된 곡</string>
+    <string name="wavefold_audit_incomplete_advice">곡을 눌러 확인할 항목을 보세요. 싱글이나 독립 녹음에는 일부 정보가 없을 수 있습니다.</string>
+    <string name="wavefold_audit_fragmented">분리되었을 수 있는 발매</string>
+    <string name="wavefold_audit_fragmented_hint">별도 항목에 일치하는 앨범 정보</string>
+    <string name="wavefold_audit_fragmented_advice">앨범 아티스트, 발매일, 디스크 또는 트랙 번호를 비교하세요. 별도 판본일 수 있으며 앨범을 자동으로 병합하지 않습니다.</string>
+    <string name="wavefold_audit_no_results">이 범주에는 제안이 없습니다.</string>
+    <string name="wavefold_audit_examples">예시: %1$d · 그룹의 곡: %2$d</string>
+    <string name="wavefold_audit_page">%1$d / %2$d 페이지</string>
+    <string name="wavefold_audit_field_title">제목 누락</string>
+    <string name="wavefold_audit_field_filename_title">제목이 파일 이름일 수 있음</string>
+    <string name="wavefold_audit_field_artist">아티스트 누락</string>
+    <string name="wavefold_audit_field_album">앨범 누락</string>
+    <string name="wavefold_audit_field_duration">재생 시간 누락</string>
+    <string name="wavefold_audit_field_track">트랙 번호 누락</string>
+</resources>

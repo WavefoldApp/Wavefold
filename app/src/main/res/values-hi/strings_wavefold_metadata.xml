@@ -1,0 +1,36 @@
+<resources>
+    <string name="metadata_editor">मेटाडेटा संपादित करें</string>
+    <string name="metadata_editor_intro">ऑडियो या कवर बदले बिना टैग संपादित करें। बदलाव सिर्फ़ सेव करने पर लिखे जाते हैं।</string>
+    <string name="metadata_editor_title">शीर्षक</string>
+    <string name="metadata_editor_artist">कलाकार</string>
+    <string name="metadata_editor_album_artist">एल्बम कलाकार</string>
+    <string name="metadata_editor_disc">डिस्क नंबर</string>
+    <string name="metadata_editor_loading">फ़ाइल टैग पढ़े जा रहे हैं…</string>
+    <string name="metadata_editor_saving">बदलाव सेव किए जा रहे हैं…</string>
+    <string name="metadata_editor_unsupported">इस वर्शन में इस फ़ाइल के टैग सुरक्षित ढंग से संपादित नहीं किए जा सकते।</string>
+    <string name="metadata_editor_invalid">ट्रैक और डिस्क नंबर (जैसे 2/12) और तारीख जाँचें।</string>
+    <string name="metadata_editor_permission">फ़ाइल संपादन की अनुमति दें</string>
+    <string name="metadata_editor_copy">संपादित कॉपी सेव करें</string>
+    <string name="metadata_editor_done">मेटाडेटा सेव हो गया।</string>
+    <string name="metadata_editor_copy_done">कॉपी सेव हो गई। मूल फ़ाइल नहीं बदली।</string>
+    <string name="metadata_editor_no_permission">लिखने की अनुमति चाहिए। संपादन की अनुमति दें या उपलब्ध हो तो कॉपी सेव करें।</string>
+    <string name="metadata_editor_changed">फ़ाइल बदल गई है। सेव करने से पहले फिर लोड करें।</string>
+    <string name="metadata_editor_need_copy">टैग को ज़्यादा जगह चाहिए। मूल फ़ाइल सुरक्षित रखने के लिए कॉपी सेव करें।</string>
+    <string name="metadata_editor_no_space">उपलब्ध जगह या फ़ॉर्मैट में टैग सुरक्षित रूप से नहीं लिखे जा सकते।</string>
+    <string name="metadata_editor_failed">सेव करना सत्यापित नहीं हो सका। फिर कोशिश करने से पहले फ़ाइल जाँचें।</string>
+    <string name="metadata_editor_read_permission">फ़ाइल सीधे पढ़ी नहीं जा सकी। सेटिंग्स → स्थानीय संगीत में फ़ोल्डर की अनुमति फिर दें और कोशिश करें।</string>
+    <string name="metadata_editor_read_only">केवल-पढ़ने योग्य मेटाडेटा</string>
+    <string name="metadata_batch_title">बैच मेटाडेटा संपादक</string>
+    <string name="metadata_batch_scope">%1$d स्थानीय ट्रैक चुने गए</string>
+    <string name="metadata_batch_intro">सभी चुने गए ट्रैक पर लागू होने वाले फ़ील्ड चुनें। ट्रैक शीर्षक और नंबर नहीं बदलेंगे।</string>
+    <string name="metadata_batch_invalid">हर चुने गए फ़ील्ड में मान भरें। चार अंकों वाला वर्ष और मान्य डिस्क नंबर दें।</string>
+    <string name="metadata_batch_preview">बदलावों का पूर्वावलोकन</string>
+    <string name="metadata_batch_progress">%2$d में से %1$d ट्रैक संसाधित</string>
+    <string name="metadata_batch_counts">बदलाव: %1$d · समान: %2$d · प्रति आवश्यक: %3$d · पहुँच नहीं: %4$d · असमर्थित: %5$d</string>
+    <string name="metadata_batch_copy_hint">टैग के लिए अधिक जगह चाहने वाले ट्रैक छोड़ दिए जाएँगे। अलग संपादित प्रति सहेजने के लिए व्यक्तिगत संपादक इस्तेमाल करें।</string>
+    <string name="metadata_batch_confirm">सिर्फ़ दिखाए गए बदलाव लिखे जाएँगे। समान, पहुँच से बाहर और असमर्थित फ़ाइलें नहीं बदलेंगी।</string>
+    <string name="metadata_batch_save">%1$d ट्रैक में बदलाव सहेजें</string>
+    <string name="metadata_batch_results">सहेजे गए: %1$d · अनुमति ज़रूरी: %2$d · नहीं सहेजे गए: %3$d</string>
+    <string name="metadata_batch_permission">%1$d ट्रैक में लिखने की अनुमति दें</string>
+    <string name="metadata_batch_retry">%1$d ट्रैक में लिखने का फिर प्रयास करें</string>
+</resources>

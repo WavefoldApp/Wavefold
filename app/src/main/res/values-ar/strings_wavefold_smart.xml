@@ -1,0 +1,27 @@
+<resources>
+    <string name="smart_playlist_create">قائمة تشغيل ذكية جديدة</string>
+    <string name="smart_playlist_edit">تعديل القائمة الذكية</string>
+    <string name="smart_playlist_desc">اختر قاعدة واحدة على الأقل. يجب أن تطابق المسارات جميع القواعد. يتم تحديث القائمة تلقائياً مع تغير المكتبة المحلية وسجل الاستماع.</string>
+    <string name="smart_playlist_artist">اسم الفنان يحتوي على (اختياري)</string>
+    <string name="smart_playlist_genre">النوع يحتوي على (اختياري)</string>
+    <string name="smart_playlist_year_start">من سنة</string>
+    <string name="smart_playlist_year_end">إلى سنة</string>
+    <string name="smart_playlist_quality">جودة الصوت</string>
+    <string name="smart_playlist_any">أي جودة</string>
+    <string name="smart_playlist_lossless">بلا فقد</string>
+    <string name="smart_playlist_high">عالية</string>
+    <string name="smart_playlist_standard">قياسية</string>
+    <string name="smart_playlist_quality_hint">بلا فقد حسب الترميز. عالية: صوت بفقد بمعدل 256 كيلوبت/ث أو أكثر. قياسية: أقل من 256. البيانات المجهولة لا تطابق الجودة المحددة.</string>
+    <string name="smart_playlist_frequency">تكرار الاستماع</string>
+    <string name="smart_playlist_all_time">كل الوقت</string>
+    <string name="smart_playlist_month">آخر 30 يوماً</string>
+    <string name="smart_playlist_fortnight">آخر 14 يوماً</string>
+    <string name="smart_playlist_min_plays">الحد الأدنى للتشغيل</string>
+    <string name="smart_playlist_max_plays">الحد الأقصى للتشغيل</string>
+    <string name="smart_playlist_frequency_hint">اترك الحقل فارغاً لعدم وضع حد. اضبط الحد الأقصى على 0 للعثور على المسارات التي لم تستمع إليها في الفترة المحددة.</string>
+    <string name="smart_playlist_invalid">تحقق من نطاقات السنوات وعدد مرات التشغيل.</string>
+    <string name="smart_playlist_save_error">تعذر حفظ القواعد.</string>
+    <string name="smart_playlist_empty">لا توجد مسارات محلية تطابق القواعد.</string>
+    <string name="smart_playlist_updating">جارٍ التحديث… %1$d%%</string>
+    <string name="smart_playlist_detail_desc">تُنشأ هذه القائمة تلقائياً من الموسيقى على جهازك. عدّل القواعد لتغيير الاختيار.</string>
+</resources>
