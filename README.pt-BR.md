@@ -15,7 +15,7 @@ Player de música local para Android, de código aberto, com uma experiência pe
 </div>
 
 > [!NOTE]
-> O Wavefold está em desenvolvimento. A versão 2.0.0 está na branch [`dev`](https://github.com/WavefoldApp/Wavefold/tree/dev) e ainda não tem uma release estável publicada neste repositório. A branch `main` será a base das versões estáveis após revisão e validação.
+> O Wavefold está em desenvolvimento. A versão v2.0.0 está na branch [`dev`](https://github.com/WavefoldApp/Wavefold/tree/dev) e ainda não tem uma release estável publicada neste repositório. A branch `main` será a base das versões estáveis após revisão e validação.
 
 ## Conheça o Wavefold
 
@@ -70,6 +70,8 @@ No Windows, use `gradlew.bat` no lugar de `./gradlew`. As instruções completas
 
 - **`dev`:** desenvolvimento, correções, testes e betas.
 - **`main`:** alterações revisadas por pull request, tags e releases estáveis.
+
+Veja o [índice da documentação](ADDITIONAL.md) para guias, créditos e segurança.
 
 Encontrou um problema ou tem uma ideia? Abra uma [issue](https://github.com/WavefoldApp/Wavefold/issues). Contribuições devem preservar a estabilidade, a privacidade e a identidade visual do projeto.
 
