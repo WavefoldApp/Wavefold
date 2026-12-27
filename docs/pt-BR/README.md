@@ -1,16 +1,16 @@
 <div align="center">
 
-<img src="docs/assets/wavefold-logo.svg" width="96" alt="Ícone Wavefold">
+<img src="../assets/wavefold-logo.svg" width="96" alt="Ícone Wavefold">
 
 # Wavefold
 
 **Sua música. Sua biblioteca. Seu ritmo.**
 
-[English](README.md) · **Português (Brasil)**
+[English](../../README.md) · **Português (Brasil)**
 
 Player de música local para Android, de código aberto, com uma experiência personalizada e independente de serviços de streaming.
 
-[Releases](https://github.com/WavefoldApp/Wavefold/releases) · [Desenvolvimento](https://github.com/WavefoldApp/Wavefold/tree/dev) · [Issues](https://github.com/WavefoldApp/Wavefold/issues) · [Licença GPL-3.0](LICENSE)
+[Releases](https://github.com/WavefoldApp/Wavefold/releases) · [Desenvolvimento](https://github.com/WavefoldApp/Wavefold/tree/dev) · [Issues](https://github.com/WavefoldApp/Wavefold/issues) · [Licença GPL-3.0](../../LICENSE)
 
 </div>
 
@@ -51,7 +51,7 @@ A reprodução de músicas locais não exige uma conta ou conexão. Histórico, 
 - **Discord Rich Presence (Social SDK oficial):** compartilhamento opcional da faixa local atual, artista e progresso pelo app Discord instalado; qualidade de áudio e link do projeto opcionais. É um recurso em desenvolvimento para builds com SDK, ainda não validado em release pública.
 - **Last.fm e ListenBrainz:** scrobbling opcional com contas autorizadas pelo usuário, sem dependência para reprodução local.
 
-O build normal de código aberto funciona sem o SDK proprietário do Discord. Para um build de teste autorizado com SDK, consulte [Configuração do Discord Rich Presence](https://github.com/WavefoldApp/Wavefold/blob/dev/docs/DISCORD.md).
+O build normal de código aberto funciona sem o SDK proprietário do Discord. Para um build de teste autorizado com SDK, consulte [Configuração do Discord Rich Presence](https://github.com/WavefoldApp/Wavefold/blob/dev/docs/pt-BR/DISCORD.md).
 
 ## Instalação
 
@@ -65,7 +65,7 @@ O aplicativo utiliza Kotlin, Jetpack Compose e Gradle. Para experimentar a vers�
 
 1. Instale Git, JDK 17 e Android Studio com Android SDK.
 2. Clone o repositório e entre na branch `dev`.
-3. Configure o SDK conforme o [README de desenvolvimento](https://github.com/WavefoldApp/Wavefold/blob/dev/README.pt-BR.md).
+3. Configure o SDK conforme o [README de desenvolvimento](https://github.com/WavefoldApp/Wavefold/blob/dev/docs/pt-BR/README.md).
 
 ```bash
 git clone --branch dev https://github.com/WavefoldApp/Wavefold.git
@@ -78,12 +78,12 @@ No Windows, use `gradlew.bat` no lugar de `./gradlew`. As instruções completas
 - **`dev`:** desenvolvimento, correções, testes e betas.
 - **`main`:** alterações revisadas por pull request, tags e releases estáveis.
 
-Veja o [índice da documentação](ADDITIONAL.md) para guias, créditos e segurança.
+Veja o [índice da documentação](INDEX.md) para guias, créditos e segurança.
 
 Encontrou um problema ou tem uma ideia? Abra uma [issue](https://github.com/WavefoldApp/Wavefold/issues). Contribuições devem preservar a estabilidade, a privacidade e a identidade visual do projeto.
 
 ## Créditos e licença
 
-Wavefold é um fork de [TeamBitChord/BitChord](https://github.com/TeamBitChord/BitChord). Agradecemos aos autores originais e aos projetos de código aberto que tornaram esta base possível. O código é distribuído sob a [GNU GPL v3.0](LICENSE); componentes e recursos de terceiros conservam suas respectivas licenças. A revisão dos recursos herdados e a validação em aparelhos reais precedem as releases estáveis.
+Wavefold é um fork de [TeamBitChord/BitChord](https://github.com/TeamBitChord/BitChord). Agradecemos aos autores originais e aos projetos de código aberto que tornaram esta base possível. O código é distribuído sob a [GNU GPL v3.0](../../LICENSE); componentes e recursos de terceiros conservam suas respectivas licenças. A revisão dos recursos herdados e a validação em aparelhos reais precedem as releases estáveis.
 
 O Wavefold é um projeto independente e não é afiliado a Apple, Google ou serviços de streaming.
