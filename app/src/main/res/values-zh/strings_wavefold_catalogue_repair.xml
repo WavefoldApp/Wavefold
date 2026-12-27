@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_icon_group_extras">其他</string>
+    <string name="app_icon_group_glass">玻璃</string>
+    <string name="app_icon_group_gradients">渐变</string>
+    <string name="app_icon_group_standard">标准和纯色</string>
+    <string name="app_icon_palette_glass_amber">琥珀玻璃</string>
+    <string name="app_icon_palette_glass_indigo">靛蓝玻璃</string>
+    <string name="app_icon_palette_graphite">石墨</string>
+    <string name="app_icon_palette_lagoon">潟湖渐变</string>
+    <string name="app_icon_palette_mulberry">桑葚渐变</string>
+    <string name="app_icon_palette_papaya">木瓜</string>
+    <string name="glass_performance_subtitle">保留玻璃质感和悬浮栏，无需实时模糊。</string>
+    <string name="wavefold_in_this_playlist">此播放列表中</string>
+    <string name="wavefold_in_your_library">你的资料库中</string>
+</resources>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_icon_group_extras">Ekstralar</string>
+    <string name="app_icon_group_glass">Cam</string>
+    <string name="app_icon_group_gradients">Gradyanlar</string>
+    <string name="app_icon_group_standard">Standart ve düz renk</string>
+    <string name="app_icon_palette_glass_amber">Kehribar cam</string>
+    <string name="app_icon_palette_glass_indigo">Çivit mavisi cam</string>
+    <string name="app_icon_palette_graphite">Grafit</string>
+    <string name="app_icon_palette_lagoon">Lagün gradyanı</string>
+    <string name="app_icon_palette_mulberry">Dut gradyanı</string>
+    <string name="app_icon_palette_papaya">Papaya</string>
+    <string name="glass_performance_subtitle">Canlı bulanıklık olmadan cam görünümünü ve yüzen çubukları korur.</string>
+    <string name="wavefold_in_this_playlist">Bu çalma listesinde</string>
+    <string name="wavefold_in_your_library">Kitaplığında</string>
+</resources>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_icon_group_extras">موارد بیشتر</string>
+    <string name="app_icon_group_glass">شیشه‌ای</string>
+    <string name="app_icon_group_gradients">گرادیان‌ها</string>
+    <string name="app_icon_group_standard">استاندارد و تک‌رنگ</string>
+    <string name="app_icon_palette_glass_amber">شیشه کهربایی</string>
+    <string name="app_icon_palette_glass_indigo">شیشه نیلی</string>
+    <string name="app_icon_palette_graphite">گرافیت</string>
+    <string name="app_icon_palette_lagoon">گرادیان تالاب</string>
+    <string name="app_icon_palette_mulberry">گرادیان توت</string>
+    <string name="app_icon_palette_papaya">پاپایا</string>
+    <string name="glass_performance_subtitle">ظاهر شیشه‌ای و نوارهای شناور را بدون محوشدگی زنده حفظ می‌کند.</string>
+    <string name="wavefold_in_this_playlist">در این فهرست پخش</string>
+    <string name="wavefold_in_your_library">در کتابخانه شما</string>
+</resources>

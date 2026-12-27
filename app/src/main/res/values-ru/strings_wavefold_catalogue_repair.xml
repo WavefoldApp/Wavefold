@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_icon_group_extras">Дополнительно</string>
+    <string name="app_icon_group_glass">Стекло</string>
+    <string name="app_icon_group_gradients">Градиенты</string>
+    <string name="app_icon_group_standard">Стандартные и однотонные</string>
+    <string name="app_icon_palette_glass_amber">Янтарное стекло</string>
+    <string name="app_icon_palette_glass_indigo">Стекло индиго</string>
+    <string name="app_icon_palette_graphite">Графит</string>
+    <string name="app_icon_palette_lagoon">Градиент лагуны</string>
+    <string name="app_icon_palette_mulberry">Тутовый градиент</string>
+    <string name="app_icon_palette_papaya">Папайя</string>
+    <string name="glass_performance_subtitle">Сохраняет стеклянный эффект и плавающие панели без размытия в реальном времени.</string>
+    <string name="wavefold_in_this_playlist">В этом плейлисте</string>
+    <string name="wavefold_in_your_library">В вашей медиатеке</string>
+</resources>

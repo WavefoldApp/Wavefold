@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_icon_palette_glass_amber">Bernsteinglas</string>
+    <string name="app_icon_palette_glass_indigo">Indigoglas</string>
+    <string name="app_icon_palette_graphite">Graphit</string>
+    <string name="app_icon_palette_lagoon">Lagunenverlauf</string>
+    <string name="app_icon_palette_mulberry">Maulbeerverlauf</string>
+    <string name="app_icon_palette_papaya">Papaya</string>
+    <string name="wavefold_in_this_playlist">In dieser Playlist</string>
+</resources>

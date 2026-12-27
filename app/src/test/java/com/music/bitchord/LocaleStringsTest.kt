@@ -49,6 +49,10 @@ class LocaleStringsTest(private val tag: String) {
             return keys
         }
 
+        private fun catalogueKeys(directory: File): Set<String> = directory
+            .listFiles { file -> file.isFile && file.extension == "xml" }
+            .orEmpty().flatMap { translatableKeys(parse(it)) }.toSet()
+
         private val baseKeys: Set<String> by lazy {
             translatableKeys(parse(File(resDir, "values/strings.xml")))
         }
@@ -72,7 +76,7 @@ class LocaleStringsTest(private val tag: String) {
         val localeFile = File(resDir, "values-$qualifier/strings.xml")
         assertTrue("values-$qualifier/strings.xml must exist (for language tag $tag)", localeFile.exists())
 
-        val translated = translatableKeys(parse(localeFile))
+        val translated = catalogueKeys(File(resDir, "values-$qualifier"))
         val partial = tag in setOf("nl", "uk", "ar")
         val required = if (partial) setOf("home", "library", "search", "settings",
             "local_music", "songs", "playlists", "play", "pause", "queue",
@@ -81,7 +85,7 @@ class LocaleStringsTest(private val tag: String) {
             else baseKeys
         val missingKeys = required - translated
         assertTrue(
-            "values-$qualifier/strings.xml (language $tag) is missing ${missingKeys.size} keys from values/strings.xml: $missingKeys",
+            "values-$qualifier/strings.xml (language $tag) is missing ${missingKeys.size} keys from the base catalogue: $missingKeys",
             missingKeys.isEmpty(),
         )
     }

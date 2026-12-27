@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_icon_group_extras">추가</string>
+    <string name="app_icon_group_glass">유리</string>
+    <string name="app_icon_group_gradients">그라디언트</string>
+    <string name="app_icon_group_standard">기본 및 단색</string>
+    <string name="app_icon_palette_glass_amber">호박색 유리</string>
+    <string name="app_icon_palette_glass_indigo">남색 유리</string>
+    <string name="app_icon_palette_graphite">흑연</string>
+    <string name="app_icon_palette_lagoon">라군 그라디언트</string>
+    <string name="app_icon_palette_mulberry">멀베리 그라디언트</string>
+    <string name="app_icon_palette_papaya">파파야</string>
+    <string name="glass_performance_subtitle">실시간 흐림 효과 없이 유리 질감과 플로팅 바를 유지합니다.</string>
+    <string name="wavefold_in_this_playlist">이 플레이리스트에</string>
+    <string name="wavefold_in_your_library">내 보관함에</string>
+</resources>

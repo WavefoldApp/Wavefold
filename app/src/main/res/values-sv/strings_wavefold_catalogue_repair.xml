@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_icon_group_extras">Extra</string>
+    <string name="app_icon_group_glass">Glas</string>
+    <string name="app_icon_group_gradients">Toningsövergångar</string>
+    <string name="app_icon_group_standard">Standard och enfärgat</string>
+    <string name="app_icon_palette_glass_amber">Bärnstensglas</string>
+    <string name="app_icon_palette_glass_indigo">Indigoglas</string>
+    <string name="app_icon_palette_graphite">Grafit</string>
+    <string name="app_icon_palette_lagoon">Laguntoning</string>
+    <string name="app_icon_palette_mulberry">Mullbärstoning</string>
+    <string name="app_icon_palette_papaya">Papaya</string>
+    <string name="glass_performance_subtitle">Behåller glasytan och de flytande fälten utan oskärpa i realtid.</string>
+    <string name="wavefold_in_this_playlist">I den här spellistan</string>
+    <string name="wavefold_in_your_library">I ditt bibliotek</string>
+</resources>

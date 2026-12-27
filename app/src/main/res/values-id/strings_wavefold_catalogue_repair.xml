@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_icon_group_extras">Ekstra</string>
+    <string name="app_icon_group_glass">Kaca</string>
+    <string name="app_icon_group_gradients">Gradien</string>
+    <string name="app_icon_group_standard">Standar dan solid</string>
+    <string name="app_icon_palette_glass_amber">Kaca ambar</string>
+    <string name="app_icon_palette_glass_indigo">Kaca nila</string>
+    <string name="app_icon_palette_graphite">Grafit</string>
+    <string name="app_icon_palette_lagoon">Gradien laguna</string>
+    <string name="app_icon_palette_mulberry">Gradien murbei</string>
+    <string name="app_icon_palette_papaya">Pepaya</string>
+    <string name="glass_performance_subtitle">Mempertahankan efek kaca dan bilah mengambang tanpa buram waktu nyata.</string>
+    <string name="wavefold_in_this_playlist">Di playlist ini</string>
+    <string name="wavefold_in_your_library">Di koleksi Anda</string>
+</resources>

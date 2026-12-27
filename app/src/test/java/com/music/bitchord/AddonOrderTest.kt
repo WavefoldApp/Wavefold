@@ -57,13 +57,13 @@ class AddonOrderTest {
 
     /** A drag moves addons past each other and must not disturb anything else. */
     @Test
-    fun `reordering leaves the fixed-rank sources alone`() {
+    fun `reordering preserves supported fixed-rank sources and drops retired YouTube`() {
         val addons = seed("a", "b")
 
         SourceRegistry.reorderAddons(listOf(addons[1].id, addons[0].id))
 
         assertEquals(
-            listOf(SourceKind.ADDON, SourceKind.ADDON, SourceKind.JIOSAAVN, SourceKind.YOUTUBE),
+            listOf(SourceKind.ADDON, SourceKind.ADDON, SourceKind.JIOSAAVN),
             SourceRegistry.configs.value.map { it.kind },
         )
     }

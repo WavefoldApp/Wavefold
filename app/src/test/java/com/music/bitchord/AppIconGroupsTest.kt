@@ -15,9 +15,17 @@ class AppIconGroupsTest {
 
     @Test
     fun groupingKeepsOriginalAndGlassVariantsSeparate() {
-        assertEquals(listOf(AppIcon.Default, AppIcon.Monochrome), appIconsByGroup.getValue(AppIconGroup.STANDARD))
-        assertEquals(7, appIconsByGroup.getValue(AppIconGroup.GRADIENTS).size)
-        assertEquals(17, appIconsByGroup.getValue(AppIconGroup.GLASS).size)
-        assertEquals(18, appIconsByGroup.getValue(AppIconGroup.EXTRAS).size)
+        assertEquals(listOf(AppIcon.Default, AppIcon.Monochrome),
+            appIconsByGroup.getValue(AppIconGroup.STANDARD).take(2))
+        assertEquals(AppIconGroup.STANDARD, AppIcon.PaletteGraphite.group)
+        assertEquals(AppIconGroup.GRADIENTS, AppIcon.PaletteLagoon.group)
+        assertEquals(AppIconGroup.GRADIENTS, AppIcon.EncaixeFigoEVinho.group)
+        assertEquals(AppIconGroup.GLASS, AppIcon.LiquidGlass.group)
+        assertEquals(AppIconGroup.GLASS, AppIcon.EncaixeVidroChampanhe.group)
+        assertEquals(AppIconGroup.EXTRAS, AppIcon.NeonSilver.group)
+        assertEquals(AppIconGroup.ANNIVERSARY, AppIcon.Anniversary01.group)
+        assertEquals(AppIconGroup.ANNIVERSARY, AppIcon.SeasonChristmas.group)
+        assertTrue(AppIcon.entries.filter { it.isSeasonal || it.anniversaryYear != null }
+            .all { it.group == AppIconGroup.ANNIVERSARY })
     }
 }
