@@ -9,6 +9,15 @@ import sys
 import tempfile
 import zipfile
 
+def release_notes(version):
+    label = "Development beta" if "-beta" in version else "Stable release"
+    return (
+        f"# Wavefold {version}\n\n{label}. Local music player for Android.\n\n"
+        "- Universal APK and architecture-specific variants.\n"
+        "- Signature and integrity verified by the release pipeline.\n"
+        "- See the commit history and source code at this tag for details.\n"
+    )
+
 def main():
     tag = sys.argv[1]
     version = tag.removeprefix("v")
@@ -71,7 +80,6 @@ def main():
         with apk.open("rb") as stream: digest = hashlib.file_digest(stream,"sha256").hexdigest()
         sums.append(f"{digest}  {apk.name}")
     (out/"SHA256SUMS").write_text("\n".join(sums)+"\n")
-    label = "Beta de desenvolvimento" if "-beta" in version else "Versão estável"
-    (out/"release-notes.md").write_text(f"# Wavefold {version}\n\n{label}. Player musical local para Android.\n\n- APK universal e variantes por arquitetura.\n- Assinatura e integridade verificadas pelo pipeline.\n- Consulte o histórico de commits e o código-fonte desta tag para detalhes.\n")
+    (out/"release-notes.md").write_text(release_notes(version), encoding="utf-8")
 if __name__ == "__main__":
     main()
