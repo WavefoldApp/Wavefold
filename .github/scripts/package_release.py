@@ -36,10 +36,19 @@ def main():
     for apk in sorted(source.glob("*.apk")):
         meta = verify(apk)
         abis = re.search(r"^native-code: (.+)", meta, re.M)
-        abi_names = re.findall(r"'([^']+)'", abis.group(1)) if abis else []
-        if len(abi_names) == 1 and abi_names[0] in ("arm64-v8a","armeabi-v7a","x86_64"):
-            suffix = "_" + abi_names[0]
-        elif set(abi_names) == {"arm64-v8a","armeabi-v7a","x86_64"}:
+        declared = set(re.findall(r"'([^']+)'", abis.group(1))) if abis else set()
+        supported = {"arm64-v8a", "armeabi-v7a", "x86_64"}
+        # Cross-check the actual signed ZIP payload against Android's reported
+        # native-code. A universal APK must not advertise partial ABIs from AARs.
+        with zipfile.ZipFile(apk) as archive:
+            actual = {m.group(1) for name in archive.namelist()
+                      if (m := re.fullmatch(r"lib/([^/]+)/[^/]+\.so", name))}
+        print(f"{apk.name}: native ABI declared={sorted(declared)}, packaged={sorted(actual)}", flush=True)
+        if declared != actual:
+            raise ValueError(f"Native ABI declaration/payload mismatch: {apk.name}: {sorted(declared)} != {sorted(actual)}")
+        if len(actual) == 1 and actual <= supported:
+            suffix = "_" + next(iter(actual))
+        elif actual == supported:
             suffix=""
             # The phone embeds its Wear companion; verify its app ID, version and signer too.
             with zipfile.ZipFile(apk) as archive, tempfile.TemporaryDirectory() as tmp:
@@ -51,7 +60,7 @@ def main():
                     shutil.copyfileobj(src,dst)
                 verify(companion)
         else:
-            raise ValueError(f"Unexpected native architecture: {apk.name}")
+            raise ValueError(f"Unexpected native architecture: {apk.name}: {sorted(actual)}")
         if suffix in seen: raise ValueError(f"Duplicate ABI in {apk.name}")
         seen.add(suffix)
         shutil.copyfile(apk,out/f"Wavefold-{version}{suffix}.apk")
