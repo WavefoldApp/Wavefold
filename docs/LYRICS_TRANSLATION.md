@@ -2,21 +2,19 @@
 
 ## Overview
 
-BitChord can translate the currently displayed lyrics into the language selected
-inside the app. The translation keeps the original lyric timestamps, scroll
+Wavefold can translate the currently displayed lyrics into the configured translation language, or the app language when no override is set. The translation keeps the original lyric timestamps, scroll
 position, line activation and playback-driven highlighting. A compact button in
 the full lyrics view switches between the original and translated versions.
 
-This contribution is intentionally limited to lyrics translation. It does not
-change Automix, playback transitions, source replacement or audio processing.
+Translation is optional and requires a network connection. Local audio playback and the original lyrics do not depend on it. Only the requested text is sent to the translation provider; this is not an offline translation engine.
 
 ## User flow
 
 1. Open the full lyrics view.
 2. Tap the translation button beside the source credit.
-3. BitChord resolves the active application locale and requests a translation.
+3. Wavefold resolves the configured translation language (or app locale) and requests a translation.
 4. If the detected source language matches the app language, the original lyrics
-   remain visible and BitChord explains that no translation is needed.
+   remain visible and Wavefold explains that no translation is needed.
 5. Otherwise, the translated text appears with a short particle transition.
 6. Tap the same button again to return immediately to the original lyrics.
 
@@ -27,15 +25,7 @@ not switch the strip back to the source language.
 
 ## Destination language
 
-The destination comes from
-`AppCompatDelegate.getApplicationLocales()`, which is the language explicitly
-selected in BitChord's language dialog. When the application locale list is
-empty, BitChord follows Android's effective configuration locale, matching the
-app's normal “follow system” behaviour.
-
-The translation therefore follows the language shown by BitChord, not an
-unrelated device default. Language tags are normalized to their base language,
-including legacy aliases such as `iw` → `he` and `in` → `id`.
+The translation language selected in Settings takes priority. If it is blank, the player follows the app language, then the effective Android locale. Chinese script and regional variants are preserved; legacy language aliases are normalized.
 
 ## Translation pipeline
 
@@ -69,7 +59,7 @@ Every translated `LyricLine` retains:
 - the original list position
 
 Exact source-language word boundaries cannot describe a translated sentence
-because word order and word count can change. For word-synced lyrics, BitChord
+because word order and word count can change. For word-synced lyrics, Wavefold
 projects the original character progress onto the translated text. The sweep
 therefore follows the original holds, pauses and pace changes instead of running
 uniformly from start to end. Bloom also uses the source vocal envelope. This is
@@ -92,7 +82,7 @@ recompose, rescale or clip the lyrics list on every frame. Soft halos use two
 circles rather than extra blur layers; particles fade in and out continuously.
 
 The effect only animates draw properties and does not intercept touches.
-Enabling BitChord's **Reduce animations** preference turns it into an immediate
+Enabling Wavefold's **Reduce animations** preference turns it into an immediate
 text swap. Compose's animator respects the platform duration scale. Going into
 the background cancels decoration, and returning or reopening the panel does
 not replay an old toggle. Rapid toggles replace the previous animation.
@@ -124,25 +114,24 @@ settings.
 
 ## Files
 
-- `app/src/main/java/com/music/bitchord/data/lyrics/LyricsTranslation.kt`
+- `shared/src/jvmSharedMain/kotlin/com/music/bitchord/data/lyrics/LyricsTranslation.kt`
   contains batching, source detection, timing reconstruction and bounded caching.
-- `app/src/main/java/com/music/bitchord/ui/player/NowPlayingScreen.kt`
+- `sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/PlayerLyrics.kt`
   contains the toggle, state handling and motion response.
-- `app/src/main/res/values-*/strings.xml` localizes the new UI messages for every
-  language currently offered by BitChord.
+- Android and shared UI resources localize the controls and status messages.
 
 ## Manual verification checklist
 
-- Translate English lyrics with BitChord set to Spanish.
+- Translate English lyrics with Wavefold set to Spanish.
 - Translate the same song again and verify the cached response is immediate.
 - Switch back and forth without losing the active line or scroll position.
 - Check held notes, vocal pauses and two-line phrases: the translated sweep
   should follow the source progress without reversing near a line wrap.
 - Toggle repeatedly, close/reopen the panel, and background/restore the app;
   particles should settle completely and old transitions should not replay.
-- Use Spanish lyrics while BitChord is set to Spanish and verify no translation
+- Use Spanish lyrics while Wavefold is set to Spanish and verify no translation
   view is created.
-- Change BitChord to another supported language and verify the new destination.
+- Change Wavefold to another supported language and verify the new destination.
 - Change tracks while a translation is loading and verify no stale text appears.
 - Enable **Reduce animations** and verify the particle transition is skipped.
 - Clear the app cache and verify original lyrics continue to work normally.

@@ -30,28 +30,30 @@ Run Gradle commands from the repository root.
 
 Build:
 ```bash
-./gradlew assembleDevDebug
+./gradlew :app:assembleDevDebug -Pbitchord.bundleWear=false
 ```
 
 Windows:
 ```powershell
-.\gradlew.bat assembleDevDebug
+.\gradlew.bat :app:assembleDevDebug -Pbitchord.bundleWear=false
 ```
 
 Tests:
 ```bash
-./gradlew testDevDebugUnitTest
+./gradlew :app:testDevDebugUnitTest -Pbitchord.bundleWear=false
 ```
 
 Windows:
 ```powershell
-.\gradlew.bat testDevDebugUnitTest
+.\gradlew.bat :app:testDevDebugUnitTest -Pbitchord.bundleWear=false
 ```
 
 Run a specific test:
 ```bash
-./gradlew testDevDebugUnitTest --tests "com.music.bitchord.playback.audio.DirectAudioStreamingRegressionTest"
+./gradlew :app:testDevDebugUnitTest -Pbitchord.bundleWear=false --tests "com.music.bitchord.playback.audio.DirectAudioStreamingRegressionTest"
 ```
+
+The inherited Gradle property and Kotlin namespace remain internal compatibility identifiers. Use the Wavefold application IDs and release names in public documentation.
 
 ## Code Quality
 - Follow idiomatic Kotlin and Jetpack Compose conventions.
@@ -69,7 +71,7 @@ Distinguish clearly between source metadata, decoder format, internal DSP format
 All pull requests require review and approval by repository maintainers before merging. Maintainers review changes for correctness, architecture fit, and maintainability.
 
 ## Dependencies and Licensing
-BitChord is licensed under the **GNU General Public License v3.0 (GPLv3)**.
+Wavefold is licensed under the **GNU General Public License v3.0 (GPLv3)**.
 
 All contributed code and dependencies must be strictly compatible with GPLv3. Avoid introducing external dependencies unless strictly necessary; any new dependency must be evaluated for necessity, binary size, and license compliance.
 

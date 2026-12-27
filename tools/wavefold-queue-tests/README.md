@@ -1,6 +1,14 @@
-# Collaborative queue test fixtures
-Generate original stereo 24-bit/192 kHz audio fixtures with FFmpeg:
-    mkdir -p fixtures
-    ffmpeg -f lavfi -i 'sine=frequency=440:sample_rate=192000:duration=40' -ac 2 -c:a pcm_s24le fixtures/tone.wav
-    ffmpeg -i fixtures/tone.wav -c:a flac -sample_fmt s32 fixtures/tone.flac
-The Kotlin JVM tests in HostedAudioQueueTest read directory from JVM system property wf.fixture. The fixtures are synthetic and not included in the source delivery. Use native Android device tests to check actual decoder and Tor behavior; byte-level equality alone does not establish bit-perfect physical audio.
+# Local queue restoration regression checks
+
+This directory validates the Wavefold local playback queue and session restoration. It does not contain a Listen Together or Tor test.
+
+- `QueueResumeCheck.kt`: synthetic queue and restoration cases.
+- `check-wiring.py`: source wiring and regression checks.
+
+Run the wiring check from the repository root:
+
+```bash
+python3 tools/wavefold-queue-tests/check-wiring.py
+```
+
+For the full Android validation and other local playback tests, use the [pipeline guide](../../docs/PIPELINE.md). Real-device tests remain necessary for playback, restoration and physical audio output.

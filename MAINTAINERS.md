@@ -6,9 +6,9 @@ Wavefold is maintained in the WavefoldApp organization. The following credits id
 |---|---|---|
 | Kushagra Singh | [@kushagrasinghx](https://github.com/kushagrasinghx) | Project creator, core architecture, release management, and PR reviews |
 
-## Responsibilities
+## Wavefold maintenance
 
-Maintainers oversee project direction, repository maintenance, review and merging of contributions, and release management.
+The [WavefoldApp organization](https://github.com/WavefoldApp) is responsible for Wavefold development, pull-request review and releases. Report Wavefold issues to this repository, not to upstream contributors.
 
 ## Contributors
 

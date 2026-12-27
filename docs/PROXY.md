@@ -1,22 +1,23 @@
 # Proxy support
 
-BitChord can send its HTTP and HTTPS traffic through an HTTP or SOCKS5 proxy.
+Wavefold can route optional HTTP and HTTPS traffic through an HTTP or SOCKS5 proxy.
 The setting is under **Settings → Network → Proxy**. A per-source override is
 available from each user-added addon's row on **Settings → Sources**.
 
 ## What is routed
 
-The app uses one OkHttp client, [`Http.client`](../shared/src/jvmSharedMain/kotlin/com/music/bitchord/data/Http.kt),
-and every network path that matters derives from it:
+Local files play without a proxy or internet connection. Optional network features use the shared OkHttp client, [`Http.client`](../shared/src/jvmSharedMain/kotlin/com/music/bitchord/data/Http.kt),
+for supported requests including:
 
 - addon manifest, search, metadata and stream requests;
 - module index and JS downloads, plus the API and CDN hosts those modules
   fetch from inside their sandbox;
-- YouTube Music / InnerTube metadata and stream resolution;
 - JioSaavn;
 - audio streaming and downloads (ExoPlayer's `OkHttpDataSource`);
 - artwork (Coil);
-- lyrics providers, scrobbling, party sync and Discord REST/gateway calls.
+- lyrics providers and supported scrobbling requests.
+
+The official update checker uses its own dedicated client and only queries the Wavefold GitHub repository. Removed streaming and room features are not part of this routing contract.
 
 When the proxy is disabled, the selector answers `Proxy.NO_PROXY` and the app
 connects directly exactly as before.
@@ -53,7 +54,7 @@ A host no source has claimed still follows the global setting. That includes a
 redirect followed by an addon server request, which is outside the app's control
 once the server answers.
 
-Built-in sources (YouTube Music and JioSaavn) follow the global setting. The
+The supported built-in JioSaavn source follows the global setting. The
 per-source override is for user-added sources.
 
 ## Failure behaviour
@@ -85,9 +86,7 @@ redact credentials from `toString()` so an accidental log line cannot leak them.
   server and the audio URL *from* it. Requests the addon server makes to a music
   service happen on that server and are outside this app's control.
 - **TLS to the proxy.** Not supported by Android/OkHttp. See the protocol table.
-- **WebView traffic.** Google sign-in, Spotify authorization and the YouTube
-  PoToken WebView use Android's WebView network stack, which follows the
-  platform proxy rather than this app setting.
+- **Platform traffic.** Android system services and external apps follow their own networking configuration, not this setting.
 - **No PAC or bypass list.** Every HTTP/HTTPS host follows the global setting
   unless a registered source route says otherwise.
 - **DNS.** The proxy hostname is resolved on the device. Destination resolution

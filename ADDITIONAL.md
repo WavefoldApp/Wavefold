@@ -1,4 +1,10 @@
-# Documentação Wavefold
+# Wavefold documentation
 
-- [Pipeline](docs/PIPELINE.md): integração contínua, prévias, tags e releases.
-- [Tradução de letras](docs/LYRICS_TRANSLATION.md): documentação técnica herdada.
+- [Development and contributing](CONTRIBUTING.md)
+- [Build, validation and release pipeline](docs/PIPELINE.md)
+- [Optional lyrics translation](docs/LYRICS_TRANSLATION.md)
+- [Network proxy configuration](docs/PROXY.md)
+- [Wear OS companion](wearos/README.md)
+- [TV module status](tv/README.md)
+- [Security and reporting](SECURITY.md)
+- [Credits and upstream attribution](MAINTAINERS.md)

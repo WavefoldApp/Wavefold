@@ -3,6 +3,7 @@
 `dev`: commits de desenvolvimento e tags beta (`v2.0.0-beta`, `v2.0.0-beta.1`, por exemplo).
 `main`: integrações via PR e tags estáveis (`v2.0.0`).
 Pushes e pull requests executam testes e compilação de desenvolvimento.
+Antes de uma tag, use um commit dedicado no formato `chore(release): wavefold v2.0.0-beta` (com a versão correspondente), validado pelo pipeline.
 Tags validam o versionName e a ancestralidade na branch adequada; nenhuma publicação ocorre em push de branch ou PR. As releases são de Android, com notas próprias em texto e APKs verificados, sem banners do projeto original. O Wear OS acompanha o build do telefone; TV não recebe release até validar sua identidade.
 
 ## Assinatura
