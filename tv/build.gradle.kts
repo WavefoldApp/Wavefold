@@ -3,7 +3,6 @@ import java.io.FileInputStream
 
 plugins {
     id("com.android.application")
-    id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
     id("org.jetbrains.kotlin.plugin.serialization")
 }
@@ -72,7 +71,7 @@ val betaSuffix = ""
 android {
     namespace = "com.music.bitchord"
     // InnerTubeX's AAR requires compiling against 37; targetSdk (runtime behaviour) stays 36.
-    compileSdk = 37
+    compileSdk { version = release(37) { minorApiLevel = 0 } }
 
     // Automix's models stay in src/main/assets (the desktop build and the
     // release that hosts them read them from there) but are not packaged: the
@@ -137,11 +136,15 @@ android {
     sourceSets {
         getByName("main") {
             java.srcDir("../app/src/main/java")
+            kotlin.srcDir("../app/src/main/java")
             res.srcDir("../app/src/main/res")
             assets.srcDir("../app/src/main/assets")
             jniLibs.srcDir("../app/src/main/jniLibs")
         }
-        getByName("debug") { java.srcDir("../app/src/debug/java") }
+        getByName("debug") {
+            java.srcDir("../app/src/debug/java")
+            kotlin.srcDir("../app/src/debug/java")
+        }
         // Created later by the "dev" flavor below, so picked up when it appears.
         configureEach { if (name == "dev") manifest.srcFile("src/dev/AndroidManifest.xml") }
     }
@@ -252,6 +255,7 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
+        resValues = true
     }
     testOptions {
         unitTests {

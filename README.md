@@ -56,8 +56,8 @@ The normal open-source build works without the proprietary Discord SDK. For an a
 | Component | Configuration |
 | --- | --- |
 | JDK | 17 |
-| Gradle | 8.11.1 (wrapper included) |
-| Android Gradle Plugin | 8.10.1 |
+| Gradle | 9.5.1 (wrapper included) |
+| Android Gradle Plugin | 9.3.1 |
 | Compile SDK | Android 37.0 |
 | Minimum / target SDK | 26 / 36 |
 | Android Build Tools | 35.0.0 and 37.0.0 |

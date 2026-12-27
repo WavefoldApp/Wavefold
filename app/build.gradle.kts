@@ -4,7 +4,6 @@ import java.io.FileInputStream
 
 plugins {
     id("com.android.application")
-    id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
     id("org.jetbrains.kotlin.plugin.serialization")
 }
@@ -102,7 +101,7 @@ if (discordSdkIncluded) {
 android {
     namespace = "com.music.bitchord"
     // InnerTubeX's AAR requires compiling against 37; targetSdk (runtime behaviour) stays 36.
-    compileSdkVersion("android-37.0")
+    compileSdk { version = release(37) { minorApiLevel = 0 } }
 
     // Automix's models stay in src/main/assets (the desktop build and the
     // release that hosts them read them from there) but are not packaged: the
@@ -159,7 +158,7 @@ android {
     // two cannot drift. See wearos/protocol/.../WearProtocol.kt.
     sourceSets {
         getByName("main") {
-            java.srcDir("../wearos/protocol")
+            kotlin.srcDir("../wearos/protocol")
             if (discordSdkIncluded) assets.srcDir(discordNoticesOutput)
         }
     }
@@ -277,6 +276,7 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
+        resValues = true
         prefab = discordSdkIncluded
     }
     testOptions {
