@@ -148,7 +148,7 @@ jobs:
           key: ${{ steps.gradle-cache.outputs.cache-primary-key }}
   production-parity:
     name: Verify production APK packaging
-    if: github.event_name == 'push' && github.ref == 'refs/heads/dev' && github.repository == 'WavefoldApp/Wavefold'
+    if: github.repository == 'WavefoldApp/Wavefold' && (github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/dev'))
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -178,6 +178,29 @@ jobs:
         run: bash .github/scripts/setup_android_cli.sh
       - name: Verify production APK packaging with disposable signing key
         run: bash .github/scripts/check_release_gradle.sh
+  pr-validation:
+    name: Pull request validation
+    if: ${{ always() && github.event_name == 'pull_request' }}
+    needs: [validate, source-policy, wiring, catalog, codec, production-parity]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require all verification suites
+        env:
+          VALIDATION: ${{ needs.validate.result }}
+          SOURCE_POLICY: ${{ needs.source-policy.result }}
+          WIRING: ${{ needs.wiring.result }}
+          CATALOG: ${{ needs.catalog.result }}
+          CODEC: ${{ needs.codec.result }}
+          PACKAGING: ${{ needs.production-parity.result }}
+        run: |
+          set -euo pipefail
+          for result in VALIDATION SOURCE_POLICY WIRING CATALOG CODEC PACKAGING; do
+            if [[ "${!result}" != success ]]; then
+              echo "::error::$result did not pass: ${!result}"
+              exit 1
+            fi
+          done
   rotate-cache:
     name: Rotate validated Gradle cache
     needs: [validate, source-policy, wiring, catalog, codec, production-parity]
