@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_icon_group_extras">अतिरिक्त</string>
+    <string name="app_icon_group_glass">काँच</string>
+    <string name="app_icon_group_gradients">ग्रेडिएंट</string>
+    <string name="app_icon_group_standard">मानक और ठोस रंग</string>
+    <string name="app_icon_palette_glass_amber">अंबर काँच</string>
+    <string name="app_icon_palette_glass_indigo">इंडिगो काँच</string>
+    <string name="app_icon_palette_graphite">ग्रेफाइट</string>
+    <string name="app_icon_palette_lagoon">लैगून ग्रेडिएंट</string>
+    <string name="app_icon_palette_mulberry">शहतूत ग्रेडिएंट</string>
+    <string name="app_icon_palette_papaya">पपीता</string>
+    <string name="glass_performance_subtitle">लाइव धुंधलापन के बिना काँच का प्रभाव और फ़्लोटिंग बार बनाए रखता है।</string>
+    <string name="wavefold_in_this_playlist">इस प्लेलिस्ट में</string>
+    <string name="wavefold_in_your_library">आपकी लाइब्रेरी में</string>
+</resources>

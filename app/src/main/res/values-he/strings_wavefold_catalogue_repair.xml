@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_icon_group_extras">תוספות</string>
+    <string name="app_icon_group_glass">זכוכית</string>
+    <string name="app_icon_group_gradients">מעברי צבע</string>
+    <string name="app_icon_group_standard">רגיל וצבע אחיד</string>
+    <string name="app_icon_palette_glass_amber">זכוכית ענבר</string>
+    <string name="app_icon_palette_glass_indigo">זכוכית אינדיגו</string>
+    <string name="app_icon_palette_graphite">גרפיט</string>
+    <string name="app_icon_palette_lagoon">מעבר צבע לגונה</string>
+    <string name="app_icon_palette_mulberry">מעבר צבע תות עץ</string>
+    <string name="app_icon_palette_papaya">פפאיה</string>
+    <string name="glass_performance_subtitle">שומר על מראה הזכוכית והסרגלים הצפים ללא טשטוש בזמן אמת.</string>
+    <string name="wavefold_in_this_playlist">ברשימת ההשמעה הזו</string>
+    <string name="wavefold_in_your_library">בספרייה שלך</string>
+</resources>

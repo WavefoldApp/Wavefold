@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_icon_palette_glass_amber">Бурштинове скло</string>
+    <string name="app_icon_palette_glass_indigo">Скло індиго</string>
+    <string name="app_icon_palette_graphite">Графіт</string>
+    <string name="app_icon_palette_lagoon">Градієнт лагуни</string>
+    <string name="app_icon_palette_mulberry">Градієнт шовковиці</string>
+    <string name="app_icon_palette_papaya">Папая</string>
+    <string name="wavefold_in_this_playlist">У цьому списку відтворення</string>
+</resources>

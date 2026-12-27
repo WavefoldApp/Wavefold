@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_icon_group_extras">その他</string>
+    <string name="app_icon_group_glass">ガラス</string>
+    <string name="app_icon_group_gradients">グラデーション</string>
+    <string name="app_icon_group_standard">標準・単色</string>
+    <string name="app_icon_palette_glass_amber">アンバーガラス</string>
+    <string name="app_icon_palette_glass_indigo">インディゴガラス</string>
+    <string name="app_icon_palette_graphite">グラファイト</string>
+    <string name="app_icon_palette_lagoon">ラグーングラデーション</string>
+    <string name="app_icon_palette_mulberry">マルベリーグラデーション</string>
+    <string name="app_icon_palette_papaya">パパイヤ</string>
+    <string name="glass_performance_subtitle">リアルタイムのぼかしなしでガラスの質感とフローティングバーを維持します。</string>
+    <string name="wavefold_in_this_playlist">このプレイリスト内</string>
+    <string name="wavefold_in_your_library">ライブラリ内</string>
+</resources>

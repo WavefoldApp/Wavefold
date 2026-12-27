@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_icon_group_extras">Extra</string>
+    <string name="app_icon_group_glass">Vetro</string>
+    <string name="app_icon_group_gradients">Sfumature</string>
+    <string name="app_icon_group_standard">Standard e tinta unita</string>
+    <string name="app_icon_palette_glass_amber">Vetro ambra</string>
+    <string name="app_icon_palette_glass_indigo">Vetro indaco</string>
+    <string name="app_icon_palette_graphite">Grafite</string>
+    <string name="app_icon_palette_lagoon">Sfumatura laguna</string>
+    <string name="app_icon_palette_mulberry">Sfumatura gelso</string>
+    <string name="app_icon_palette_papaya">Papaya</string>
+    <string name="glass_performance_subtitle">Mantiene la finitura in vetro e le barre fluttuanti senza sfocatura in tempo reale.</string>
+    <string name="wavefold_in_this_playlist">In questa playlist</string>
+    <string name="wavefold_in_your_library">Nella tua libreria</string>
+</resources>

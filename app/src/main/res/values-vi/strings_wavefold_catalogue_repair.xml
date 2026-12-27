@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_icon_group_extras">Bổ sung</string>
+    <string name="app_icon_group_glass">Kính</string>
+    <string name="app_icon_group_gradients">Chuyển màu</string>
+    <string name="app_icon_group_standard">Tiêu chuẩn và màu đơn</string>
+    <string name="app_icon_palette_glass_amber">Kính hổ phách</string>
+    <string name="app_icon_palette_glass_indigo">Kính chàm</string>
+    <string name="app_icon_palette_graphite">Than chì</string>
+    <string name="app_icon_palette_lagoon">Chuyển màu đầm phá</string>
+    <string name="app_icon_palette_mulberry">Chuyển màu dâu tằm</string>
+    <string name="app_icon_palette_papaya">Đu đủ</string>
+    <string name="glass_performance_subtitle">Giữ hiệu ứng kính và thanh nổi mà không làm mờ theo thời gian thực.</string>
+    <string name="wavefold_in_this_playlist">Trong danh sách phát này</string>
+    <string name="wavefold_in_your_library">Trong thư viện của bạn</string>
+</resources>

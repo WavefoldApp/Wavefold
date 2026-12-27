@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_icon_palette_glass_amber">زجاج كهرماني</string>
+    <string name="app_icon_palette_glass_indigo">زجاج نيلي</string>
+    <string name="app_icon_palette_graphite">غرافيت</string>
+    <string name="app_icon_palette_lagoon">تدرج البحيرة</string>
+    <string name="app_icon_palette_mulberry">تدرج التوت</string>
+    <string name="app_icon_palette_papaya">بابايا</string>
+    <string name="wavefold_in_this_playlist">في قائمة التشغيل هذه</string>
+</resources>

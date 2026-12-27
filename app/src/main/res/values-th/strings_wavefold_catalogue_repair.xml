@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_icon_group_extras">เพิ่มเติม</string>
+    <string name="app_icon_group_glass">กระจก</string>
+    <string name="app_icon_group_gradients">ไล่สี</string>
+    <string name="app_icon_group_standard">มาตรฐานและสีทึบ</string>
+    <string name="app_icon_palette_glass_amber">กระจกสีอำพัน</string>
+    <string name="app_icon_palette_glass_indigo">กระจกสีคราม</string>
+    <string name="app_icon_palette_graphite">กราไฟต์</string>
+    <string name="app_icon_palette_lagoon">ไล่สีลากูน</string>
+    <string name="app_icon_palette_mulberry">ไล่สีมัลเบอร์รี</string>
+    <string name="app_icon_palette_papaya">มะละกอ</string>
+    <string name="glass_performance_subtitle">คงเอฟเฟกต์กระจกและแถบลอยโดยไม่เบลอแบบเรียลไทม์</string>
+    <string name="wavefold_in_this_playlist">ในเพลย์ลิสต์นี้</string>
+    <string name="wavefold_in_your_library">ในคลังของคุณ</string>
+</resources>

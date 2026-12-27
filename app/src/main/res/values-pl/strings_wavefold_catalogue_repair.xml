@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_icon_group_extras">Dodatki</string>
+    <string name="app_icon_group_glass">Szkło</string>
+    <string name="app_icon_group_gradients">Gradienty</string>
+    <string name="app_icon_group_standard">Standardowe i jednolite</string>
+    <string name="app_icon_palette_glass_amber">Bursztynowe szkło</string>
+    <string name="app_icon_palette_glass_indigo">Indygowe szkło</string>
+    <string name="app_icon_palette_graphite">Grafit</string>
+    <string name="app_icon_palette_lagoon">Gradient laguny</string>
+    <string name="app_icon_palette_mulberry">Gradient morwy</string>
+    <string name="app_icon_palette_papaya">Papaja</string>
+    <string name="glass_performance_subtitle">Zachowuje szklany efekt i unoszące się paski bez rozmycia na żywo.</string>
+    <string name="wavefold_in_this_playlist">Na tej playliście</string>
+    <string name="wavefold_in_your_library">W Twojej bibliotece</string>
+</resources>
