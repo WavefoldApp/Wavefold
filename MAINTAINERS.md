@@ -1,6 +1,6 @@
-# Maintainers
+# Credits and upstream maintainers
 
-This document lists the maintainers responsible for BitChord.
+Wavefold is maintained in the WavefoldApp organization. The following credits identify the maintainers and contributors of the original BitChord project; they do not imply responsibility for the Wavefold fork.
 
 | Maintainer | GitHub | Responsibilities |
 |---|---|---|
@@ -12,7 +12,7 @@ Maintainers oversee project direction, repository maintenance, review and mergin
 
 ## Contributors
 
-This list is automatically generated from GitHub repository contributor data.
+Historical contributor list preserved from the upstream project.
 
 <!-- BEGIN CONTRIBUTORS -->
 - [@kushagrasinghx](https://github.com/kushagrasinghx)
