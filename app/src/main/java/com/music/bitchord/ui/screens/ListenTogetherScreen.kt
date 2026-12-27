@@ -2,6 +2,7 @@ package com.music.bitchord.ui.screens
 
 import com.music.bitchord.ui.icons.SfIcons
 import android.content.Intent
+import android.content.ClipData
 import android.text.format.DateFormat
 import android.widget.Toast
 import androidx.compose.animation.animateColorAsState
@@ -70,10 +71,10 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalClipboard
+import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -145,7 +146,7 @@ fun ListenTogetherScreen(
         return
     }
     val context = LocalContext.current
-    val clipboard = LocalClipboardManager.current
+    val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
 
     val state by ListenTogether.state.collectAsStateWithLifecycle()
@@ -391,8 +392,9 @@ fun ListenTogetherScreen(
                     enabled = ListenTogether.hasServer,
                     error = failure,
                     onSubmit = { openPartyPreview(codeInput, null) },
-                    onPaste = {
-                        val pasted = clipboard.getText()?.text?.trim().orEmpty().lineSequence().firstOrNull().orEmpty()
+                    onPaste = { scope.launch {
+                        val data = clipboard.getClipEntry()?.clipData
+                        val pasted = data?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.text?.toString()?.trim().orEmpty().lineSequence().firstOrNull().orEmpty()
                         val parsed = JamInviteLink.parseKnownServerInvite(pasted, listOf(
                             ListenTogether.defaultServer, customServer, ListenTogether.effectiveIdleServerBase(),
                         ))
@@ -411,7 +413,7 @@ fun ListenTogetherScreen(
                         } else {
                             failure = context.getString(R.string.wavefold_party_invalid_paste)
                         }
-                    },
+                    } },
                 )
 
                 is PartySheet.Confirm -> JoinConfirmSheet(
@@ -475,14 +477,14 @@ fun ListenTogetherScreen(
                         sheet = null
                         shareInvite()
                     },
-                    onCopyCode = {
-                        clipboard.setText(AnnotatedString(state.code.orEmpty()))
+                    onCopyCode = { scope.launch {
+                        clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("Wavefold", state.code.orEmpty())))
                         Toast.makeText(
                             context,
                             context.getString(R.string.copy_code),
                             Toast.LENGTH_SHORT,
                         ).show()
-                    },
+                    } },
                 )
             }
         }
@@ -529,7 +531,7 @@ fun ListenTogetherScreen(
         } else {
             InAParty(
                 state = state,
-                onCopy = { clipboard.setText(AnnotatedString(state.code.orEmpty())) },
+                onCopy = { scope.launch { clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("Wavefold", state.code.orEmpty()))) } },
                 onShare = { sheet = PartySheet.Invite },
                 onShareLink = shareInvite,
                 onLeave = { scope.launch { ListenTogether.leaveParty() } },

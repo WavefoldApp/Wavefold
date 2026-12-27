@@ -14,6 +14,7 @@ import android.annotation.SuppressLint
 import android.bluetooth.BluetoothA2dp
 import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothDevice
+import android.bluetooth.BluetoothManager
 import android.bluetooth.BluetoothProfile
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -175,7 +176,7 @@ class BluetoothAudioTracker(private val context: Context) {
         }
 
         try {
-            val adapter = BluetoothAdapter.getDefaultAdapter()
+            val adapter = context.getSystemService(BluetoothManager::class.java)?.adapter
             adapter?.getProfileProxy(context, profileListener, BluetoothProfile.A2DP)
         } catch (e: Throwable) {
             Log.w(TAG, "Failed to bind A2DP profile proxy", e)
@@ -200,7 +201,7 @@ class BluetoothAudioTracker(private val context: Context) {
         val proxy = a2dpProfile
         if (proxy != null) {
             try {
-                BluetoothAdapter.getDefaultAdapter()?.closeProfileProxy(BluetoothProfile.A2DP, proxy)
+                context.getSystemService(BluetoothManager::class.java)?.adapter?.closeProfileProxy(BluetoothProfile.A2DP, proxy)
             } catch (_: Throwable) {
             }
             a2dpProfile = null
@@ -311,7 +312,7 @@ class BluetoothAudioTracker(private val context: Context) {
         } else {
             @Suppress("DEPRECATION")
             intent.getParcelableExtra(EXTRA_CODEC_STATUS)
-        } ?: intent.extras?.get(EXTRA_CODEC_STATUS)
+        }
 
         if (codecStatus != null) {
             val parsed = parseCodecStatusObject(codecStatus, deviceName)
@@ -348,7 +349,6 @@ class BluetoothAudioTracker(private val context: Context) {
         deviceName: String,
         selectableCodecs: List<String> = emptyList(),
     ): BluetoothTelemetry {
-        val codecType = codecConfig.codecType
         val sampleRateMask = codecConfig.sampleRate
         val bitsMask = codecConfig.bitsPerSample
         val codecSpecific1 = codecConfig.codecSpecific1
@@ -356,10 +356,9 @@ class BluetoothAudioTracker(private val context: Context) {
 
         val sampleRateHz = mapSampleRate(sampleRateMask)
         val bitDepth = mapBitDepth(bitsMask)
-        val mode = when (codecType) {
-            SOURCE_CODEC_TYPE_LDAC -> parseLdacQualityMode(codecSpecific1)
-            else -> null
-        }
+        val mode = if (codecName.equals("LDAC", ignoreCase = true)) {
+            parseLdacQualityMode(codecSpecific1)
+        } else null
 
         return BluetoothTelemetry(
             isConnected = true,
@@ -387,8 +386,15 @@ class BluetoothAudioTracker(private val context: Context) {
         } else {
             null
         }
-        return extendedName ?: reflectiveCodecName(codecConfig) ?: mapCodecType(codecConfig.codecType)
+        return extendedName ?: reflectiveCodecName(codecConfig) ?: legacyCodecName(codecConfig)
     }
+
+    // Android 13/14 expose only the original numeric codec type. A vendor
+    // may also omit the extended type on newer devices; preserve the fallback.
+    @androidx.annotation.RequiresApi(Build.VERSION_CODES.TIRAMISU)
+    @Suppress("DEPRECATION")
+    private fun legacyCodecName(codecConfig: android.bluetooth.BluetoothCodecConfig): String =
+        mapCodecType(codecConfig.codecType)
 
     private fun reflectiveCodecName(codecConfig: Any): String? = try {
         (codecConfig.javaClass.getMethod("getCodecName").invoke(codecConfig) as? String)?.takeIf { it.isNotBlank() }

@@ -22,8 +22,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.DateRange
-import androidx.compose.material.icons.rounded.KeyboardArrowLeft
-import androidx.compose.material.icons.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -237,12 +237,12 @@ private fun DiaryCalendar(
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             IconButton(enabled = month > oldest, onClick = { onMonth(month.minusMonths(1)) }) {
-                Icon(Icons.Rounded.KeyboardArrowLeft, stringResource(R.string.wavefold_diary_previous_month), tint = color.onSurface.copy(alpha = if(month > oldest) 1f else .38f))
+                Icon(Icons.AutoMirrored.Rounded.KeyboardArrowLeft, stringResource(R.string.wavefold_diary_previous_month), tint = color.onSurface.copy(alpha = if(month > oldest) 1f else .38f))
             }
             Text(month.atDay(1).format(monthFormat), modifier = Modifier.weight(1f), textAlign = TextAlign.Center,
                 style = MaterialTheme.typography.titleMedium, maxLines = 2, color = color.onSurface)
             IconButton(enabled = month < YearMonth.from(today), onClick = { onMonth(month.plusMonths(1)) }) {
-                Icon(Icons.Rounded.KeyboardArrowRight, stringResource(R.string.wavefold_diary_next_month), tint = color.onSurface.copy(alpha = if(month < YearMonth.from(today)) 1f else .38f))
+                Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, stringResource(R.string.wavefold_diary_next_month), tint = color.onSurface.copy(alpha = if(month < YearMonth.from(today)) 1f else .38f))
             }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
