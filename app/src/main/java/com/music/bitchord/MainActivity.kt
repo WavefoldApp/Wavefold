@@ -791,7 +791,7 @@ private fun BitChordApp(
     var showResonanceLogin by remember { mutableStateOf(false) }
     var showWebDavEditor by remember { mutableStateOf(false) }
     var showSmbEditor by remember { mutableStateOf(false) }
-    // Discord Rich Presence: its own page under Account & integrations (a
+    // Discord Rich Presence: its own page under Integrations (a
     // route), its own full-screen sign-in, and one slot for whichever of its
     // alerts is open. The alerts live out here rather than on the page because
     // their scrim has to cover the tab bar and mini player, which are drawn
@@ -3601,13 +3601,6 @@ private fun BitChordApp(
                                     onImportPlaylistFile = { showPlaylistImportDialog = true },
                                     onOpenLibraryAudit = { navigator.push(AppRoute.LibraryAudit) },
                                     windowWidth = windowWidth,
-                                    signedIn = signedIn,
-                                    account = account,
-                                    onSignIn = {
-                                        navigator.clear()
-                                        webSession = WebSessionMode.SIGN_IN
-                                    },
-                                    onSignOut = { viewModel.signOut() },
                                     onAccountScrobbling = { navigator.push(AppRoute.AccountScrobbling) },
                                     onEqualizer = { navigator.push(AppRoute.Equalizer) },
                                     onOpenReplay = {

@@ -195,10 +195,6 @@ import java.util.Locale
 fun SettingsScreen(
     /** The window's width, for the gates that depend on it. */
     windowWidth: Dp,
-    signedIn: Boolean,
-    account: Account?,
-    onSignIn: () -> Unit,
-    onSignOut: () -> Unit,
     onAccountScrobbling: () -> Unit,
     onEqualizer: () -> Unit,
     onOpenReplay: () -> Unit,
@@ -506,26 +502,14 @@ fun SettingsScreen(
             )
 
             SearchableSettingsGroup(search, header = if (!searching) stringResource(R.string.settings_group_connections) else null) {
-                val accountTitle = stringResource(R.string.account_integrations)
-                // What the row opens is the scrobbling screen, so the services it
-                // signs into are worth typing at this field even though none of
-                // them is named on the row itself.
-                row(accountTitle, "scrobbling", "last.fm", "listenbrainz") {
-                    val avatarUrl = account?.thumbnailUrl?.takeIf { signedIn }
+                val integrationsTitle = stringResource(R.string.account_integrations)
+                // Search by each service as well as the localized category title.
+                val integrationsSubtitle = "Discord · Last.fm · ListenBrainz"
+                row(integrationsTitle, integrationsSubtitle, "scrobbling", "discord", "last.fm", "listenbrainz", "resonance") {
                     SettingsRow(
-                        icon = SfIcons.Person,
-                        iconContent = avatarUrl?.let { url ->
-                            {
-                                AsyncImage(
-                                    model = url,
-                                    contentDescription = null,
-                                    contentScale = ContentScale.Crop,
-                                    modifier = Modifier.size(ICON_SIZE).clip(CircleShape),
-                                )
-                            }
-                        },
-                        title = accountTitle,
-                        subtitle = "Last.fm · ListenBrainz",
+                        iconPainter = painterResource(R.drawable.ic_wavefold_integrations),
+                        title = integrationsTitle,
+                        subtitle = integrationsSubtitle,
                         onClick = onAccountScrobbling,
                     )
                 }
@@ -2966,9 +2950,6 @@ private fun SubtitleWithAction(
  * than a Material icon — the Dolby double-D, which is a mark and not something
  * to approximate with the nearest speaker outline. Exactly one of it and [icon]
  * is expected; the painter wins where both are given.
- *
- * [iconContent] takes the glyph's place outright — the account row's avatar —
- * and wins over both.
  */
 @Composable
 internal fun SettingsRow(
@@ -2980,7 +2961,6 @@ internal fun SettingsRow(
     badge: String? = null,
     enabled: Boolean = true,
     iconPainter: Painter? = null,
-    iconContent: (@Composable () -> Unit)? = null,
     onClick: (() -> Unit)? = null,
     badgeBelowTitle: Boolean = false,
     trailing: (@Composable () -> Unit)? = null,
@@ -2994,9 +2974,7 @@ internal fun SettingsRow(
             .padding(horizontal = ROW_INSET, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (iconContent != null) {
-            iconContent()
-        } else if (iconPainter != null) {
+        if (iconPainter != null) {
             Icon(
                 painter = iconPainter,
                 contentDescription = null,
