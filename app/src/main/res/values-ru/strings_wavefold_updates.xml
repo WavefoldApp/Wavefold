@@ -8,4 +8,6 @@
     <string name="wavefold_update_repository">Официальный репозиторий</string>
     <string name="wavefold_update_beta">Бета-канал</string>
     <string name="wavefold_update_stable">Стабильный канал</string>
+    <string name="wavefold_update_channel">Канал обновлений</string>
+    <string name="wavefold_update_channel_help">Бета-канал включает предварительные и стабильные версии. Стабильный канал получает только стабильные обновления. Смена канала не устанавливает более старую версию.</string>
 </resources>

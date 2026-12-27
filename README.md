@@ -49,6 +49,10 @@ The current development line does not include YouTube Music, Spotify, Listen Tog
 - **Discord Rich Presence (official Social SDK):** opt-in sharing of the current local track, artist and playback progress through the installed Discord app; optional audio quality and project link. This is an SDK-enabled development feature, not yet a verified public release.
 - **Last.fm and ListenBrainz:** optional scrobbling with user-authorized accounts, independently of local playback.
 
+**Updates:** choose Stable (stable releases only) or Beta (stable releases and beta prereleases). The choice is saved locally; switching never offers a downgrade.
+
+**Add-ons:** optional compatible add-ons use Wavefold's own client identity. Open add-ons can still be imported with their existing URLs. BitChord-only authentication is not supported; protected Wavefold add-ons require an explicitly configured Wavefold verification service (not included in the public build).
+
 The normal open-source build works without the proprietary Discord SDK. For an authorized SDK-enabled test build, see [Discord Rich Presence setup](docs/en/DISCORD.md).
 
 ## Development environment

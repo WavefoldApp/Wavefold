@@ -131,6 +131,7 @@ class BitChordApplication : Application(), SingletonImageLoader.Factory, Configu
         // legacy records intact for migration/rollback; local data remains.
         Innertube.cookie = null
         AppSettings.init(this, authStore)
+        com.music.bitchord.data.AppUpdateChecker.init(this)
         // The durable scrobble queue: it has to be open before the first listen
         // can be accepted, and delivery starts from the flush below.
         ScrobbleRetry.install(this)

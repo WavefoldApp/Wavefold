@@ -8,4 +8,6 @@
     <string name="wavefold_update_repository">Repositori resmi</string>
     <string name="wavefold_update_beta">Kanal beta</string>
     <string name="wavefold_update_stable">Kanal stabil</string>
+    <string name="wavefold_update_channel">Kanal pembaruan</string>
+    <string name="wavefold_update_channel_help">Beta mencakup pembaruan prarilis dan stabil. Kanal stabil hanya menerima pembaruan stabil. Mengubah kanal tidak akan memasang versi lama.</string>
 </resources>

@@ -8,4 +8,6 @@
     <string name="wavefold_update_repository">Officiële repository</string>
     <string name="wavefold_update_beta">Bètakanaal</string>
     <string name="wavefold_update_stable">Stabiel kanaal</string>
+    <string name="wavefold_update_channel">Updatekanaal</string>
+    <string name="wavefold_update_channel_help">Bèta bevat voorlopige en stabiele updates. Het stabiele kanaal ontvangt alleen stabiele updates. Wisselen van kanaal installeert nooit een oudere versie.</string>
 </resources>

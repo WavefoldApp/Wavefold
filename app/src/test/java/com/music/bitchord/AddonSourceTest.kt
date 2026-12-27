@@ -33,7 +33,7 @@ import org.junit.Test
  * The addon protocol, end to end, against a real HTTP server.
  *
  * Everything here is about the seam between somebody else's server and this
- * app: what BitChord puts on the wire, and what it does with what comes back.
+ * app: what Wavefold puts on the wire, and what it does with what comes back.
  * That is not a seam a hand-rolled fake can test honestly — a fake client
  * would encode the same assumptions the code under test makes, and the bugs
  * worth catching here all live in the gap between an assumption and an actual
@@ -64,7 +64,7 @@ class AddonSourceTest {
         // format never depends on what the machine running it can decode.
         DeviceCodecs.forced = true
         AppSettings.dolbyAtmos.value = true
-        // Every fixture manifest declares `bitchordAuth`, as an up-to-date
+        // Every fixture manifest declares `wavefoldAuth`, as an up-to-date
         // addon must. Attestation needs secure hardware, so this stands in.
         AddonAuth.testHeaders = { _, _ -> mapOf(AddonAuth.TOKEN_HEADER to "test-token", AddonAuth.PROOF_HEADER to "test-proof") }
     }
@@ -140,7 +140,7 @@ class AddonSourceTest {
      */
     @Test
     fun `an addon that cannot be searched is rejected, not merely unreachable`() = runBlocking {
-        route("/manifest.json", json("""{"id":"x","name":"X","bitchordAuth":true,"resources":["stream"]}"""))
+        route("/manifest.json", json("""{"id":"x","name":"X","wavefoldAuth":true,"resources":["stream"]}"""))
         // No search endpoint either, so the behavioural fallback cannot save it.
         val health = source().health()
         assertTrue("expected Rejected, got $health", health is SourceHealth.Rejected)
@@ -154,13 +154,13 @@ class AddonSourceTest {
      */
     @Test
     fun `an addon that declares search but not stream is accepted`() = runBlocking {
-        route("/manifest.json", json("""{"id":"x","name":"X","bitchordAuth":true,"resources":["search"]}"""))
+        route("/manifest.json", json("""{"id":"x","name":"X","wavefoldAuth":true,"resources":["search"]}"""))
         assertTrue(source().health() is SourceHealth.Ok)
     }
 
     /**
      * An addon that never published a manifest still answers a search, so it is
-     * healthy. It has nowhere to declare `bitchordAuth`, which the sources row
+     * healthy. It has nowhere to declare `wavefoldAuth`, which the sources row
      * flags on a line of its own, but that doesn't stop it working.
      */
     @Test
@@ -172,15 +172,15 @@ class AddonSourceTest {
         assertTrue("expected Ok, got $health", health is SourceHealth.Ok)
     }
 
-    // ── Out-of-date addons (no `bitchordAuth`) ────────────────────────────
+    // ── Open addons (no `wavefoldAuth`) ────────────────────────────
 
     private fun outdatedManifest() = json(
         """{"id":"com.test.old","name":"Old Addon","version":"1.0.0","resources":["search","stream"]}""",
     )
 
-    /** Flagged on the sources row, not refused: the health line reads as for any working addon. */
+    /** An open addon is healthy without any verification requirement. */
     @Test
-    fun `a manifest without bitchordAuth is still healthy`() = runBlocking {
+    fun `a manifest without wavefoldAuth is still healthy`() = runBlocking {
         route("/manifest.json", outdatedManifest())
 
         val health = source().health()
@@ -189,16 +189,16 @@ class AddonSourceTest {
     }
 
     /**
-     * Out of date, but working: searched and streamed from as before, with no
+     * Open addons are searched and streamed from as before, with no
      * credentials sent, and unaffected by this device being refused
      * verification, since it never asked for it.
      */
     @Test
-    fun `an out-of-date addon is still searched and streamed without credentials`() = runBlocking {
+    fun `an open addon is still searched and streamed without credentials`() = runBlocking {
         route("/manifest.json", outdatedManifest())
         route("/search", json("""{"tracks":[{"id":"t1","title":"S","artist":"A"}]}"""))
         route("/stream/t1", json("""{"url":"https://cdn/a.flac"}"""))
-        AddonAuth.refuseForTest("BitChord couldn't verify this device: The bootloader is unlocked")
+        AddonAuth.refuseForTest("Wavefold couldn't verify this device: The bootloader is unlocked")
         val source = source()
 
         assertEquals(1, source.search("S", 10, false, null).size)
@@ -209,10 +209,10 @@ class AddonSourceTest {
 
     /** A manifest that says `false` is the same as one that says nothing. */
     @Test
-    fun `bitchordAuth false is out of date but still searched`() = runBlocking {
+    fun `wavefoldAuth false is out of date but still searched`() = runBlocking {
         route(
             "/manifest.json",
-            json("""{"id":"x","name":"X","bitchordAuth":false,"resources":["search","stream"]}"""),
+            json("""{"id":"x","name":"X","wavefoldAuth":false,"resources":["search","stream"]}"""),
         )
         route("/search", json("""{"tracks":[{"id":"t1","title":"S","artist":"A"}]}"""))
 
@@ -224,14 +224,14 @@ class AddonSourceTest {
     fun `a device the auth service refuses is reported in its words`() = runBlocking {
         route("/manifest.json", manifest())
         AddonAuth.testHeaders = { _, _ ->
-            throw AddonException("BitChord couldn't verify this device: The bootloader is unlocked")
+            throw AddonException("Wavefold couldn't verify this device: The bootloader is unlocked")
         }
 
         val health = source().health()
 
         assertTrue("expected Rejected, got $health", health is SourceHealth.Rejected)
         assertEquals(
-            "BitChord couldn't verify this device: The bootloader is unlocked",
+            "Wavefold couldn't verify this device: The bootloader is unlocked",
             (health as SourceHealth.Rejected).reason,
         )
     }
@@ -239,7 +239,7 @@ class AddonSourceTest {
     @Test
     fun `an auth service that can't be reached reads as unreachable`() = runBlocking {
         route("/manifest.json", manifest())
-        AddonAuth.testHeaders = { _, _ -> throw AddonUnavailable("Couldn't reach BitChord's addon verification service") }
+        AddonAuth.testHeaders = { _, _ -> throw AddonUnavailable("Couldn't reach Wavefold's addon verification service") }
 
         assertTrue(source().health() is SourceHealth.Unreachable)
     }
@@ -250,7 +250,7 @@ class AddonSourceTest {
         route("/manifest.json", manifest())
         route("/search", json("""{"tracks":[{"id":"t1","title":"S","artist":"A"}]}"""))
         route("/stream/t1", json("""{"url":"https://cdn/a.flac"}"""))
-        AddonAuth.refuseForTest("BitChord couldn't verify this device: revoked")
+        AddonAuth.refuseForTest("Wavefold couldn't verify this device: revoked")
         val source = source()
 
         assertTrue(source.search("S", 10, false, null).isEmpty())
@@ -273,22 +273,23 @@ class AddonSourceTest {
     }
 
     @Test
-    fun `identify records whether the manifest declares bitchordAuth`() = runBlocking {
+    fun `identify records whether the manifest declares wavefoldAuth`() = runBlocking {
         route("/manifest.json", manifest())
-        assertEquals(true, SourceRegistry.identify(config().baseUrl).getOrThrow().bitchordAuth)
+        assertEquals(true, SourceRegistry.identify(config().baseUrl).getOrThrow().wavefoldAuth)
 
         route("/manifest.json", outdatedManifest())
-        assertEquals(false, SourceRegistry.identify(config().baseUrl).getOrThrow().bitchordAuth)
+        assertEquals(false, SourceRegistry.identify(config().baseUrl).getOrThrow().wavefoldAuth)
     }
 
     @Test
-    fun `only an addon known to lack bitchordAuth counts as needing an update`() {
-        assertTrue(SourceConfig(kind = SourceKind.ADDON, bitchordAuth = false).needsAddonUpdate)
-        assertFalse(SourceConfig(kind = SourceKind.ADDON, bitchordAuth = true).needsAddonUpdate)
-        // Not read yet: the manifest is checked before the first request instead.
-        assertFalse(SourceConfig(kind = SourceKind.ADDON, bitchordAuth = null).needsAddonUpdate)
-        // Module indexes are a different protocol and aren't gated.
-        assertFalse(SourceConfig(kind = SourceKind.CUSTOM_MODULE, bitchordAuth = false).needsAddonUpdate)
+    fun `old stored BitChord policy is not trusted as Wavefold authentication`() {
+        val json = kotlinx.serialization.json.Json { ignoreUnknownKeys = true }
+        val config = json.decodeFromString(
+            SourceConfig.serializer(),
+            """{"kind":"ADDON","baseUrl":"https://addon.example.com","bitchordAuth":true}""",
+        )
+        assertEquals("https://addon.example.com", config.baseUrl)
+        assertNull(config.wavefoldAuth)
     }
 
     @Test
@@ -429,7 +430,7 @@ class AddonSourceTest {
             "/manifest.json",
             json(
                 """
-                {"id":"a","name":"A","bitchordAuth":true,"resources":["search","stream","settings"],
+                {"id":"a","name":"A","wavefoldAuth":true,"resources":["search","stream","settings"],
                  "settings":[
                    {"key":"quality","type":"select","default":"normal",
                     "options":[{"value":"lossless"},{"value":"high"},{"value":"normal"}]},
@@ -497,7 +498,7 @@ class AddonSourceTest {
     /** "lossless" on this list is CD quality, so asking for that word would never reach "max". */
     private fun qualityManifest() = json(
         """
-        {"id":"a","name":"A","bitchordAuth":true,"resources":["search","stream"],
+        {"id":"a","name":"A","wavefoldAuth":true,"resources":["search","stream"],
          "settings":[{"key":"quality","type":"select","default":"max","perNetwork":true,
            "options":[{"value":"max","label":"MAX"},{"value":"hires","label":"HiRes"},
                       {"value":"lossless","label":"CD"},{"value":"low","label":"Low"}]}]}
@@ -589,7 +590,7 @@ class AddonSourceTest {
         route("/stream/t1", json("""{"url":"https://cdn/a.flac"}"""))
 
         // Seen up to date before, so a manifest that is down right now doesn't shut it out.
-        AddonSource(config().copy(pickedQuality = "hires", bitchordAuth = true)).stream("t1", StreamRequest.Lossless)
+        AddonSource(config().copy(pickedQuality = "hires", wavefoldAuth = true)).stream("t1", StreamRequest.Lossless)
 
         assertEquals("hires", requestFor("/stream/t1").queryParameter("quality"))
     }
@@ -700,7 +701,7 @@ class AddonSourceTest {
             "/manifest.json",
             json(
                 """
-                {"id":"a","name":"A","bitchordAuth":true,"resources":["search","stream","settings"],
+                {"id":"a","name":"A","wavefoldAuth":true,"resources":["search","stream","settings"],
                  "settings":[{"key":"atmos","type":"select","default":"only",
                               "options":[{"value":"only"},{"value":"auto"},{"value":"off"}]}]}
                 """.trimIndent(),
@@ -896,7 +897,7 @@ class AddonSourceTest {
             "/manifest.json",
             json(
                 """
-                {"id":"a","name":"A","bitchordAuth":true,"resources":["search","stream","settings"],
+                {"id":"a","name":"A","wavefoldAuth":true,"resources":["search","stream","settings"],
                  "settings":[{"key":"atmos","type":"select","default":"auto",
                               "options":[{"value":"only"},{"value":"auto"},{"value":"off"}]}]}
                 """.trimIndent(),
@@ -1326,7 +1327,7 @@ class AddonSourceTest {
         .setBody(body)
 
     private fun manifest() = json(
-        """{"id":"com.test.addon","name":"Test Addon","version":"2.1.0","bitchordAuth":true,"resources":["search","stream"]}""",
+        """{"id":"com.test.addon","name":"Test Addon","version":"2.1.0","wavefoldAuth":true,"resources":["search","stream"]}""",
     )
 
     private fun config() = SourceConfig(

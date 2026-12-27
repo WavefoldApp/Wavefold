@@ -1045,7 +1045,9 @@ private fun BitChordApp(
     val updateNotice = updateAvailable
 
     LaunchedEffect(updateNotice) {
-        if (updateNotice != null && !updateDialogShown) {
+        if (updateNotice == null) {
+            showUpdateDialog = false
+        } else if (!updateDialogShown) {
             updateDialogShown = true
             showUpdateDialog = true
         }
@@ -7273,7 +7275,7 @@ private fun UpdateDialogHost(
         onDismiss = onClose,
         onDownload = {
             if (update.apkUrl != null) {
-                AppUpdateChecker.startDownload(context)
+                AppUpdateChecker.startDownload(context, update)
             } else {
                 context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(update.releaseUrl)))
                 onClose()
@@ -7284,7 +7286,7 @@ private fun UpdateDialogHost(
         },
         onInstall = {
             val ready = AppUpdateChecker.download.value as? AppUpdateChecker.DownloadState.Ready
-            ready?.let { AppUpdateChecker.installApk(context, it.file) }
+            ready?.let { AppUpdateChecker.installApk(context, it.file, update) }
         },
         onOpenReleasePage = {
             AppUpdateChecker.resetDownload()

@@ -8,4 +8,6 @@
     <string name="wavefold_update_repository">המאגר הרשמי</string>
     <string name="wavefold_update_beta">ערוץ בטא</string>
     <string name="wavefold_update_stable">ערוץ יציב</string>
+    <string name="wavefold_update_channel">ערוץ עדכונים</string>
+    <string name="wavefold_update_channel_help">ערוץ בטא כולל גרסאות מוקדמות ויציבות. הערוץ היציב מקבל גרסאות יציבות בלבד. שינוי ערוץ לעולם אינו מתקין גרסה קודמת.</string>
 </resources>

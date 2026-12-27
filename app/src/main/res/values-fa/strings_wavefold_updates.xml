@@ -8,4 +8,6 @@
     <string name="wavefold_update_repository">مخزن رسمی</string>
     <string name="wavefold_update_beta">کانال بتا</string>
     <string name="wavefold_update_stable">کانال پایدار</string>
+    <string name="wavefold_update_channel">کانال به‌روزرسانی</string>
+    <string name="wavefold_update_channel_help">کانال بتا شامل نسخه‌های آزمایشی و پایدار است. کانال پایدار فقط نسخه‌های پایدار را دریافت می‌کند. تغییر کانال هرگز نسخهٔ قدیمی‌تر را نصب نمی‌کند.</string>
 </resources>

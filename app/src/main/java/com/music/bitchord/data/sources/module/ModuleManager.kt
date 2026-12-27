@@ -412,7 +412,7 @@ class ModuleManager(private val sourceId: String) {
     }
 
     private companion object {
-        const val TAG = "BitChord"
+        const val TAG = "Wavefold"
 
         /**
          * How long a fetched index is trusted. Long enough that a run of

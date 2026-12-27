@@ -52,6 +52,16 @@ class AddonUrlCodecTest {
     }
 
     @Test
+    fun `Wavefold share links and legacy BitChord share links resolve without auth`() {
+        val base = "https://addon.example.com/x"
+        val blob = AddonUrlCodec.encode(base)
+        assertEquals(base, AddonUrlCodec.decode("wavefold-addon://$blob"))
+        assertEquals(base, AddonUrlCodec.decode("wavefold-addon://share?c=$blob"))
+        assertEquals(base, AddonUrlCodec.decode("bitchord-addon://$blob"))
+        assertNull(AddonUrlCodec.decode("wavefold-unknown://$blob"))
+    }
+
+    @Test
     fun `resolve leaves plain urls and garbage untouched`() {
         val plain = "https://addon.example.com/abc123"
         assertEquals(plain, AddonUrlCodec.resolve(plain))

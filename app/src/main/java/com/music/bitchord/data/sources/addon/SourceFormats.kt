@@ -56,7 +56,7 @@ sealed interface DetectedFormat {
 internal fun cleartextAddonRefusal(url: String, cleartextAllowed: Boolean): String? {
     val parsed = url.toHttpUrlOrNull() ?: return null
     if (!cleartextAllowed && parsed.scheme == "http") {
-        return "BitChord requires an HTTPS addon address; plain HTTP only works for an addon on this phone or your local network (like 192.168.x.x)"
+        return "Wavefold requires an HTTPS addon address; plain HTTP only works for an addon on this phone or your local network (like 192.168.x.x)"
     }
     return null
 }
@@ -65,7 +65,7 @@ private const val MAX_INDEX_BYTES = 4L * 1024 * 1024
 
 object SourceFormats {
 
-    private const val TAG = "BitChord"
+    private const val TAG = "Wavefold"
 
     private val json = Json {
         isLenient = true
@@ -96,7 +96,7 @@ object SourceFormats {
         val url = AddonUrlCodec.resolve(rawUrl).trim().trimEnd('/')
         if (url.toHttpUrlOrNull() == null) {
             return@withContext Result.success(
-                DetectedFormat.Unsupported("That is not a web address BitChord can open"),
+                DetectedFormat.Unsupported("That is not a web address Wavefold can open"),
             )
         }
         cleartextAddonRefusal(url, cleartextAllowed = com.music.bitchord.data.sources.cleartextPermitted(url))?.let { refusal ->
@@ -120,7 +120,10 @@ object SourceFormats {
                 continue
             }
             when (val found = detect(body, attempt)) {
-                is DetectedFormat.Unsupported -> firstUnsupported = firstUnsupported ?: found
+                is DetectedFormat.Unsupported -> {
+                    if (found.reason == AddonClient.LEGACY_AUTH_REFUSAL) return@withContext Result.success(found)
+                    firstUnsupported = firstUnsupported ?: found
+                }
                 else -> return@withContext Result.success(found)
             }
         }
@@ -137,6 +140,8 @@ object SourceFormats {
 
         // Report what was actually found over the transport error from a URL
         // the user never typed.
+        if (probed.exceptionOrNull()?.message == AddonClient.LEGACY_AUTH_REFUSAL)
+            return@withContext Result.success(DetectedFormat.Unsupported(AddonClient.LEGACY_AUTH_REFUSAL))
         firstUnsupported?.let { return@withContext Result.success(it) }
         Result.failure(lastFailure ?: AddonUnavailable("Nothing answered at that address"))
     }
@@ -155,7 +160,7 @@ object SourceFormats {
 
         val obj = root as? JsonObject
             ?: return DetectedFormat.Unsupported(
-                "That JSON is a list, and every format BitChord reads is an object",
+                "That JSON is a list, and every format Wavefold reads is an object",
             )
 
         // 1. A module index: JS plugins filed under "category:*" keys. First
@@ -191,8 +196,11 @@ object SourceFormats {
             if (manifest.resources.isNotEmpty() && !manifest.declares("search")) {
                 val declared = manifest.resources.joinToString(", ")
                 return DetectedFormat.Unsupported(
-                    "This addon declares $declared — BitChord needs search",
+                    "This addon declares $declared — Wavefold needs search",
                 )
+            }
+            if (manifest.requiresLegacyBitChordAuth && !manifest.requiresWavefoldAuth) {
+                return DetectedFormat.Unsupported(AddonClient.LEGACY_AUTH_REFUSAL)
             }
             return DetectedFormat.Addon(manifest, AddonClient.normalizeBase(url))
         }
@@ -205,7 +213,7 @@ object SourceFormats {
             .firstOrNull { it.value is JsonArray && (it.value as JsonArray).isNotEmpty() }?.key
         if (listKey != null) {
             return DetectedFormat.Unsupported(
-                "That JSON lists \"$listKey\", which is not a format BitChord reads",
+                "That JSON lists \"$listKey\", which is not a format Wavefold reads",
             )
         }
 
@@ -230,7 +238,7 @@ object SourceFormats {
     private suspend fun fetch(url: String): Result<String> = runCatching {
         val request = Request.Builder().url(url)
             .header("Accept", "application/json")
-            .header("User-Agent", "BitChord/v${com.music.bitchord.BuildConfig.VERSION_NAME}")
+            .header("User-Agent", "Wavefold/v${com.music.bitchord.BuildConfig.VERSION_NAME}")
             .build()
         Http.transportClient.newCall(request).execute().use { response ->
             if (!response.isSuccessful) {

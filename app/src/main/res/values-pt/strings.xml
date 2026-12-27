@@ -1792,7 +1792,7 @@
 
     <string name="search_source_youtube">YouTube</string>
     <string name="tester_code_title">Código de teste</string>
-    <string name="tester_code_message">Para testadores do BitChord. Permite verificar complementos neste aparelho com o bootloader desbloqueado.</string>
+    <string name="tester_code_message">Para testadores do Wavefold. Permite verificar complementos neste aparelho com o bootloader desbloqueado quando o serviço de verificação do Wavefold oferecer suporte.</string>
     <string name="tester_code_message_saved">Já existe um código de teste neste aparelho. Digite outro para substituí-lo ou remova o atual.</string>
     <string name="tester_code_placeholder">XXXXX-XXXXX-XXXXX-XXXXX-XXXXX</string>
     <string name="tester_code_saved">Código de teste salvo</string>
