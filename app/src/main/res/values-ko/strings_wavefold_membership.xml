@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="membership_badges">멤버 배지</string>
+  <string name="membership_age">계정 기간</string>
+  <string name="membership_current">현재</string>
+  <string name="membership_next">다음</string>
+  <string name="membership_unlocked">잠금 해제</string>
+  <string name="membership_locked">잠김</string>
+  <string name="membership_milestones">모든 배지</string>
+  <string name="membership_remaining">%1$s 남음</string>
+  <string name="membership_starter">초보자</string>
+  <string name="membership_ruby">루비</string>
+  <string name="membership_topaz">토파즈</string>
+  <string name="membership_citrine">시트린</string>
+  <string name="membership_emerald">에메랄드</string>
+  <string name="membership_turquoise">터키석</string>
+  <string name="membership_sapphire">사파이어</string>
+  <string name="membership_amethyst">자수정</string>
+  <string name="membership_rose_quartz">장미석</string>
+  <string name="membership_opal">오팔</string>
+  <string name="membership_prism">프리즘</string>
+  <string name="membership_prism_number">프리즘 %1$d</string>
+</resources>

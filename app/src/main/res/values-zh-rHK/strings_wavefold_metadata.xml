@@ -1,0 +1,36 @@
+<resources>
+    <string name="metadata_editor">編輯中繼資料</string>
+    <string name="metadata_editor_intro">編輯標籤而不變更音訊或封面。僅在儲存時寫入變更。</string>
+    <string name="metadata_editor_title">標題</string>
+    <string name="metadata_editor_artist">演出者</string>
+    <string name="metadata_editor_album_artist">專輯演出者</string>
+    <string name="metadata_editor_disc">光碟編號</string>
+    <string name="metadata_editor_loading">正在讀取標籤…</string>
+    <string name="metadata_editor_saving">正在儲存變更…</string>
+    <string name="metadata_editor_unsupported">此版本無法安全編輯此檔案的標籤。</string>
+    <string name="metadata_editor_invalid">請檢查曲目與光碟編號（例如 2/12）及日期。</string>
+    <string name="metadata_editor_permission">允許編輯檔案</string>
+    <string name="metadata_editor_copy">儲存編輯後的副本</string>
+    <string name="metadata_editor_done">中繼資料已儲存。</string>
+    <string name="metadata_editor_copy_done">副本已儲存。原始檔案未變更。</string>
+    <string name="metadata_editor_no_permission">需要寫入權限。允許編輯或在可用時儲存副本。</string>
+    <string name="metadata_editor_changed">檔案已變更。請重新載入後再儲存。</string>
+    <string name="metadata_editor_need_copy">新標籤需要更多空間。請儲存副本以保護原始檔案。</string>
+    <string name="metadata_editor_no_space">無法在可用空間或格式中安全重寫標籤。</string>
+    <string name="metadata_editor_failed">無法驗證儲存結果。請檢查檔案後再試一次。</string>
+    <string name="metadata_editor_read_permission">無法直接讀取檔案。請在設定 → 本機音樂中重新授權其資料夾，然後再試一次。</string>
+    <string name="metadata_editor_read_only">唯讀中繼資料</string>
+    <string name="metadata_batch_title">批次編輯元數據</string>
+    <string name="metadata_batch_scope">已選取 %1$d 首本機歌曲</string>
+    <string name="metadata_batch_intro">選擇要套用到所有選取歌曲的欄位。歌曲名稱與曲目編號保持不變。</string>
+    <string name="metadata_batch_invalid">為每個選取欄位輸入值。請使用四位數年份及有效的碟片編號。</string>
+    <string name="metadata_batch_preview">預覽變更</string>
+    <string name="metadata_batch_progress">已處理 %2$d 首中的 %1$d 首</string>
+    <string name="metadata_batch_counts">變更：%1$d · 相同：%2$d · 需要副本：%3$d · 無法存取：%4$d · 不支援：%5$d</string>
+    <string name="metadata_batch_copy_hint">需要更多標籤空間的歌曲將略過。請使用單曲編輯器另存已編輯副本。</string>
+    <string name="metadata_batch_confirm">只會寫入列出的變更。相同、無法存取或不支援的檔案保持不變。</string>
+    <string name="metadata_batch_save">儲存 %1$d 首歌曲的變更</string>
+    <string name="metadata_batch_results">已儲存：%1$d · 需要權限：%2$d · 未儲存：%3$d</string>
+    <string name="metadata_batch_permission">允許寫入 %1$d 首歌曲</string>
+    <string name="metadata_batch_retry">重試寫入 %1$d 首歌曲</string>
+</resources>

@@ -1,0 +1,36 @@
+<resources>
+    <string name="metadata_editor">แก้ไขข้อมูลเมตา</string>
+    <string name="metadata_editor_intro">แก้ไขแท็กโดยไม่เปลี่ยนเสียงหรือภาพปก ระบบจะเขียนการเปลี่ยนแปลงเมื่อบันทึกเท่านั้น</string>
+    <string name="metadata_editor_title">ชื่อเพลง</string>
+    <string name="metadata_editor_artist">ศิลปิน</string>
+    <string name="metadata_editor_album_artist">ศิลปินอัลบั้ม</string>
+    <string name="metadata_editor_disc">หมายเลขแผ่น</string>
+    <string name="metadata_editor_loading">กำลังอ่านแท็ก…</string>
+    <string name="metadata_editor_saving">กำลังบันทึกการเปลี่ยนแปลง…</string>
+    <string name="metadata_editor_unsupported">เวอร์ชันนี้ไม่สามารถแก้ไขแท็กของไฟล์นี้ได้อย่างปลอดภัย</string>
+    <string name="metadata_editor_invalid">ตรวจสอบหมายเลขเพลงและแผ่น (เช่น 2/12) และวันที่</string>
+    <string name="metadata_editor_permission">อนุญาตให้แก้ไขไฟล์</string>
+    <string name="metadata_editor_copy">บันทึกสำเนาที่แก้ไข</string>
+    <string name="metadata_editor_done">บันทึกข้อมูลเมตาแล้ว</string>
+    <string name="metadata_editor_copy_done">บันทึกสำเนาแล้ว ต้นฉบับไม่เปลี่ยนแปลง</string>
+    <string name="metadata_editor_no_permission">ต้องมีสิทธิ์เขียน อนุญาตให้แก้ไขหรือบันทึกสำเนาหากทำได้</string>
+    <string name="metadata_editor_changed">ไฟล์เปลี่ยนแปลงแล้ว โหลดใหม่ก่อนบันทึก</string>
+    <string name="metadata_editor_need_copy">แท็กต้องการพื้นที่เพิ่ม บันทึกสำเนาเพื่อรักษาต้นฉบับ</string>
+    <string name="metadata_editor_no_space">ไม่สามารถเขียนแท็กใหม่อย่างปลอดภัยในพื้นที่หรือรูปแบบที่มี</string>
+    <string name="metadata_editor_failed">ไม่สามารถตรวจสอบการบันทึกได้ ดูไฟล์ก่อนลองอีกครั้ง</string>
+    <string name="metadata_editor_read_permission">ไม่สามารถอ่านไฟล์โดยตรงได้ อนุญาตโฟลเดอร์อีกครั้งใน การตั้งค่า → เพลงในเครื่อง แล้วลองใหม่</string>
+    <string name="metadata_editor_read_only">ข้อมูลเมตาแบบอ่านอย่างเดียว</string>
+    <string name="metadata_batch_title">แก้ไขเมตาดาต้าหลายรายการ</string>
+    <string name="metadata_batch_scope">เลือกเพลงในเครื่อง %1$d เพลง</string>
+    <string name="metadata_batch_intro">เลือกช่องข้อมูลที่จะนำไปใช้กับเพลงที่เลือกทั้งหมด ชื่อเพลงและหมายเลขแทร็กจะไม่เปลี่ยนแปลง</string>
+    <string name="metadata_batch_invalid">กรอกค่าทุกช่องที่เลือก ใช้ปีสี่หลักและหมายเลขแผ่นดิสก์ที่ถูกต้อง</string>
+    <string name="metadata_batch_preview">ดูตัวอย่างการเปลี่ยนแปลง</string>
+    <string name="metadata_batch_progress">ประมวลผล %1$d จาก %2$d เพลง</string>
+    <string name="metadata_batch_counts">เปลี่ยนแปลง: %1$d · เหมือนเดิม: %2$d · ต้องสร้างสำเนา: %3$d · เข้าถึงไม่ได้: %4$d · ไม่รองรับ: %5$d</string>
+    <string name="metadata_batch_copy_hint">เพลงที่ต้องการพื้นที่แท็กเพิ่มจะถูกข้าม ใช้ตัวแก้ไขรายเพลงเพื่อบันทึกสำเนาที่แก้ไขแล้วแยกต่างหาก</string>
+    <string name="metadata_batch_confirm">จะบันทึกเฉพาะการเปลี่ยนแปลงที่แสดงเท่านั้น ไฟล์ที่เหมือนเดิม เข้าถึงไม่ได้ หรือไม่รองรับจะไม่ถูกแก้ไข</string>
+    <string name="metadata_batch_save">บันทึกการเปลี่ยนแปลงใน %1$d เพลง</string>
+    <string name="metadata_batch_results">บันทึกแล้ว: %1$d · ต้องอนุญาต: %2$d · ยังไม่บันทึก: %3$d</string>
+    <string name="metadata_batch_permission">อนุญาตการเขียนใน %1$d เพลง</string>
+    <string name="metadata_batch_retry">ลองเขียนใน %1$d เพลงอีกครั้ง</string>
+</resources>

@@ -22,8 +22,6 @@ class ProviderLyricsTest {
         assertEquals(13, LyricsSource.entries.size)
         assertTrue(LyricsSource.offered.containsAll(listOf(
             LyricsSource.BETTER_LYRICS_PORTATO,
-            LyricsSource.YOUTUBE_TRANSCRIPT,
-            LyricsSource.YOUTUBE_MUSIC,
         )))
     }
 
@@ -31,6 +29,8 @@ class ProviderLyricsTest {
     fun `hidden providers are kept but never offered`() {
         assertTrue(LyricsSource.entries.containsAll(listOf(LyricsSource.SIMP_MUSIC, LyricsSource.MEGALOBIZ)))
         assertTrue(LyricsSource.offered.none { it.hidden })
+        assertTrue(LyricsSource.YOUTUBE_TRANSCRIPT.hidden)
+        assertTrue(LyricsSource.YOUTUBE_MUSIC.hidden)
         assertEquals(LyricsSource.LRC_RED, LyricsSource.offered.first())
     }
 

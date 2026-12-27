@@ -1,0 +1,28 @@
+<resources>
+    <string name="wavefold_audit_title">Musikorganisation</string>
+    <string name="wavefold_audit_subtitle">Granska möjliga dubbletter, saknade taggar och delade utgåvor</string>
+    <string name="wavefold_audit_intro">Granska det lokala biblioteket offline. Förslagen bygger på indexerade metadata och bevisar inte att inspelningarna är identiska. Filer och spellistor ändras eller raderas aldrig.</string>
+    <string name="wavefold_audit_scanned">Kontrollerade låtar: %1$d</string>
+    <string name="wavefold_audit_scanning">Kontrollerar valt musikbibliotek…</string>
+    <string name="wavefold_audit_failed">Kunde inte läsa biblioteket. Kontrollera åtkomsten till musikmappen och försök igen.</string>
+    <string name="wavefold_audit_refresh">Kontrollera igen</string>
+    <string name="wavefold_audit_selected">Vald</string>
+    <string name="wavefold_audit_duplicates">Möjliga dubbletter</string>
+    <string name="wavefold_audit_duplicates_hint">Olika filer med matchande låt- och utgåveuppgifter</string>
+    <string name="wavefold_audit_duplicates_advice">Jämför filer, versioner och ljudkvalitet innan du tar bort något. Olika inspelningar kan ha samma taggar; ljudet jämförs inte.</string>
+    <string name="wavefold_audit_incomplete">Ofullständiga metadata</string>
+    <string name="wavefold_audit_incomplete_hint">Låtar med saknade eller begränsade uppgifter</string>
+    <string name="wavefold_audit_incomplete_advice">Tryck på en låt för att se vilka fält som bör granskas. Singlar och oberoende inspelningar kan sakna uppgifter.</string>
+    <string name="wavefold_audit_fragmented">Möjligen delade utgåvor</string>
+    <string name="wavefold_audit_fragmented_hint">Matchande albumuppgifter i separata poster</string>
+    <string name="wavefold_audit_fragmented_advice">Jämför albumartist, utgivningsdatum och skiv- eller spårnummer. Separata utgåvor kan vara avsiktliga; album slås inte ihop automatiskt.</string>
+    <string name="wavefold_audit_no_results">Inga förslag i denna kategori.</string>
+    <string name="wavefold_audit_examples">Exempel: %1$d · Låtar i gruppen: %2$d</string>
+    <string name="wavefold_audit_page">Sida %1$d av %2$d</string>
+    <string name="wavefold_audit_field_title">Titel saknas</string>
+    <string name="wavefold_audit_field_filename_title">Titeln kan vara filnamnet</string>
+    <string name="wavefold_audit_field_artist">Artist saknas</string>
+    <string name="wavefold_audit_field_album">Album saknas</string>
+    <string name="wavefold_audit_field_duration">Längd saknas</string>
+    <string name="wavefold_audit_field_track">Spårnummer saknas</string>
+</resources>

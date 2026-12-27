@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wavefold_audit_compare">Bandingkan file</string>
+    <string name="wavefold_audit_compare_scope">Bandingkan %1$d contoh yang ditampilkan berdasarkan ukuran file penuh dan SHA-256. Ini dapat memerlukan waktu. Konten berbeda dapat berarti versi, pengodean, atau tag berbeda.</string>
+    <string name="wavefold_audit_compare_identical">Isi file identik · grup %1$d</string>
+    <string name="wavefold_audit_compare_different">Isi file berbeda (belum tentu rekaman berbeda)</string>
+    <string name="wavefold_audit_compare_unavailable">File tidak tersedia, tidak dapat dibaca, atau berubah selama perbandingan</string>
+    <string name="wavefold_audit_compare_unconfirmed">Tidak ada file lain yang dapat dibaca untuk dibandingkan</string>
+    <string name="wavefold_audit_field_release_date">Tanggal rilis tidak dicantumkan</string>
+</resources>

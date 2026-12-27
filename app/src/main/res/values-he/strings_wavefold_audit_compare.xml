@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wavefold_audit_compare">השוואת קבצים</string>
+    <string name="wavefold_audit_compare_scope">השוואת %1$d הדוגמאות המוצגות לפי גודל הקובץ המלא ו-SHA-256. הפעולה עשויה לקחת זמן. תוכן שונה יכול להעיד על גרסאות, קידוד או תגיות שונים.</string>
+    <string name="wavefold_audit_compare_identical">תוכן קובץ זהה · קבוצה %1$d</string>
+    <string name="wavefold_audit_compare_different">תוכן קובץ שונה (לא בהכרח הקלטה אחרת)</string>
+    <string name="wavefold_audit_compare_unavailable">הקובץ אינו זמין, אינו קריא או השתנה במהלך ההשוואה</string>
+    <string name="wavefold_audit_compare_unconfirmed">אין קובץ קריא נוסף להשוואה</string>
+    <string name="wavefold_audit_field_release_date">תאריך יציאה לא צוין</string>
+</resources>

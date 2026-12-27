@@ -1,0 +1,9 @@
+<resources>
+    <string name="replay_export_aspect">Formato da imagem</string>
+    <string name="replay_export_story">Stories · 9:16</string>
+    <string name="replay_export_feed">Feed · 4:5</string>
+    <string name="replay_export_square">Quadrado · 1:1</string>
+    <string name="replay_export_landscape">Horizontal · 16:9</string>
+    <string name="replay_export_file_type">Tipo de arquivo</string>
+    <string name="replay_export_failed">Não foi possível exportar a imagem. Tente novamente.</string>
+</resources>

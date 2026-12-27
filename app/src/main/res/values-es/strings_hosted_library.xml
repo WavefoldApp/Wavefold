@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hosted_library_title">Música de la sala</string>
+    <string name="hosted_library_notice">Elige canciones, álbumes, EP o listas de tu biblioteca. La sala usa el reproductor y la cola compartida.</string>
+    <string name="hosted_library_player_queue">Añadir cola actual</string>
+    <string name="hosted_library_limit">Hasta 20 canciones por selección y 512 MiB por sala; solo se comparten las canciones locales seleccionadas.</string>
+    <string name="hosted_library_selected">Canciones seleccionadas: %1$d</string>
+    <string name="hosted_auto_contributions">Aprobar canciones automáticamente</string>
+    <string name="hosted_auto_contributions_note">Solo se comparten las canciones elegidas explícitamente por los invitados.</string>
+    <string name="hosted_guest_controls">Permitir que los invitados controlen la reproducción</string>
+</resources>

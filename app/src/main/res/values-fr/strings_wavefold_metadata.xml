@@ -1,0 +1,36 @@
+<resources>
+    <string name="metadata_editor">Modifier les métadonnées</string>
+    <string name="metadata_editor_intro">Modifiez les tags sans changer l’audio ni la pochette. Les changements sont écrits uniquement à l’enregistrement.</string>
+    <string name="metadata_editor_title">Titre</string>
+    <string name="metadata_editor_artist">Artiste</string>
+    <string name="metadata_editor_album_artist">Artiste de l’album</string>
+    <string name="metadata_editor_disc">Numéro de disque</string>
+    <string name="metadata_editor_loading">Lecture des tags…</string>
+    <string name="metadata_editor_saving">Enregistrement…</string>
+    <string name="metadata_editor_unsupported">Les tags de ce fichier ne peuvent pas être modifiés en toute sécurité dans cette version.</string>
+    <string name="metadata_editor_invalid">Vérifiez les numéros de piste et de disque (par ex. 2/12) et la date.</string>
+    <string name="metadata_editor_permission">Autoriser la modification du fichier</string>
+    <string name="metadata_editor_copy">Enregistrer une copie modifiée</string>
+    <string name="metadata_editor_done">Métadonnées enregistrées.</string>
+    <string name="metadata_editor_copy_done">Copie enregistrée. Original inchangé.</string>
+    <string name="metadata_editor_no_permission">L’accès en écriture est requis. Autorisez la modification ou enregistrez une copie si possible.</string>
+    <string name="metadata_editor_changed">Le fichier a changé. Rechargez-le avant d’enregistrer.</string>
+    <string name="metadata_editor_need_copy">Les tags nécessitent plus de place. Enregistrez une copie pour préserver l’original.</string>
+    <string name="metadata_editor_no_space">Impossible de réécrire les tags en toute sécurité dans l’espace ou le format disponible.</string>
+    <string name="metadata_editor_failed">Impossible de vérifier l’enregistrement. Vérifiez le fichier avant de réessayer.</string>
+    <string name="metadata_editor_read_permission">Impossible de lire directement le fichier. Autorisez à nouveau son dossier dans Paramètres → Musique locale, puis réessayez.</string>
+    <string name="metadata_editor_read_only">Métadonnées en lecture seule</string>
+    <string name="metadata_batch_title">Modifier les métadonnées par lot</string>
+    <string name="metadata_batch_scope">%1$d titres locaux sélectionnés</string>
+    <string name="metadata_batch_intro">Choisissez les champs à appliquer à tous les titres sélectionnés. Le nom et le numéro des pistes restent inchangés.</string>
+    <string name="metadata_batch_invalid">Saisissez une valeur pour chaque champ sélectionné. Utilisez une année à quatre chiffres et un numéro de disque valide.</string>
+    <string name="metadata_batch_preview">Aperçu des modifications</string>
+    <string name="metadata_batch_progress">%1$d titres traités sur %2$d</string>
+    <string name="metadata_batch_counts">Modifications : %1$d · Identiques : %2$d · Copie nécessaire : %3$d · Inaccessibles : %4$d · Non pris en charge : %5$d</string>
+    <string name="metadata_batch_copy_hint">Les titres nécessitant plus d’espace pour les tags sont ignorés. Utilisez l’éditeur individuel pour enregistrer une copie modifiée séparée.</string>
+    <string name="metadata_batch_confirm">Seules les modifications indiquées seront écrites. Les fichiers identiques, inaccessibles et non pris en charge restent intacts.</string>
+    <string name="metadata_batch_save">Enregistrer les modifications de %1$d titres</string>
+    <string name="metadata_batch_results">Enregistrés : %1$d · Autorisation requise : %2$d · Non enregistrés : %3$d</string>
+    <string name="metadata_batch_permission">Autoriser l’écriture pour %1$d titres</string>
+    <string name="metadata_batch_retry">Réessayer l’écriture pour %1$d titres</string>
+</resources>

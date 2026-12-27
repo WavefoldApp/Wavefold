@@ -1,0 +1,6 @@
+<resources>
+    <string name="hosted_experimental_settings">Ruang privat eksperimental, termasuk tamu jarak jauh</string>
+    <string name="hosted_audio_rights_title">Bagikan audio lokal ini?</string>
+    <string name="hosted_audio_rights_notice">Hanya bagikan audio yang Anda miliki izin untuk didistribusikan kepada para peserta ini. Mereka menerima salinan sementara yang dienkripsi; aplikasi tidak dapat menjamin bahwa peserta tidak akan menyimpan salinannya.</string>
+    <string name="hosted_audio_rights_confirm">Saya memiliki izin — bagikan</string>
+</resources>

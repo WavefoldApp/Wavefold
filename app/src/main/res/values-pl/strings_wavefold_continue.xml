@@ -1,0 +1,4 @@
+<resources>
+    <string name="wavefold_continue_playback">Kontynuuj od ostatniego miejsca</string>
+    <string name="wavefold_continue_playback_subtitle">Przywraca ostatnią kolejkę i pozycję bez rozpoczynania odtwarzania.</string>
+</resources>

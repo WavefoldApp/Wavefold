@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wavefold_diary_title">Diario musical</string>
+    <string name="wavefold_diary_subtitle">Explora lo que escuchas día a día</string>
+    <string name="wavefold_diary_local">Escuchas registradas en este dispositivo. Elige hoy o cualquier día anterior para ver sus detalles.</string>
+    <string name="wavefold_diary_today">Hoy</string>
+    <string name="wavefold_diary_previous_month">Mes anterior</string>
+    <string name="wavefold_diary_next_month">Mes siguiente</string>
+    <string name="wavefold_diary_time">Tiempo de escucha</string>
+    <string name="wavefold_diary_tracks">Pistas registradas</string>
+    <string name="wavefold_diary_plays">Reproducciones</string>
+    <string name="wavefold_diary_top_tracks">Lo que escuchaste</string>
+    <string name="wavefold_diary_order">Las más escuchadas primero, según los totales diarios</string>
+    <string name="wavefold_diary_empty">No se registraron escuchas este día.</string>
+    <string name="wavefold_diary_partial">Algunos registros antiguos no contienen detalles diarios de las pistas o recuentos de reproducciones. Solo se muestran los datos disponibles.</string>
+    <string name="wavefold_diary_loading">Cargando el diario de escucha…</string>
+    <string name="wavefold_diary_failed">No se pudieron leer los datos de escucha. Inténtalo de nuevo.</string>
+    <string name="wavefold_diary_refresh">Actualizar diario</string>
+</resources>

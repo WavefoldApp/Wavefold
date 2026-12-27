@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="wavefold_rate_active">활성 출력</string>
+  <string name="wavefold_rate_negotiated">협상된 샘플 레이트</string>
+  <string name="wavefold_rate_mixer">시스템 믹서 레이트</string>
+  <string name="wavefold_rate_default">시스템 기본 레이트</string>
+</resources>

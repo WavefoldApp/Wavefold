@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_playlist_editor_title">Edytuj playlistę</string>
+    <string name="local_playlist_editor_name">Nazwa</string>
+    <string name="local_playlist_editor_description">Opis</string>
+    <string name="local_playlist_editor_cover">Wybierz okładkę</string>
+    <string name="local_playlist_editor_reset_cover">Użyj automatycznej okładki</string>
+    <string name="local_playlist_editor_error">Nie udało się zapisać playlisty. Spróbuj użyć mniejszego obrazu lub usuń okładkę.</string>
+</resources>

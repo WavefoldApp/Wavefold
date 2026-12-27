@@ -1,0 +1,36 @@
+<resources>
+    <string name="metadata_editor">Edytuj metadane</string>
+    <string name="metadata_editor_intro">Edytuj tagi bez zmiany dźwięku i okładki. Zmiany są zapisywane dopiero po wybraniu zapisu.</string>
+    <string name="metadata_editor_title">Tytuł</string>
+    <string name="metadata_editor_artist">Artysta</string>
+    <string name="metadata_editor_album_artist">Artysta albumu</string>
+    <string name="metadata_editor_disc">Numer płyty</string>
+    <string name="metadata_editor_loading">Odczytywanie tagów…</string>
+    <string name="metadata_editor_saving">Zapisywanie zmian…</string>
+    <string name="metadata_editor_unsupported">Tagów tego pliku nie można bezpiecznie edytować w tej wersji.</string>
+    <string name="metadata_editor_invalid">Sprawdź numery utworu i płyty (np. 2/12) oraz datę.</string>
+    <string name="metadata_editor_permission">Zezwól na edycję pliku</string>
+    <string name="metadata_editor_copy">Zapisz zmodyfikowaną kopię</string>
+    <string name="metadata_editor_done">Zapisano metadane.</string>
+    <string name="metadata_editor_copy_done">Zapisano kopię. Oryginał bez zmian.</string>
+    <string name="metadata_editor_no_permission">Wymagany dostęp do zapisu. Zezwól na edycję lub zapisz kopię, jeśli to możliwe.</string>
+    <string name="metadata_editor_changed">Plik został zmieniony. Wczytaj go ponownie przed zapisem.</string>
+    <string name="metadata_editor_need_copy">Tagi potrzebują więcej miejsca. Zapisz kopię, aby zachować oryginał.</string>
+    <string name="metadata_editor_no_space">Nie można bezpiecznie zapisać tagów w dostępnym miejscu lub formacie.</string>
+    <string name="metadata_editor_failed">Nie można zweryfikować zapisu. Sprawdź plik przed ponowną próbą.</string>
+    <string name="metadata_editor_read_permission">Nie można bezpośrednio odczytać pliku. Ponownie zezwól na dostęp do folderu w Ustawienia → Muzyka lokalna i spróbuj ponownie.</string>
+    <string name="metadata_editor_read_only">Metadane tylko do odczytu</string>
+    <string name="metadata_batch_title">Zbiorcza edycja metadanych</string>
+    <string name="metadata_batch_scope">Wybrano %1$d utworów lokalnych</string>
+    <string name="metadata_batch_intro">Wybierz pola, które zostaną zastosowane do wszystkich wybranych utworów. Tytuły i numery utworów pozostaną bez zmian.</string>
+    <string name="metadata_batch_invalid">Wprowadź wartość dla każdego wybranego pola. Użyj czterocyfrowego roku i poprawnego numeru płyty.</string>
+    <string name="metadata_batch_preview">Podgląd zmian</string>
+    <string name="metadata_batch_progress">Przetworzono %1$d z %2$d utworów</string>
+    <string name="metadata_batch_counts">Zmiany: %1$d · Identyczne: %2$d · Wymagana kopia: %3$d · Niedostępne: %4$d · Nieobsługiwane: %5$d</string>
+    <string name="metadata_batch_copy_hint">Utwory wymagające więcej miejsca na tagi zostaną pominięte. Użyj edytora pojedynczego utworu, aby zapisać osobną zmodyfikowaną kopię.</string>
+    <string name="metadata_batch_confirm">Zostaną zapisane tylko pokazane zmiany. Identyczne, niedostępne i nieobsługiwane pliki pozostaną bez zmian.</string>
+    <string name="metadata_batch_save">Zapisz zmiany w %1$d utworach</string>
+    <string name="metadata_batch_results">Zapisano: %1$d · Wymagane uprawnienia: %2$d · Niezapisane: %3$d</string>
+    <string name="metadata_batch_permission">Zezwól na zapis %1$d utworów</string>
+    <string name="metadata_batch_retry">Ponów zapis %1$d utworów</string>
+</resources>

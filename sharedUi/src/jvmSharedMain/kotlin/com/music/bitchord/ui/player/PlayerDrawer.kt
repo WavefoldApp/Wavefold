@@ -108,6 +108,8 @@ fun PlayerDrawer(
      * share — asks for more so they are on screen without a scroll.
      */
     maxHeight: Dp = 560.dp,
+    /** Keep the grab handle and title outside the scrollable body. */
+    keepHeaderVisible: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
 
@@ -232,7 +234,7 @@ fun PlayerDrawer(
                 .navigationBarsPadding()
                 .padding(horizontal = 16.dp)
                 .padding(top = 10.dp, bottom = 20.dp)
-                .verticalScroll(rememberScrollState()),
+                .then(if (keepHeaderVisible) Modifier else Modifier.verticalScroll(rememberScrollState())),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             // The grab handle every sheet here has, and the thing that says the
@@ -255,7 +257,15 @@ fun PlayerDrawer(
                     .fillMaxWidth()
                     .padding(start = 4.dp, bottom = titleGap),
             )
-            content()
+            if (keepHeaderVisible) {
+                Column(
+                    Modifier.fillMaxWidth().weight(1f, fill = false).verticalScroll(rememberScrollState()),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    content = content,
+                )
+            } else {
+                content()
+            }
         }
         }
     }

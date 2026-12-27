@@ -1,0 +1,36 @@
+<resources>
+    <string name="metadata_editor">Metadata bewerken</string>
+    <string name="metadata_editor_intro">Bewerk tags zonder audio of hoes te wijzigen. Wijzigingen worden pas geschreven bij opslaan.</string>
+    <string name="metadata_editor_title">Titel</string>
+    <string name="metadata_editor_artist">Artiest</string>
+    <string name="metadata_editor_album_artist">Albumartiest</string>
+    <string name="metadata_editor_disc">Schijfnummer</string>
+    <string name="metadata_editor_loading">Tags lezen…</string>
+    <string name="metadata_editor_saving">Wijzigingen opslaan…</string>
+    <string name="metadata_editor_unsupported">De tags van dit bestand kunnen in deze versie niet veilig worden bewerkt.</string>
+    <string name="metadata_editor_invalid">Controleer track- en schijfnummers (bijv. 2/12) en de datum.</string>
+    <string name="metadata_editor_permission">Bestandsbewerking toestaan</string>
+    <string name="metadata_editor_copy">Bewerkte kopie opslaan</string>
+    <string name="metadata_editor_done">Metadata opgeslagen.</string>
+    <string name="metadata_editor_copy_done">Bewerkte kopie opgeslagen. Origineel ongewijzigd.</string>
+    <string name="metadata_editor_no_permission">Schrijftoegang is vereist. Sta bewerking toe of sla een kopie op indien mogelijk.</string>
+    <string name="metadata_editor_changed">Het bestand is gewijzigd. Laad het opnieuw vóór opslaan.</string>
+    <string name="metadata_editor_need_copy">De tags hebben meer ruimte nodig. Sla een kopie op om het origineel te behouden.</string>
+    <string name="metadata_editor_no_space">Tags kunnen niet veilig worden herschreven in de beschikbare ruimte of indeling.</string>
+    <string name="metadata_editor_failed">Opslaan kon niet worden geverifieerd. Controleer het bestand voordat je opnieuw probeert.</string>
+    <string name="metadata_editor_read_permission">Bestand kon niet rechtstreeks worden gelezen. Geef de map opnieuw toestemming in Instellingen → Lokale muziek en probeer opnieuw.</string>
+    <string name="metadata_editor_read_only">Alleen-lezenmetadata</string>
+    <string name="metadata_batch_title">Metadata in bulk bewerken</string>
+    <string name="metadata_batch_scope">%1$d lokale nummers geselecteerd</string>
+    <string name="metadata_batch_intro">Kies de velden voor alle geselecteerde nummers. Titels en tracknummers blijven ongewijzigd.</string>
+    <string name="metadata_batch_invalid">Vul elk geselecteerd veld in. Gebruik een viercijferig jaar en een geldig schijfnummer.</string>
+    <string name="metadata_batch_preview">Voorbeeld van wijzigingen</string>
+    <string name="metadata_batch_progress">%1$d van %2$d nummers verwerkt</string>
+    <string name="metadata_batch_counts">Wijzigingen: %1$d · Identiek: %2$d · Kopie nodig: %3$d · Niet toegankelijk: %4$d · Niet ondersteund: %5$d</string>
+    <string name="metadata_batch_copy_hint">Nummers die meer tagruimte nodig hebben worden overgeslagen. Gebruik de individuele editor om een aparte bewerkte kopie op te slaan.</string>
+    <string name="metadata_batch_confirm">Alleen de getoonde wijzigingen worden geschreven. Identieke, ontoegankelijke en niet-ondersteunde bestanden blijven ongewijzigd.</string>
+    <string name="metadata_batch_save">Wijzigingen voor %1$d nummers opslaan</string>
+    <string name="metadata_batch_results">Opgeslagen: %1$d · Toestemming nodig: %2$d · Niet opgeslagen: %3$d</string>
+    <string name="metadata_batch_permission">Schrijven voor %1$d nummers toestaan</string>
+    <string name="metadata_batch_retry">Schrijven voor %1$d nummers opnieuw proberen</string>
+</resources>

@@ -1,0 +1,36 @@
+<resources>
+    <string name="metadata_editor">Redigera metadata</string>
+    <string name="metadata_editor_intro">Redigera taggar utan att ändra ljud eller omslag. Ändringar skrivs bara när du sparar.</string>
+    <string name="metadata_editor_title">Titel</string>
+    <string name="metadata_editor_artist">Artist</string>
+    <string name="metadata_editor_album_artist">Albumartist</string>
+    <string name="metadata_editor_disc">Skivnummer</string>
+    <string name="metadata_editor_loading">Läser taggar…</string>
+    <string name="metadata_editor_saving">Sparar ändringar…</string>
+    <string name="metadata_editor_unsupported">Filens taggar kan inte redigeras säkert i denna version.</string>
+    <string name="metadata_editor_invalid">Kontrollera spår- och skivnummer (t.ex. 2/12) och datum.</string>
+    <string name="metadata_editor_permission">Tillåt filredigering</string>
+    <string name="metadata_editor_copy">Spara redigerad kopia</string>
+    <string name="metadata_editor_done">Metadata sparades.</string>
+    <string name="metadata_editor_copy_done">Kopia sparad. Originalet är oförändrat.</string>
+    <string name="metadata_editor_no_permission">Skrivåtkomst krävs. Tillåt redigering eller spara en kopia om möjligt.</string>
+    <string name="metadata_editor_changed">Filen har ändrats. Läs in den igen innan du sparar.</string>
+    <string name="metadata_editor_need_copy">Taggarna behöver mer utrymme. Spara en kopia för att skydda originalet.</string>
+    <string name="metadata_editor_no_space">Taggar kan inte skrivas om säkert i tillgängligt utrymme eller format.</string>
+    <string name="metadata_editor_failed">Kunde inte verifiera sparandet. Kontrollera filen före nytt försök.</string>
+    <string name="metadata_editor_read_permission">Kunde inte läsa filen direkt. Ge mappen åtkomst igen under Inställningar → Lokal musik och försök på nytt.</string>
+    <string name="metadata_editor_read_only">Skrivskyddade metadata</string>
+    <string name="metadata_batch_title">Redigera metadata i grupp</string>
+    <string name="metadata_batch_scope">%1$d lokala låtar valda</string>
+    <string name="metadata_batch_intro">Välj vilka fält som ska tillämpas på alla valda låtar. Titlar och spårnummer ändras inte.</string>
+    <string name="metadata_batch_invalid">Ange ett värde för varje valt fält. Använd ett fyrsiffrigt årtal och ett giltigt skivnummer.</string>
+    <string name="metadata_batch_preview">Förhandsgranska ändringar</string>
+    <string name="metadata_batch_progress">%1$d av %2$d låtar bearbetade</string>
+    <string name="metadata_batch_counts">Ändringar: %1$d · Identiska: %2$d · Kopia krävs: %3$d · Otillgängliga: %4$d · Stöds inte: %5$d</string>
+    <string name="metadata_batch_copy_hint">Låtar som behöver mer taggutrymme hoppas över. Använd den individuella redigeraren för att spara en separat redigerad kopia.</string>
+    <string name="metadata_batch_confirm">Endast de visade ändringarna skrivs. Identiska, otillgängliga och icke stödda filer förblir oförändrade.</string>
+    <string name="metadata_batch_save">Spara ändringar i %1$d låtar</string>
+    <string name="metadata_batch_results">Sparade: %1$d · Behörighet krävs: %2$d · Inte sparade: %3$d</string>
+    <string name="metadata_batch_permission">Tillåt skrivning för %1$d låtar</string>
+    <string name="metadata_batch_retry">Försök skriva till %1$d låtar igen</string>
+</resources>

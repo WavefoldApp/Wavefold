@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wavefold_diary_title">Musiktagebuch</string>
+    <string name="wavefold_diary_subtitle">Entdecke dein Hörverhalten Tag für Tag</string>
+    <string name="wavefold_diary_local">Auf diesem Gerät erfasste Wiedergaben. Wähle heute oder einen vergangenen Tag, um Details anzuzeigen.</string>
+    <string name="wavefold_diary_today">Heute</string>
+    <string name="wavefold_diary_previous_month">Vorheriger Monat</string>
+    <string name="wavefold_diary_next_month">Nächster Monat</string>
+    <string name="wavefold_diary_time">Hörzeit</string>
+    <string name="wavefold_diary_tracks">Erfasste Titel</string>
+    <string name="wavefold_diary_plays">Wiedergaben</string>
+    <string name="wavefold_diary_top_tracks">Was du gehört hast</string>
+    <string name="wavefold_diary_order">Die meistgehörten Titel zuerst, nach Tagessummen</string>
+    <string name="wavefold_diary_empty">Für diesen Tag wurde nichts aufgezeichnet.</string>
+    <string name="wavefold_diary_partial">Einige ältere Einträge enthalten keine täglichen Titeldetails oder Wiedergabezahlen. Es werden nur verfügbare Daten angezeigt.</string>
+    <string name="wavefold_diary_loading">Hörtagebuch wird geladen…</string>
+    <string name="wavefold_diary_failed">Hördaten konnten nicht gelesen werden. Versuche es erneut.</string>
+    <string name="wavefold_diary_refresh">Tagebuch aktualisieren</string>
+</resources>

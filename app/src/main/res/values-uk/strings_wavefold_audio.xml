@@ -1,0 +1,4 @@
+<resources>
+    <string name="crossfade_subtitle">Плавно змішує сусідні треки; без ефекту зберігається відтворення без пауз.</string>
+    <string name="loudness_normalization_subtitle">Вирівнює гучність підтримуваних треків за метаданими (ReplayGain для локальних файлів).</string>
+</resources>

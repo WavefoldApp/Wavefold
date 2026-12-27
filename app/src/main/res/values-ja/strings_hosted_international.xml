@@ -1,0 +1,6 @@
+<resources>
+    <string name="hosted_experimental_settings">実験的なプライベートルーム（離れた場所からのゲスト参加にも対応）</string>
+    <string name="hosted_audio_rights_title">このローカル音声を共有しますか？</string>
+    <string name="hosted_audio_rights_notice">これらの参加者への配布が許可されている音声のみを共有してください。参加者には暗号化された一時コピーが送信されますが、参加者がコピーを保存しないことをアプリが保証することはできません。</string>
+    <string name="hosted_audio_rights_confirm">配布の許可を得ている — 共有</string>
+</resources>

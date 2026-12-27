@@ -156,9 +156,8 @@ val ServerConnectionState.health: ListenTogether.Health
  *
  * ## Identity
  *
- * Creating or joining requires a signed-in account — that is what puts real
- * names and faces in the member list on every device — and [identity] is where
- * that is enforced on this side. The server cannot verify the claim; what it
+ * Creating or joining uses the local Wavefold display name and pseudonyms
+ * instead of a Google session. The server cannot verify a display name; what it
  * can do is refuse anyone without the token it minted, which is why the token
  * is stored and never shown.
  */
@@ -221,12 +220,20 @@ object ListenTogether {
         explicitNulls = false
     }
 
+    // Until the private transport is integrated, Wavefold must never connect
+    // to the clear-content relay, even through a deep link or custom server.
+    internal const val legacyTransportAllowed = false
+
     private val http = HttpClient(OkHttp) {
         engine {
             // Derived from the shared client so a party follows the same proxy
             // route as the rest of the app, with the quiet-socket timeouts a
             // streaming-tuned client would otherwise impose.
             preconfigured = Http.transportClient.newBuilder()
+                .addInterceptor { chain ->
+                    if (!legacyTransportAllowed) throw java.io.IOException("Private rooms unavailable")
+                    chain.proceed(chain.request())
+                }
                 .readTimeout(0, TimeUnit.MILLISECONDS)
                 .connectTimeout(15, TimeUnit.SECONDS)
                 .pingInterval(20, TimeUnit.SECONDS)
@@ -404,8 +411,7 @@ object ListenTogether {
 
     /** The invite URL for a code, pointing at whichever server holds the party. */
     fun inviteLink(code: String): String {
-        val host = activePartyServerBase()
-        return if (host == null || host == defaultServer) JamInviteLink.url(code, null) else JamInviteLink.url(code, host)
+        return JamInviteLink.url(code, activePartyServerBase() ?: effectiveIdleServerBase())
     }
 
     /** Whether idle operations are currently falling back to the default server. */
@@ -698,6 +704,7 @@ object ListenTogether {
     fun init(context: Context) {
         appContext = context.applicationContext
         prefs = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        if (!legacyTransportAllowed) return
         val rawSaved = prefs.getString(KEY_SERVER, null)?.trim().orEmpty()
         val normalizedSaved = when (val res = parseAndNormalizeServerUrl(rawSaved)) {
             is ServerUrlValidationResult.Valid -> res.normalizedUrl
@@ -800,7 +807,7 @@ object ListenTogether {
         return job.await()
     }
 
-    /** Whether this device has an account it can jam as. */
+    /** Whether secure room identity is available on this device. */
     fun canJoin(): Boolean = identity() != null
 
     fun nickname(): String = prefs.getString(KEY_NICKNAME, null).orEmpty()
@@ -852,7 +859,7 @@ object ListenTogether {
     }
 
     private suspend fun doCreateOnServer(serverBase: String, nickname: String, maxMembers: Int): String {
-        val who = identity(nickname, serverBase) ?: throw PartyException("not_signed_in", "Sign in to listen together.")
+        val who = identity(nickname, serverBase) ?: throw PartyException("local_profile_unavailable", "Could not open the secure local room profile.")
         if (serverBase.isBlank()) throw PartyException("no_server", "Set the party server address first.")
         val membership = post(
             "$serverBase/api/parties",
@@ -905,7 +912,7 @@ object ListenTogether {
     }
 
     private suspend fun doJoinOnServer(serverBase: String, code: String, nickname: String): String {
-        val who = identity(nickname, serverBase) ?: throw PartyException("not_signed_in", "Sign in to listen together.")
+        val who = identity(nickname, serverBase) ?: throw PartyException("local_profile_unavailable", "Could not open the secure local room profile.")
         if (serverBase.isBlank()) throw PartyException("no_server", "Set the party server address first.")
         val cleaned = code.filter { it.isLetterOrDigit() }.uppercase()
         if (cleaned.length != CODE_LENGTH) {
@@ -988,9 +995,9 @@ object ListenTogether {
 
             val who = identity(nickname, targetBase)
                 ?: return@withContext if (_state.value.inParty) {
-                    SwitchPartyResult.TargetFailedRecovered(_state.value.code.orEmpty(), "Sign in to listen together.")
+                    SwitchPartyResult.TargetFailedRecovered(_state.value.code.orEmpty(), "Could not open the secure local room profile.")
                 } else {
-                    SwitchPartyResult.TargetFailedNoParty("Sign in to listen together.")
+                    SwitchPartyResult.TargetFailedNoParty("Could not open the secure local room profile.")
                 }
 
             val cleanedTargetCode = targetCode.filter { it.isLetterOrDigit() }.uppercase()
@@ -1487,46 +1494,31 @@ object ListenTogether {
         val avatar: String?,
     )
 
-    /**
-     * Who this device is jamming as, or null if it cannot.
-     *
-     * [AuthStore.isSignedIn][com.music.bitchord.auth.AuthStore.isSignedIn]
-     * rather than "is there a cookie": a jar with no signable secret in it is a
-     * session the app is already treating as signed out everywhere else, and a
-     * party is not the place to start disagreeing with that.
-     *
-     * [userId] is a hash of the account and profile ids, not either of them. It
-     * only has to be stable and comparable — the server never needs to know
-     * which Google account it stands for, and a party server that accumulated
-     * real account identifiers would be holding something it has no use for.
-     */
+    /** Rooms use the app profile, independent of Google or YouTube Music. */
     private fun identity(
         nickname: String = nickname(),
         serverBase: String = activePartyServerBase ?: resolveHttpBase(effectiveIdleServerBase()),
     ): Identity? {
-        val store = BitChordApplication.authStore
-        if (!store.isSignedIn) return null
-        val account = store.activeSession ?: return null
-        val profile = account.profiles.firstOrNull { it.profileId == account.activeProfileId }
-            ?: account.profiles.firstOrNull()
-        val name = nickname.trim().takeIf { it.isNotBlank() }
-            ?: profile?.name?.takeIf { it.isNotBlank() }
-            ?: account.name.takeIf { it.isNotBlank() }
-            ?: account.email.substringBefore('@').takeIf { it.isNotBlank() }
-            ?: return null
-        // Fail closed when secure pseudonym storage is unavailable. Never fall
-        // back to a raw account/device identifier or a plaintext key.
+        val name = nickname.trim().take(80).ifBlank { localProfileName() }
         val secret = pseudonymSecret() ?: return null
         return Identity(
-            userId = PartyPseudonyms.derive(
-                secret,
-                serverBase,
-                "user:${account.accountId}:${profile?.profileId.orEmpty()}",
-            ),
+            userId = PartyPseudonyms.derive(secret, serverBase, "user:wavefold-local-profile"),
             deviceId = PartyPseudonyms.derive(secret, serverBase, "device:${deviceId()}"),
             name = name,
-            avatar = profile?.avatar?.takeIf { it.startsWith("http") },
+            // Never publish the local photo path or upload the profile image.
+            avatar = null,
         )
+    }
+
+    fun localProfileName(): String = appContext
+        .getSharedPreferences("local_user_profile", Context.MODE_PRIVATE)
+        .getString("name", null).orEmpty().trim().take(50)
+        .ifBlank { "Wavefold" }
+
+    private val _missingLocalTrack = MutableStateFlow<PartyTrack?>(null)
+    val missingLocalTrack = _missingLocalTrack.asStateFlow()
+    internal fun showMissingLocalTrack(track: PartyTrack?) {
+        _missingLocalTrack.value = track
     }
 
     // ------------------------------------------------------- recent kicks --

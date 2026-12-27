@@ -158,21 +158,23 @@ private fun drawLeaderboard(
 
     val textX = MARGIN + hero + 48f
     val textWidth = POSTER_W - MARGIN - textX
-    val title = type.heading(78f, Color.WHITE)
-    canvas.drawText(ellipsised(lead.title, title, textWidth), textX, top + 86f, title)
-    var y = top + 86f
-    lead.subtitle?.let {
-        val sub = type.body(50f, 0xB3FFFFFF.toInt())
-        y += 62f
-        canvas.drawText(ellipsised(it, sub, textWidth), textX, y, sub)
+    // Keep the complete title/credit/time block centred against the lead
+    // artwork, whether this is a single artist or a track with an extra line.
+    val lines = buildList {
+        add(lead.title to type.heading(78f, Color.WHITE))
+        lead.subtitle?.takeIf { it.isNotBlank() }?.let { add(it to type.body(50f, 0xB3FFFFFF.toInt())) }
+        add("${formatListening(context, lead.ms)} · ${context.replayCount(lead.plays, R.plurals.replay_play_count)}" to
+            type.body(44f, 0x8CFFFFFF.toInt()))
     }
-    val stats = type.body(44f, 0x8CFFFFFF.toInt())
-    canvas.drawText(
-        "${formatListening(context, lead.ms)} · ${context.replayCount(lead.plays, R.plurals.replay_play_count)}",
-        textX,
-        y + 62f,
-        stats,
-    )
+    val lineGap = 12f
+    val blockHeight = lines.sumOf { (_, paint) -> (paint.fontMetrics.descent - paint.fontMetrics.ascent).toDouble() }.toFloat() +
+        lineGap * (lines.size - 1)
+    var textTop = top + (hero - blockHeight) / 2f
+    lines.forEach { (label, paint) ->
+        val metrics = paint.fontMetrics
+        canvas.drawText(ellipsised(label, paint, textWidth), textX, textTop - metrics.ascent, paint)
+        textTop += metrics.descent - metrics.ascent + lineGap
+    }
 
     var rowY = top + hero + 90f
     rows.drop(1).forEach { row ->
@@ -299,6 +301,7 @@ internal fun drawBackdrop(
     lead: Bitmap?,
     hue: Float,
     height: Float = POSTER_H.toFloat(),
+    width: Float = POSTER_W.toFloat(),
 ) {
     val colors = paletteOf(lead).map { rotated(it, hue) }
     canvas.drawColor(dimmed(colors.first()))
@@ -312,9 +315,9 @@ internal fun drawBackdrop(
     val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     colors.forEachIndexed { index, color ->
         val (fx, fy) = anchors[index]
-        val cx = POSTER_W * fx
+        val cx = width * fx
         val cy = height * fy
-        val radius = POSTER_W * 0.95f
+        val radius = width * 0.95f
         paint.shader = RadialGradient(
             cx,
             cy,
@@ -340,7 +343,7 @@ internal fun drawBackdrop(
         floatArrayOf(0f, 0.42f, 1f),
         Shader.TileMode.CLAMP,
     )
-    canvas.drawRect(0f, 0f, POSTER_W.toFloat(), height, paint)
+    canvas.drawRect(0f, 0f, width, height, paint)
     paint.shader = null
 }
 
@@ -406,18 +409,18 @@ private fun drawHeader(
     val brand = type.heading(46f, 0xE6FFFFFF.toInt()).apply {
         textAlign = Paint.Align.RIGHT
     }
-    canvas.drawText("BitChord", POSTER_W - MARGIN, 132f, brand)
+    canvas.drawText("Wavefold", POSTER_W - MARGIN, 132f, brand)
     // The mark, to the left of the word, exactly as the story header and the
     // card carry it. Without it the one artefact of this app that ends up in
     // somebody else's chat was the only place the logo didn't appear.
-    val wordWidth = brand.measureText("BitChord")
+    val wordWidth = brand.measureText("Wavefold")
     drawLogo(canvas, context, POSTER_W - MARGIN - wordWidth - LOGO_GAP, 132f)
 
     val credit = listOfNotNull(
-        holder.ifBlank { context.getString(R.string.default_replay_holder) },
+        holder.takeIf { it.isNotBlank() },
         memberSince?.let { context.getString(R.string.member_since_value, it) },
     ).joinToString(" · ")
-    canvas.drawText(credit.uppercase(Locale.ROOT), MARGIN, 182f, type.label(24f, 0x8CFFFFFF.toInt()))
+    if (credit.isNotBlank()) canvas.drawText(credit.uppercase(Locale.ROOT), MARGIN, 182f, type.label(24f, 0x8CFFFFFF.toInt()))
     return 300f
 }
 
@@ -611,7 +614,7 @@ internal fun drawArtwork(
 ) {
     val bounds = RectF(x, y, x + size, y + size)
     val radius = if (circular) size / 2f else size * 0.10f
-    val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     if (bitmap != null) {
         val scale = size / minOf(bitmap.width, bitmap.height).toFloat()
         val matrix = Matrix().apply {
@@ -692,7 +695,7 @@ private fun drawRuns(
 }
 
 /**
- * The BitChord mark, baseline-aligned with the word beside it.
+ * The Wavefold mark, baseline-aligned with the word beside it.
  *
  * The same vector the app draws everywhere, tinted and given bounds rather than
  * rasterised to a PNG first — a vector drawable renders into an ordinary canvas

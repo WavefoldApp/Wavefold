@@ -1,0 +1,27 @@
+<resources>
+    <string name="smart_playlist_create">New smart playlist</string>
+    <string name="smart_playlist_edit">Edit smart playlist</string>
+    <string name="smart_playlist_desc">Choose at least one rule. Tracks must match all rules you set, and the playlist updates automatically as your device library and listening history change.</string>
+    <string name="smart_playlist_artist">Artist contains (optional)</string>
+    <string name="smart_playlist_genre">Genre contains (optional)</string>
+    <string name="smart_playlist_year_start">From year</string>
+    <string name="smart_playlist_year_end">To year</string>
+    <string name="smart_playlist_quality">Audio quality</string>
+    <string name="smart_playlist_any">Any</string>
+    <string name="smart_playlist_lossless">Lossless</string>
+    <string name="smart_playlist_high">High</string>
+    <string name="smart_playlist_standard">Standard</string>
+    <string name="smart_playlist_quality_hint">Lossless by codec. High: lossy audio with bitrate of at least 256 kbps. Standard: below 256 kbps. Unknown metadata does not match a selected quality.</string>
+    <string name="smart_playlist_frequency">Listening frequency</string>
+    <string name="smart_playlist_all_time">All time</string>
+    <string name="smart_playlist_month">Last 30 days</string>
+    <string name="smart_playlist_fortnight">Last 14 days</string>
+    <string name="smart_playlist_min_plays">Minimum plays</string>
+    <string name="smart_playlist_max_plays">Maximum plays</string>
+    <string name="smart_playlist_frequency_hint">Leave either field blank for no limit. Set maximum to 0 to find tracks you have not listened to in the selected period.</string>
+    <string name="smart_playlist_invalid">Check the year and play-count ranges.</string>
+    <string name="smart_playlist_save_error">Could not save these rules.</string>
+    <string name="smart_playlist_empty">No local tracks match these rules.</string>
+    <string name="smart_playlist_updating">Updating… %1$d%%</string>
+    <string name="smart_playlist_detail_desc">This playlist is automatically generated from the music on your device. Edit its rules to change the selection.</string>
+</resources>

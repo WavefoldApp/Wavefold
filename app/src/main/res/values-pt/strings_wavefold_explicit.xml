@@ -1,0 +1,8 @@
+<resources>
+
+
+    <string name="online_track_metadata">Metadados online</string>
+    <string name="online_track_metadata_subtitle">Identifica artistas ausentes nas faixas usando os catálogos públicos da Apple e do MusicBrainz. Nenhum áudio é enviado.</string>
+    <string name="auto_write_track_credits">Gravar artistas automaticamente</string>
+    <string name="auto_write_track_credits_subtitle">Atualiza créditos confirmados em arquivos graváveis quando for seguro. Caso contrário, mantém a correção no Wavefold.</string>
+</resources>

@@ -167,13 +167,14 @@ private fun Typography.withFamily(family: FontFamily) = Typography(
 fun BitChordTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     font: AppFont = AppFont.DEFAULT,
+    artworkColors: Color? = null,
     content: @Composable () -> Unit,
 ) {
-    val isPersian = LocalConfiguration.current.locales.get(0)?.language == "fa"
+    val usesArabicScript = LocalConfiguration.current.locales.get(0)?.language in setOf("fa", "ar")
     MaterialTheme(
-        colorScheme = if (darkTheme) DarkColors else LightColors,
+        colorScheme = artworkColors?.let { appArtworkScheme(if(darkTheme)DarkColors else LightColors,it,darkTheme) } ?: if (darkTheme) DarkColors else LightColors,
         typography = when {
-            isPersian -> VazirmatnTypography
+            usesArabicScript -> VazirmatnTypography
             font == AppFont.LEGACY -> LegacyTypography
             else -> BitChordTypography
         },

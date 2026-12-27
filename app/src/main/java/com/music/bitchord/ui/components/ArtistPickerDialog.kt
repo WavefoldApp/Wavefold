@@ -29,18 +29,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import coil3.compose.AsyncImage
 import com.music.bitchord.R
 import com.music.bitchord.data.ArtistPortraits
@@ -50,134 +45,56 @@ import com.music.bitchord.data.model.Song
 import com.music.bitchord.data.model.artworkAt
 import com.music.bitchord.ui.icons.SfIcons
 
-/**
- * Which of a collaboration's credited artists to open.
- *
- * The track menu's "Open artist" row has one slot but a byline can carry many
- * channels, so a song that credits more than one artist gets this card instead
- * of silently opening the lead. It is the same UIAlertController-shaped card as
- * [SongInfoDialog] — centred title, song, hairline [AlertRule]s and a full-width
- * [AlertAction] to close — rather than a bottom sheet, because it opens from the
- * same menu and in the same window.
- *
- * Each row is the artist's name and, once their page has answered, that page's
- * own header picture. The placeholder stands in while it loads and for artists
- * whose page has none.
- */
+/** Artist choices live in the same frosted player popup — no stacked Dialog. */
 @Composable
-fun ArtistPickerDialog(
+internal fun ArtistPickerMenu(
     song: Song,
     artists: List<ArtistRef>,
+    youtubeEnabled: Boolean,
     onPick: (ArtistRef) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val onSurface = MaterialTheme.colorScheme.onSurface
-    val scroll = rememberScrollState()
-    // A tap already on its way to a page must not also file a second one.
+    val colors = iosMenuColors()
     var picked by remember { mutableStateOf(false) }
-    val pick: (ArtistRef) -> Unit = { artist ->
-        if (!picked) {
-            picked = true
-            onPick(artist)
-        }
-    }
-
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false),
-    ) {
-        Column(
-            Modifier
-                .width(ALERT_WIDTH)
-                .clip(RoundedCornerShape(ALERT_CORNER))
-                .background(MaterialTheme.colorScheme.surface),
-        ) {
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 19.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Text(
-                    text = stringResource(R.string.open_artist),
-                    style = MaterialTheme.typography.bodyLarge.copy(fontSize = 17.sp, fontWeight = FontWeight.W600),
-                    color = onSurface,
-                    textAlign = TextAlign.Center,
-                )
-                Text(
-                    text = song.title,
-                    modifier = Modifier.padding(top = 4.dp),
-                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp, lineHeight = 17.sp),
-                    color = onSurface,
-                    textAlign = TextAlign.Center,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                if (song.artist.isNotBlank()) {
-                    Text(
-                        text = song.artist,
-                        style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp, lineHeight = 17.sp),
-                        color = onSurface.copy(alpha = 0.6f),
-                        textAlign = TextAlign.Center,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
+    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
+        TrackDetailHeader(stringResource(R.string.open_artist), song, SfIcons.Person)
+        IosMenuSeparator()
+        artists.forEach { artist ->
+            val interaction = remember { MutableInteractionSource() }
+            val pressed by interaction.collectIsPressedAsState()
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(if (pressed) colors.pressed else Color.Transparent)
+                    .clickable(
+                        indication = null, interactionSource = interaction,
+                        enabled = !picked, onClick = { if (!picked) { picked = true; onPick(artist) } },
                     )
-                }
-            }
-
-            AlertRule()
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    .heightIn(max = 300.dp)
-                    .verticalScroll(scroll),
+                    .heightIn(min = 48.dp)
+                    .padding(start = 12.dp, end = 14.dp, top = 8.dp, bottom = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                artists.forEachIndexed { index, artist ->
-                    if (index > 0) AlertRule(Modifier.padding(start = 16.dp))
-                    ArtistRow(artist = artist, onClick = { pick(artist) })
-                }
+                ArtistAvatar(artist, 36.dp, youtubeEnabled && song.localUri == null)
+                Spacer(Modifier.width(12.dp))
+                Text(
+                    artist.name, color = colors.label, style = MaterialTheme.typography.bodyLarge.copy(
+                        fontSize = 17.sp, lineHeight = 21.sp,
+                    ),
+                    modifier = Modifier.weight(1f),
+                )
+                Spacer(Modifier.width(10.dp))
+                Icon(SfIcons.ChevronRight, contentDescription = null, tint = colors.secondaryLabel,
+                    modifier = Modifier.size(15.dp))
             }
-            AlertRule()
-            AlertAction(label = stringResource(R.string.done), emphasised = true, onClick = onDismiss)
         }
+        IosMenuSeparator()
+        IosMenuRow(stringResource(R.string.done), SfIcons.Check, onDismiss)
     }
 }
 
 @Composable
-private fun ArtistRow(artist: ArtistRef, onClick: () -> Unit) {
-    val interactionSource = remember { MutableInteractionSource() }
-    val pressed by interactionSource.collectIsPressedAsState()
-    val onSurface = MaterialTheme.colorScheme.onSurface
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = ACTION_HEIGHT)
-            // iOS washes the whole row instead of drawing a ripple inside it.
-            .background(if (pressed) onSurface.copy(alpha = 0.09f) else Color.Transparent)
-            .clickable(
-                indication = null,
-                interactionSource = interactionSource,
-                onClick = onClick,
-            )
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        ArtistAvatar(artist, 36.dp)
-        Spacer(Modifier.width(12.dp))
-        Text(
-            text = artist.name,
-            style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp),
-            color = onSurface,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-        )
-    }
-}
-
-@Composable
-private fun ArtistAvatar(artist: ArtistRef, size: Dp) {
-    val browseId = artist.browseId
+private fun ArtistAvatar(artist: ArtistRef, size: Dp, youtubeEnabled: Boolean) {
+    val browseId = artist.browseId?.takeUnless { !youtubeEnabled || it.startsWith("local:") }
     val portrait by produceState(
         initialValue = browseId?.let(ArtistPortraits::cached),
         browseId,
@@ -191,7 +108,7 @@ private fun ArtistAvatar(artist: ArtistRef, size: Dp) {
             .background(MaterialTheme.colorScheme.surfaceVariant),
         contentAlignment = Alignment.Center,
     ) {
-        val url = portrait
+        val url = rememberLocalArtistArtwork(artist.browseId) ?: portrait
         if (url != null) {
             AsyncImage(
                 model = url.artworkAt(ROW_ART_PX),
@@ -201,7 +118,7 @@ private fun ArtistAvatar(artist: ArtistRef, size: Dp) {
             )
         } else {
             Icon(
-                imageVector = SfIcons.Artist,
+                imageVector = SfIcons.Person,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(20.dp),

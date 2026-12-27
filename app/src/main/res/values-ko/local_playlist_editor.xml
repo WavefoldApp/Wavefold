@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_playlist_editor_title">재생목록 편집</string>
+    <string name="local_playlist_editor_name">이름</string>
+    <string name="local_playlist_editor_description">설명</string>
+    <string name="local_playlist_editor_cover">커버 선택</string>
+    <string name="local_playlist_editor_reset_cover">자동 커버 사용</string>
+    <string name="local_playlist_editor_error">재생목록을 저장할 수 없어요. 더 작은 이미지를 사용하거나 커버를 삭제해 보세요.</string>
+</resources>

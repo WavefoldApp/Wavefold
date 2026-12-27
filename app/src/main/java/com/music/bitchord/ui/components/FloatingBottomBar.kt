@@ -73,7 +73,7 @@ data class BottomTab(
  * Apple's selection sits about 4pt in from its tab bar's edge, measured off
  * the WWDC Liquid Glass frames; it was 8 here, then 6.
  *
- * Shared with [GlassNavBar], which is meant to measure the same as this bar
+ * Shared with [AdaptiveNavBar], which is meant to measure the same as this bar
  * rather than merely near it.
  */
 internal val PILL_INSET = 4.dp
@@ -186,7 +186,7 @@ fun FloatingBottomBar(
 ) {
     val pillShape = RoundedCornerShape(percent = 50)
     val container = MaterialTheme.colorScheme.surface
-    val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
+    val reduceDynamicBlur = useSolidScrollChrome()
     val useGlass = LocalLiquidGlassEnabled.current && isGlassSupported()
     val reduceAnimation by AppSettings.reduceAnimation.collectAsStateWithLifecycle()
     // The glass settle is exactly the motion "reduce animation" promises to

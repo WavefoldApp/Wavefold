@@ -1,0 +1,4 @@
+<resources>
+    <string name="wavefold_continue_playback">前回の続きから再開</string>
+    <string name="wavefold_continue_playback_subtitle">前回の再生キューと位置を復元し、再生は開始しません。</string>
+</resources>

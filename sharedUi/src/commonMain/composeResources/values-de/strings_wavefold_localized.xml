@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_addons_empty">Durchsuche alle aktivierten Erweiterungen. Titel werden direkt aus der Erweiterung abgespielt.</string>
+    <string name="search_addons_hint">Erweiterungen durchsuchen</string>
+    <string name="search_addons_no_results">Keine Erweiterung enthält „%1$s“.</string>
+</resources>

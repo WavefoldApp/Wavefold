@@ -1,0 +1,36 @@
+<resources>
+    <string name="metadata_editor">Editar metadatos</string>
+    <string name="metadata_editor_intro">Edita las etiquetas sin cambiar el audio ni la portada. Solo se escriben al guardar.</string>
+    <string name="metadata_editor_title">Título</string>
+    <string name="metadata_editor_artist">Artista</string>
+    <string name="metadata_editor_album_artist">Artista del álbum</string>
+    <string name="metadata_editor_disc">Número de disco</string>
+    <string name="metadata_editor_loading">Leyendo etiquetas…</string>
+    <string name="metadata_editor_saving">Guardando cambios…</string>
+    <string name="metadata_editor_unsupported">Las etiquetas de este archivo no se pueden editar de forma segura en esta versión.</string>
+    <string name="metadata_editor_invalid">Revisa los números de pista y disco (por ejemplo, 2/12) y la fecha.</string>
+    <string name="metadata_editor_permission">Permitir edición del archivo</string>
+    <string name="metadata_editor_copy">Guardar copia editada</string>
+    <string name="metadata_editor_done">Metadatos guardados.</string>
+    <string name="metadata_editor_copy_done">Copia editada guardada. Original intacto.</string>
+    <string name="metadata_editor_no_permission">Se requiere permiso de escritura. Permite editar o guarda una copia si está disponible.</string>
+    <string name="metadata_editor_changed">El archivo cambió. Vuelve a cargarlo antes de guardar.</string>
+    <string name="metadata_editor_need_copy">Las etiquetas necesitan más espacio. Guarda una copia para conservar el original.</string>
+    <string name="metadata_editor_no_space">No es posible reescribir las etiquetas de forma segura con el espacio o formato disponible.</string>
+    <string name="metadata_editor_failed">No se pudo verificar el guardado. Comprueba el archivo antes de reintentar.</string>
+    <string name="metadata_editor_read_permission">No se pudo leer el archivo directamente. Vuelve a autorizar su carpeta en Ajustes → Música local e inténtalo de nuevo.</string>
+    <string name="metadata_editor_read_only">Metadatos de solo lectura</string>
+    <string name="metadata_batch_title">Editar metadatos por lotes</string>
+    <string name="metadata_batch_scope">%1$d pistas locales seleccionadas</string>
+    <string name="metadata_batch_intro">Selecciona los campos que se aplicarán a todas las pistas seleccionadas. Los títulos y números de pista no cambian.</string>
+    <string name="metadata_batch_invalid">Introduce un valor para cada campo seleccionado. Usa un año de cuatro cifras y un número de disco válido.</string>
+    <string name="metadata_batch_preview">Vista previa de cambios</string>
+    <string name="metadata_batch_progress">%1$d de %2$d pistas procesadas</string>
+    <string name="metadata_batch_counts">Cambios: %1$d · Idénticas: %2$d · Requieren copia: %3$d · Inaccesibles: %4$d · No compatibles: %5$d</string>
+    <string name="metadata_batch_copy_hint">Se omiten las pistas que necesitan más espacio para etiquetas. Usa el editor individual para guardar una copia editada aparte.</string>
+    <string name="metadata_batch_confirm">Solo se escribirán los cambios indicados. Los archivos idénticos, inaccesibles y no compatibles no se modificarán.</string>
+    <string name="metadata_batch_save">Guardar cambios en %1$d pistas</string>
+    <string name="metadata_batch_results">Guardadas: %1$d · Requieren permiso: %2$d · No guardadas: %3$d</string>
+    <string name="metadata_batch_permission">Permitir escritura en %1$d pistas</string>
+    <string name="metadata_batch_retry">Reintentar escritura en %1$d pistas</string>
+</resources>

@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="membership_badges">Lencana anggota</string>
+  <string name="membership_age">Usia akun</string>
+  <string name="membership_current">Saat ini</string>
+  <string name="membership_next">Berikutnya</string>
+  <string name="membership_unlocked">Terbuka</string>
+  <string name="membership_locked">Terkunci</string>
+  <string name="membership_milestones">Semua lencana</string>
+  <string name="membership_remaining">Tersisa %1$s</string>
+  <string name="membership_starter">Pemula</string>
+  <string name="membership_ruby">Rubi</string>
+  <string name="membership_topaz">Topas</string>
+  <string name="membership_citrine">Sitrin</string>
+  <string name="membership_emerald">Zamrud</string>
+  <string name="membership_turquoise">Pirus</string>
+  <string name="membership_sapphire">Safir</string>
+  <string name="membership_amethyst">Kecubung</string>
+  <string name="membership_rose_quartz">Kuarsa mawar</string>
+  <string name="membership_opal">Opal</string>
+  <string name="membership_prism">Prisma</string>
+  <string name="membership_prism_number">Prisma %1$d</string>
+</resources>

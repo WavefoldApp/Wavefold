@@ -9,9 +9,18 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalContext
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
+import java.time.temporal.ChronoUnit
 import androidx.compose.ui.unit.dp
 import com.music.bitchord.data.model.Song
 import com.music.bitchord.data.model.UiState
@@ -35,6 +44,7 @@ import com.music.bitchord.ui.components.songListSkeleton
 @Composable
 fun HistoryScreen(
     state: UiState<List<Song>>,
+    timestamps: Map<String,Long> = emptyMap(),
     listState: LazyListState,
     onSongClick: (List<Song>, Int) -> Unit,
     onSongLongPress: (Song) -> Unit,
@@ -45,11 +55,20 @@ fun HistoryScreen(
     isPlaying: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
+    val locale=LocalContext.current.resources.configuration.locales[0]
+    val zone=ZoneId.systemDefault()
+    val dateFormat=remember(locale){DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG).withLocale(locale)}
+    val timeFormat=remember(locale){DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale)}
+    val today=LocalDate.now(zone)
     LazyColumn(
         state = listState,
         modifier = modifier.fillMaxSize(),
         contentPadding = contentPadding,
     ) {
+        item(key="history:title") {
+            Text(stringResource(R.string.local_home_recent),style=MaterialTheme.typography.headlineLarge,
+                color=MaterialTheme.colorScheme.onSurface,modifier=Modifier.padding(horizontal=20.dp,vertical=12.dp))
+        }
         when (state) {
             is UiState.Loading -> songListSkeleton(count = 10, keyPrefix = "skeleton:history")
 
@@ -68,6 +87,20 @@ fun HistoryScreen(
                 // on it, but a list keyed on something that could repeat is one
                 // bad response away from a crash. The index makes it total.
                 itemsIndexed(songs) { index, song ->
+                    // The prior recorder keeps the latest real listening
+                    // timestamp for each playable track. Never infer earlier plays.
+                    val time=timestamps[song.videoId]?.takeIf{it>0}?.let{Instant.ofEpochMilli(it).atZone(zone)}
+                    val previous=songs.getOrNull(index-1)?.let{timestamps[it.videoId]}?.takeIf{it>0}
+                        ?.let{Instant.ofEpochMilli(it).atZone(zone)}
+                    if(time!=null && previous?.toLocalDate()!=time.toLocalDate()) {
+                        Text(if(time.toLocalDate()==today)stringResource(R.string.wavefold_diary_today) else time.format(dateFormat),
+                            style=MaterialTheme.typography.titleLarge,color=MaterialTheme.colorScheme.onSurface,
+                            modifier=Modifier.padding(start=20.dp,end=20.dp,top=18.dp,bottom=5.dp))
+                    }
+                    if(time!=null && previous?.truncatedTo(ChronoUnit.MINUTES)!=time.truncatedTo(ChronoUnit.MINUTES)) {
+                        Text(time.format(timeFormat),style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier=Modifier.padding(horizontal=20.dp,vertical=5.dp))
+                    }
                     SongRow(
                         song = song,
                         onClick = { onSongClick(songs, index) },

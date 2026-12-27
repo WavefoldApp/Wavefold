@@ -1,0 +1,9 @@
+<resources>
+    <string name="onboarding_music_folder_title">Where is your music?</string>
+    <string name="onboarding_music_folder_hint">Choose a music folder to include its tracks and subfolders. You can also set it later. WhatsApp audio is left out of the automatic library scan.</string>
+    <string name="onboarding_music_folder_selected">Selected folder: %1$s</string>
+    <string name="onboarding_music_folder_unavailable">Choose a folder on this device or its SD card.</string>
+    <string name="onboarding_music_folder_choose">Choose a folder</string>
+    <string name="onboarding_music_folder_change">Change folder</string>
+    <string name="onboarding_music_folder_later">Set up later</string>
+</resources>

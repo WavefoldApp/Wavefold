@@ -131,6 +131,7 @@ fun SourcesScreen(
 ) {
     val context = LocalContext.current
     val configs by SourceRegistry.configs.collectAsStateWithLifecycle()
+    val addonsEnabled by SourceRegistry.addonsEnabled.collectAsStateWithLifecycle()
     val wifiQuality by AppSettings.audioQualityWifi.collectAsStateWithLifecycle()
     val cellularQuality by AppSettings.audioQualityCellular.collectAsStateWithLifecycle()
     val metered by AppSettings.meteredConnection.collectAsStateWithLifecycle()
@@ -234,7 +235,9 @@ fun SourcesScreen(
             // what order the sources are tried in, and restarting the count
             // under a second heading would break the one thing this screen is
             // for.
-            val addons = configs.filter { it.kind.isUserAdded }
+            SettingsRow(icon=SfIcons.Apps,title=stringResource(R.string.wavefold_enable_addons),
+                trailing={IosSwitch(checked=addonsEnabled,onCheckedChange=SourceRegistry::setAddonsEnabled)})
+            val addons = configs.filter { it.kind.isUserAdded && addonsEnabled }
             val fixed = configs.filterNot { it.kind.isUserAdded }
                 .sortedBy { it.kind.rank }
 
@@ -259,18 +262,12 @@ fun SourcesScreen(
                         onClick = if (config.kind.needsServer) ({ onEditSource(config) }) else null,
                         onChooseQuality = { onChooseSourceQuality(config) },
                         onEditProxy = { onEditSourceProxy(config) },
-                        // YouTube gets no switch at all — see
-                        // [SourceRegistry.setEnabled] for why one would be a lie.
-                        onToggle = if (config.kind == SourceKind.YOUTUBE) {
-                            null
-                        } else {
-                            ({ enabled ->
-                                if (config.kind == SourceKind.JIOSAAVN && enabled && !config.enabled) {
-                                    onConfirmJioSaavn()
-                                } else {
-                                    SourceRegistry.setEnabled(config.id, enabled)
-                                }
-                            })
+                        onToggle = { enabled ->
+                            if (config.kind == SourceKind.JIOSAAVN && enabled && !config.enabled) {
+                                onConfirmJioSaavn()
+                            } else {
+                                SourceRegistry.setEnabled(config.id, enabled)
+                            }
                         },
                         handle = handle,
                     )
@@ -310,7 +307,7 @@ fun SourcesScreen(
             }
 
             RowDivider()
-            AddSourceRow(
+            if(addonsEnabled) AddSourceRow(
                 onClick = { onEditSource(SourceConfig(kind = SourceKind.ADDON)) },
             )
         }

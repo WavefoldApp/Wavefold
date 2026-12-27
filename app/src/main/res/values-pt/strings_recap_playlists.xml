@@ -1,0 +1,26 @@
+<resources>
+    <string name="wavefold_loop_mix">Em loop</string>
+    <string name="wavefold_replay_mix">Replay</string>
+    <string name="wavefold_repeat_mix_description">Suas músicas mais repetidas nos últimos 14 dias.</string>
+    <string name="wavefold_replay_mix_description">As músicas que você mais ouviu nos últimos 30 dias.</string>
+    <string name="wavefold_auto_mixes">Seus mixes</string>
+    <string name="wavefold_recap">Recap</string>
+    <string name="wavefold_recaps">Recaps</string>
+    <string name="wavefold_recap_title">Recap %1$d</string>
+    <string name="wavefold_recap_save">Salvar playlist</string>
+    <string name="wavefold_recap_update">Atualizar playlist</string>
+    <string name="wavefold_recap_saving">Salvando…</string>
+    <string name="wavefold_recap_saved">Playlist salva</string>
+    <string name="wavefold_recap_no_tracks">Nenhuma música registrada</string>
+    <string name="wavefold_recap_save_error">Não foi possível salvar. Tente novamente.</string>
+    <string name="wavefold_recap_previous">Voltar ao recap</string>
+    <string name="wavefold_recap_final_description">Guarde seu ano em música. Salve as faixas que você ouviu na sua Biblioteca.</string>
+    <string name="wavefold_recap_finish">Finalizar</string>
+    <string name="wavefold_recap_playlist_description">As músicas que você ouviu em %1$d.</string>
+    <string name="wavefold_recap_already_saved_description">Sua playlist do ano está na Biblioteca.</string>
+    <string name="wavefold_recap_first_next_year">Seu primeiro Recap será em %1$d</string>
+    <string name="wavefold_recap_next_year">Seu próximo Recap será em %1$d</string>
+    <string name="wavefold_recap_empty_explanation">Não há escutas registradas antes do fechamento em dezembro. Suas novas escutas já contam para o próximo Recap.</string>
+    <string name="wavefold_recap_keep_listening">Continuar ouvindo</string>
+    <string name="wavefold_recap_read_error">Não foi possível preparar o Recap. Feche e tente novamente.</string>
+</resources>

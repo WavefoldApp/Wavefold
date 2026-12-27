@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wavefold_continue_playback">Continue where you left off</string>
+    <string name="wavefold_continue_playback_subtitle">Restores the last queue and playback position, without starting playback.</string>
+</resources>

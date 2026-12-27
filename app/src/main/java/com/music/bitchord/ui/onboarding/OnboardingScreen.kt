@@ -1,6 +1,11 @@
 package com.music.bitchord.ui.onboarding
 
+import android.Manifest
+import android.content.Intent
+import android.os.Build
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
@@ -19,6 +24,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -60,6 +67,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -69,34 +77,29 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.music.bitchord.R
+import com.music.bitchord.data.LocalMediaRepository
+import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.sharedui.resources.Res
 import com.music.bitchord.sharedui.resources.ic_google_g
 import com.music.bitchord.sharedui.resources.ic_logo
 import org.jetbrains.compose.resources.painterResource
 import com.music.bitchord.ui.icons.BitChordIcons
+import com.music.bitchord.ui.screens.LocalProfileMediaEditor
 import com.music.bitchord.ui.player.MeshGradientBackground
 import com.music.bitchord.ui.player.MESH_CYCLE_MILLIS
 import com.music.bitchord.ui.player.MeshPalette
 import com.music.bitchord.ui.player.WelcomeMeshPalettes
 import com.music.bitchord.ui.player.cyclingMeshPalette
 
-/**
- * The two welcome pages: a name for Listen Together, then the YouTube sign-in.
- *
- * Shown once — to new installs and, because the flag it sets is new, to anyone
- * updating from a build without it. The second page is skipped for an account
- * that is already signed in; asking somebody to connect what is connected
- * reads as the app having forgotten them.
- *
- * Always drawn dark, whatever the theme, for the same reason Replay is: the
- * mesh is colour, and white type is what sits on colour.
- */
+/** First launch: name, optional profile media and music folder, then optional online connection. */
 @Composable
 fun OnboardingScreen(
     signedIn: Boolean,
+    youtubeEnabled: Boolean,
     initialName: String,
-    /** Saves the party name. Called on Next, before the second page. */
+    /** Saves the local display name, also used as the initial Listen Together name. */
     onNameChosen: (String) -> Unit,
     /** Opens the Google sign-in. The caller finishes onboarding once it lands. */
     onSignIn: () -> Unit,
@@ -107,11 +110,21 @@ fun OnboardingScreen(
     var name by rememberSaveable { mutableStateOf(initialName) }
     val focusManager = LocalFocusManager.current
 
-    BackHandler(enabled = page == PAGE_CONNECT) { page = PAGE_NAME }
+    BackHandler(enabled = page != PAGE_NAME) {
+        page = when (page) {
+            PAGE_CONNECT -> PAGE_MUSIC_FOLDER
+            PAGE_MUSIC_FOLDER -> PAGE_PROFILE_MEDIA
+            else -> PAGE_NAME
+        }
+    }
+    val offerConnection = youtubeEnabled && !signedIn
+    val afterMusicFolder: () -> Unit = {
+        if (offerConnection) page = PAGE_CONNECT else onFinish()
+    }
     // "Sign in with Google" goes through the app's own sign-in WebView, raised
     // over this page; the account landing is what ends the welcome.
-    LaunchedEffect(signedIn, page) {
-        if (signedIn && page == PAGE_CONNECT) onFinish()
+    LaunchedEffect(offerConnection, page) {
+        if (!offerConnection && page == PAGE_CONNECT) onFinish()
     }
 
     // The mesh never settles on one palette: each crossfade is as long as the
@@ -174,11 +187,21 @@ fun OnboardingScreen(
                             if (chosen.isEmpty()) return@next
                             focusManager.clearFocus()
                             onNameChosen(chosen)
-                            if (signedIn) onFinish() else page = PAGE_CONNECT
+                            page = PAGE_PROFILE_MEDIA
                         },
                     )
-                    else -> ConnectPage(
+                    PAGE_PROFILE_MEDIA -> ProfileMediaPage(
                         onBack = { page = PAGE_NAME },
+                        continueLabel = R.string.onboarding_next,
+                        onContinue = { page = PAGE_MUSIC_FOLDER },
+                    )
+                    PAGE_MUSIC_FOLDER -> MusicFolderPage(
+                        onBack = { page = PAGE_PROFILE_MEDIA },
+                        onContinue = afterMusicFolder,
+                        continueLabel = if (offerConnection) R.string.onboarding_next else R.string.onboarding_profile_done,
+                    )
+                    else -> ConnectPage(
+                        onBack = { page = PAGE_MUSIC_FOLDER },
                         onSignIn = onSignIn,
                         onSkip = onFinish,
                     )
@@ -253,6 +276,106 @@ private fun ColumnScope.NamePage(
         onClick = onNext,
         enabled = name.isNotBlank(),
         primary = true,
+    )
+    Spacer(Modifier.height(16.dp))
+}
+
+@Composable
+private fun ColumnScope.ProfileMediaPage(onBack: () -> Unit, continueLabel: Int, onContinue: () -> Unit) {
+    var savingMedia by remember { mutableStateOf(false) }
+    Spacer(Modifier.height(12.dp))
+    BackButton(onBack)
+    Column(
+        Modifier.weight(1f).verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Spacer(Modifier.height(4.dp))
+        Title(stringResource(R.string.onboarding_profile_media))
+        Text(
+            text = stringResource(R.string.onboarding_profile_media_hint),
+            style = MaterialTheme.typography.bodyLarge,
+            color = Color.White.copy(alpha = 0.8f),
+        )
+        LocalProfileMediaEditor(Modifier.fillMaxWidth()) { savingMedia = it }
+        Spacer(Modifier.height(8.dp))
+    }
+    PillButton(label = stringResource(continueLabel), onClick = onContinue, enabled = !savingMedia, primary = true)
+    Spacer(Modifier.height(8.dp))
+    PillButton(
+        label = stringResource(R.string.onboarding_profile_skip),
+        onClick = onContinue,
+        enabled = !savingMedia,
+        primary = false,
+    )
+    Spacer(Modifier.height(12.dp))
+}
+
+@Composable
+private fun ColumnScope.MusicFolderPage(onBack: () -> Unit, onContinue: () -> Unit, continueLabel: Int) {
+    val context = LocalContext.current
+    val folderUri by AppSettings.localMusicFolderUri.collectAsStateWithLifecycle()
+    val folderLabel = remember(folderUri) { LocalMediaRepository.selectedFolderLabel(folderUri) }
+    var rejected by rememberSaveable { mutableStateOf(false) }
+    val audioPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        // Permission is optional; if declined, the app can still open normally.
+        onContinue()
+    }
+    val proceed: () -> Unit = {
+        if (folderLabel != null && !LocalMediaRepository.hasStoragePermission(context)) {
+            audioPermission.launch(
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) Manifest.permission.READ_MEDIA_AUDIO
+                else Manifest.permission.READ_EXTERNAL_STORAGE,
+            )
+        } else {
+            onContinue()
+        }
+    }
+
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { folder ->
+        if (folder != null) {
+            // The current library filters Android's music index by a local filesystem folder,
+            // not by a generic cloud DocumentsProvider.
+            val local = folder.authority == "com.android.externalstorage.documents" &&
+                LocalMediaRepository.selectedFolderLabel(folder.toString()) != null
+            val recorded = local && runCatching {
+                context.contentResolver.takePersistableUriPermission(folder, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }.isSuccess
+            rejected = !recorded
+            if (recorded) AppSettings.setLocalMusicFolderUri(folder.toString())
+        }
+    }
+    Spacer(Modifier.height(16.dp))
+    BackButton(onBack)
+    Column(
+        Modifier.weight(1f).verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Spacer(Modifier.height(8.dp))
+        Title(stringResource(R.string.onboarding_music_folder_title))
+        Text(
+            stringResource(R.string.onboarding_music_folder_hint),
+            style = MaterialTheme.typography.bodyLarge,
+            color = Color.White.copy(alpha = 0.78f),
+        )
+        if (folderLabel != null) {
+            Text(stringResource(R.string.onboarding_music_folder_selected, folderLabel),
+                color = Color.White, style = MaterialTheme.typography.titleMedium)
+        }
+        if (rejected) {
+            Text(stringResource(R.string.onboarding_music_folder_unavailable),
+                color = Color.White, style = MaterialTheme.typography.bodyMedium)
+        }
+    }
+    PillButton(
+        label = stringResource(if (folderLabel != null) R.string.onboarding_music_folder_change else R.string.onboarding_music_folder_choose),
+        onClick = { picker.launch(null) },
+        primary = folderLabel == null,
+    )
+    Spacer(Modifier.height(10.dp))
+    PillButton(
+        label = stringResource(if (folderLabel != null) continueLabel else R.string.onboarding_music_folder_later),
+        onClick = proceed,
+        primary = folderLabel != null,
     )
     Spacer(Modifier.height(16.dp))
 }
@@ -434,7 +557,9 @@ private fun BackButton(onClick: () -> Unit) {
 }
 
 private const val PAGE_NAME = 0
-private const val PAGE_CONNECT = 1
+private const val PAGE_PROFILE_MEDIA = 1
+private const val PAGE_MUSIC_FOLDER = 2
+private const val PAGE_CONNECT = 3
 
 /** Long enough for a full name; the party server keeps the first 80. */
 private const val NAME_LIMIT = 40

@@ -1,0 +1,36 @@
+<resources>
+    <string name="metadata_editor">Üst verileri düzenle</string>
+    <string name="metadata_editor_intro">Sesi veya kapağı değiştirmeden etiketleri düzenle. Değişiklikler yalnızca kaydederken yazılır.</string>
+    <string name="metadata_editor_title">Başlık</string>
+    <string name="metadata_editor_artist">Sanatçı</string>
+    <string name="metadata_editor_album_artist">Albüm sanatçısı</string>
+    <string name="metadata_editor_disc">Disk numarası</string>
+    <string name="metadata_editor_loading">Etiketler okunuyor…</string>
+    <string name="metadata_editor_saving">Değişiklikler kaydediliyor…</string>
+    <string name="metadata_editor_unsupported">Bu dosyanın etiketleri bu sürümde güvenle düzenlenemiyor.</string>
+    <string name="metadata_editor_invalid">Parça ve disk numaralarını (ör. 2/12) ve tarihi kontrol et.</string>
+    <string name="metadata_editor_permission">Dosya düzenlemeye izin ver</string>
+    <string name="metadata_editor_copy">Düzenlenmiş kopyayı kaydet</string>
+    <string name="metadata_editor_done">Üst veriler kaydedildi.</string>
+    <string name="metadata_editor_copy_done">Kopya kaydedildi. Orijinal değişmedi.</string>
+    <string name="metadata_editor_no_permission">Yazma erişimi gerekli. Düzenlemeye izin ver veya mümkünse kopya kaydet.</string>
+    <string name="metadata_editor_changed">Dosya değişti. Kaydetmeden önce yeniden yükle.</string>
+    <string name="metadata_editor_need_copy">Etiketler daha fazla alan gerektiriyor. Orijinali korumak için kopya kaydet.</string>
+    <string name="metadata_editor_no_space">Mevcut alan veya biçimde etiketler güvenle yazılamıyor.</string>
+    <string name="metadata_editor_failed">Kayıt doğrulanamadı. Yeniden denemeden önce dosyayı kontrol et.</string>
+    <string name="metadata_editor_read_permission">Dosya doğrudan okunamadı. Ayarlar → Yerel müzik bölümünde klasöre yeniden izin ver ve tekrar dene.</string>
+    <string name="metadata_editor_read_only">Salt okunur üst veriler</string>
+    <string name="metadata_batch_title">Toplu meta veri düzenleme</string>
+    <string name="metadata_batch_scope">%1$d yerel parça seçildi</string>
+    <string name="metadata_batch_intro">Seçilen tüm parçalara uygulanacak alanları seçin. Parça adları ve numaraları değişmez.</string>
+    <string name="metadata_batch_invalid">Seçilen her alan için bir değer girin. Dört basamaklı yıl ve geçerli disk numarası kullanın.</string>
+    <string name="metadata_batch_preview">Değişiklikleri önizle</string>
+    <string name="metadata_batch_progress">%2$d parçanın %1$d tanesi işlendi</string>
+    <string name="metadata_batch_counts">Değişiklik: %1$d · Aynı: %2$d · Kopya gerekli: %3$d · Erişilemiyor: %4$d · Desteklenmiyor: %5$d</string>
+    <string name="metadata_batch_copy_hint">Daha fazla etiket alanı gerektiren parçalar atlanır. Ayrı bir düzenlenmiş kopyayı tekil düzenleyicide kaydedin.</string>
+    <string name="metadata_batch_confirm">Yalnızca gösterilen değişiklikler yazılır. Aynı, erişilemeyen ve desteklenmeyen dosyalar değişmez.</string>
+    <string name="metadata_batch_save">%1$d parçadaki değişiklikleri kaydet</string>
+    <string name="metadata_batch_results">Kaydedildi: %1$d · İzin gerekli: %2$d · Kaydedilmedi: %3$d</string>
+    <string name="metadata_batch_permission">%1$d parça için yazmaya izin ver</string>
+    <string name="metadata_batch_retry">%1$d parçada yazmayı yeniden dene</string>
+</resources>

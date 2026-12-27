@@ -1,0 +1,28 @@
+<resources>
+    <string name="wavefold_audit_title">Organisation musicale</string>
+    <string name="wavefold_audit_subtitle">Vérifier les doublons possibles, tags manquants et sorties séparées</string>
+    <string name="wavefold_audit_intro">Vérifiez votre bibliothèque locale hors ligne. Ces suggestions reposent sur les métadonnées indexées, sans prouver que les enregistrements sont identiques. Aucun fichier ni playlist ne sera modifié ou supprimé.</string>
+    <string name="wavefold_audit_scanned">Titres vérifiés : %1$d</string>
+    <string name="wavefold_audit_scanning">Vérification de la bibliothèque sélectionnée…</string>
+    <string name="wavefold_audit_failed">Impossible de lire la bibliothèque. Vérifiez l’accès au dossier de musique et réessayez.</string>
+    <string name="wavefold_audit_refresh">Revérifier</string>
+    <string name="wavefold_audit_selected">Sélectionné</string>
+    <string name="wavefold_audit_duplicates">Doublons possibles</string>
+    <string name="wavefold_audit_duplicates_hint">Fichiers distincts avec des informations de titre et de sortie identiques</string>
+    <string name="wavefold_audit_duplicates_advice">Comparez fichiers, versions et qualité audio avant toute suppression. Des enregistrements différents peuvent avoir les mêmes tags ; l’audio n’est pas comparé.</string>
+    <string name="wavefold_audit_incomplete">Métadonnées incomplètes</string>
+    <string name="wavefold_audit_incomplete_hint">Titres aux informations manquantes ou limitées</string>
+    <string name="wavefold_audit_incomplete_advice">Touchez un titre pour voir les champs à vérifier. Certaines données peuvent manquer pour les singles ou enregistrements indépendants.</string>
+    <string name="wavefold_audit_fragmented">Sorties potentiellement séparées</string>
+    <string name="wavefold_audit_fragmented_hint">Informations d’album identiques dans plusieurs entrées</string>
+    <string name="wavefold_audit_fragmented_advice">Comparez artiste de l’album, dates de sortie et numéros de disque ou de piste. Les éditions distinctes peuvent être voulues ; aucune fusion automatique.</string>
+    <string name="wavefold_audit_no_results">Aucune suggestion dans cette catégorie.</string>
+    <string name="wavefold_audit_examples">Exemples : %1$d · Titres du groupe : %2$d</string>
+    <string name="wavefold_audit_page">Page %1$d sur %2$d</string>
+    <string name="wavefold_audit_field_title">Titre manquant</string>
+    <string name="wavefold_audit_field_filename_title">Le titre pourrait être le nom du fichier</string>
+    <string name="wavefold_audit_field_artist">Artiste manquant</string>
+    <string name="wavefold_audit_field_album">Album manquant</string>
+    <string name="wavefold_audit_field_duration">Durée manquante</string>
+    <string name="wavefold_audit_field_track">Numéro de piste manquant</string>
+</resources>

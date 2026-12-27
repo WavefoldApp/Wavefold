@@ -1,0 +1,6 @@
+<resources>
+    <string name="hosted_experimental_settings">Uzak konukları da kapsayan deneysel özel oda</string>
+    <string name="hosted_audio_rights_title">Bu yerel ses paylaşılsın mı?</string>
+    <string name="hosted_audio_rights_notice">Yalnızca bu katılımcılara dağıtma yetkiniz olan sesleri paylaşın. Katılımcılar geçici ve şifrelenmiş bir kopya alır; uygulama herhangi bir katılımcının kopyayı saklamayacağını garanti edemez.</string>
+    <string name="hosted_audio_rights_confirm">İznim var — paylaş</string>
+</resources>

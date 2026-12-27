@@ -48,6 +48,7 @@ import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.materials.ExperimentalHazeMaterialsApi
 import dev.chrisbanes.haze.materials.HazeMaterials
 import java.util.Locale
+import java.text.Collator
 
 /** Language tag paired with its display-name string.
  *
@@ -80,6 +81,9 @@ val SUPPORTED_LANGUAGES = listOf(
     AppLanguage("ko", R.string.korean),
     AppLanguage("sv", R.string.swedish),
     AppLanguage("fa", R.string.persian),
+    AppLanguage("nl", R.string.language_dutch_preview),
+    AppLanguage("uk", R.string.language_ukrainian_preview),
+    AppLanguage("ar", R.string.language_arabic_preview),
 )
 
 fun languageDisplayNameRes(languageTag: String): Int {
@@ -125,6 +129,17 @@ fun AppLanguageDialog(
     }
 
     val shape = RoundedCornerShape(ALERT_CORNER)
+    val context = LocalContext.current
+    val configuredLocales = AppCompatDelegate.getApplicationLocales()
+    val useSystemLanguage = configuredLocales.isEmpty
+    val displayLocale = context.resources.configuration.locales[0] ?: Locale.getDefault()
+    val sortedLanguages = remember(context, displayLocale) {
+        val collator = Collator.getInstance(displayLocale)
+        SUPPORTED_LANGUAGES.sortedWith { a, b ->
+            val result = collator.compare(context.getString(a.nameRes), context.getString(b.nameRes))
+            if (result != 0) result else a.tag.compareTo(b.tag)
+        }
+    }
     // Full script tag (zh-Hant / zh-Hans preserved); legacy bare "zh" reads as Simplified.
     val currentLanguage = com.music.bitchord.data.LocaleTags.normalizeAppTag(
         AppCompatDelegate.getApplicationLocales().get(0)?.toLanguageTag()
@@ -205,11 +220,22 @@ fun AppLanguageDialog(
             // to need that dialog's filter field, but still taller than the
             // card should get to stay centred on a phone.
             LazyColumn(modifier = Modifier.heightIn(max = LANGUAGE_LIST_MAX_HEIGHT)) {
-                items(SUPPORTED_LANGUAGES, key = { it.tag }) { language ->
+                item(key = "system") {
+                    AlertRule()
+                    LanguageRow(
+                        language = AppLanguage("", R.string.system),
+                        selected = useSystemLanguage,
+                        onClick = {
+                            AppCompatDelegate.setApplicationLocales(LocaleListCompat.getEmptyLocaleList())
+                            onDismiss()
+                        },
+                    )
+                }
+                items(sortedLanguages, key = { it.tag }) { language ->
                     AlertRule()
                     LanguageRow(
                         language = language,
-                        selected = com.music.bitchord.data.LocaleTags.normalizeAppTag(language.tag) == currentLanguage,
+                        selected = !useSystemLanguage && com.music.bitchord.data.LocaleTags.normalizeAppTag(language.tag) == currentLanguage,
                         onClick = {
                             AppCompatDelegate.setApplicationLocales(
                                 LocaleListCompat.forLanguageTags(language.tag),

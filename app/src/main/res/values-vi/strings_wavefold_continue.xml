@@ -1,0 +1,4 @@
+<resources>
+    <string name="wavefold_continue_playback">Tiếp tục từ vị trí đã dừng</string>
+    <string name="wavefold_continue_playback_subtitle">Khôi phục hàng đợi và vị trí phát gần nhất mà không tự phát nhạc.</string>
+</resources>

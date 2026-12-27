@@ -1,0 +1,4 @@
+<resources>
+    <string name="wavefold_continue_playback">المتابعة من حيث توقفت</string>
+    <string name="wavefold_continue_playback_subtitle">يستعيد قائمة الانتظار وموضع التشغيل الأخيرَين دون بدء التشغيل.</string>
+</resources>

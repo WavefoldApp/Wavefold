@@ -1,0 +1,4 @@
+<resources>
+    <string name="wavefold_continue_playback">Continuar donde lo dejaste</string>
+    <string name="wavefold_continue_playback_subtitle">Restaura la última cola y la posición de reproducción sin iniciar la reproducción.</string>
+</resources>

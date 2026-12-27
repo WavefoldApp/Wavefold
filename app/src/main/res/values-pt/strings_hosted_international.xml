@@ -1,0 +1,6 @@
+<resources>
+    <string name="hosted_experimental_settings">Sala privada experimental, inclusive com convidados de longe</string>
+    <string name="hosted_audio_rights_title">Compartilhar este áudio local?</string>
+    <string name="hosted_audio_rights_notice">Compartilhe apenas áudio que você tem autorização para distribuir aos participantes. Eles recebem uma cópia temporária criptografada; o aplicativo não pode garantir que ninguém guarde uma cópia.</string>
+    <string name="hosted_audio_rights_confirm">Tenho autorização — compartilhar</string>
+</resources>

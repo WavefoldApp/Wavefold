@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="membership_badges">メンバーバッジ</string>
+  <string name="membership_age">アカウント期間</string>
+  <string name="membership_current">現在</string>
+  <string name="membership_next">次</string>
+  <string name="membership_unlocked">獲得済み</string>
+  <string name="membership_locked">未獲得</string>
+  <string name="membership_milestones">すべてのバッジ</string>
+  <string name="membership_remaining">残り %1$s</string>
+  <string name="membership_starter">初心者</string>
+  <string name="membership_ruby">ルビー</string>
+  <string name="membership_topaz">トパーズ</string>
+  <string name="membership_citrine">シトリン</string>
+  <string name="membership_emerald">エメラルド</string>
+  <string name="membership_turquoise">ターコイズ</string>
+  <string name="membership_sapphire">サファイア</string>
+  <string name="membership_amethyst">アメジスト</string>
+  <string name="membership_rose_quartz">ローズクォーツ</string>
+  <string name="membership_opal">オパール</string>
+  <string name="membership_prism">プリズム</string>
+  <string name="membership_prism_number">プリズム %1$d</string>
+</resources>

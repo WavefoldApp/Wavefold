@@ -1,0 +1,6 @@
+<resources>
+    <string name="hosted_experimental_settings">원격 게스트도 참여할 수 있는 실험적 비공개 방</string>
+    <string name="hosted_audio_rights_title">이 로컬 오디오를 공유할까요?</string>
+    <string name="hosted_audio_rights_notice">이 참가자들에게 배포할 권한이 있는 오디오만 공유하세요. 참가자는 암호화된 임시 사본을 받으며, 앱은 참가자가 사본을 보관하지 않는다고 보장할 수 없습니다.</string>
+    <string name="hosted_audio_rights_confirm">배포 권한이 있음 — 공유</string>
+</resources>

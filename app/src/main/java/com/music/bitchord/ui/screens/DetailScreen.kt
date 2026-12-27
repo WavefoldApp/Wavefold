@@ -1,6 +1,9 @@
 package com.music.bitchord.ui.screens
 
+import com.music.bitchord.data.model.visibleSongs
+
 import com.music.bitchord.ui.components.trackArtSize
+import com.music.bitchord.ui.components.rememberLocalArtistArtwork
 import android.os.Build
 import com.music.bitchord.R
 
@@ -102,6 +105,14 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.withLink
+import com.music.bitchord.data.releaseArtistSpans
+import com.music.bitchord.data.LocalReleaseKind
+import com.music.bitchord.data.LocalAlbumCredit
+import kotlinx.coroutines.flow.StateFlow
+import com.music.bitchord.data.model.openableArtists
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
@@ -122,6 +133,13 @@ import coil3.request.ImageRequest
 import coil3.request.transformations
 import androidx.compose.runtime.mutableIntStateOf
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withTimeoutOrNull
+import com.music.bitchord.data.LocalArtistProfile
+import com.music.bitchord.data.LocalCollectionFacts
+import com.music.bitchord.data.YtMusicRepository
+import com.music.bitchord.data.sources.SourceRegistry
+import com.music.bitchord.data.sources.SourceKind
+import com.music.bitchord.data.filterLocalSongs
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.material.icons.automirrored.rounded.QueueMusic
@@ -162,6 +180,12 @@ import com.music.bitchord.data.model.playingRowMatcher
 import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.ui.components.DownloadedBadge
 import com.music.bitchord.ui.components.ExplicitSongTitle
+import com.music.bitchord.ui.components.ExplicitContentTitle
+import androidx.compose.foundation.text.InlineTextContent
+import androidx.compose.foundation.text.appendInlineContent
+import androidx.compose.ui.text.Placeholder
+import androidx.compose.ui.text.PlaceholderVerticalAlign
+import androidx.compose.ui.text.TextStyle
 import com.music.bitchord.ui.components.LIBRARY_GRID_SPACING
 import com.music.bitchord.ui.components.MessageState
 import com.music.bitchord.ui.components.PAGE_GUTTER
@@ -171,6 +195,9 @@ import com.music.bitchord.ui.components.ROW_DIVIDER_INSET
 import com.music.bitchord.ui.components.SHELF_CARD_WIDTH
 import com.music.bitchord.ui.components.SongRow
 import com.music.bitchord.ui.components.SearchPlayingBars
+import com.music.bitchord.ui.components.LocalMusicCollectionCover
+import com.music.bitchord.ui.components.DownloadsCollectionCover
+import com.music.bitchord.ui.components.LikedMusicCollectionCover
 import com.music.bitchord.ui.components.libraryGrid
 import com.music.bitchord.ui.components.lightweightLiquidGlass
 import com.music.bitchord.ui.components.thumbnailBorder
@@ -184,7 +211,7 @@ import com.music.bitchord.ui.graphics.FADE_CURVE_STOPS
 import com.music.bitchord.ui.graphics.smootherStep
 import com.music.bitchord.ui.player.CanvasArtworkPlayer
 import com.music.bitchord.ui.theme.ArtworkPalette
-import com.music.bitchord.ui.theme.rememberArtworkPalette
+import com.music.bitchord.ui.theme.rememberPageArtworkPalette
 import kotlin.math.roundToInt
 import java.util.Locale
 
@@ -364,6 +391,8 @@ fun DetailScreen(
      * [LocalFolder].
      */
     folder: LocalFolder? = null,
+    /** A local artist's appearances may be a subset of an album in this index. */
+    localLibrary: StateFlow<UiState<List<Song>>>? = null,
     /**
      * Set while this playlist's songs are being rearranged: drawn in place of
      * the track list, over the same page colour, and handed the page's
@@ -372,22 +401,126 @@ fun DetailScreen(
     reorder: (@Composable (ArtworkPalette) -> Unit)? = null,
 ) {
     val rawSongs = (page.songs as? UiState.Success)?.data.orEmpty()
+    val hideExplicit by AppSettings.hideExplicitContent.collectAsStateWithLifecycle()
     // A folder keeps its own sort — the one its top bar menu sets — rather
     // than the per-page one a release takes.
     val folderSort = folder?.sort
-    val songs = remember(rawSongs, songSort, folderSort) {
-        if (folderSort != null) rawSongs.sortedForLibrary(folderSort) else rawSongs.sortedForDetail(songSort)
+    val localFolderUri by AppSettings.localMusicFolderUri.collectAsStateWithLifecycle()
+    val localPageScope = page.browseId to localFolderUri
+    val folderSongs = if (folderSort != null) {
+        localBackgroundValueRetained(localPageScope to hideExplicit, LocalSnapshotIdentity(rawSongs), folderSort) {
+            rawSongs.visibleSongs(hideExplicit).sortedForLibrary(folderSort)
+        }
+    } else null
+    val songs = if (folderSort != null) folderSongs.orEmpty() else {
+        remember(rawSongs, songSort) { rawSongs.sortedForDetail(songSort) }
     }
     // What a numbered row shows regardless of [songSort] — an album's track
     // numbers are the sleeve's own and must not relabel themselves to match
     // wherever a sort put the row. An album grouped off a device's files
     // numbers from its tags where they say, since a release with a track
     // missing must not renumber the rest.
-    val originalTrackNumbers = remember(rawSongs) {
+    val originalTrackNumbers = if (folder != null) emptyMap() else remember(rawSongs) {
         val byTag = rawSongs.useTrackTags()
         rawSongs.withIndex().associate { (i, s) -> s.videoId to ((if (byTag) s.trackNumber else null) ?: (i + 1)) }
     }
     val isArtist = page.type == BrowseType.ARTIST
+    val localArtist = LocalGroups.isArtist(page.browseId)
+    val automaticMix = OfflinePlaylists.isAutomaticPage(page.browseId)
+    val localFacts = if (localArtist && page.songs is UiState.Success) {
+        localBackgroundValueRetained(localPageScope, LocalSnapshotIdentity(rawSongs)) { LocalCollectionFacts.fromSongs(rawSongs) }
+    } else null
+    // Show device tracks immediately. Fetch just the artist's public header when
+    // the online source is enabled, and discard it when the page/source changes.
+    val sourceConfigs by SourceRegistry.configs.collectAsStateWithLifecycle()
+    val enrichLocalArtist = localArtist && sourceConfigs.any {
+        it.kind == SourceKind.YOUTUBE && it.enabled
+    }
+    var localProfile by remember(page.browseId, page.title, enrichLocalArtist) {
+        mutableStateOf<LocalArtistProfile?>(null)
+    }
+    LaunchedEffect(page.browseId, page.title, enrichLocalArtist) {
+        if (!enrichLocalArtist || !SourceRegistry.youtubeEnabled) return@LaunchedEffect
+        val requestedName = page.title
+        localProfile = withTimeoutOrNull(10_000L) {
+            val id = YtMusicRepository.findUniqueArtistPageId(requestedName).getOrNull()
+                ?: return@withTimeoutOrNull null
+            if (!SourceRegistry.youtubeEnabled) return@withTimeoutOrNull null
+            val landing = YtMusicRepository.artistLanding(id).getOrNull()
+                ?: return@withTimeoutOrNull null
+            if (!SourceRegistry.youtubeEnabled) return@withTimeoutOrNull null
+            LocalArtistProfile.fromLanding(requestedName, landing)
+        }
+    }
+    val customArtistPhoto = rememberLocalArtistArtwork(page.browseId)
+    val artistProfilePage = (if (enrichLocalArtist && localProfile != null) {
+        page.copy(
+            thumbnailUrl = localProfile?.thumbnailUrl ?: page.thumbnailUrl,
+            description = localProfile?.description ?: page.description,
+            subscriberCountText = localProfile?.subscriberCountText ?: page.subscriberCountText,
+            monthlyListenerCount = localProfile?.monthlyListenerCount ?: page.monthlyListenerCount,
+        )
+    } else page).let { original ->
+        if (localArtist && customArtistPhoto != null) original.copy(thumbnailUrl=customArtistPhoto) else original
+    }
+    val localAlbumsFirst = if (localArtist) {
+        AppSettings.localArtistAlbums.collectAsStateWithLifecycle().value
+    } else false
+    val fullLocalArtistLibrary = if (localArtist && localLibrary != null) {
+        val indexed by localLibrary.collectAsStateWithLifecycle()
+        (indexed as? UiState.Success)?.data.orEmpty()
+    } else emptyList()
+    val localAlbumCards = if (localArtist) {
+        localBackgroundValueRetained(localPageScope, LocalSnapshotIdentity(rawSongs), LocalSnapshotIdentity(fullLocalArtistLibrary)) {
+            LocalGroups.artistReleaseCards(page.browseId, rawSongs, fullLocalArtistLibrary)
+        }.orEmpty()
+    } else emptyList()
+    val albumsTitle = stringResource(R.string.albums)
+    val singlesTitle = stringResource(R.string.wavefold_artist_singles)
+    val epsTitle = stringResource(R.string.wavefold_artist_eps)
+    val appearsTitle = stringResource(R.string.wavefold_artist_appears_on)
+    val titles = remember(albumsTitle,singlesTitle,epsTitle) { mapOf(
+        LocalReleaseKind.ALBUM to albumsTitle,
+        LocalReleaseKind.SINGLE to singlesTitle,
+        LocalReleaseKind.EP to epsTitle,
+    ) }
+    val releaseSectionOrder = remember { listOf(LocalReleaseKind.ALBUM, LocalReleaseKind.EP, LocalReleaseKind.SINGLE) }
+    val artistSections = remember(localArtist, localAlbumCards, page.sections, titles, appearsTitle) {
+        if (localArtist) {
+            releaseSectionOrder.mapNotNull { kind ->
+                val cards = localAlbumCards.filter { it.owned && it.kind == kind }.map { it.item }
+                cards.takeIf { it.isNotEmpty() }?.let { HomeShelf(title=titles.getValue(kind),items=it) }
+            } + listOfNotNull(localAlbumCards.filterNot { it.owned }.map { it.item }.takeIf { it.isNotEmpty() }
+                ?.let { HomeShelf(title=appearsTitle,items=it) })
+        } else page.sections.flatMap { shelf ->
+            val isAppearances = shelf.title.equals(appearsTitle,true) ||
+                shelf.title.equals("Appears on",true) || shelf.title.equals("Appears in",true) || shelf.title.equals("Participações",true)
+            val releaseItems = shelf.items.filter(com.music.bitchord.data.ArtistReleaseOrder::isRelease)
+            if (isAppearances) {
+                // Sort actual releases and retain unrelated entries with unknown
+                // dates after them; do not move videos/playlists into albums.
+                listOf(shelf.copy(title=appearsTitle,items=com.music.bitchord.data.ArtistReleaseOrder.newestFirst(releaseItems) +
+                    shelf.items.filterNot(com.music.bitchord.data.ArtistReleaseOrder::isRelease)))
+            } else if (releaseItems.isEmpty() || releaseItems.size != shelf.items.size) listOf(shelf)
+            else {
+                val sorted = com.music.bitchord.data.ArtistReleaseOrder.newestFirst(releaseItems)
+                val known = sorted.groupBy { LocalReleaseKind.fromCardSubtitle(it.subtitle) ?: LocalReleaseKind.fromTitle(it.title) }
+                if (known.keys.none { it != null }) listOf(shelf.copy(items=sorted))
+                else releaseSectionOrder.mapNotNull { kind ->
+                    known[kind]?.takeIf { it.isNotEmpty() }?.let { shelf.copy(title=titles.getValue(kind),items=it) }
+                } + listOfNotNull(known[null]?.takeIf { it.isNotEmpty() }?.let { shelf.copy(items=it) })
+            }
+        }.let { sections ->
+            // Keep other shelves in their original positions, but order the
+            // recognized discography shelves consistently with the local view.
+            val labels = releaseSectionOrder.map { titles.getValue(it) } + appearsTitle
+            val ranks = labels.withIndex().associate { it.value.lowercase() to it.index }
+            val sorted = sections.filter { it.title.lowercase() in ranks }
+                .sortedBy { ranks.getValue(it.title.lowercase()) }.iterator()
+            sections.map { if (it.title.lowercase() in ranks) sorted.next() else it }
+        }
+    }
+    val localTracksTitle = stringResource(R.string.songs)
     val disableArtistVideo by AppSettings.disableArtistVideo.collectAsStateWithLifecycle()
     // Whether the top release card's album is already saved isn't on the shelf
     // item; it is read off the album once, as soon as the card is known.
@@ -398,11 +531,11 @@ fun DetailScreen(
     // page's songs. Null until (and unless) it arrives; the YouTube header
     // stands in meanwhile.
     var appleArt by remember(page.browseId) {
-        mutableStateOf(if (isArtist) AppleArtistArtRepository.cached(page.browseId) else null)
+        mutableStateOf(if (isArtist && !localArtist) AppleArtistArtRepository.cached(page.browseId) else null)
     }
     val songsLoading = page.songs is UiState.Loading
     LaunchedEffect(page.browseId, page.title, songsLoading) {
-        if (isArtist && !songsLoading) {
+        if (isArtist && !localArtist && !songsLoading) {
             appleArt = AppleArtistArtRepository.artFor(page.browseId, page.title) { page.appleCatalogue() } ?: appleArt
         }
     }
@@ -418,7 +551,7 @@ fun DetailScreen(
     // other name starts the moment the page opens.
     val nameSettled = !page.title.looksLikeCredit() || page.songs !is UiState.Loading
     LaunchedEffect(page.browseId, page.title, nameSettled, signatureEnabled, signatureBaseUrl, signatureUpdates) {
-        if (!isArtist || !nameSettled) return@LaunchedEffect
+        if (!isArtist || localArtist || !nameSettled) return@LaunchedEffect
         val base = ArtistSignatureRepository.effectiveBaseUrl(signatureEnabled, signatureBaseUrl)
         if (base == null) {
             signature = null
@@ -437,8 +570,8 @@ fun DetailScreen(
             if (signature != null) return@LaunchedEffect
         }
     }
-    val palette = rememberArtworkPalette(
-        imageUrl = appleArt?.heroUrl ?: page.thumbnailUrl,
+    val palette = rememberPageArtworkPalette(
+        imageUrl = appleArt?.heroUrl ?: artistProfilePage.thumbnailUrl,
         keyColors = if (disableArtistVideo) appleArt?.stillKeyColors else appleArt?.keyColors(),
     )
 
@@ -462,16 +595,22 @@ fun DetailScreen(
     // Each surviving row still knows where it sat in the full running order, so
     // an album's track numbers stay the album's rather than becoming positions
     // in the filtered list.
-    val matches = remember(songs, query) { songs.matching(query) }
-    // What a tap plays: the filtered set of tracks currently standing in the
-    // list. When no filter is active, matches contains the full running order
-    // and plays the complete release/playlist from the tapped position.
-    val queue = remember(matches) { matches.map { it.value } }
+    val matches = if (folder == null) remember(songs, query) { songs.matching(query) } else emptyList()
+    val folderQueue = if (folder != null && folderSongs != null && folder.state.tab == LocalFolderTab.SONGS) {
+        if (query.isBlank()) folderSongs else localBackgroundValueRetained(Triple(localPageScope, query, hideExplicit), LocalSnapshotIdentity(folderSongs)) {
+            folderSongs.filterLocalSongs(query)
+        }
+    } else null
+    // A folder with no filter plays the same snapshot it displays; do not
+    // allocate an IndexedValue and a duplicate queue for every local track.
+    val queue = if (folder != null) folderQueue.orEmpty() else remember(matches) { matches.map { it.value } }
     // Never a track the playlist already holds: one added from elsewhere
     // while the page is open leaves the suggestions it was in.
     val suggested = remember(page.suggestedSongs, songs, query) {
-        val inPlaylist = songs.mapTo(HashSet()) { it.videoId }
-        page.suggestedSongs.filterNot { it.videoId in inPlaylist }.matching(query).map { it.value }
+        if (page.suggestedSongs.isEmpty()) emptyList() else {
+            val inPlaylist = songs.mapTo(HashSet()) { it.videoId }
+            page.suggestedSongs.filterNot { it.videoId in inPlaylist }.matching(query).map { it.value }
+        }
     }
 
     // A device folder's tab and Downloads selection. The selection answers
@@ -481,8 +620,13 @@ fun DetailScreen(
     val folderGroups = if (folder != null && folderState != null) {
         rememberLocalFolderGroups(page.browseId, folder, folderState.tab, rawSongs, query)
     } else {
-        emptyList()
+        null
     }
+    val folderSelection = if (folderQueue != null && currentSong != null) {
+        localBackgroundValueRetained(localPageScope to currentSong.videoId, LocalSnapshotIdentity(folderQueue), currentSong) {
+            playingRowMatcher(folderQueue, currentSong)
+        }
+    } else null
     BackHandler(enabled = folderState?.selecting == true) { folderState?.clear() }
 
     // What marks a row as already downloaded, tinted from the sleeve like the
@@ -506,7 +650,7 @@ fun DetailScreen(
     LaunchedEffect(page.browseId, page.title, credit, canvasEnabled, prioritizeSpotifyCanvas, disableSpotifyCanvas) {
         // An artist's clip is set below, by the lookup that finds it.
         if (isArtist) return@LaunchedEffect
-        if (!canvasEnabled || page.type != BrowseType.ALBUM) {
+        if (!canvasEnabled || page.type != BrowseType.ALBUM || page.browseId.startsWith("local:")) {
             canvas = null
             return@LaunchedEffect
         }
@@ -574,7 +718,7 @@ fun DetailScreen(
                 // is an ordinary item at the top of the list.
                 if (isArtist) {
                     PageBackground(
-                        page = page,
+                        page = artistProfilePage,
                         palette = palette,
                         canvas = visibleCanvas,
                         artHeight = artHeight,
@@ -595,7 +739,7 @@ fun DetailScreen(
                 ) {
             item(key = "header") {
                 if (isArtist) {
-                    ArtistHeader(page = page, palette = palette, artHeight = artHeight, appleArt = appleArt, signature = signature)
+                    ArtistHeader(page = artistProfilePage, palette = palette, artHeight = artHeight, appleArt = appleArt, signature = signature)
                 } else {
                     ReleaseHeader(
                         page = page,
@@ -628,7 +772,7 @@ fun DetailScreen(
                 }
             }
 
-            val description = page.description
+            val description = artistProfilePage.description
 
             if (songs.isNotEmpty() && isArtist) {
                 item(key = "actions") {
@@ -660,20 +804,20 @@ fun DetailScreen(
                 }
             }
 
-            // YouTube's own editorial blurb — an album or an artist only, per
-            // [DetailPage.description]. A playlist never carries one, and the
-            // section is skipped for it even on the rare response that does.
+            // Album and artist editorial blurbs, and descriptions on a user's device playlists.
+            val localPlaylistDescription = !automaticMix && OfflinePlaylists.recapYear(page.browseId) == null && page.type == BrowseType.PLAYLIST &&
+                page.browseId.startsWith("local:")
             //
             // On an artist page it closes the page, after the shelves, rather
             // than sitting between the action row and the songs.
             // The artist's counts close it, under the text, so a page whose blurb is
             // empty still gets the section for them.
             val hasStats = isArtist &&
-                (page.subscriberCountText != null || page.monthlyListenerCount != null)
+                (artistProfilePage.subscriberCountText != null || artistProfilePage.monthlyListenerCount != null)
             // The header holds Apple's logo here, so the ink goes at the foot of the page instead.
             val aboutSignature = if (isArtist && appleArt?.logoUrl != null) signature else null
             val showAbout = (!description.isNullOrBlank() &&
-                (page.type == BrowseType.ALBUM || isArtist)) || hasStats || aboutSignature != null
+                (page.type == BrowseType.ALBUM || isArtist || localPlaylistDescription)) || hasStats || aboutSignature != null
             fun LazyListScope.aboutItem() {
                 if (!showAbout) return
                 item(key = "about") {
@@ -681,7 +825,11 @@ fun DetailScreen(
                     Box(Modifier.padding(top = if (isArtist) 28.dp else 0.dp)) {
                     AboutSection(
                         title = stringResource(
-                            if (isArtist) R.string.about_artist else R.string.about_album,
+                            when {
+                                isArtist -> R.string.about_artist
+                                localPlaylistDescription -> R.string.local_playlist_editor_description
+                                else -> R.string.about_album
+                            },
                         ),
                         text = description?.takeIf { it.isNotBlank() },
                         palette = palette,
@@ -689,8 +837,8 @@ fun DetailScreen(
                         stats = if (hasStats) {
                             {
                                 ArtistStatsRow(
-                                    subscriberCountText = page.subscriberCountText,
-                                    monthlyListenerCount = page.monthlyListenerCount,
+                                    subscriberCountText = artistProfilePage.subscriberCountText,
+                                    monthlyListenerCount = artistProfilePage.monthlyListenerCount,
                                     palette = palette,
                                 )
                             }
@@ -711,6 +859,76 @@ fun DetailScreen(
                     }
                 }
             }
+            fun LazyListScope.artistShelves() {
+                // Albums / Singles & EPs carousels (artist pages).
+                itemsIndexed(artistSections, key = { index,shelf -> if (localArtist) "artist-release:${shelf.title}" else "artist-section:$index" }) { _,shelf ->
+                    val canShowAll = shelf.items.size > ARTIST_ROW_MAX_ITEMS
+                    val displayItems = remember(shelf.items) {
+                        if (canShowAll) shelf.items.take(ARTIST_ROW_MAX_ITEMS) else shelf.items
+                    }
+                    Column(Modifier.padding(top = 22.dp)) {
+                        SectionHeading(
+                            title = shelf.title,
+                            palette = palette,
+                            onShowAll = if (canShowAll) { { onActiveShelfChange(shelf) } } else null,
+                            horizontalPadding = ARTIST_CONTENT_GUTTER,
+                        )
+                        val carouselState = rememberLazyListState()
+                        LazyRow(
+                            state = carouselState,
+                            contentPadding = PaddingValues(horizontal = ARTIST_CONTENT_GUTTER),
+                            horizontalArrangement = Arrangement.spacedBy(14.dp),
+                            flingBehavior = rememberSnapFlingBehavior(lazyListState = carouselState),
+                        ) {
+                            itemsIndexed(displayItems, key = { index,item -> if (localArtist) item.browseId ?: "local-release:$index" else "remote-release:$index" }) { _,item ->
+                                SectionCard(
+                                    item = item,
+                                    palette = palette,
+                                    onClick = { onSectionItemClick(item) },
+                                    onLongPress = onSectionItemLongPress?.let { { it(item) } },
+                                    modifier = Modifier.width(if (item.isVideo) VIDEO_CARD_WIDTH else SHELF_CARD_WIDTH),
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+            if (localAlbumsFirst && !searching) artistShelves()
+
+            // Local library facts belong only on artist profiles. Playlist
+            // metadata is already shown in its header, including saved Recaps.
+            if (!searching && localFacts != null) {
+                item(key = "local-collection-facts") {
+                    val values = listOfNotNull(
+                        pluralStringResource(R.plurals.song_count_plural, localFacts.tracks, localFacts.tracks),
+                        localAlbumCards.count { it.owned && it.kind == LocalReleaseKind.ALBUM }.takeIf { it > 0 }?.let {
+                            pluralStringResource(R.plurals.album_count, it, it)
+                        },
+                        (localFacts.durationMs / 60_000).takeIf { it > 0 }?.let { minutes ->
+                            if (minutes < 60) stringResource(R.string.minutes_short, minutes.toInt())
+                            else stringResource(R.string.hours_minutes_short, (minutes / 60).toInt(), (minutes % 60).toInt())
+                        },
+                    )
+                    Column(Modifier.fillMaxWidth().padding(horizontal = ARTIST_CONTENT_GUTTER),
+                        horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(
+                            text = stringResource(R.string.wavefold_in_your_library),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = palette.onBackground,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth().padding(top = 2.dp,bottom = 6.dp),
+                        )
+                        Text(
+                            text = values.joinToString(" · "),
+                            style = MaterialTheme.typography.bodyLarge,
+                            fontWeight = FontWeight.Medium,
+                            color = palette.onBackgroundVariant,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+                }
+            }
             if (!isArtist) aboutItem()
 
             when (val state = page.songs) {
@@ -721,25 +939,35 @@ fun DetailScreen(
                         folder = folder,
                         state = folderState,
                         songs = queue,
-                        groups = folderGroups,
+                        groups = folderGroups.orEmpty(),
+                        preparing = if (folderState.tab == LocalFolderTab.SONGS) folderQueue == null else folderGroups == null,
                         query = query,
                         columns = gridColumns,
                         palette = palette,
-                        currentSong = currentSong,
+                        isCurrentRow = folderSelection ?: { false },
                         isPlaying = isPlaying,
                         onSongClick = onSongClick,
                         onSongLongPress = onSongLongPress,
                         onSongSwipe = onSongSwipe,
                     )
-                } else if (isArtist) {
+                } else if (isArtist && !(localArtist && searching)) {
                     // An artist's full song list would bury the album shelves, so
                     // it pages sideways four at a time and stops at twenty.
                     item {
-                        val top = state.data.take(MAX_ARTIST_SONGS)
+                        val top = (if (localArtist) songs else state.data).take(MAX_ARTIST_SONGS)
                         val isCurrentRow = playingRowMatcher(top, currentSong)
                         SectionHeading(
-                            title = stringResource(R.string.top_songs),
+                            title = if (localArtist) localTracksTitle else stringResource(R.string.top_songs),
                             palette = palette,
+                            onShowAll = if (localArtist && songs.size > MAX_ARTIST_SONGS) {
+                                {
+                                    onActiveShelfChange(HomeShelf(
+                                        title = localTracksTitle,
+                                        items = emptyList(),
+                                        moreBrowseId = page.browseId,
+                                    ))
+                                }
+                            } else null,
                             horizontalPadding = ARTIST_CONTENT_GUTTER,
                         )
                         BoxWithConstraints {
@@ -757,7 +985,7 @@ fun DetailScreen(
                                             CompactSongRow(
                                                 song = song,
                                                 palette = palette,
-                                                onClick = { onSongClick(top, top.indexOf(song)) },
+                                                onClick = { onSongClick(if (localArtist) songs else top, top.indexOf(song)) },
                                                 onLongPress = { onSongLongPress(song) },
                                                 downloadedTint = downloadedTint,
                                                 isCurrent = isCurrentRow(song),
@@ -774,7 +1002,7 @@ fun DetailScreen(
                     // already the largest thing on the page — Apple Music
                     // numbers those rows instead, and so does this.
                     val numbered = page.type == BrowseType.ALBUM
-                    val isCurrentRow = playingRowMatcher(matches.map { it.value }, currentSong)
+                    val isCurrentRow = playingRowMatcher(queue, currentSong)
                     if (matches.isEmpty() && state.data.isNotEmpty()) {
                         item(key = "no-matches") {
                             MessageState(stringResource(R.string.nothing_matches, query))
@@ -790,7 +1018,7 @@ fun DetailScreen(
                             song = if (numbered) {
                                 song
                             } else {
-                                song.copy(thumbnailUrl = song.thumbnailUrl ?: page.thumbnailUrl)
+                                song.copy(thumbnailUrl = song.thumbnailUrl ?: page.thumbnailUrl.takeUnless { OfflinePlaylists.isLikedPage(page.browseId) })
                             },
                             onClick = {
                                 onSongClick(queue, position)
@@ -852,38 +1080,7 @@ fun DetailScreen(
                 }
             }
 
-            // Albums / Singles & EPs carousels (artist pages).
-            items(page.sections) { shelf ->
-                val canShowAll = shelf.items.size > ARTIST_ROW_MAX_ITEMS
-                val displayItems = remember(shelf.items) {
-                    if (canShowAll) shelf.items.take(ARTIST_ROW_MAX_ITEMS) else shelf.items
-                }
-                Column(Modifier.padding(top = 22.dp)) {
-                    SectionHeading(
-                        title = shelf.title,
-                        palette = palette,
-                        onShowAll = if (canShowAll) { { onActiveShelfChange(shelf) } } else null,
-                        horizontalPadding = ARTIST_CONTENT_GUTTER,
-                    )
-                    val carouselState = rememberLazyListState()
-                    LazyRow(
-                        state = carouselState,
-                        contentPadding = PaddingValues(horizontal = ARTIST_CONTENT_GUTTER),
-                        horizontalArrangement = Arrangement.spacedBy(14.dp),
-                        flingBehavior = rememberSnapFlingBehavior(lazyListState = carouselState),
-                    ) {
-                        items(displayItems) { item ->
-                            SectionCard(
-                                item = item,
-                                palette = palette,
-                                onClick = { onSectionItemClick(item) },
-                                onLongPress = onSectionItemLongPress?.let { { it(item) } },
-                                modifier = Modifier.width(if (item.isVideo) VIDEO_CARD_WIDTH else SHELF_CARD_WIDTH),
-                            )
-                        }
-                    }
-                }
-            }
+            if (!localAlbumsFirst && !(localArtist && searching)) artistShelves()
             if (isArtist) aboutItem()
         }
 
@@ -900,14 +1097,37 @@ fun DetailScreen(
 
     }
 } else {
-    ArtistShelfGridPage(
-        shelf = targetShelf,
-        palette = palette,
-        onItemClick = onSectionItemClick,
-        onItemLongPress = onSectionItemLongPress,
-        contentPadding = contentPadding,
-    )
-}
+    if (localArtist && targetShelf.moreBrowseId == page.browseId) {
+        val isCurrentRow = remember(songs, currentSong) { playingRowMatcher(songs, currentSong) }
+        LazyColumn(
+            modifier = Modifier.fillMaxSize().background(palette.background),
+            contentPadding = PaddingValues(
+                top = topBarContentPadding(),
+                bottom = contentPadding.calculateBottomPadding() + 16.dp,
+            ),
+        ) {
+            itemsIndexed(songs, key = { index, song -> "${index}_${song.videoId}" }) { index, song ->
+                CompactSongRow(
+                    song = song,
+                    palette = palette,
+                    onClick = { onSongClick(songs, index) },
+                    onLongPress = { onSongLongPress(song) },
+                    downloadedTint = null,
+                    isCurrent = isCurrentRow(song),
+                    isPlaying = isCurrentRow(song) && isPlaying,
+                )
+            }
+        }
+    } else {
+        ArtistShelfGridPage(
+            shelf = if(localArtist) artistSections.firstOrNull { it.title==targetShelf.title } ?: targetShelf else targetShelf,
+            palette = palette,
+            onItemClick = onSectionItemClick,
+            onItemLongPress = onSectionItemLongPress,
+            contentPadding = contentPadding,
+        )
+    }
+    }
 }
 }
 
@@ -941,15 +1161,32 @@ private fun ReleaseHeader(
     /** The Cached songs folder's: saves every track on it to Downloads. Null hides it. */
     onDownloadAll: (() -> Unit)? = null,
 ) {
-    val (credit, meta) = page.headerLines(songs.size, songs.playtime())
-    // Every row on a release carries the same credit — see [pageCredit] — so
-    // the first one speaks for the whole page, the same source the rows'
-    // own long-press "Open artist" already reads from.
-    val artist = songs.firstOrNull()
+    val (headerCredit, meta) = page.headerLines(songs.size, songs.playtime(page.browseId))
+    val localRelease = page.type == BrowseType.ALBUM && (LocalGroups.isLocalAlbum(page.browseId) || songs.any { it.localUri != null })
+    val credit = if (localRelease && songs.isNotEmpty()) {
+        // Do not accidentally credit an album to a featured artist because
+        // the first visible track happened to be a collaboration.
+        LocalAlbumCredit.resolve(songs)?.display.orEmpty()
+    } else headerCredit.ifBlank { if (page.type == BrowseType.ALBUM) songs.firstOrNull()?.artist.orEmpty() else "" }
+    val releaseArtists = remember(page.browseId, credit, songs) {
+        if (page.type != BrowseType.ALBUM) emptyList()
+        else {
+            val local = LocalGroups.isLocalAlbum(page.browseId) || songs.any { it.localUri != null }
+            val known = if (local) LocalGroups.knownArtists(songs) else emptySet()
+            val refs = songs.asSequence().flatMap { song ->
+                if (local) LocalGroups.artistDestinations(song,known).asSequence() else song.openableArtists().asSequence()
+            }.distinctBy { it.browseId to it.name }.toList()
+            releaseArtistSpans(credit,refs,allowNameLookup=!local)
+        }
+    }
     var artFailed by remember(page.thumbnailUrl) { mutableStateOf(false) }
     // A placeholder is a sleeve or it is nothing, as on the player: blown out
     // to the page's width it would only tint the top of the screen.
-    val bleed = fullBleed && page.thumbnailUrl != null && !artFailed
+    val likedCover = OfflinePlaylists.isLikedPage(page.browseId)
+    val automaticLocalCover = page.browseId == "local:all"
+    val automaticDownloadsCover = page.browseId == "local:downloads"
+    val bleed = fullBleed && page.thumbnailUrl != null && !artFailed && !likedCover &&
+        !automaticLocalCover && !automaticDownloadsCover
 
     Column(
         modifier = Modifier
@@ -976,7 +1213,7 @@ private fun ReleaseHeader(
                 AsyncImage(
                     model = page.thumbnailUrl.artworkAt(HEADER_ART_PX),
                     contentDescription = null,
-                    contentScale = ContentScale.Crop,
+                    contentScale = ContentScale.Fit,
                     onState = { artFailed = it is AsyncImagePainter.State.Error },
                     modifier = Modifier
                         .matchParentSize()
@@ -1030,6 +1267,13 @@ private fun ReleaseHeader(
             // placeholder sleeve rather than an empty square. Not shown while a
             // real one is still on its way, so a loading cover doesn't flash
             // a glyph first.
+            if (automaticLocalCover) {
+                LocalMusicCollectionCover(Modifier.matchParentSize())
+            } else if (automaticDownloadsCover) {
+                DownloadsCollectionCover(Modifier.matchParentSize())
+            } else if (likedCover) {
+                LikedMusicCollectionCover(Modifier.matchParentSize())
+            } else {
             if (page.thumbnailUrl == null || artFailed) {
                 CoverPlaceholder(
                     icon = page.placeholderIcon(),
@@ -1041,10 +1285,11 @@ private fun ReleaseHeader(
             AsyncImage(
                 model = page.thumbnailUrl.artworkAt(HEADER_ART_PX),
                 contentDescription = null,
-                contentScale = ContentScale.Crop,
+                contentScale = ContentScale.Fit,
                 onState = { artFailed = it is AsyncImagePainter.State.Error },
                 modifier = Modifier.matchParentSize(),
             )
+            }
             // Animated cover art, inside the same frame. Always running:
             // unlike the player's sleeve there is no transport here to follow,
             // and the page is only up while it's being read.
@@ -1058,19 +1303,36 @@ private fun ReleaseHeader(
         }
 
         Spacer(Modifier.height(20.dp))
-        Text(
-            text = page.title,
+        ReleaseTitle(
+            title = page.title,
+            explicit = page.type == BrowseType.ALBUM && (page.isExplicit == true || (page.songs as? UiState.Success)?.data.orEmpty().any { it.isExplicit == true || it.localReleaseExplicit == true }),
             style = MaterialTheme.typography.headlineMedium,
             color = palette.onBackground,
             textAlign = TextAlign.Center,
             maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(horizontal = HEADER_GUTTER),
         )
         if (credit.isNotBlank()) {
             Spacer(Modifier.height(2.dp))
+            val clickable = onArtistClick != null && releaseArtists.isNotEmpty()
+            val linked = buildAnnotatedString {
+                if (!clickable) append(credit)
+                else {
+                    var cursor = 0
+                    for (artist in releaseArtists) {
+                        append(credit.substring(cursor,artist.start))
+                        withLink(LinkAnnotation.Clickable(
+                            tag = artist.browseId ?: artist.name,
+                            styles = TextLinkStyles(style = SpanStyle(color = palette.onBackgroundVariant)),
+                            linkInteractionListener = { onArtistClick?.invoke(artist.browseId.orEmpty(),artist.name) },
+                        )) { append(credit.substring(artist.start,artist.end)) }
+                        cursor = artist.end
+                    }
+                    append(credit.substring(cursor))
+                }
+            }
             Text(
-                text = credit,
+                text = linked,
                 style = MaterialTheme.typography.titleLarge.copy(
                     fontWeight = FontWeight.Normal,
                     fontSize = 19.sp,
@@ -1079,17 +1341,7 @@ private fun ReleaseHeader(
                 textAlign = TextAlign.Center,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier
-                    .padding(horizontal = HEADER_GUTTER)
-                    .let { m ->
-                        val id = artist?.artistId
-                        if (id == null || onArtistClick == null) {
-                            m
-                        } else {
-                            m.clip(RoundedCornerShape(6.dp))
-                                .clickable { onArtistClick(id, artist.artist) }
-                        }
-                    },
+                modifier = Modifier.padding(horizontal = HEADER_GUTTER),
             )
         }
         if (meta.isNotBlank()) {
@@ -1105,7 +1357,29 @@ private fun ReleaseHeader(
             )
         }
 
+        // Mixes and saved Recaps have a short introduction right under
+        // their metadata, not a separate "Description" or facts block.
+        val recapYear = OfflinePlaylists.recapYear(page.browseId)
+        val collectionDescription = when {
+            OfflinePlaylists.isAutomaticPage(page.browseId) -> page.description
+            recapYear != null -> page.description?.takeIf { it.isNotBlank() }
+                ?: stringResource(R.string.wavefold_recap_playlist_description, recapYear)
+            else -> null
+        }
+        if (!collectionDescription.isNullOrBlank()) {
+            Spacer(Modifier.height(10.dp))
+            Text(
+                text = collectionDescription,
+                style = MaterialTheme.typography.bodyMedium,
+                color = palette.onBackgroundVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.widthIn(max = RELEASE_ACTIONS_MAX_WIDTH).padding(horizontal = HEADER_GUTTER),
+            )
+        }
+
         if (songs.isNotEmpty()) {
+            val showShuffle = songs.size >= 2 || (page.type != BrowseType.PLAYLIST &&
+                !com.music.bitchord.data.DeviceCollectionCards.isBuiltIn(page.browseId))
             // Only where YouTube said the release can be saved and the caller
             // is willing to take the write — see [onToggleLibrary].
             val library = page.library?.takeIf { onToggleLibrary != null }
@@ -1131,7 +1405,7 @@ private fun ReleaseHeader(
                         size = RELEASE_SIDE_BUTTON,
                         modifier = Modifier.weight(1f),
                     )
-                    ActionPill(
+                    if (showShuffle) ActionPill(
                         icon = BitChordIcons.Shuffle,
                         label = stringResource(R.string.shuffle),
                         onClick = onShuffle,
@@ -1151,7 +1425,7 @@ private fun ReleaseHeader(
                     }
                     return@Row
                 }
-                CircleIconButton(
+                if (showShuffle) CircleIconButton(
                     icon = BitChordIcons.Shuffle,
                     contentDescription = stringResource(R.string.shuffle),
                     onClick = onShuffle,
@@ -1300,7 +1574,9 @@ internal fun List<Song>.sortedForDetail(sort: SongSort): List<Song> = when (sort
     } else {
         withIndex()
             .sortedWith(
-                compareBy<IndexedValue<Song>> { (_, song) -> song.trackNumber ?: Int.MAX_VALUE }
+                compareBy<IndexedValue<Song>> { (_, song) -> song.trackNumber == null }
+                    .thenBy { (_, song) -> song.discNumber ?: 1 }
+                    .thenBy { (_, song) -> song.trackNumber ?: Int.MAX_VALUE }
                     .thenBy { (position, _) -> position },
             )
             .map { it.value }
@@ -1506,9 +1782,9 @@ private fun PageBackground(
     val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
     // Not under a canvas: a still blurred over the foot of a moving clip would
     // freeze the bottom of the video into the wrong picture.
-    val softenFoot = canvas == null && !reduceDynamicBlur &&
-        Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
     val art = heroUrl ?: page.thumbnailUrl.artworkAt(HEADER_ART_PX)
+    val softenFoot = art != null && canvas == null && !reduceDynamicBlur &&
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
     Box(modifier.clipToBounds()) {
         Box(
@@ -1517,14 +1793,26 @@ private fun PageBackground(
                 .height(artHeight)
                 .offset { IntOffset(0, listState.headerTop(artHeight.toPx()).roundToInt()) },
         ) {
-            AsyncImage(
-                model = art,
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .matchParentSize()
-                    .background(palette.elevated),
-            )
+            if (art == null && LocalGroups.isArtist(page.browseId)) {
+                Box(
+                    Modifier.matchParentSize().background(palette.elevated),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Person,
+                        contentDescription = null,
+                        tint = palette.onBackgroundVariant.copy(alpha = 0.52f),
+                        modifier = Modifier.size(88.dp),
+                    )
+                }
+            } else {
+                AsyncImage(
+                    model = art,
+                    contentDescription = null,
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier.matchParentSize().background(palette.elevated),
+                )
+            }
 
             // Above the still art but below the scrim, so the scrim that
             // settles the header into the page still sits over it. Always
@@ -1546,7 +1834,7 @@ private fun PageBackground(
                 AsyncImage(
                     model = art,
                     contentDescription = null,
-                    contentScale = ContentScale.Crop,
+                    contentScale = ContentScale.Fit,
                     modifier = Modifier
                         .matchParentSize()
                         // Offscreen so the mask cuts the blurred result rather
@@ -2088,7 +2376,7 @@ private fun CompactSongRow(
             AsyncImage(
                 model = song.artworkAt(ROW_ART_PX),
                 contentDescription = null,
-                contentScale = ContentScale.Crop,
+                contentScale = ContentScale.Fit,
                 modifier = Modifier
                     .matchParentSize()
                     .clip(RoundedCornerShape(7.dp))
@@ -2152,7 +2440,7 @@ private fun SuggestedSongRow(
             AsyncImage(
                 model = song.artworkAt(ROW_ART_PX),
                 contentDescription = null,
-                contentScale = ContentScale.Crop,
+                contentScale = ContentScale.Fit,
                 modifier = Modifier
                     .matchParentSize()
                     .clip(RoundedCornerShape(8.dp))
@@ -2304,8 +2592,9 @@ private fun TopReleaseCard(
             )
             // Faded out at the end of its last line, as the player's title is,
             // and set a little tighter than the scale for when it takes two.
-            FadingText(
-                text = item.title,
+            ReleaseTitle(
+                title = item.title,
+                explicit = item.isExplicit == true,
                 style = MaterialTheme.typography.titleLarge.copy(
                     lineHeight = TOP_RELEASE_TITLE_LINE_HEIGHT,
                     lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None),
@@ -2345,6 +2634,16 @@ private fun TopReleaseCard(
             }
         }
     }
+}
+
+/** Place the badge IN the title line, rather than next to a multi-line
+ * text box. Each centered line keeps its natural alignment and the mark
+ * follows the first baseline even when a long release wraps. */
+@Composable
+private fun ReleaseTitle(title:String, explicit:Boolean, style:TextStyle, color:Color,
+    modifier:Modifier=Modifier, maxLines:Int=2, textAlign:TextAlign?=null) {
+    Text(title,modifier=modifier,style=style,color=color,maxLines=maxLines,
+        textAlign=textAlign,overflow=TextOverflow.Ellipsis)
 }
 
 /** The top-release panel's continuous corner, and the inset its sleeve sits at. */
@@ -2403,12 +2702,13 @@ private fun SectionCard(
                 .background(palette.elevated),
         )
         Spacer(Modifier.height(8.dp))
-        Text(
-            text = item.title,
+        ExplicitContentTitle(
+            title = item.title,
+            explicit = item.isExplicit == true,
             style = MaterialTheme.typography.titleMedium,
             color = palette.onBackground,
+            badgeColor = palette.onBackground,
             maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
         )
         Text(
             text = item.subtitle,
@@ -2529,8 +2829,11 @@ private fun BrowseType.localizedLabel(): String? = when (this) {
  * in counts up with it, so the figure is never ahead of the list it sits over.
  */
 @Composable
-private fun List<Song>.playtime(): String? {
-    val minutes = sumOf { it.durationMillis() } / 60_000
+private fun List<Song>.playtime(pageId: String): String? {
+    val minutes = if (size < 128) remember(this) { sumOf { it.durationMillis() } / 60_000 } else {
+        localBackgroundValueRetained(pageId, LocalSnapshotIdentity(this)) { sumOf { it.durationMillis() } / 60_000 }
+            ?: return null
+    }
     return when {
         minutes <= 0 -> null
         minutes < 60 -> stringResource(R.string.minutes_short, minutes.toInt())

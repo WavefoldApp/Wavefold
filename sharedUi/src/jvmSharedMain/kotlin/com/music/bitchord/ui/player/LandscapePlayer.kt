@@ -65,7 +65,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.music.bitchord.ui.components.ExplicitBadge
 import com.music.bitchord.ui.components.menuAnchor
 import com.music.bitchord.ui.haptics.Haptic
 import com.music.bitchord.ui.icons.BitChordIcons
@@ -444,7 +443,7 @@ internal fun LandscapeArtwork(
                         val underFeatheredClip = clipEndFade > 0f && !hideCanvas && clipCover.floatValue >= 1f
                         if ((artLoaded || !canvasRendered) && !underFeatheredClip) drawContent()
                         if (!hideCanvas && canvas?.source == CanvasSource.APPLE && transitionStillVisible()) {
-                            transitionStill()?.let { drawCropped(it, if (artLoaded) transitionAlpha() else 1f) }
+                            transitionStill()?.let { drawFitted(it, if (artLoaded) transitionAlpha() else 1f) }
                         }
                     },
             )
@@ -563,6 +562,9 @@ internal fun LandscapeCredits(
     onOpenAlbum: (String) -> Unit,
     /** Null browse id for anyone but the lead credit — see [NowPlayingScreen]. */
     onOpenArtist: (browseId: String?, name: String) -> Unit,
+    // Read-only display override for native local file credits; don't register
+    // their local IDs in the streaming service's in-memory artist index.
+    localArtistCredits: (Song) -> List<com.music.bitchord.data.model.ArtistRef>? = { null },
     modifier: Modifier = Modifier,
     iconSize: androidx.compose.ui.unit.Dp = 19.dp,
 ) {
@@ -582,18 +584,15 @@ internal fun LandscapeCredits(
                     color = Color.White,
                     onOverflowChange = { titleOverflowing = it },
                     // Before the title, in the artist line's colour.
-                    leading = if (song.isExplicit == true) {
-                        { ExplicitBadge(artistColor) }
-                    } else {
-                        null
-                    },
+
                     modifier = Modifier.opensPage(song.albumId, onOpenAlbum),
                 )
                 Spacer(Modifier.height(2.dp))
                 ArtistCreditsMarquee(
                     text = song.artist,
-                    credits = remember(song.artist, song.artists, song.artistId) {
-                        artistCredits(song.artist, song.artists, song.artistId)
+                    credits = remember(song, localArtistCredits) {
+                        localArtistCredits(song)?.map { com.music.bitchord.data.model.ArtistCredit(it.name, it.browseId) }
+                            ?: artistCredits(song.artist, song.artists, song.artistId)
                     },
                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.W500),
                     color = artistColor,
@@ -612,7 +611,7 @@ internal fun LandscapeCredits(
             if (signedIn || song.usesDeviceLikes(signedIn)) {
                 val liked = likeStatus == LikeStatus.LIKE
                 CircleGlyph(
-                    icon = if (liked) BitChordIcons.StarFilled else BitChordIcons.Star,
+                    icon = if (liked) BitChordIcons.HeartFilled else BitChordIcons.Heart,
                     contentDescription = stringResource(
                         if (liked) Res.string.remove_from_liked else Res.string.like,
                     ),

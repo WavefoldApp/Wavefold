@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wavefold_audit_compare">Dosyaları karşılaştır</string>
+    <string name="wavefold_audit_compare_scope">Gösterilen %1$d örneği tam dosya boyutuna ve SHA-256 değerine göre karşılaştır. Bu işlem zaman alabilir. Farklı içerik, farklı sürüm, kodlama veya etiket anlamına gelebilir.</string>
+    <string name="wavefold_audit_compare_identical">Aynı dosya içeriği · grup %1$d</string>
+    <string name="wavefold_audit_compare_different">Farklı dosya içeriği (mutlaka farklı bir kayıt değil)</string>
+    <string name="wavefold_audit_compare_unavailable">Dosya kullanılamıyor, okunamıyor veya karşılaştırma sırasında değişti</string>
+    <string name="wavefold_audit_compare_unconfirmed">Karşılaştırılacak başka okunabilir dosya yok</string>
+    <string name="wavefold_audit_field_release_date">Yayın tarihi belirtilmemiş</string>
+</resources>

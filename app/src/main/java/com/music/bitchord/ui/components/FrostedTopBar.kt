@@ -54,6 +54,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
@@ -181,7 +182,7 @@ fun FrostedTopBar(
     accessory: (@Composable () -> Unit)? = null,
     actions: @Composable () -> Unit = {},
 ) {
-    val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
+    val reduceDynamicBlur = useSolidScrollChrome()
     val useFloatingChrome = artworkPageChrome ||
         (LocalLiquidGlassEnabled.current && isGlassSupported())
     val titleAlpha by animateFloatAsState(
@@ -289,7 +290,7 @@ fun FrostedTopBar(
             // there is no large in-list header to fall back on.
             if (onBack != null) {
                 if (useFloatingChrome) {
-                    ArtworkPageBackButton(
+                    ArtworkPageControlButton(
                         onClick = onBack,
                         hazeState = backButtonHazeState,
                         // The surface edge aligns with the floating navbar. The
@@ -348,13 +349,15 @@ fun FrostedTopBar(
 /** Circular floating back affordance, material-matched to the navbar. */
 @OptIn(ExperimentalHazeMaterialsApi::class)
 @Composable
-private fun ArtworkPageBackButton(
+internal fun ArtworkPageControlButton(
     onClick: () -> Unit,
     hazeState: HazeState?,
     modifier: Modifier = Modifier,
+    icon: ImageVector = SfIcons.ArrowBack,
+    description: String? = null,
 ) {
     val shape = CircleShape
-    val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
+    val reduceDynamicBlur = useSolidScrollChrome()
     val useLiquidGlass = LocalLiquidGlassEnabled.current && isGlassSupported()
     val contentColor = if (useLiquidGlass && !reduceDynamicBlur) {
         glassContentColor()
@@ -369,8 +372,8 @@ private fun ArtworkPageBackButton(
             .then(artworkPageSurface(shape = shape, hazeState = hazeState)),
     ) {
         Icon(
-            SfIcons.ArrowBack,
-            contentDescription = stringResource(R.string.back),
+            icon,
+            contentDescription = description ?: stringResource(R.string.back),
             tint = contentColor,
         )
     }
@@ -491,7 +494,7 @@ private fun artworkPageSurface(
     hazeState: HazeState?,
 ): Modifier {
     val container = MaterialTheme.colorScheme.surface
-    val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
+    val reduceDynamicBlur = useSolidScrollChrome()
     val useLiquidGlass = LocalLiquidGlassEnabled.current && isGlassSupported()
 
     return Modifier
@@ -513,15 +516,9 @@ private fun artworkPageSurface(
 }
 
 /**
- * The account affordance at the right end of the bar.
- *
- * It is the signed-in Google account's own photo — the same one YouTube Music
- * shows there — and tapping it opens Settings, where the account lives. Signed
- * out, or before the account menu has come back, it falls back to a person
- * glyph on a filled circle so the tap target never disappears.
- *
- * The hairline ring is what keeps a photo with light edges from dissolving into
- * the bar's glass; it is the same one thumbnails elsewhere carry.
+ * The profile button in the floating bar. Prefer the local profile image,
+ * retain the account image as an optional fallback, and otherwise use the
+ * person glyph in the same circular frame.
  */
 @Composable
 fun TopBarAccountButton(
@@ -529,7 +526,10 @@ fun TopBarAccountButton(
     onClick: () -> Unit,
     onSwipeProfile: ((forward: Boolean) -> Boolean)? = null,
     modifier: Modifier = Modifier,
+    localPhoto: Any? = null,
+    profileDescription: String? = null,
 ) {
+    val label = profileDescription ?: stringResource(R.string.switch_account)
     val translation = remember { Animatable(0f) }
     val scope = rememberCoroutineScope()
     // Wrapped in an IconButton so it keeps the touch target, the ripple and the
@@ -553,11 +553,11 @@ fun TopBarAccountButton(
                 )
             },
     ) {
-        val photo = account?.thumbnailUrl
+        val photo = localPhoto ?: account?.thumbnailUrl
         if (photo != null) {
             AsyncImage(
                 model = photo,
-                contentDescription = stringResource(R.string.switch_account),
+                contentDescription = label,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .size(AVATAR_SIZE)
@@ -575,7 +575,7 @@ fun TopBarAccountButton(
             ) {
                 Icon(
                     Icons.Rounded.Person,
-                    contentDescription = stringResource(R.string.switch_account),
+                    contentDescription = label,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(18.dp),
                 )

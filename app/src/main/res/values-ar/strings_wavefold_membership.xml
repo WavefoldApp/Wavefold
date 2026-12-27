@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="membership_badges">شارات العضوية</string>
+  <string name="membership_age">عمر الحساب</string>
+  <string name="membership_current">الحالية</string>
+  <string name="membership_next">التالية</string>
+  <string name="membership_unlocked">مفتوحة</string>
+  <string name="membership_locked">مقفلة</string>
+  <string name="membership_milestones">كل الشارات</string>
+  <string name="membership_remaining">متبقي %1$s</string>
+  <string name="membership_starter">مبتدئ</string>
+  <string name="membership_ruby">ياقوت أحمر</string>
+  <string name="membership_topaz">توباز</string>
+  <string name="membership_citrine">سترين</string>
+  <string name="membership_emerald">زمرد</string>
+  <string name="membership_turquoise">فيروز</string>
+  <string name="membership_sapphire">ياقوت أزرق</string>
+  <string name="membership_amethyst">جمشت</string>
+  <string name="membership_rose_quartz">كوارتز وردي</string>
+  <string name="membership_opal">أوبال</string>
+  <string name="membership_prism">منشور</string>
+  <string name="membership_prism_number">منشور %1$d</string>
+</resources>

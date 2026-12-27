@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wavefold_audit_compare">Сравнить файлы</string>
+    <string name="wavefold_audit_compare_scope">Сравните %1$d показанных примеров по полному размеру файла и SHA-256. Это может занять время. Разное содержимое может означать другие версии, кодирование или теги.</string>
+    <string name="wavefold_audit_compare_identical">Содержимое файла идентично · группа %1$d</string>
+    <string name="wavefold_audit_compare_different">Содержимое файла отличается (не обязательно другая запись)</string>
+    <string name="wavefold_audit_compare_unavailable">Файл недоступен, не читается или изменился во время сравнения</string>
+    <string name="wavefold_audit_compare_unconfirmed">Нет другого читаемого файла для сравнения</string>
+    <string name="wavefold_audit_field_release_date">Дата выпуска не указана</string>
+</resources>

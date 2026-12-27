@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="wavefold_rate_active">خروجی فعال</string>
+  <string name="wavefold_rate_negotiated">نرخ توافق‌شده</string>
+  <string name="wavefold_rate_mixer">نرخ میکسر سیستم</string>
+  <string name="wavefold_rate_default">نرخ پیش‌فرض سیستم</string>
+</resources>

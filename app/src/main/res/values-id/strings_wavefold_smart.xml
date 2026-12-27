@@ -1,0 +1,27 @@
+<resources>
+    <string name="smart_playlist_create">Daftar putar pintar baru</string>
+    <string name="smart_playlist_edit">Edit daftar putar pintar</string>
+    <string name="smart_playlist_desc">Pilih sedikitnya satu aturan. Lagu harus memenuhi semua aturan. Daftar diperbarui otomatis saat pustaka lokal dan riwayat dengar berubah.</string>
+    <string name="smart_playlist_artist">Artis mengandung (opsional)</string>
+    <string name="smart_playlist_genre">Genre mengandung (opsional)</string>
+    <string name="smart_playlist_year_start">Dari tahun</string>
+    <string name="smart_playlist_year_end">Sampai tahun</string>
+    <string name="smart_playlist_quality">Kualitas audio</string>
+    <string name="smart_playlist_any">Apa saja</string>
+    <string name="smart_playlist_lossless">Tanpa kehilangan</string>
+    <string name="smart_playlist_high">Tinggi</string>
+    <string name="smart_playlist_standard">Standar</string>
+    <string name="smart_playlist_quality_hint">Tanpa kehilangan berdasarkan codec. Tinggi: audio lossy minimal 256 kbps. Standar: di bawah 256 kbps. Metadata yang tidak diketahui tidak cocok dengan kualitas terpilih.</string>
+    <string name="smart_playlist_frequency">Frekuensi dengar</string>
+    <string name="smart_playlist_all_time">Sepanjang waktu</string>
+    <string name="smart_playlist_month">30 hari terakhir</string>
+    <string name="smart_playlist_fortnight">14 hari terakhir</string>
+    <string name="smart_playlist_min_plays">Pemutaran minimum</string>
+    <string name="smart_playlist_max_plays">Pemutaran maksimum</string>
+    <string name="smart_playlist_frequency_hint">Kosongkan kolom untuk tanpa batas. Atur maksimum 0 untuk menemukan lagu yang belum didengar dalam periode yang dipilih.</string>
+    <string name="smart_playlist_invalid">Periksa rentang tahun dan jumlah pemutaran.</string>
+    <string name="smart_playlist_save_error">Aturan tidak dapat disimpan.</string>
+    <string name="smart_playlist_empty">Tidak ada lagu lokal yang cocok.</string>
+    <string name="smart_playlist_updating">Memperbarui… %1$d%%</string>
+    <string name="smart_playlist_detail_desc">Daftar dibuat otomatis dari musik di perangkat. Edit aturan untuk mengubah pilihan.</string>
+</resources>

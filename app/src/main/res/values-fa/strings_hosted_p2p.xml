@@ -1,0 +1,6 @@
+<resources>
+    <string name="hosted_direct_opt_in">اجازه دادن به صوت مستقیم P2P</string>
+    <string name="hosted_direct_warning">با توافق هر دو طرف سریع‌تر است. طرف مقابل و Cloudflare STUN ممکن است IP شما را ببینند. در غیر این صورت از Tor استفاده می‌شود.</string>
+    <string name="hosted_direct_active">صوت مستقیم P2P</string>
+    <string name="hosted_direct_tor">صوت خصوصی از طریق Tor</string>
+</resources>

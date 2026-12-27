@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="membership_badges">会员徽章</string>
+  <string name="membership_age">账户时长</string>
+  <string name="membership_current">当前</string>
+  <string name="membership_next">下一个</string>
+  <string name="membership_unlocked">已解锁</string>
+  <string name="membership_locked">未解锁</string>
+  <string name="membership_milestones">所有徽章</string>
+  <string name="membership_remaining">还剩 %1$s</string>
+  <string name="membership_starter">新手</string>
+  <string name="membership_ruby">红宝石</string>
+  <string name="membership_topaz">黄玉</string>
+  <string name="membership_citrine">黄水晶</string>
+  <string name="membership_emerald">祖母绿</string>
+  <string name="membership_turquoise">绿松石</string>
+  <string name="membership_sapphire">蓝宝石</string>
+  <string name="membership_amethyst">紫水晶</string>
+  <string name="membership_rose_quartz">粉水晶</string>
+  <string name="membership_opal">欧泊</string>
+  <string name="membership_prism">棱镜</string>
+  <string name="membership_prism_number">棱镜 %1$d</string>
+</resources>

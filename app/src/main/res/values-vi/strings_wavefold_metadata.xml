@@ -1,0 +1,36 @@
+<resources>
+    <string name="metadata_editor">Chỉnh sửa siêu dữ liệu</string>
+    <string name="metadata_editor_intro">Chỉnh sửa thẻ mà không thay đổi âm thanh hoặc ảnh bìa. Chỉ ghi thay đổi khi lưu.</string>
+    <string name="metadata_editor_title">Tiêu đề</string>
+    <string name="metadata_editor_artist">Nghệ sĩ</string>
+    <string name="metadata_editor_album_artist">Nghệ sĩ album</string>
+    <string name="metadata_editor_disc">Số đĩa</string>
+    <string name="metadata_editor_loading">Đang đọc thẻ…</string>
+    <string name="metadata_editor_saving">Đang lưu thay đổi…</string>
+    <string name="metadata_editor_unsupported">Không thể chỉnh sửa thẻ của tệp này một cách an toàn trong phiên bản này.</string>
+    <string name="metadata_editor_invalid">Kiểm tra số bài và số đĩa (ví dụ 2/12) cùng ngày phát hành.</string>
+    <string name="metadata_editor_permission">Cho phép sửa tệp</string>
+    <string name="metadata_editor_copy">Lưu bản sao đã chỉnh sửa</string>
+    <string name="metadata_editor_done">Đã lưu siêu dữ liệu.</string>
+    <string name="metadata_editor_copy_done">Đã lưu bản sao. Bản gốc không đổi.</string>
+    <string name="metadata_editor_no_permission">Cần quyền ghi. Cho phép chỉnh sửa hoặc lưu bản sao nếu có thể.</string>
+    <string name="metadata_editor_changed">Tệp đã thay đổi. Tải lại trước khi lưu.</string>
+    <string name="metadata_editor_need_copy">Thẻ cần nhiều dung lượng hơn. Lưu bản sao để giữ bản gốc.</string>
+    <string name="metadata_editor_no_space">Không thể ghi lại thẻ an toàn với dung lượng hoặc định dạng hiện có.</string>
+    <string name="metadata_editor_failed">Không thể xác minh việc lưu. Kiểm tra tệp trước khi thử lại.</string>
+    <string name="metadata_editor_read_permission">Không thể đọc tệp trực tiếp. Cấp lại quyền thư mục trong Cài đặt → Nhạc cục bộ rồi thử lại.</string>
+    <string name="metadata_editor_read_only">Siêu dữ liệu chỉ đọc</string>
+    <string name="metadata_batch_title">Chỉnh sửa siêu dữ liệu hàng loạt</string>
+    <string name="metadata_batch_scope">Đã chọn %1$d bài hát cục bộ</string>
+    <string name="metadata_batch_intro">Chọn các trường để áp dụng cho tất cả bài hát đã chọn. Tên bài hát và số thứ tự không thay đổi.</string>
+    <string name="metadata_batch_invalid">Nhập giá trị cho mỗi trường đã chọn. Dùng năm có bốn chữ số và số đĩa hợp lệ.</string>
+    <string name="metadata_batch_preview">Xem trước thay đổi</string>
+    <string name="metadata_batch_progress">Đã xử lý %1$d trên %2$d bài hát</string>
+    <string name="metadata_batch_counts">Thay đổi: %1$d · Trùng khớp: %2$d · Cần bản sao: %3$d · Không truy cập được: %4$d · Không hỗ trợ: %5$d</string>
+    <string name="metadata_batch_copy_hint">Bỏ qua các bài hát cần thêm dung lượng thẻ. Dùng trình chỉnh sửa riêng lẻ để lưu bản sao đã sửa riêng biệt.</string>
+    <string name="metadata_batch_confirm">Chỉ ghi các thay đổi được hiển thị. Các tệp trùng khớp, không truy cập được và không được hỗ trợ vẫn giữ nguyên.</string>
+    <string name="metadata_batch_save">Lưu thay đổi cho %1$d bài hát</string>
+    <string name="metadata_batch_results">Đã lưu: %1$d · Cần quyền: %2$d · Chưa lưu: %3$d</string>
+    <string name="metadata_batch_permission">Cho phép ghi vào %1$d bài hát</string>
+    <string name="metadata_batch_retry">Thử ghi lại %1$d bài hát</string>
+</resources>

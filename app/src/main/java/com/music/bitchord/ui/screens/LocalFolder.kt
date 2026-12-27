@@ -1,5 +1,10 @@
 package com.music.bitchord.ui.screens
 
+import com.music.bitchord.data.model.visibleSongs
+import com.music.bitchord.data.settings.AppSettings
+
+import com.music.bitchord.ui.components.ExplicitContentTitle
+
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -73,19 +78,23 @@ import com.music.bitchord.data.model.CARD_ART_PX
 import com.music.bitchord.data.model.ROW_ART_PX
 import com.music.bitchord.data.model.Song
 import com.music.bitchord.data.model.artworkAt
-import com.music.bitchord.data.model.playingRowMatcher
 import com.music.bitchord.data.settings.LibraryViewType
 import com.music.bitchord.data.settings.LocalMusicSort
+import com.music.bitchord.data.stableLocalTrackKeys
 import com.music.bitchord.download.DownloadState
 import com.music.bitchord.download.DownloadedCollection
 import com.music.bitchord.download.Downloads
 import com.music.bitchord.ui.components.CoverPlaceholder
 import com.music.bitchord.ui.components.ExplicitSongTitle
 import com.music.bitchord.ui.components.LIBRARY_GRID_SPACING
+import com.music.bitchord.ui.components.LocalStaticScrollChrome
 import com.music.bitchord.ui.components.MessageState
 import com.music.bitchord.ui.components.PAGE_GUTTER
 import com.music.bitchord.ui.components.ROW_DIVIDER_INSET
 import com.music.bitchord.ui.components.SearchPlayingBars
+import com.music.bitchord.ui.components.LocalPlayingCollectionId
+import com.music.bitchord.ui.components.LikedMusicCollectionCover
+import com.music.bitchord.ui.components.collectionIsPlaying
 import com.music.bitchord.ui.components.SongRow
 import com.music.bitchord.ui.components.longPressMenuClickable
 import com.music.bitchord.ui.components.rememberRemoteArtworkUrl
@@ -124,6 +133,8 @@ class LocalFolder(
      * [onUpload] to act on, and the row's ⋮ carries the actions sheet instead.
      */
     val selectable: Boolean = false,
+    // MediaStore device rows have a unique URI; avoid a second full key list.
+    val uniqueDeviceRows: Boolean = false,
     val onOpenGroup: (LocalGroup) -> Unit,
     /** An album or artist held — its menu, with the rows it covers in hand. */
     val onGroupLongPress: (LocalGroup) -> Unit,
@@ -165,6 +176,9 @@ enum class LocalFolderTab {
         /** Every folder's: the three readings any set of tracks has. */
         val BASIC = listOf(SONGS, ARTISTS, ALBUMS)
 
+        /** An artist opens on releases; everything by the artist stays available. */
+        val ARTIST_PAGE = listOf(ALBUMS, SONGS)
+
         /** Local Music's: the whole device, so its playlists and directories too. */
         val DEVICE = entries.toList()
     }
@@ -179,8 +193,8 @@ enum class LocalFolderTab {
  * playlist appear to select unrelated albums.
  */
 @Stable
-class LocalFolderState {
-    var tab by mutableStateOf(LocalFolderTab.SONGS)
+class LocalFolderState(initialTab: LocalFolderTab = LocalFolderTab.SONGS) {
+    var tab by mutableStateOf(initialTab)
 
     var selectedIds by mutableStateOf<Set<String>>(emptySet())
         private set
@@ -234,16 +248,26 @@ fun rememberLocalFolderGroups(
     tab: LocalFolderTab,
     songs: List<Song>,
     query: String,
-): List<LocalGroup> = remember(browseId, tab, songs, folder.collections, folder.playlists, query) {
-    fun LocalGroup.matches() = query.isBlank() ||
-        title.contains(query, ignoreCase = true) ||
-        subtitle.contains(query, ignoreCase = true)
-    when (tab) {
-        LocalFolderTab.SONGS -> emptyList()
-        LocalFolderTab.ARTISTS -> LocalGroups.artistsOf(browseId, songs).filter { it.matches() }
-        LocalFolderTab.ALBUMS -> LocalGroups.albumsOf(browseId, songs, folder.collections).filter { it.matches() }
-        LocalFolderTab.PLAYLISTS -> folder.playlists.filter { it.matches() }
-        LocalFolderTab.FOLDERS -> LocalGroups.foldersOf(browseId, songs).filter { it.matches() }
+): List<LocalGroup>? {
+    val hideExplicit by AppSettings.hideExplicitContent.collectAsStateWithLifecycle()
+    val folderUri by AppSettings.localMusicFolderUri.collectAsStateWithLifecycle()
+    val scope = Triple(browseId, tab, folderUri)
+    val groups = when (tab) {
+        LocalFolderTab.SONGS -> return emptyList()
+        LocalFolderTab.PLAYLISTS -> folder.playlists
+        else -> localBackgroundValueRetained(scope, LocalSnapshotIdentity(songs), folder.collections) {
+            when (tab) {
+                LocalFolderTab.ARTISTS -> LocalGroups.artistsOf(browseId, songs)
+                LocalFolderTab.ALBUMS -> LocalGroups.albumsOf(browseId, songs, folder.collections)
+                LocalFolderTab.FOLDERS -> LocalGroups.foldersOf(browseId, songs)
+                else -> emptyList()
+            }
+        } ?: return null
+    }
+    if (query.isBlank() && !hideExplicit) return groups
+    return localBackgroundValueRetained(Triple(scope, query, hideExplicit), LocalSnapshotIdentity(groups)) {
+        groups.filter { (!hideExplicit || !it.isExplicit) && (it.title.contains(query, ignoreCase = true) || it.subtitle.contains(query, ignoreCase = true)) }
+            .map { if (hideExplicit) it.copy(songs = it.songs.visibleSongs(true)) else it }
     }
 }
 
@@ -260,10 +284,11 @@ internal fun LazyListScope.localFolderItems(
     state: LocalFolderState,
     songs: List<Song>,
     groups: List<LocalGroup>,
+    preparing: Boolean,
     query: String,
     columns: Int,
     palette: ArtworkPalette,
-    currentSong: Song?,
+    isCurrentRow: (Song) -> Boolean,
     isPlaying: Boolean,
     onSongClick: (List<Song>, Int) -> Unit,
     onSongLongPress: (Song) -> Unit,
@@ -290,6 +315,14 @@ internal fun LazyListScope.localFolderItems(
         }
     }
 
+    if (preparing) {
+        item(key = "folder-preparing") {
+            Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator(Modifier.size(24.dp), color = palette.accent, strokeWidth = 2.dp)
+            }
+        }
+        return
+    }
     val grid = folder.viewType == LibraryViewType.GRID
     val empty = when (state.tab) {
         LocalFolderTab.SONGS -> songs.isEmpty()
@@ -327,10 +360,9 @@ internal fun LazyListScope.localFolderItems(
         if (folder.selectable && group.type != BrowseType.OTHER) state.select(group) else folder.onGroupLongPress(group)
     }
 
-    val isCurrentRow = playingRowMatcher(songs, currentSong)
     when (state.tab) {
         LocalFolderTab.SONGS -> if (grid) {
-            gridRows(songs.indices.toList(), columns, key = { "song-${songs[it].videoId}-$it" }) { index ->
+            gridRows(songs.size, columns, key = { if (folder.uniqueDeviceRows) "song-${songs[it].localUri ?: songs[it].videoId}" else "song-${songs[it].videoId}-$it" }) { index ->
                 val song = songs[index]
                 SongGridCard(
                     song = song,
@@ -343,13 +375,15 @@ internal fun LazyListScope.localFolderItems(
                 )
             }
         } else {
-            itemsIndexed(songs, key = { index, song -> "song-${song.videoId}-$index" }) { index, song ->
+            val rowKeys = if (folder.uniqueDeviceRows) null else stableLocalTrackKeys(songs)
+            itemsIndexed(songs, key = { index, song -> rowKeys?.get(index) ?: "local-track-${song.localUri ?: song.videoId}" }, contentType = { _, _ -> "local-track" }) { index, song ->
                 SongRow(
                     song = song,
                     selected = song.videoId in state.selectedIds,
                     isCurrent = isCurrentRow(song),
                     isPlaying = isCurrentRow(song) && isPlaying,
                     searchPlayingStyle = true,
+                    lowCostScrolling = LocalStaticScrollChrome.current,
                     activeTint = palette.accent,
                     subtitleColor = palette.onBackgroundVariant,
                     rowBackground = Color.Transparent,
@@ -368,7 +402,8 @@ internal fun LazyListScope.localFolderItems(
         }
 
         LocalFolderTab.ARTISTS -> if (grid) {
-            gridRows(groups, columns, key = { it.browseId }) { group ->
+            gridRows(groups.size, columns, key = { groups[it].browseId }) { index ->
+                val group = groups[index]
                 ArtistGridCard(group, palette, onClick = { groupClick(group) }, onLongPress = { groupHold(group) })
             }
         } else {
@@ -379,7 +414,8 @@ internal fun LazyListScope.localFolderItems(
         }
 
         LocalFolderTab.ALBUMS, LocalFolderTab.PLAYLISTS, LocalFolderTab.FOLDERS -> if (grid) {
-            gridRows(groups, columns, key = { it.browseId }) { group ->
+            gridRows(groups.size, columns, key = { groups[it].browseId }) { index ->
+                val group = groups[index]
                 AlbumGridCard(
                     group = group,
                     palette = palette,
@@ -453,14 +489,17 @@ private fun NewPlaylistRow(palette: ArtworkPalette, onClick: () -> Unit) {
  * A short last row keeps its cards the width of the rest rather than
  * stretching them across the gap.
  */
-private fun <T> LazyListScope.gridRows(
-    items: List<T>,
+private fun LazyListScope.gridRows(
+    count: Int,
     columns: Int,
-    key: (T) -> Any,
-    card: @Composable (T) -> Unit,
+    key: (Int) -> Any,
+    card: @Composable (Int) -> Unit,
 ) {
-    val rows = items.chunked(columns.coerceAtLeast(1))
-    items(rows.size, key = { "grid-$it-${key(rows[it].first())}" }) { row ->
+    val width = columns.coerceAtLeast(1)
+    val rowCount = if (count == 0) 0 else (count - 1) / width + 1
+    items(rowCount, key = { "grid-$it-${key(it * width)}" }, contentType = { "local-grid-row" }) { row ->
+        val start = row * width
+        val end = start + minOf(width, count - start)
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -468,8 +507,8 @@ private fun <T> LazyListScope.gridRows(
                 .padding(bottom = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(LIBRARY_GRID_SPACING),
         ) {
-            rows[row].forEach { entry -> Box(Modifier.weight(1f)) { card(entry) } }
-            repeat(columns - rows[row].size) { Spacer(Modifier.weight(1f)) }
+            for (index in start until end) Box(Modifier.weight(1f)) { card(index) }
+            repeat(width - (end - start)) { Spacer(Modifier.weight(1f)) }
         }
     }
 }
@@ -555,7 +594,8 @@ private fun SongGridCard(
 /** An artist's avatar: the first of their tracks that has a picture, in a circle. */
 @Composable
 private fun ArtistAvatar(group: LocalGroup, modifier: Modifier) {
-    val art = remember(group.songs) { group.songs.firstNotNullOfOrNull { it.thumbnailUrl } }
+    val customPhoto = com.music.bitchord.ui.components.rememberLocalArtistArtwork(group.browseId)
+    val art = customPhoto ?: remember(group.songs) { group.songs.firstNotNullOfOrNull { it.thumbnailUrl } }
     Box(modifier.clip(CircleShape).thumbnailBorder(CircleShape)) {
         CoverPlaceholder(Icons.Rounded.Person, Modifier.fillMaxSize(), iconFraction = 0.5f)
         if (art != null) {
@@ -682,6 +722,8 @@ private fun AlbumGridCard(
     onLongPress: () -> Unit,
 ) {
     val art = group.coverArt()
+    val showPlaying = group.type == BrowseType.PLAYLIST &&
+        collectionIsPlaying(group.browseId, LocalPlayingCollectionId.current)
     Column(
         modifier = Modifier
             .clip(CARD_SHAPE)
@@ -696,6 +738,9 @@ private fun AlbumGridCard(
                 .clip(CARD_SHAPE)
                 .thumbnailBorder(CARD_SHAPE),
         ) {
+            if (OfflinePlaylists.isLikedPage(group.browseId)) {
+                LikedMusicCollectionCover(Modifier.matchParentSize())
+            } else {
             CoverPlaceholder(group.placeholderIcon(), Modifier.fillMaxSize())
             if (art != null) {
                 AsyncImage(
@@ -705,14 +750,16 @@ private fun AlbumGridCard(
                     modifier = Modifier.fillMaxSize(),
                 )
             }
+            }
+            if (showPlaying) SearchPlayingBars(Modifier.align(Alignment.Center))
         }
         Spacer(Modifier.height(8.dp))
-        Text(
-            text = group.title,
+        ExplicitContentTitle(
+            title = group.title, explicit = group.isExplicit,
             style = MaterialTheme.typography.titleMedium,
             color = palette.onBackground,
             maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+            badgeColor = palette.onBackgroundVariant,
         )
         Text(
             text = group.albumSubtitle(),
@@ -734,6 +781,8 @@ private fun AlbumRow(
     onLongPress: () -> Unit,
 ) {
     val art = group.coverArt()
+    val showPlaying = group.type == BrowseType.PLAYLIST &&
+        collectionIsPlaying(group.browseId, LocalPlayingCollectionId.current)
     val shape = RoundedCornerShape(8.dp)
     Row(
         modifier = Modifier
@@ -748,6 +797,9 @@ private fun AlbumRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.size(52.dp).clip(shape).thumbnailBorder(shape)) {
+            if (OfflinePlaylists.isLikedPage(group.browseId)) {
+                LikedMusicCollectionCover(Modifier.matchParentSize())
+            } else {
             CoverPlaceholder(group.placeholderIcon(), Modifier.fillMaxSize(), iconFraction = 0.46f)
             if (art != null) {
                 AsyncImage(
@@ -757,11 +809,14 @@ private fun AlbumRow(
                     modifier = Modifier.fillMaxSize(),
                 )
             }
+            }
+            if (showPlaying) SearchPlayingBars(Modifier.align(Alignment.Center))
         }
         Spacer(Modifier.width(16.dp))
         GroupLabels(
             title = group.title,
             subtitle = group.albumSubtitle(),
+            explicit = group.isExplicit,
             palette = palette,
             modifier = Modifier.weight(1f),
         )
@@ -770,14 +825,14 @@ private fun AlbumRow(
 }
 
 @Composable
-private fun GroupLabels(title: String, subtitle: String, palette: ArtworkPalette, modifier: Modifier) {
+private fun GroupLabels(title: String, subtitle: String, palette: ArtworkPalette, modifier: Modifier, explicit: Boolean = false) {
     Column(modifier) {
-        Text(
-            text = title,
+        ExplicitContentTitle(
+            title = title, explicit = explicit,
             style = MaterialTheme.typography.titleMedium,
             color = palette.onBackground,
             maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+            badgeColor = palette.onBackgroundVariant,
         )
         Spacer(Modifier.height(2.dp))
         Text(
@@ -957,6 +1012,7 @@ private val DESTRUCTIVE = Color(0xFFFF453A)
 
 @Composable
 internal fun LocalMusicSort.localizedLabel(): String = when (this) {
+    LocalMusicSort.DISCOGRAPHY -> stringResource(R.string.sort_discography)
     LocalMusicSort.TITLE_ASC -> stringResource(R.string.sort_title_ascending)
     LocalMusicSort.TITLE_DESC -> stringResource(R.string.sort_title_descending)
     LocalMusicSort.DATE_ADDED -> stringResource(R.string.sort_date_added)

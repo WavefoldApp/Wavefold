@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wavefold_diary_title">Музичний щоденник</string>
+    <string name="wavefold_diary_subtitle">Переглядайте свої прослуховування день за днем</string>
+    <string name="wavefold_diary_local">Прослуховування, записані на цьому пристрої. Виберіть сьогодні або будь-який минулий день, щоб переглянути подробиці.</string>
+    <string name="wavefold_diary_today">Сьогодні</string>
+    <string name="wavefold_diary_previous_month">Попередній місяць</string>
+    <string name="wavefold_diary_next_month">Наступний місяць</string>
+    <string name="wavefold_diary_time">Час прослуховування</string>
+    <string name="wavefold_diary_tracks">Записані треки</string>
+    <string name="wavefold_diary_plays">Прослуховування</string>
+    <string name="wavefold_diary_top_tracks">Що ви слухали</string>
+    <string name="wavefold_diary_order">Спочатку найчастіше прослуховувані за підсумками дня</string>
+    <string name="wavefold_diary_empty">За цей день немає записів про прослуховування.</string>
+    <string name="wavefold_diary_partial">Деякі старі записи не містять щоденних відомостей про треки чи кількості прослуховувань. Показано лише доступні дані.</string>
+    <string name="wavefold_diary_loading">Завантаження щоденника прослуховування…</string>
+    <string name="wavefold_diary_failed">Не вдалося прочитати дані прослуховування. Спробуйте ще раз.</string>
+    <string name="wavefold_diary_refresh">Оновити щоденник</string>
+</resources>

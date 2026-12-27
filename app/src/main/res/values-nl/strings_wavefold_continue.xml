@@ -1,0 +1,4 @@
+<resources>
+    <string name="wavefold_continue_playback">Verdergaan waar je was</string>
+    <string name="wavefold_continue_playback_subtitle">Herstelt de laatste wachtrij en afspeelpositie zonder het afspelen te starten.</string>
+</resources>

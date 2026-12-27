@@ -1,0 +1,4 @@
+<resources>
+    <string name="wavefold_continue_playback">Kaldığın yerden devam et</string>
+    <string name="wavefold_continue_playback_subtitle">Oynatmayı başlatmadan son kuyruğu ve oynatma konumunu geri yükler.</string>
+</resources>

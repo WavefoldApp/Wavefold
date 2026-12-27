@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wavefold_diary_title">音乐日记</string>
+    <string name="wavefold_diary_subtitle">逐日回顾你的听歌记录</string>
+    <string name="wavefold_diary_local">此设备上记录的播放记录。选择今天或任意过去的日期查看详情。</string>
+    <string name="wavefold_diary_today">今天</string>
+    <string name="wavefold_diary_previous_month">上个月</string>
+    <string name="wavefold_diary_next_month">下个月</string>
+    <string name="wavefold_diary_time">收听时长</string>
+    <string name="wavefold_diary_tracks">记录的曲目</string>
+    <string name="wavefold_diary_plays">播放次数</string>
+    <string name="wavefold_diary_top_tracks">你听过的音乐</string>
+    <string name="wavefold_diary_order">按每日收听总时长从高到低排序</string>
+    <string name="wavefold_diary_empty">这一天没有收听记录。</string>
+    <string name="wavefold_diary_partial">部分旧记录没有每日曲目详情或播放次数。仅显示现有数据。</string>
+    <string name="wavefold_diary_loading">正在加载收听日记…</string>
+    <string name="wavefold_diary_failed">无法读取收听数据。请重试。</string>
+    <string name="wavefold_diary_refresh">刷新日记</string>
+</resources>

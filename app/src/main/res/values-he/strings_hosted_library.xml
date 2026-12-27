@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hosted_library_title">מוזיקה בחדר</string>
+    <string name="hosted_library_notice">בחרו שירים, אלבומים, EP או רשימות השמעה מהספרייה. החדר משתמש בנגן ובתור משותף.</string>
+    <string name="hosted_library_player_queue">הוספת התור הנוכחי</string>
+    <string name="hosted_library_limit">עד 20 שירים בכל בחירה ו-512 MiB לחדר; ישותפו רק שירים מקומיים שנבחרו.</string>
+    <string name="hosted_library_selected">שירים שנבחרו: %1$d</string>
+    <string name="hosted_auto_contributions">אישור שירים אוטומטי</string>
+    <string name="hosted_auto_contributions_note">ישתפו רק שירים שהאורחים בחרו במפורש.</string>
+    <string name="hosted_guest_controls">לאפשר לאורחים לשלוט בניגון</string>
+</resources>

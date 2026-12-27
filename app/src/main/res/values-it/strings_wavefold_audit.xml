@@ -1,0 +1,28 @@
+<resources>
+    <string name="wavefold_audit_title">Organizzazione musicale</string>
+    <string name="wavefold_audit_subtitle">Controlla possibili duplicati, tag mancanti e pubblicazioni divise</string>
+    <string name="wavefold_audit_intro">Controlla la libreria locale offline. I suggerimenti derivano dai metadati indicizzati e non provano che le registrazioni siano identiche. File e playlist non vengono modificati né eliminati.</string>
+    <string name="wavefold_audit_scanned">Brani controllati: %1$d</string>
+    <string name="wavefold_audit_scanning">Controllo della libreria selezionata…</string>
+    <string name="wavefold_audit_failed">Impossibile leggere la libreria. Verifica l’accesso alla cartella musicale e riprova.</string>
+    <string name="wavefold_audit_refresh">Controlla di nuovo</string>
+    <string name="wavefold_audit_selected">Selezionato</string>
+    <string name="wavefold_audit_duplicates">Possibili duplicati</string>
+    <string name="wavefold_audit_duplicates_hint">File distinti con gli stessi dati di brano e pubblicazione</string>
+    <string name="wavefold_audit_duplicates_advice">Confronta file, versioni e qualità audio prima di eliminare qualcosa. Registrazioni diverse possono avere tag identici; l’audio non viene confrontato.</string>
+    <string name="wavefold_audit_incomplete">Metadati incompleti</string>
+    <string name="wavefold_audit_incomplete_hint">Brani con informazioni mancanti o limitate</string>
+    <string name="wavefold_audit_incomplete_advice">Tocca un brano per vedere i campi da controllare. Singoli e registrazioni indipendenti possono non avere alcuni dati.</string>
+    <string name="wavefold_audit_fragmented">Possibili pubblicazioni divise</string>
+    <string name="wavefold_audit_fragmented_hint">Dati dell’album uguali in voci separate</string>
+    <string name="wavefold_audit_fragmented_advice">Confronta artista dell’album, date e numeri di disco o traccia. Edizioni separate possono essere intenzionali; nessun album viene unito automaticamente.</string>
+    <string name="wavefold_audit_no_results">Nessun suggerimento in questa categoria.</string>
+    <string name="wavefold_audit_examples">Esempi: %1$d · Brani nel gruppo: %2$d</string>
+    <string name="wavefold_audit_page">Pagina %1$d di %2$d</string>
+    <string name="wavefold_audit_field_title">Titolo mancante</string>
+    <string name="wavefold_audit_field_filename_title">Il titolo potrebbe essere il nome del file</string>
+    <string name="wavefold_audit_field_artist">Artista mancante</string>
+    <string name="wavefold_audit_field_album">Album mancante</string>
+    <string name="wavefold_audit_field_duration">Durata mancante</string>
+    <string name="wavefold_audit_field_track">Numero traccia mancante</string>
+</resources>

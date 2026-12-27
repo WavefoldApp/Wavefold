@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="wavefold_rate_active">เอาต์พุตที่ใช้งาน</string>
+  <string name="wavefold_rate_negotiated">อัตราที่ตกลงกัน</string>
+  <string name="wavefold_rate_mixer">อัตรามิกเซอร์ของระบบ</string>
+  <string name="wavefold_rate_default">อัตราเริ่มต้นของระบบ</string>
+</resources>

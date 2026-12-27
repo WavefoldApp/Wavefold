@@ -1,0 +1,28 @@
+<resources>
+    <string name="wavefold_audit_title">จัดระเบียบเพลง</string>
+    <string name="wavefold_audit_subtitle">ตรวจสอบเพลงที่อาจซ้ำ แท็กที่ขาดหาย และผลงานที่แยกกัน</string>
+    <string name="wavefold_audit_intro">ตรวจสอบคลังเพลงในเครื่องแบบออฟไลน์ คำแนะนำอิงจากข้อมูลเมตาที่จัดทำดัชนี ไม่ได้ยืนยันว่าเป็นการบันทึกเสียงเดียวกัน เครื่องมือนี้จะไม่แก้ไขหรือลบไฟล์และเพลย์ลิสต์</string>
+    <string name="wavefold_audit_scanned">เพลงที่ตรวจสอบ: %1$d</string>
+    <string name="wavefold_audit_scanning">กำลังตรวจสอบคลังเพลงที่เลือก…</string>
+    <string name="wavefold_audit_failed">ไม่สามารถอ่านคลังเพลงได้ ตรวจสอบสิทธิ์เข้าถึงโฟลเดอร์เพลงแล้วลองอีกครั้ง</string>
+    <string name="wavefold_audit_refresh">ตรวจสอบอีกครั้ง</string>
+    <string name="wavefold_audit_selected">เลือกแล้ว</string>
+    <string name="wavefold_audit_duplicates">เพลงที่อาจซ้ำกัน</string>
+    <string name="wavefold_audit_duplicates_hint">ไฟล์ต่างกันที่มีข้อมูลเพลงและผลงานตรงกัน</string>
+    <string name="wavefold_audit_duplicates_advice">เปรียบเทียบไฟล์ เวอร์ชัน และคุณภาพเสียงก่อนลบ การบันทึกที่ต่างกันอาจมีแท็กเหมือนกัน และไม่ได้เปรียบเทียบเสียง</string>
+    <string name="wavefold_audit_incomplete">ข้อมูลเมตาไม่ครบ</string>
+    <string name="wavefold_audit_incomplete_hint">เพลงที่มีข้อมูลขาดหายหรือจำกัด</string>
+    <string name="wavefold_audit_incomplete_advice">แตะเพลงเพื่อดูช่องที่แนะนำให้ตรวจสอบ ซิงเกิลและเพลงอิสระอาจไม่มีข้อมูลบางส่วน</string>
+    <string name="wavefold_audit_fragmented">ผลงานที่อาจถูกแยก</string>
+    <string name="wavefold_audit_fragmented_hint">ข้อมูลอัลบั้มตรงกันในรายการคลังเพลงที่แยกกัน</string>
+    <string name="wavefold_audit_fragmented_advice">เปรียบเทียบศิลปินอัลบั้ม วันที่เผยแพร่ และหมายเลขแผ่นหรือเพลง เวอร์ชันที่แยกกันอาจตั้งใจไว้ จะไม่รวมอัลบั้มอัตโนมัติ</string>
+    <string name="wavefold_audit_no_results">ไม่มีคำแนะนำในหมวดหมู่นี้</string>
+    <string name="wavefold_audit_examples">ตัวอย่าง: %1$d · เพลงในกลุ่ม: %2$d</string>
+    <string name="wavefold_audit_page">หน้า %1$d จาก %2$d</string>
+    <string name="wavefold_audit_field_title">ไม่มีชื่อเพลง</string>
+    <string name="wavefold_audit_field_filename_title">ชื่อเพลงอาจเป็นชื่อไฟล์</string>
+    <string name="wavefold_audit_field_artist">ไม่มีศิลปิน</string>
+    <string name="wavefold_audit_field_album">ไม่มีอัลบั้ม</string>
+    <string name="wavefold_audit_field_duration">ไม่มีระยะเวลา</string>
+    <string name="wavefold_audit_field_track">ไม่มีหมายเลขเพลง</string>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_playlist_editor_title">Chỉnh sửa danh sách phát</string>
+    <string name="local_playlist_editor_name">Tên</string>
+    <string name="local_playlist_editor_description">Mô tả</string>
+    <string name="local_playlist_editor_cover">Chọn ảnh bìa</string>
+    <string name="local_playlist_editor_reset_cover">Dùng ảnh bìa tự động</string>
+    <string name="local_playlist_editor_error">Không thể lưu danh sách phát. Thử dùng ảnh nhỏ hơn hoặc xóa ảnh bìa.</string>
+</resources>

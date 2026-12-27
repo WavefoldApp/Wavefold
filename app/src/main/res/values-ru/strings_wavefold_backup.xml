@@ -1,0 +1,18 @@
+<resources>
+    <string name="wavefold_backup_export_title">Экспорт резервной копии</string>
+    <string name="wavefold_backup_import_title">Восстановить резервную копию</string>
+    <string name="wavefold_backup_export_subtitle">Плейлисты, папки, избранное, история прослушивания, настройки и локальный профиль. Без аккаунта и аудио.</string>
+    <string name="wavefold_backup_import_subtitle">Восстановите копию Wavefold или старую копию истории прослушивания.</string>
+    <string name="wavefold_backup_export_done">Копия сохранена • плейлистов: %1$d, месяцев: %2$d</string>
+    <string name="wavefold_backup_restore_done">Копия восстановлена • плейлистов: %1$d, месяцев: %2$d</string>
+    <string name="wavefold_backup_processing">Подготовка копии…</string>
+    <string name="wavefold_backup_confirm_title">Восстановить эту копию?</string>
+    <string name="wavefold_backup_confirm_summary">Плейлистов: %1$d, месяцев прослушивания: %2$d</string>
+    <string name="wavefold_backup_confirm_warning">Копия заменит локальные плейлисты, папки, историю, переносимые настройки и профиль. Аккаунты, файлы и разрешения папок не изменятся. На другом устройстве сначала выберите папку музыки.</string>
+    <string name="wavefold_backup_legacy_warning">Старая копия содержит только историю прослушивания и переносимые настройки. Плейлисты, папки и профиль не изменятся.</string>
+    <string name="wavefold_backup_restore_button">Восстановить</string>
+    <string name="wavefold_backup_invalid">Не удалось прочитать действительную копию. Данные не изменены.</string>
+    <string name="wavefold_backup_failed">Не удалось завершить копирование. Проверьте свободное место и доступ к файлу.</string>
+    <string name="wavefold_backup_restore_failed">Не удалось восстановить копию. Предыдущие данные сохранены по возможности.</string>
+    <string name="wavefold_backup_missing_tracks">Не удалось сопоставить %1$d ссылок на локальные треки на этом устройстве.</string>
+</resources>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_kind_album">Альбом</string>
+    <string name="library_kind_playlist">Список відтворення</string>
+    <string name="library_search_in">Пошук у %1$s</string>
+    <string name="library_search_no_matches">Немає результатів для «%1$s»</string>
+    <string name="library_search_no_matches_hint">Спробуйте інше написання або ключове слово</string>
+    <string name="library_sort_alphabetical">За алфавітом</string>
+    <string name="library_sort_alphabetical_desc">За алфавітом (у зворотному порядку)</string>
+    <string name="library_sort_recents">Останні</string>
+    <string name="library_view_grid">Сітка</string>
+    <string name="library_view_list">Список</string>
+    <plurals name="library_item_count">
+        <item quantity="one">%1$d елемент</item>
+        <item quantity="few">%1$d елементи</item>
+        <item quantity="many">%1$d елементів</item>
+        <item quantity="other">%1$d елемента</item>
+    </plurals>
+</resources>

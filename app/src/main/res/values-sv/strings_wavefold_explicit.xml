@@ -1,0 +1,8 @@
+<resources>
+
+
+    <string name="online_track_metadata">Metadata online</string>
+    <string name="online_track_metadata_subtitle">Hittar artister som saknas i Apples och MusicBrainz offentliga kataloger. Inget ljud skickas.</string>
+    <string name="auto_write_track_credits">Spara artister automatiskt</string>
+    <string name="auto_write_track_credits_subtitle">Uppdaterar verifierade artister i skrivbara filer när det är säkert, annars sparas de i Wavefold.</string>
+</resources>

@@ -1,0 +1,6 @@
+<resources>
+    <string name="hosted_experimental_settings">ห้องส่วนตัวแบบทดลอง รองรับแขกที่เข้าร่วมจากระยะไกล</string>
+    <string name="hosted_audio_rights_title">แชร์ไฟล์เสียงในเครื่องนี้หรือไม่</string>
+    <string name="hosted_audio_rights_notice">แชร์เฉพาะไฟล์เสียงที่คุณได้รับอนุญาตให้เผยแพร่แก่ผู้เข้าร่วมเหล่านี้เท่านั้น ผู้เข้าร่วมจะได้รับสำเนาชั่วคราวที่เข้ารหัส แอปไม่สามารถรับประกันได้ว่าผู้เข้าร่วมจะไม่เก็บสำเนาไว้</string>
+    <string name="hosted_audio_rights_confirm">ฉันได้รับอนุญาต — แชร์</string>
+</resources>

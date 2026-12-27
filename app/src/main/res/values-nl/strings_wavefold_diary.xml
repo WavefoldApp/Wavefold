@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wavefold_diary_title">Muziekdagboek</string>
+    <string name="wavefold_diary_subtitle">Bekijk je luistergedrag dag voor dag</string>
+    <string name="wavefold_diary_local">Luisteractiviteiten op dit apparaat. Kies vandaag of een eerdere dag om de details te bekijken.</string>
+    <string name="wavefold_diary_today">Vandaag</string>
+    <string name="wavefold_diary_previous_month">Vorige maand</string>
+    <string name="wavefold_diary_next_month">Volgende maand</string>
+    <string name="wavefold_diary_time">Luistertijd</string>
+    <string name="wavefold_diary_tracks">Vastgelegde nummers</string>
+    <string name="wavefold_diary_plays">Afspelingen</string>
+    <string name="wavefold_diary_top_tracks">Wat je hebt beluisterd</string>
+    <string name="wavefold_diary_order">Meest beluisterde nummers eerst, op basis van dagtotalen</string>
+    <string name="wavefold_diary_empty">Voor deze dag is geen luisteractiviteit vastgelegd.</string>
+    <string name="wavefold_diary_partial">Sommige oudere gegevens bevatten geen dagelijkse nummerdetails of afspeelaantallen. Alleen beschikbare gegevens worden weergegeven.</string>
+    <string name="wavefold_diary_loading">Luisterdagboek laden…</string>
+    <string name="wavefold_diary_failed">Luistergegevens konden niet worden gelezen. Probeer het opnieuw.</string>
+    <string name="wavefold_diary_refresh">Dagboek vernieuwen</string>
+</resources>

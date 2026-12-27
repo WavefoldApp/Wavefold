@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wavefold_audit_title">Organização musical</string>
+    <string name="wavefold_audit_subtitle">Revise possíveis duplicatas, metadados incompletos e lançamentos divididos</string>
+    <string name="wavefold_audit_intro">Revise sua biblioteca local sem conexão. São sugestões baseadas nos metadados indexados, não provas de gravações idênticas. Esta ferramenta nunca altera ou exclui arquivos e playlists.</string>
+    <string name="wavefold_audit_scanned">Faixas verificadas: %1$d</string>
+    <string name="wavefold_audit_scanning">Verificando a biblioteca de músicas selecionada…</string>
+    <string name="wavefold_audit_failed">Não foi possível ler a biblioteca local. Verifique o acesso à pasta de músicas e tente novamente.</string>
+    <string name="wavefold_audit_refresh">Verificar novamente</string>
+    <string name="wavefold_audit_selected">Selecionado</string>
+    <string name="wavefold_audit_duplicates">Possíveis duplicatas</string>
+    <string name="wavefold_audit_duplicates_hint">Arquivos distintos com dados de faixa e lançamento coincidentes</string>
+    <string name="wavefold_audit_duplicates_advice">Compare arquivos, versões e qualidade do áudio antes de excluir algo. Gravações diferentes podem ter os mesmos metadados; o áudio não é comparado.</string>
+    <string name="wavefold_audit_incomplete">Metadados incompletos</string>
+    <string name="wavefold_audit_incomplete_hint">Faixas com informações ausentes ou limitadas</string>
+    <string name="wavefold_audit_incomplete_advice">Toque numa faixa para ver os campos sugeridos para revisão. Singles e gravações independentes podem não ter algumas informações.</string>
+    <string name="wavefold_audit_fragmented">Possíveis lançamentos divididos</string>
+    <string name="wavefold_audit_fragmented_hint">Dados de álbum coincidentes em grupos distintos da biblioteca</string>
+    <string name="wavefold_audit_fragmented_advice">Compare artista do álbum, datas de lançamento e números de disco e faixa. Edições separadas podem ser intencionais; nenhum álbum é mesclado automaticamente.</string>
+    <string name="wavefold_audit_no_results">Nenhuma sugestão nesta categoria.</string>
+    <string name="wavefold_audit_examples">Exemplos: %1$d · Faixas indexadas no grupo: %2$d</string>
+    <string name="wavefold_audit_page">Página %1$d de %2$d</string>
+    <string name="wavefold_audit_field_title">Título ausente</string>
+    <string name="wavefold_audit_field_filename_title">Título pode ser o nome do arquivo</string>
+    <string name="wavefold_audit_field_artist">Artista ausente</string>
+    <string name="wavefold_audit_field_album">Álbum ausente</string>
+    <string name="wavefold_audit_field_duration">Duração ausente</string>
+    <string name="wavefold_audit_field_track">Número da faixa ausente</string>
+</resources>

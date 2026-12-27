@@ -1,0 +1,4 @@
+<resources>
+    <string name="crossfade_subtitle">يمزج المقطع مع التالي؛ عند إيقافه يبقى التشغيل دون فواصل.</string>
+    <string name="loudness_normalization_subtitle">يضبط مستوى صوت المقاطع المدعومة باستخدام البيانات الوصفية (ReplayGain للملفات المحلية).</string>
+</resources>

@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="membership_badges">सदस्यता बैज</string>
+  <string name="membership_age">खाते की उम्र</string>
+  <string name="membership_current">वर्तमान</string>
+  <string name="membership_next">अगला</string>
+  <string name="membership_unlocked">अनलॉक</string>
+  <string name="membership_locked">लॉक</string>
+  <string name="membership_milestones">सभी बैज</string>
+  <string name="membership_remaining">%1$s शेष</string>
+  <string name="membership_starter">शुरुआती</string>
+  <string name="membership_ruby">माणिक</string>
+  <string name="membership_topaz">टोपाज़</string>
+  <string name="membership_citrine">सिट्रीन</string>
+  <string name="membership_emerald">पन्ना</string>
+  <string name="membership_turquoise">फ़िरोज़ा</string>
+  <string name="membership_sapphire">नीलम</string>
+  <string name="membership_amethyst">जमुनिया</string>
+  <string name="membership_rose_quartz">गुलाबी क्वार्ट्ज़</string>
+  <string name="membership_opal">ओपल</string>
+  <string name="membership_prism">प्रिज़्म</string>
+  <string name="membership_prism_number">प्रिज़्म %1$d</string>
+</resources>

@@ -1,0 +1,36 @@
+<resources>
+    <string name="metadata_editor">Modifica metadati</string>
+    <string name="metadata_editor_intro">Modifica i tag senza cambiare audio o copertina. Le modifiche vengono scritte solo al salvataggio.</string>
+    <string name="metadata_editor_title">Titolo</string>
+    <string name="metadata_editor_artist">Artista</string>
+    <string name="metadata_editor_album_artist">Artista album</string>
+    <string name="metadata_editor_disc">Numero disco</string>
+    <string name="metadata_editor_loading">Lettura dei tag…</string>
+    <string name="metadata_editor_saving">Salvataggio modifiche…</string>
+    <string name="metadata_editor_unsupported">I tag di questo file non possono essere modificati in sicurezza in questa versione.</string>
+    <string name="metadata_editor_invalid">Controlla numeri di traccia e disco (ad es. 2/12) e data.</string>
+    <string name="metadata_editor_permission">Consenti modifica file</string>
+    <string name="metadata_editor_copy">Salva copia modificata</string>
+    <string name="metadata_editor_done">Metadati salvati.</string>
+    <string name="metadata_editor_copy_done">Copia salvata. Originale invariato.</string>
+    <string name="metadata_editor_no_permission">Serve accesso in scrittura. Consenti la modifica o salva una copia, se disponibile.</string>
+    <string name="metadata_editor_changed">Il file è cambiato. Ricaricalo prima di salvare.</string>
+    <string name="metadata_editor_need_copy">I tag richiedono più spazio. Salva una copia per preservare l’originale.</string>
+    <string name="metadata_editor_no_space">Impossibile riscrivere i tag in sicurezza nello spazio o formato disponibile.</string>
+    <string name="metadata_editor_failed">Impossibile verificare il salvataggio. Controlla il file prima di riprovare.</string>
+    <string name="metadata_editor_read_permission">Impossibile leggere direttamente il file. Autorizza nuovamente la cartella in Impostazioni → Musica locale e riprova.</string>
+    <string name="metadata_editor_read_only">Metadati di sola lettura</string>
+    <string name="metadata_batch_title">Modifica metadati in blocco</string>
+    <string name="metadata_batch_scope">%1$d brani locali selezionati</string>
+    <string name="metadata_batch_intro">Scegli i campi da applicare a tutti i brani selezionati. Titoli e numeri delle tracce restano invariati.</string>
+    <string name="metadata_batch_invalid">Inserisci un valore per ogni campo selezionato. Usa un anno di quattro cifre e un numero di disco valido.</string>
+    <string name="metadata_batch_preview">Anteprima delle modifiche</string>
+    <string name="metadata_batch_progress">%1$d brani elaborati su %2$d</string>
+    <string name="metadata_batch_counts">Modifiche: %1$d · Identici: %2$d · Copia necessaria: %3$d · Inaccessibili: %4$d · Non supportati: %5$d</string>
+    <string name="metadata_batch_copy_hint">I brani che richiedono più spazio per i tag vengono ignorati. Usa l’editor individuale per salvare una copia modificata separata.</string>
+    <string name="metadata_batch_confirm">Verranno scritte solo le modifiche elencate. I file identici, inaccessibili e non supportati restano invariati.</string>
+    <string name="metadata_batch_save">Salva modifiche a %1$d brani</string>
+    <string name="metadata_batch_results">Salvati: %1$d · Autorizzazione richiesta: %2$d · Non salvati: %3$d</string>
+    <string name="metadata_batch_permission">Consenti scrittura per %1$d brani</string>
+    <string name="metadata_batch_retry">Riprova la scrittura per %1$d brani</string>
+</resources>

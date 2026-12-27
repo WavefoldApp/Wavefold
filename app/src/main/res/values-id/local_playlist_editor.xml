@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_playlist_editor_title">Edit playlist</string>
+    <string name="local_playlist_editor_name">Nama</string>
+    <string name="local_playlist_editor_description">Deskripsi</string>
+    <string name="local_playlist_editor_cover">Pilih sampul</string>
+    <string name="local_playlist_editor_reset_cover">Gunakan sampul otomatis</string>
+    <string name="local_playlist_editor_error">Playlist tidak dapat disimpan. Coba gambar yang lebih kecil atau hapus sampul.</string>
+</resources>

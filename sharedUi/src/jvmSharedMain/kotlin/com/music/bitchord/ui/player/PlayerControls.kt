@@ -998,7 +998,7 @@ internal fun QueuePlaybackControls(
     autoplayEnabled: Boolean,
     onToggleShuffle: () -> Unit,
     onCycleRepeat: () -> Unit,
-    onToggleAutoplay: () -> Unit,
+    onToggleAutoplay: (() -> Unit)?,
     autoMixControl: (@Composable (Modifier) -> Unit)?,
 ) {
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
@@ -1033,7 +1033,7 @@ internal fun QueuePlaybackControls(
                 onClick = onCycleRepeat,
                 modifier = Modifier.weight(1f),
             )
-            QueuePlaybackPill(
+            if (onToggleAutoplay != null) QueuePlaybackPill(
                 icon = BitChordIcons.Infinity,
                 label = stringResource(Res.string.autoplay),
                 state = stringResource(if (autoplayEnabled) Res.string.autoplay_on else Res.string.autoplay_off),
@@ -1567,10 +1567,9 @@ private fun OutputPartyPill(
         )
         PillDivider()
         PillSegment(
-            // Person rather than Groups: the three-person glyph is drawn half
-            // the height of Headphones and wider than the segment holding it,
-            // so the two halves of the capsule never looked like a pair.
-            icon = Icons.Rounded.Person,
+            // Approved Wavefold group glyph: same filled motif as Settings,
+            // proportioned to the existing party segment without resizing it.
+            icon = com.music.bitchord.ui.icons.WavefoldPlayerIcons.ListenTogether,
             iconSize = PILL_PARTY_SIZE,
             // The count is here and nowhere else: spoken, it is the whole
             // point of the control; drawn, it would cost the capsule its

@@ -1,0 +1,28 @@
+<resources>
+    <string name="wavefold_audit_title">संगीत व्यवस्थित करें</string>
+    <string name="wavefold_audit_subtitle">संभावित डुप्लिकेट, गायब टैग और बँटी रिलीज़ की समीक्षा करें</string>
+    <string name="wavefold_audit_intro">स्थानीय लाइब्रेरी की ऑफ़लाइन समीक्षा करें। सुझाव इंडेक्स किए गए मेटाडेटा पर आधारित हैं, समान रिकॉर्डिंग का प्रमाण नहीं। फ़ाइलें और प्लेलिस्ट कभी बदली या हटाई नहीं जातीं।</string>
+    <string name="wavefold_audit_scanned">जाँचे गए ट्रैक: %1$d</string>
+    <string name="wavefold_audit_scanning">चुनी हुई संगीत लाइब्रेरी जाँची जा रही है…</string>
+    <string name="wavefold_audit_failed">लाइब्रेरी पढ़ी नहीं जा सकी। संगीत फ़ोल्डर का ऐक्सेस जाँचकर फिर कोशिश करें।</string>
+    <string name="wavefold_audit_refresh">फिर जाँचें</string>
+    <string name="wavefold_audit_selected">चुना गया</string>
+    <string name="wavefold_audit_duplicates">संभावित डुप्लिकेट</string>
+    <string name="wavefold_audit_duplicates_hint">मिलते-जुलते ट्रैक और रिलीज़ विवरण वाली अलग फ़ाइलें</string>
+    <string name="wavefold_audit_duplicates_advice">कुछ हटाने से पहले फ़ाइलों, संस्करणों और ऑडियो की गुणवत्ता की तुलना करें। अलग रिकॉर्डिंग के टैग समान हो सकते हैं; ऑडियो की तुलना नहीं होती।</string>
+    <string name="wavefold_audit_incomplete">अधूरा मेटाडेटा</string>
+    <string name="wavefold_audit_incomplete_hint">गायब या सीमित जानकारी वाले ट्रैक</string>
+    <string name="wavefold_audit_incomplete_advice">जाँचने वाले फ़ील्ड देखने के लिए ट्रैक पर टैप करें। सिंगल और स्वतंत्र रिकॉर्डिंग में कुछ जानकारी न होना सामान्य है।</string>
+    <string name="wavefold_audit_fragmented">संभवतः बँटी हुई रिलीज़</string>
+    <string name="wavefold_audit_fragmented_hint">अलग प्रविष्टियों में समान एल्बम विवरण</string>
+    <string name="wavefold_audit_fragmented_advice">एल्बम के कलाकार, रिलीज़ तारीख और डिस्क या ट्रैक संख्या की तुलना करें। अलग संस्करण जानबूझकर हो सकते हैं; एल्बम अपने आप नहीं मिलाए जाते।</string>
+    <string name="wavefold_audit_no_results">इस श्रेणी में कोई सुझाव नहीं है।</string>
+    <string name="wavefold_audit_examples">उदाहरण: %1$d · समूह में ट्रैक: %2$d</string>
+    <string name="wavefold_audit_page">पेज %1$d / %2$d</string>
+    <string name="wavefold_audit_field_title">शीर्षक गायब</string>
+    <string name="wavefold_audit_field_filename_title">शीर्षक फ़ाइल का नाम हो सकता है</string>
+    <string name="wavefold_audit_field_artist">कलाकार गायब</string>
+    <string name="wavefold_audit_field_album">एल्बम गायब</string>
+    <string name="wavefold_audit_field_duration">अवधि गायब</string>
+    <string name="wavefold_audit_field_track">ट्रैक संख्या गायब</string>
+</resources>

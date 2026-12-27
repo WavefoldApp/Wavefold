@@ -68,6 +68,7 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.BlendMode
+import com.music.bitchord.ui.components.ExplicitHomeSubtitle
 import com.music.bitchord.ui.components.libraryGrid
 import com.music.bitchord.ui.components.MOTION_FRAME_GAP_MS
 import com.music.bitchord.ui.components.LIBRARY_GRID_SPACING
@@ -370,23 +371,20 @@ private fun TopPickCard(
                     .aspectRatio(730f / 484f),
             )
         }
-        CardCaption(text, eyebrowColor, Modifier.align(Alignment.BottomStart))
+        CardCaption(text, pick.isExplicit == true, eyebrowColor, Modifier.align(Alignment.BottomStart))
     }
 }
 
 @Composable
-private fun CardCaption(text: CardText, eyebrowColor: Color, modifier: Modifier) {
+private fun CardCaption(text: CardText, explicit: Boolean, eyebrowColor: Color, modifier: Modifier) {
     Column(
         modifier = modifier
             .fillMaxWidth()
             .padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
     ) {
-        Text(
-            text = text.eyebrow,
-            style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp, lineHeight = 16.sp),
-            color = eyebrowColor,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+        ExplicitHomeSubtitle(
+            text.eyebrow, explicit && text.subtitle.isBlank(),
+            MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp, lineHeight = 16.sp), eyebrowColor,
         )
         Text(
             text = text.title,
@@ -400,13 +398,9 @@ private fun CardCaption(text: CardText, eyebrowColor: Color, modifier: Modifier)
             overflow = TextOverflow.Ellipsis,
         )
         if (text.subtitle.isNotBlank()) {
-            Text(
-                text = text.subtitle,
-                style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp, lineHeight = 16.sp),
-                color = Color.White.copy(alpha = 0.86f),
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
+            ExplicitHomeSubtitle(text.subtitle, explicit,
+                MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp, lineHeight = 16.sp),
+                Color.White.copy(alpha = 0.86f), maxLines = 2)
         }
     }
 }

@@ -16,13 +16,18 @@ class EmbeddedCoverCacheTest {
     private val jpeg = byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte(), 0xE0.toByte(), 1, 2, 3)
 
     @Test
-    fun `a picture is written once and named by its file`() {
+    fun `a picture is written once regardless of source`() {
         val first = LocalMediaRepository.cachedEmbeddedArt(dir, "content://fm/song.mp3", jpeg)!!
         assertTrue(first.startsWith("file://"))
         val file = File(first.removePrefix("file://"))
         assertArrayEquals(jpeg, file.readBytes())
         assertEquals(first, LocalMediaRepository.cachedEmbeddedArt(dir, "content://fm/song.mp3", jpeg))
-        assertEquals(1, dir.listFiles()!!.size)
+        assertEquals(first, LocalMediaRepository.cachedEmbeddedArt(dir, "content://fm/other.mp3", jpeg))
+        val edited = jpeg.clone().apply { this[5] = 42 }
+        val second = LocalMediaRepository.cachedEmbeddedArt(dir, "content://fm/song.mp3", edited)!!
+        assertTrue(first != second)
+        assertArrayEquals(edited, File(second.removePrefix("file://")).readBytes())
+        assertEquals(2, dir.listFiles()!!.size)
     }
 
     @Test

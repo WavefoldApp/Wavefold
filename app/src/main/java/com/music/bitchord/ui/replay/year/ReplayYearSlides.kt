@@ -46,6 +46,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
@@ -76,6 +77,8 @@ import com.music.bitchord.ui.replay.formatHour
 import com.music.bitchord.ui.replay.grouped
 import com.music.bitchord.ui.replay.songRows
 import java.time.LocalDate
+import java.time.YearMonth
+import com.music.bitchord.data.stats.RecapCycle
 import java.time.format.TextStyle as DateTextStyle
 import kotlin.math.PI
 import kotlin.math.cos
@@ -158,10 +161,15 @@ private fun ColumnScope.Opener(year: ReplayYear, accent: Color, confetti: List<C
     Spacer(Modifier.height(12.dp))
     // The year, slammed down a digit at a time onto a wall of the year's
     // covers drifting past behind it, in whatever height the words above leave.
-    Box(
+    BoxWithConstraints(
         Modifier.fillMaxWidth().weight(1f),
         contentAlignment = Alignment.Center,
     ) {
+        // Keep all four digits readable on compact displays and large font scales.
+        val digitSize = with(LocalDensity.current) {
+            minOf(112f, (maxWidth / 3.1f).toSp().value, (maxHeight * 0.72f).toSp().value)
+                .coerceAtLeast(1f).sp
+        }
         CoverWall(year, start = 60L, modifier = Modifier.matchParentSize())
         // A pool of shade under the digits, so they read over any artwork.
         Box(
@@ -169,8 +177,9 @@ private fun ColumnScope.Opener(year: ReplayYear, accent: Color, confetti: List<C
                 .matchParentSize()
                 .background(
                     Brush.radialGradient(
-                        0f to Color.Black.copy(alpha = 0.68f),
-                        0.7f to Color.Black.copy(alpha = 0.3f),
+                        0f to Color.Black.copy(alpha = 0.62f),
+                        0.55f to Color.Black.copy(alpha = 0.24f),
+                        0.82f to accent.copy(alpha = 0.08f),
                         1f to Color.Transparent,
                     ),
                 ),
@@ -180,7 +189,7 @@ private fun ColumnScope.Opener(year: ReplayYear, accent: Color, confetti: List<C
             year.year.toString().forEachIndexed { index, digit ->
                 Text(
                     text = digit.toString(),
-                    style = huge(112.sp).copy(
+                    style = huge(digitSize).copy(
                         fontFamily = YearDigits,
                         shadow = Shadow(Color.Black.copy(alpha = 0.6f), Offset(0f, 6f), blurRadius = 28f),
                     ),
@@ -195,7 +204,7 @@ private fun ColumnScope.Opener(year: ReplayYear, accent: Color, confetti: List<C
     Text(
         stringResource(R.string.replay_year_opener_detail),
         style = Detail.copy(fontWeight = FontWeight.W500),
-        color = Color.White.copy(alpha = 0.8f),
+        color = Color.White.copy(alpha = 0.92f),
         modifier = Modifier.enter(clock, reveal + 300),
     )
     Spacer(Modifier.height(8.dp))
@@ -428,22 +437,27 @@ private fun ColumnScope.BusiestDay(year: ReplayYear, accent: Color) {
 @Composable
 private fun YearGrid(year: ReplayYear, busiest: String, accent: Color, reveal: Long, modifier: Modifier) {
     val clock = LocalSlideClock.current
+    val months = remember(year.year) { RecapCycle.months(year.year) }
     val cells = remember(year) {
         val max = year.data.dayMs.values.maxOrNull()?.coerceAtLeast(1L) ?: 1L
-        Array(12) { m ->
-            val month = java.time.YearMonth.of(year.year, m + 1)
+        val first = RecapCycle.start(year.year)
+        val last = RecapCycle.end(year.year)
+        Array(months.size) { m ->
+            val month = months[m]
             FloatArray(31) { d ->
-                if (d >= month.lengthOfMonth()) -1f
-                else (year.data.dayMs["%04d-%02d-%02d".format(java.util.Locale.ROOT, year.year, m + 1, d + 1)] ?: 0L)
-                    .toFloat() / max
+                if (d >= month.lengthOfMonth() || month.atDay(d + 1) !in first..last) -1f
+                else (year.data.dayMs[month.atDay(d + 1).toString()] ?: 0L).toFloat() / max
             }
         }
     }
-    val target = remember(busiest) {
-        runCatching { LocalDate.parse(busiest) }.getOrNull()?.let { it.monthValue - 1 to it.dayOfMonth - 1 }
+    val target = remember(busiest, months) {
+        runCatching { LocalDate.parse(busiest) }.getOrNull()?.let {
+            val row = months.indexOf(YearMonth.from(it))
+            if (row >= 0) row to it.dayOfMonth - 1 else null
+        }
     }
-    val monthLabels = remember {
-        java.time.Month.entries.map { it.getDisplayName(DateTextStyle.NARROW, java.util.Locale.getDefault()) }
+    val monthLabels = remember(months) {
+        months.map { it.month.getDisplayName(DateTextStyle.NARROW, java.util.Locale.getDefault()) }
     }
     Row(modifier) {
         Column(Modifier.padding(end = 6.dp), verticalArrangement = Arrangement.SpaceEvenly) {
@@ -462,11 +476,11 @@ private fun YearGrid(year: ReplayYear, busiest: String, accent: Color, reveal: L
                 .fillMaxSize()
                 .drawBehind {
                     val t = clock.elapsed()
-                    val rowH = size.height / 12f
+                    val rowH = size.height / months.size.toFloat()
                     val cell = minOf(size.width / 31f, rowH)
                     val gap = cell * 0.18f
                     val box = cell - gap
-                    for (m in 0 until 12) {
+                    for (m in months.indices) {
                         val rowIn = easeOutCubic(window(t, 200L + m * 70L, 420))
                         if (rowIn <= 0f) continue
                         val y = m * rowH + (rowH - box) / 2f
@@ -849,7 +863,8 @@ private fun ColumnScope.Months(year: ReplayYear, accent: Color) {
                         .graphicsLayer { rotationZ = if (index % 2 == 0) -2f else 2f },
                 ) {
                     Text(
-                        top.month.month.getDisplayName(DateTextStyle.SHORT, java.util.Locale.getDefault()).uppercase(),
+                        top.month.month.getDisplayName(DateTextStyle.SHORT, java.util.Locale.getDefault()).uppercase() +
+                            if (top.month.monthValue == 12) " " + (top.month.year % 100).toString().padStart(2, '0') else "",
                         style = huge(28.sp).copy(letterSpacing = 0.sp),
                         color = accent,
                     )

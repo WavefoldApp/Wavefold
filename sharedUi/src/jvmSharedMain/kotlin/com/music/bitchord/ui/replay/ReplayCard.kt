@@ -181,9 +181,8 @@ fun ReplayCreditCard(
             Spacer(Modifier.weight(0.85f))
             Row(verticalAlignment = Alignment.Bottom) {
                 Column(Modifier.weight(1f)) {
-                    Embossed(
-                        text = holder.ifBlank { stringResource(Res.string.default_replay_holder) }
-                            .uppercase(Locale.getDefault()),
+                    if (holder.isNotBlank()) Embossed(
+                        text = holder.uppercase(Locale.getDefault()),
                         size = 13.sp,
                     )
                     if (detail != null) {

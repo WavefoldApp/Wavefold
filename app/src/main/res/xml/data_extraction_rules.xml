@@ -17,17 +17,24 @@
         <exclude domain="sharedpref" path="bitchord_addon_auth_secure.xml" />
         <!-- Playback queues are local session state; do not resurrect them after reinstall. -->
         <exclude domain="sharedpref" path="bitchord_last_played.xml" />
+        <exclude domain="sharedpref" path="wavefold_queue_progress.xml" />
         <exclude domain="sharedpref" path="bitchord_bounded_context.xml" />
         <exclude domain="sharedpref" path="bitchord_party_queue_stash.xml" />
         <!-- Party pseudonym key and party server/token/device identity: session state. -->
         <exclude domain="sharedpref" path="bitchord_party_secret.xml" />
         <exclude domain="sharedpref" path="bitchord_party_secret_plain.xml" />
         <exclude domain="sharedpref" path="bitchord_listen_together.xml" />
+        <!-- Local profile media is stored in noBackupFilesDir. Do not restore stale photo references. -->
+        <exclude domain="sharedpref" path="local_user_profile.xml" />
         <!-- Drive backup: the account grant belongs to this phone (see DriveBackup). -->
         <exclude domain="sharedpref" path="bitchord_drive_backup.xml" />
         <!-- Other devices' listening and what this one last uploaded: Drive sync's, and re-fetched from Drive. -->
         <exclude domain="file" path="listening-peers/" />
         <exclude domain="file" path="listening-synced/" />
+            <!-- Device-specific paths and cached metadata must be rebuilt locally. -->
+        <exclude domain="database" path="wavefold_local_index.db" />
+        <exclude domain="database" path="wavefold_local_index.db-wal" />
+        <exclude domain="database" path="wavefold_local_index.db-shm" />
     </cloud-backup>
     <device-transfer>
         <exclude domain="sharedpref" path="bitchord_auth.xml" />
@@ -42,16 +49,23 @@
         <exclude domain="sharedpref" path="bitchord_addon_auth_secure.xml" />
         <!-- Playback queues are local session state; do not resurrect them after reinstall. -->
         <exclude domain="sharedpref" path="bitchord_last_played.xml" />
+        <exclude domain="sharedpref" path="wavefold_queue_progress.xml" />
         <exclude domain="sharedpref" path="bitchord_bounded_context.xml" />
         <exclude domain="sharedpref" path="bitchord_party_queue_stash.xml" />
         <!-- Party pseudonym key and party server/token/device identity: session state. -->
         <exclude domain="sharedpref" path="bitchord_party_secret.xml" />
         <exclude domain="sharedpref" path="bitchord_party_secret_plain.xml" />
         <exclude domain="sharedpref" path="bitchord_listen_together.xml" />
+        <!-- Local profile media is stored in noBackupFilesDir. Do not restore stale photo references. -->
+        <exclude domain="sharedpref" path="local_user_profile.xml" />
         <!-- Drive backup: the account grant belongs to this phone (see DriveBackup). -->
         <exclude domain="sharedpref" path="bitchord_drive_backup.xml" />
         <!-- Other devices' listening and what this one last uploaded: Drive sync's, and re-fetched from Drive. -->
         <exclude domain="file" path="listening-peers/" />
         <exclude domain="file" path="listening-synced/" />
+            <!-- Device-specific paths and cached metadata must be rebuilt locally. -->
+        <exclude domain="database" path="wavefold_local_index.db" />
+        <exclude domain="database" path="wavefold_local_index.db-wal" />
+        <exclude domain="database" path="wavefold_local_index.db-shm" />
     </device-transfer>
 </data-extraction-rules>

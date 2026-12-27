@@ -1,236 +1,146 @@
 package com.music.bitchord.ui.components
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.*
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.SubcomposeLayout
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import com.music.bitchord.R
 import com.music.bitchord.data.SongInfo
 import com.music.bitchord.data.SongInfoRepository
 import com.music.bitchord.data.compactCount
 import com.music.bitchord.data.model.Song
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import com.music.bitchord.data.model.ArtistRef
+import com.music.bitchord.ui.icons.SfIcons
 
-// Body height adapts to the 5 standard rows (measured), so it fits any phone/font like before.
+internal data class SongMenuFollowup(val song: Song, val artists: List<ArtistRef>? = null)
 
-/**
- * Drawn as the same UIAlertController-style card as [AlertScaffold] — centred
- * title, hairline [AlertRule]s, full-width [AlertAction]s — rather than a
- * Material [AlertDialog], so it reads as one of the app's own alerts.
- *
- * Kept in a window [Dialog] because it opens from the song actions menu, which
- * can sit inside the player's own window; an in-tree overlay would be drawn
- * underneath it. A
- * separate window can't sample the app's haze, so the card takes the plain
- * surface the other alerts fall back to under "reduce dynamic blur".
- */
+/** Both follow-up panels are contents of the actual player/menu popover. */
 @Composable
-internal fun SongInfoDialog(song: Song, onDismiss: () -> Unit) {
-    var retry by remember(song.videoId) { mutableIntStateOf(0) }
-    val info by produceState<SongInfo?>(null, song, retry) {
-        value = null
-        value = SongInfoRepository.load(song)
-    }
-    val creditsScroll = rememberScrollState()
-    val onSurface = MaterialTheme.colorScheme.onSurface
-
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Column(
-            Modifier
-                .width(ALERT_WIDTH)
-                .clip(RoundedCornerShape(ALERT_CORNER))
-                .background(MaterialTheme.colorScheme.surface),
-        ) {
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 19.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Text(
-                    text = stringResource(R.string.song_info),
-                    style = MaterialTheme.typography.bodyLarge.copy(fontSize = 17.sp, fontWeight = FontWeight.W600),
-                    color = onSurface,
-                    textAlign = TextAlign.Center,
-                )
-                Text(
-                    text = song.title,
-                    modifier = Modifier.padding(top = 4.dp),
-                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp, lineHeight = 17.sp),
-                    color = onSurface,
-                    textAlign = TextAlign.Center,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                if (song.artist.isNotBlank()) {
-                    Text(
-                        text = song.artist,
-                        style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp, lineHeight = 17.sp),
-                        color = onSurface.copy(alpha = 0.6f),
-                        textAlign = TextAlign.Center,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
-
-            AlertRule()
-            val surface = MaterialTheme.colorScheme.surface
-            SubcomposeLayout(Modifier.fillMaxWidth()) { constraints ->
-                val rowsHeight = subcompose("rows") { SongInfoStandardRows(info, song) }
-                    .first().measure(constraints).height
-                val body = subcompose("content") {
-                    Box(Modifier.fillMaxWidth().height(rowsHeight.toDp())) {
-                        Column(
-                            Modifier
-                                .fillMaxSize()
-                                .verticalScroll(creditsScroll)
-                                .drawWithContent {
-                                    drawContent()
-                                    if (creditsScroll.canScrollForward) {
-                                        drawRect(
-                                            Brush.verticalGradient(
-                                                0f to Color.Transparent,
-                                                1f to surface,
-                                                startY = size.height - 28.dp.toPx(),
-                                                endY = size.height,
-                                            )
-                                        )
-                                    }
-                                },
-                        ) {
-                            SongInfoStandardRows(info, song)
-                            info?.credits?.takeIf { it.isNotEmpty() }?.forEach { credit ->
-                                AlertRule(Modifier.padding(start = 16.dp))
-                                SongInfoCreditRow(role = credit.role, names = credit.text)
-                            }
-                            if (info?.failed == true) {
-                                Text(
-                                    text = stringResource(R.string.song_info_error),
-                                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 10.dp),
-                                    style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp, lineHeight = 15.sp),
-                                    color = MaterialTheme.colorScheme.error,
-                                )
-                            }
-                        }
-                        if (creditsScroll.canScrollForward) {
-                            Icon(
-                                imageVector = Icons.Rounded.KeyboardArrowDown,
-                                contentDescription = null,
-                                tint = onSurface.copy(alpha = 0.35f),
-                                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 2.dp).size(16.dp),
-                            )
-                        }
-                    }
-                }.first().measure(Constraints.fixed(constraints.maxWidth, rowsHeight))
-                layout(constraints.maxWidth, rowsHeight) { body.place(0, 0) }
-            }
-
-            AlertRule()
-            if (info?.failed == true) {
-                AlertAction(label = stringResource(R.string.song_info_retry), emphasised = false, onClick = { retry++ })
-                AlertRule()
-            }
-            AlertAction(label = stringResource(R.string.done), emphasised = true, onClick = onDismiss)
-        }
-    }
-}
-
-@Composable
-private fun SongInfoStandardRows(info: SongInfo?, song: Song) {
-    val unavailable = stringResource(R.string.song_info_unavailable)
-    val rows = listOf(
-        R.string.song_info_album to (info?.album ?: song.albumName),
-        R.string.song_info_release_date to (info?.releaseDate ?: info?.releaseYear),
-        R.string.song_info_views to info?.views?.let(::compactCount),
-        R.string.song_info_likes to info?.likes,
-        R.string.song_info_comments to info?.comments,
-    )
-    Column {
-        rows.forEachIndexed { index, (label, value) ->
-            if (index > 0) AlertRule(Modifier.padding(start = 16.dp))
-            SongInfoRow(
-                label = stringResource(label),
-                value = value ?: unavailable.takeIf { info != null },
+internal fun TrackDetailHeader(title: String, song: Song, icon: ImageVector) {
+    val colors = iosMenuColors()
+    Row(
+        Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 5.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(icon, contentDescription = null, tint = colors.label, modifier = Modifier.size(23.dp))
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Text(
+                title,
+                color = colors.label,
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+            )
+            Text(song.title, color = colors.label, style = MaterialTheme.typography.bodyMedium,
+                maxLines = 2, overflow = TextOverflow.Ellipsis)
+            if (song.artist.isNotBlank()) Text(
+                song.artist, color = colors.secondaryLabel, style = MaterialTheme.typography.bodySmall,
+                maxLines = 2, overflow = TextOverflow.Ellipsis,
             )
         }
     }
 }
 
-/** Label on the left, value on the right; a small spinner stands in for the value while it loads. */
+/**
+ * A menu's row vocabulary, with labels and values stacked rather than fighting
+ * over horizontal space. Long titles, translations and large fonts wrap
+ * normally; the whole card is scrollable within the same bounded popover.
+ */
 @Composable
-private fun SongInfoRow(label: String, value: String?) {
-    val onSurface = MaterialTheme.colorScheme.onSurface
+private fun SongInfoRow(icon: ImageVector, label: String, value: String) {
+    val colors = iosMenuColors()
     Row(
-        Modifier
-            .fillMaxWidth()
-            .heightIn(min = ACTION_HEIGHT)
-            .padding(horizontal = 16.dp, vertical = 10.dp),
+        Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp),
-            color = onSurface.copy(alpha = 0.6f),
-        )
-        Spacer(Modifier.width(12.dp))
-        Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
-            if (value == null) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(14.dp),
-                    color = onSurface.copy(alpha = 0.5f),
-                    strokeWidth = 1.75.dp,
-                )
-            } else {
-                Text(
-                    text = value,
-                    style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp),
-                    color = onSurface,
-                    textAlign = TextAlign.End,
-                )
-            }
+        Box(Modifier.width(28.dp), contentAlignment = Alignment.Center) {
+            Icon(icon, contentDescription = null, tint = colors.label, modifier = Modifier.size(21.dp))
+        }
+        Spacer(Modifier.width(10.dp))
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(label, color = colors.secondaryLabel, style = MaterialTheme.typography.bodySmall)
+            Text(value, color = colors.label, style = MaterialTheme.typography.bodyLarge.copy(
+                fontSize = 16.sp, lineHeight = 20.sp,
+            ))
         }
     }
 }
 
 @Composable
-private fun SongInfoCreditRow(role: String, names: String) {
-    val onSurface = MaterialTheme.colorScheme.onSurface
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 10.dp),
-    ) {
-        Text(
-            text = role,
-            style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp, lineHeight = 17.sp),
-            color = onSurface.copy(alpha = 0.6f),
-        )
-        Text(
-            text = names,
-            modifier = Modifier.padding(top = 2.dp),
-            style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp),
-            color = onSurface,
-        )
+internal fun SongInfoMenu(
+    song: Song,
+    youtubeEnabled: Boolean,
+    onDismiss: () -> Unit,
+) {
+    // Device-file metadata is independent of account/source settings. A
+    // downloaded song also describes its own file, not a streaming upload.
+    val local = song.localUri != null
+    val online = youtubeEnabled && !local && song.videoId.matches(Regex("[A-Za-z0-9_-]{11}"))
+    var retry by remember(song.videoId) { mutableIntStateOf(0) }
+    val info by produceState<SongInfo?>(null, song, retry, online) {
+        value = null
+        if (online) value = SongInfoRepository.load(song)
+    }
+    val colors = iosMenuColors()
+    val unavailable = stringResource(R.string.song_info_unavailable)
+
+    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
+        TrackDetailHeader(stringResource(R.string.song_info), song, SfIcons.Info)
+        IosMenuSeparator()
+        SongInfoRow(SfIcons.Album, stringResource(R.string.song_info_album),
+            info?.album ?: song.albumName?.takeIf(String::isNotBlank) ?: unavailable)
+        SongInfoRow(SfIcons.Clock, stringResource(R.string.song_info_release_date),
+            info?.releaseDate ?: info?.releaseYear ?: song.localReleaseDate ?: unavailable)
+        if (local) {
+            song.localAlbumArtist?.takeIf(String::isNotBlank)?.let {
+                SongInfoRow(SfIcons.Artist, stringResource(R.string.metadata_editor_album_artist), it)
+            }
+            song.trackNumber?.let { SongInfoRow(SfIcons.MusicNote, stringResource(R.string.sort_track_number), it.toString()) }
+            song.discNumber?.let { SongInfoRow(SfIcons.RadioButtonChecked, stringResource(R.string.metadata_editor_disc), it.toString()) }
+            song.durationText?.takeIf(String::isNotBlank)?.let {
+                SongInfoRow(SfIcons.Clock, stringResource(R.string.wavefold_song_info_duration), it)
+            }
+            // Only a known extension or format label, never inferred codec or quality.
+            val format = song.localPath?.substringAfterLast('.', "")?.takeIf { it.matches(Regex("[A-Za-z0-9]{1,8}")) }
+            format?.let { SongInfoRow(SfIcons.Storage, stringResource(R.string.pipeline_format), it.uppercase(java.util.Locale.ROOT)) }
+        }
+        if (online) {
+            IosMenuSeparator()
+            if (info == null) {
+                Box(Modifier.fillMaxWidth().padding(12.dp), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator(Modifier.size(20.dp), color = colors.label, strokeWidth = 2.dp)
+                }
+            } else {
+                SongInfoRow(SfIcons.ShowChart, stringResource(R.string.song_info_views), info?.views?.let(::compactCount) ?: unavailable)
+                SongInfoRow(SfIcons.Heart, stringResource(R.string.song_info_likes), info?.likes ?: unavailable)
+                SongInfoRow(SfIcons.Notes, stringResource(R.string.song_info_comments), info?.comments ?: unavailable)
+                info?.credits?.takeIf { it.isNotEmpty() }?.let { credits ->
+                    IosMenuSeparator()
+                    credits.forEach { SongInfoRow(SfIcons.Artist, it.role, it.text) }
+                }
+                if (info?.failed == true) {
+                    Text(
+                        stringResource(R.string.song_info_error),
+                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
+                        color = colors.secondaryLabel,
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                    IosMenuRow(stringResource(R.string.song_info_retry), SfIcons.Cached, { retry++ })
+                }
+            }
+        }
+        IosMenuSeparator()
+        IosMenuRow(stringResource(R.string.done), SfIcons.Check, onDismiss)
     }
 }

@@ -421,7 +421,7 @@ private fun StoryChrome(
             )
             Spacer(Modifier.width(7.dp))
             Text(
-                text = "BitChord",
+                text = "Wavefold",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.W700,
                 color = Color.White.copy(alpha = 0.9f),
@@ -479,14 +479,10 @@ private fun StoryPage(
                 }
             }
         }
-        // The share button is on every card, not only the last one: the card
-        // somebody wants to send is whichever one surprised them, and making
-        // them sit through the rest to reach a button is how a share doesn't
-        // happen. It sends *this* card — the one being looked at — because that
-        // is the one that prompted the tap; the whole-Replay picture is what the
-        // button at the foot of the Replay page produces.
+        // Keep the story layout stable, but expose sharing only for real highlights.
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            Box(
+            if (!summary.canShareReplayPage(page)) Spacer(Modifier.size(44.dp))
+            else Box(
                 Modifier
                     .size(44.dp)
                     .clip(CircleShape)

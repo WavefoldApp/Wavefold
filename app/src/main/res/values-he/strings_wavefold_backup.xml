@@ -1,0 +1,18 @@
+<resources>
+    <string name="wavefold_backup_export_title">ייצוא גיבוי</string>
+    <string name="wavefold_backup_import_title">שחזור גיבוי</string>
+    <string name="wavefold_backup_export_subtitle">פלייליסטים, תיקיות, מועדפים, היסטוריית האזנה, הגדרות ופרופיל מקומי. ללא חשבון או שמע.</string>
+    <string name="wavefold_backup_import_subtitle">שחזור גיבוי Wavefold או גיבוי ישן של היסטוריית האזנה.</string>
+    <string name="wavefold_backup_export_done">הגיבוי נשמר • %1$d פלייליסטים, %2$d חודשים</string>
+    <string name="wavefold_backup_restore_done">הגיבוי שוחזר • %1$d פלייליסטים, %2$d חודשים</string>
+    <string name="wavefold_backup_processing">מכין גיבוי…</string>
+    <string name="wavefold_backup_confirm_title">לשחזר גיבוי זה?</string>
+    <string name="wavefold_backup_confirm_summary">%1$d פלייליסטים, %2$d חודשי האזנה</string>
+    <string name="wavefold_backup_confirm_warning">הגיבוי יחליף פלייליסטים מקומיים, תיקיות, היסטוריה, הגדרות ניידות ופרופיל. חשבונות, קבצים והרשאות תיקייה לא ישתנו. במכשיר אחר בחר תחילה את תיקיית המוזיקה.</string>
+    <string name="wavefold_backup_legacy_warning">הגיבוי הישן כולל רק היסטוריית האזנה והגדרות ניידות. הפלייליסטים, התיקיות והפרופיל לא ישתנו.</string>
+    <string name="wavefold_backup_restore_button">שחזור</string>
+    <string name="wavefold_backup_invalid">לא ניתן לקרוא גיבוי תקין. הנתונים לא השתנו.</string>
+    <string name="wavefold_backup_failed">לא ניתן להשלים את הגיבוי. בדוק מקום פנוי וגישה לקובץ.</string>
+    <string name="wavefold_backup_restore_failed">לא ניתן לשחזר את הגיבוי. הנתונים הקודמים נשמרו ככל האפשר.</string>
+    <string name="wavefold_backup_missing_tracks">%1$d הפניות לרצועות מקומיות לא הותאמו במכשיר זה.</string>
+</resources>

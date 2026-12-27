@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="wavefold_rate_active">פלט פעיל</string>
+  <string name="wavefold_rate_negotiated">קצב מוסכם</string>
+  <string name="wavefold_rate_mixer">קצב מערבל המערכת</string>
+  <string name="wavefold_rate_default">קצב ברירת המחדל של המערכת</string>
+</resources>

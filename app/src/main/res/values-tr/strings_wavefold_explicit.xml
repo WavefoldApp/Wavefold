@@ -1,0 +1,8 @@
+<resources>
+
+
+    <string name="online_track_metadata">Çevrimiçi meta veriler</string>
+    <string name="online_track_metadata_subtitle">Apple ve MusicBrainz herkese açık kataloglarında eksik sanatçıları arar. Ses gönderilmez.</string>
+    <string name="auto_write_track_credits">Sanatçıları otomatik yaz</string>
+    <string name="auto_write_track_credits_subtitle">Güvenli olduğunda yazılabilir dosyalarda doğrulanmış sanatçıları günceller, aksi halde Wavefold içinde saklar.</string>
+</resources>

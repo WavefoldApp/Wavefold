@@ -1,0 +1,18 @@
+<resources>
+    <string name="wavefold_backup_export_title">导出备份</string>
+    <string name="wavefold_backup_import_title">恢复备份</string>
+    <string name="wavefold_backup_export_subtitle">播放列表、文件夹、喜欢的歌曲、收听记录、设置和本地个人资料。无需账户或音频。</string>
+    <string name="wavefold_backup_import_subtitle">恢复 Wavefold 备份或旧版收听记录备份。</string>
+    <string name="wavefold_backup_export_done">备份已保存 • %1$d 个播放列表，%2$d 个月</string>
+    <string name="wavefold_backup_restore_done">备份已恢复 • %1$d 个播放列表，%2$d 个月</string>
+    <string name="wavefold_backup_processing">正在准备备份…</string>
+    <string name="wavefold_backup_confirm_title">恢复此备份？</string>
+    <string name="wavefold_backup_confirm_summary">%1$d 个播放列表，%2$d 个月收听记录</string>
+    <string name="wavefold_backup_confirm_warning">备份将替换本地播放列表、文件夹、收听记录、可迁移设置和个人资料。账户、文件和文件夹权限不变。在其他设备恢复前，请先选择音乐文件夹。</string>
+    <string name="wavefold_backup_legacy_warning">旧版备份仅包含收听记录及可迁移设置。播放列表、文件夹及个人资料保持不变。</string>
+    <string name="wavefold_backup_restore_button">恢复</string>
+    <string name="wavefold_backup_invalid">无法读取有效备份。没有更改数据。</string>
+    <string name="wavefold_backup_failed">无法完成备份。请检查可用空间和文件访问权限。</string>
+    <string name="wavefold_backup_restore_failed">无法恢复备份。已尽可能保留原有数据。</string>
+    <string name="wavefold_backup_missing_tracks">此设备上无法匹配 %1$d 个本地曲目引用。</string>
+</resources>

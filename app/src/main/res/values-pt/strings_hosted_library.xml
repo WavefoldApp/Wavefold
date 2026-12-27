@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hosted_library_title">Músicas da festa</string>
+    <string name="hosted_library_notice">Escolha faixas, álbuns, EPs ou playlists da biblioteca. A festa usa o player e a fila compartilhada.</string>
+    <string name="hosted_library_player_queue">Adicionar fila atual do player</string>
+    <string name="hosted_library_limit">Até 20 faixas por seleção e 512 MiB por sala; apenas as faixas locais selecionadas são compartilhadas.</string>
+    <string name="hosted_library_selected">Faixas selecionadas: %1$d</string>
+    <string name="hosted_auto_contributions">Aprovar faixas automaticamente</string>
+    <string name="hosted_auto_contributions_note">Só são compartilhadas as faixas escolhidas explicitamente pelos convidados.</string>
+    <string name="hosted_guest_controls">Permitir que convidados controlem a reprodução</string>
+</resources>

@@ -1,0 +1,28 @@
+<resources>
+    <string name="wavefold_audit_title">Організація музики</string>
+    <string name="wavefold_audit_subtitle">Перевірте можливі дублікати, відсутні теги й розділені релізи</string>
+    <string name="wavefold_audit_intro">Перевірте локальну медіатеку без інтернету. Підказки ґрунтуються на індексованих метаданих і не доводять ідентичність записів. Файли й плейлисти не змінюються та не видаляються.</string>
+    <string name="wavefold_audit_scanned">Перевірено треків: %1$d</string>
+    <string name="wavefold_audit_scanning">Перевірка вибраної медіатеки…</string>
+    <string name="wavefold_audit_failed">Не вдалося прочитати медіатеку. Перевірте доступ до папки музики й повторіть спробу.</string>
+    <string name="wavefold_audit_refresh">Перевірити знову</string>
+    <string name="wavefold_audit_selected">Вибрано</string>
+    <string name="wavefold_audit_duplicates">Можливі дублікати</string>
+    <string name="wavefold_audit_duplicates_hint">Різні файли з однаковими даними треку й релізу</string>
+    <string name="wavefold_audit_duplicates_advice">Перед видаленням порівняйте файли, версії та якість звуку. Різні записи можуть мати однакові теги; звук не порівнюється.</string>
+    <string name="wavefold_audit_incomplete">Неповні метадані</string>
+    <string name="wavefold_audit_incomplete_hint">Треки з відсутніми або неповними даними</string>
+    <string name="wavefold_audit_incomplete_advice">Торкніться треку, щоб побачити поля для перевірки. У синглів і незалежних записів можуть бути відсутні деякі дані.</string>
+    <string name="wavefold_audit_fragmented">Можливо розділені релізи</string>
+    <string name="wavefold_audit_fragmented_hint">Однакові дані альбому в різних записах</string>
+    <string name="wavefold_audit_fragmented_advice">Порівняйте виконавця альбому, дати випуску й номери дисків або треків. Окремі видання можуть бути навмисними; альбоми не об’єднуються автоматично.</string>
+    <string name="wavefold_audit_no_results">У цій категорії немає підказок.</string>
+    <string name="wavefold_audit_examples">Приклади: %1$d · Треків у групі: %2$d</string>
+    <string name="wavefold_audit_page">Сторінка %1$d з %2$d</string>
+    <string name="wavefold_audit_field_title">Немає назви</string>
+    <string name="wavefold_audit_field_filename_title">Назва може бути іменем файлу</string>
+    <string name="wavefold_audit_field_artist">Немає виконавця</string>
+    <string name="wavefold_audit_field_album">Немає альбому</string>
+    <string name="wavefold_audit_field_duration">Немає тривалості</string>
+    <string name="wavefold_audit_field_track">Немає номера треку</string>
+</resources>

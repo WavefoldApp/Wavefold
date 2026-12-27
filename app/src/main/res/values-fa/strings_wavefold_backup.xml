@@ -1,0 +1,18 @@
+<resources>
+    <string name="wavefold_backup_export_title">برون‌بری پشتیبان</string>
+    <string name="wavefold_backup_import_title">بازیابی پشتیبان</string>
+    <string name="wavefold_backup_export_subtitle">فهرست‌های پخش، پوشه‌ها، پسندیده‌ها، تاریخچهٔ شنیدن، تنظیمات و نمایهٔ محلی. بدون نیاز به حساب یا صدا.</string>
+    <string name="wavefold_backup_import_subtitle">بازیابی نسخهٔ Wavefold یا پشتیبان قدیمی تاریخچهٔ شنیدن.</string>
+    <string name="wavefold_backup_export_done">پشتیبان ذخیره شد • %1$d فهرست، %2$d ماه</string>
+    <string name="wavefold_backup_restore_done">پشتیبان بازیابی شد • %1$d فهرست، %2$d ماه</string>
+    <string name="wavefold_backup_processing">در حال آماده‌سازی پشتیبان…</string>
+    <string name="wavefold_backup_confirm_title">این پشتیبان بازیابی شود؟</string>
+    <string name="wavefold_backup_confirm_summary">%1$d فهرست پخش، %2$d ماه شنیدن</string>
+    <string name="wavefold_backup_confirm_warning">پشتیبان فهرست‌های محلی، پوشه‌ها، تاریخچه، تنظیمات قابل انتقال و نمایه را جایگزین می‌کند. حساب‌ها، فایل‌ها و مجوز پوشه‌ها تغییر نمی‌کنند. در دستگاه دیگر ابتدا پوشهٔ موسیقی را انتخاب کنید.</string>
+    <string name="wavefold_backup_legacy_warning">پشتیبان قدیمی تنها تاریخچهٔ شنیدن و تنظیمات قابل انتقال را دارد. فهرست‌ها، پوشه‌ها و نمایه تغییر نمی‌کنند.</string>
+    <string name="wavefold_backup_restore_button">بازیابی</string>
+    <string name="wavefold_backup_invalid">نسخهٔ معتبر خوانده نشد. داده‌ای تغییر نکرد.</string>
+    <string name="wavefold_backup_failed">پشتیبان‌گیری تکمیل نشد. فضای خالی و دسترسی فایل را بررسی کنید.</string>
+    <string name="wavefold_backup_restore_failed">پشتیبان بازیابی نشد. داده‌های قبلی تا حد امکان حفظ شدند.</string>
+    <string name="wavefold_backup_missing_tracks">%1$d ارجاع قطعهٔ محلی در این دستگاه تطبیق نیافت.</string>
+</resources>

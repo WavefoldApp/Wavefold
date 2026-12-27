@@ -1,0 +1,4 @@
+<resources>
+    <string name="wavefold_continue_playback">Lanjutkan dari posisi terakhir</string>
+    <string name="wavefold_continue_playback_subtitle">Memulihkan antrean dan posisi terakhir tanpa memulai pemutaran.</string>
+</resources>

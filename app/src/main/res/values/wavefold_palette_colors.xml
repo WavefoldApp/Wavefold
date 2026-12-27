@@ -1,0 +1,26 @@
+<resources>
+    <color name="ic_wf_figo_e_vinho_matte">#58284e</color>
+    <color name="ic_wf_petroleo_matte">#074f55</color>
+    <color name="ic_wf_horizonte_polar_matte">#27508a</color>
+    <color name="ic_wf_cafe_e_cobre_matte">#5c3133</color>
+    <color name="ic_wf_iris_eletrica_matte">#4b3284</color>
+    <color name="ic_wf_ameixa_azul_matte">#35336d</color>
+    <color name="ic_wf_peonia_matte">#96305f</color>
+    <color name="ic_wf_mata_atlantica_matte">#184e45</color>
+    <color name="ic_wf_tempestade_matte">#2d3e5e</color>
+    <color name="ic_wf_nevoa_de_lavanda_matte">#494b7e</color>
+    <color name="ic_wf_areia_fria_matte">#655153</color>
+    <color name="ic_wf_atlantico_noturno_matte">#1c2954</color>
+    <color name="ic_wf_azul_ardosia_matte">#31475c</color>
+    <color name="ic_wf_oliva_seco_matte">#c9cd9d</color>
+    <color name="ic_wf_borgonha_matte">#64253d</color>
+    <color name="ic_wf_perola_matte">#f1e8db</color>
+    <color name="ic_wf_vidro_champanhe_matte">#bf8f61</color>
+    <color name="ic_wf_vidro_fume_matte">#3e3d45</color>
+    <color name="ic_wf_vidro_lapis_lazuli_matte">#1e477f</color>
+    <color name="ic_wf_vidro_orquidea_matte">#854b7e</color>
+    <color name="ic_wf_prata_escovada_matte">#0b141e</color>
+    <color name="ic_wf_fosforo_matte">#091d16</color>
+    <color name="ic_wf_ouro_noturno_matte">#1e1523</color>
+    <color name="ic_wf_ceramica_azul_matte">#2d3374</color>
+</resources>

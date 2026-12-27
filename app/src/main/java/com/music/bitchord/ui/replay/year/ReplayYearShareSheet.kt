@@ -4,6 +4,8 @@ import android.content.Intent
 import android.graphics.Bitmap
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -48,6 +50,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.music.bitchord.R
 import com.music.bitchord.ui.replay.ShareAction
+import com.music.bitchord.ui.replay.ReplayImageAspect
+import com.music.bitchord.ui.replay.ReplayImageFileType
+import com.music.bitchord.ui.replay.ReplayShareFormatControls
+import com.music.bitchord.ui.replay.rememberReplayFormattedImage
+import com.music.bitchord.ui.replay.renderAdaptiveYearPoster
 import com.music.bitchord.ui.replay.cacheForSharing
 import com.music.bitchord.ui.replay.saveToGallery
 import com.music.bitchord.ui.replay.sendIntent
@@ -65,25 +72,45 @@ import kotlinx.coroutines.launch
  */
 @Composable
 fun ReplayYearShareSheet(year: ReplayYear, slide: YearSlide, onDismiss: () -> Unit) {
+    if (!year.canShare(slide)) {
+        LaunchedEffect(year, slide) { onDismiss() }
+        return
+    }
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val layer = rememberGraphicsLayer()
-    var picture by remember { mutableStateOf<Bitmap?>(null) }
-    var saved by remember { mutableStateOf(false) }
+    var original by remember(year, slide) { mutableStateOf<Bitmap?>(null) }
+    var aspect by remember { mutableStateOf(ReplayImageAspect.STORY) }
+    var fileType by remember { mutableStateOf(ReplayImageFileType.PNG) }
+    var saved by remember(aspect, fileType) { mutableStateOf(false) }
+    var writing by remember { mutableStateOf(false) }
+    var exportFailed by remember(aspect, fileType) { mutableStateOf(false) }
+    var adapted by remember(year, slide, aspect) { mutableStateOf<Bitmap?>(null) }
+    var renderFailed by remember(year, slide, aspect) { mutableStateOf(false) }
+    val storyPicture = rememberReplayFormattedImage(
+        original.takeIf { aspect == ReplayImageAspect.STORY }, ReplayImageAspect.STORY)
+    val picture = if (aspect == ReplayImageAspect.STORY) storyPicture else adapted
 
-    LaunchedEffect(year, slide) {
-        // The covers on the card come from the image cache, but a frame or
-        // two late; read back too soon and they are blank tiles.
-        delay(SETTLE_MS)
-        picture = runCatching {
-            layer.toImageBitmap().asAndroidBitmap().copy(Bitmap.Config.ARGB_8888, false)
-        }.getOrNull()
+    LaunchedEffect(year, slide, aspect) {
+        if (aspect == ReplayImageAspect.STORY) {
+            if (original != null) return@LaunchedEffect
+            // Story images retain the fully rendered story. Other formats
+            // reflow the underlying data onto their exact target canvas.
+            delay(SETTLE_MS)
+            original = runCatching {
+                layer.toImageBitmap().asAndroidBitmap().copy(Bitmap.Config.ARGB_8888, false)
+            }.onFailure { renderFailed = true }.getOrNull()
+        } else {
+            adapted = runCatching { renderAdaptiveYearPoster(context, year, slide, aspect) }
+                .onFailure { renderFailed = true }.getOrNull()
+        }
     }
 
     Column(
         Modifier
             .fillMaxWidth()
             .navigationBarsPadding()
+            .verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp)
             .padding(bottom = 20.dp),
     ) {
@@ -103,9 +130,9 @@ fun ReplayYearShareSheet(year: ReplayYear, slide: YearSlide, onDismiss: () -> Un
 
         BoxWithConstraints(
             Modifier
-                .fillMaxWidth(0.42f)
+                .fillMaxWidth(if (aspect == ReplayImageAspect.STORY) 0.38f else 0.62f)
                 .align(Alignment.CenterHorizontally)
-                .aspectRatio(CARD_WIDTH / CARD_HEIGHT)
+                .aspectRatio(aspect.ratio)
                 .clip(RoundedCornerShape(18.dp))
                 .background(MaterialTheme.colorScheme.surfaceVariant),
             contentAlignment = Alignment.Center,
@@ -118,10 +145,12 @@ fun ReplayYearShareSheet(year: ReplayYear, slide: YearSlide, onDismiss: () -> Un
                     contentScale = ContentScale.Fit,
                     modifier = Modifier.fillMaxSize(),
                 )
-            } else {
+            } else if (renderFailed) {
+                Text(stringResource(R.string.couldnt_draw_picture), color = MaterialTheme.colorScheme.error)
+            } else if (aspect == ReplayImageAspect.STORY && original == null) {
                 // The card at full size, shrunk to the preview; the layer it is
                 // recorded into sits inside the shrinking, so it keeps every pixel.
-                val scale = maxWidth / CARD_WIDTH.dp
+                val scale = minOf(maxWidth / CARD_WIDTH.dp, maxHeight / CARD_HEIGHT.dp)
                 YearCardStill(
                     year = year,
                     slide = slide,
@@ -138,10 +167,15 @@ fun ReplayYearShareSheet(year: ReplayYear, slide: YearSlide, onDismiss: () -> Un
                         .clipToBounds(),
                 )
                 CircularProgressIndicator(Modifier.align(Alignment.Center))
+            } else {
+                CircularProgressIndicator(Modifier.align(Alignment.Center))
             }
         }
 
-        Spacer(Modifier.height(22.dp))
+        Spacer(Modifier.height(14.dp))
+        ReplayShareFormatControls(aspect, { if (!writing) aspect = it }, fileType, { if (!writing) fileType = it })
+        if (exportFailed) Text(stringResource(R.string.replay_export_failed), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+        Spacer(Modifier.height(16.dp))
 
         val ready = picture != null
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -149,26 +183,45 @@ fun ReplayYearShareSheet(year: ReplayYear, slide: YearSlide, onDismiss: () -> Un
                 label = if (saved) stringResource(R.string.saved) else stringResource(R.string.save),
                 icon = Icons.Rounded.Download,
                 accent = false,
-                enabled = ready && !saved,
+                enabled = ready && !saved && !writing,
                 modifier = Modifier.weight(1f),
             ) {
                 val image = picture ?: return@ShareAction
-                scope.launch { saved = saveToGallery(context, image, "${year.year}-${slide.name.lowercase()}") }
+                val chosenType = fileType
+                val chosenAspect = aspect
+                writing = true
+                scope.launch {
+                    try {
+                        saved = saveToGallery(context, image, "${year.year}-${slide.name.lowercase()}-${chosenAspect.slug}", fileType = chosenType)
+                        exportFailed = !saved
+                    } finally { writing = false }
+                }
             }
             ShareAction(
                 label = stringResource(R.string.share),
                 icon = Icons.Rounded.IosShare,
                 accent = true,
-                enabled = ready,
+                enabled = ready && !writing,
                 modifier = Modifier.weight(1f),
             ) {
                 val image = picture ?: return@ShareAction
+                val chosenType = fileType
+                val chosenAspect = aspect
+                writing = true
                 scope.launch {
-                    val uri = cacheForSharing(context, image, fileName = "replay-year.png") ?: return@launch
-                    context.startActivity(
-                        Intent.createChooser(sendIntent(uri), context.getString(R.string.share_your_replay)),
-                    )
-                    onDismiss()
+                    try {
+                        val uri = cacheForSharing(context, image, "replay-year-${chosenAspect.slug}.${chosenType.extension}", chosenType)
+                        if (uri == null) {
+                            exportFailed = true
+                            return@launch
+                        }
+                        context.startActivity(
+                            Intent.createChooser(sendIntent(uri, chosenType), context.getString(R.string.share_your_replay)),
+                        )
+                        onDismiss()
+                    } catch (_: android.content.ActivityNotFoundException) {
+                        exportFailed = true
+                    } finally { writing = false }
                 }
             }
         }

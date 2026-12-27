@@ -1,0 +1,9 @@
+<resources>
+    <string name="onboarding_music_folder_title">Onde estão suas músicas?</string>
+    <string name="onboarding_music_folder_hint">Escolha uma pasta de música para incluir as faixas dela e das subpastas. Você também pode definir a pasta depois. Áudios do WhatsApp ficam fora da busca automática.</string>
+    <string name="onboarding_music_folder_selected">Pasta escolhida: %1$s</string>
+    <string name="onboarding_music_folder_unavailable">Escolha uma pasta no aparelho ou no cartão SD.</string>
+    <string name="onboarding_music_folder_choose">Escolher pasta</string>
+    <string name="onboarding_music_folder_change">Trocar pasta</string>
+    <string name="onboarding_music_folder_later">Configurar depois</string>
+</resources>

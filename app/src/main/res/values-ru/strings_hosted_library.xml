@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hosted_library_title">Музыка в комнате</string>
+    <string name="hosted_library_notice">Выберите треки, альбомы, EP или плейлисты из медиатеки. Комната использует плеер и общую очередь.</string>
+    <string name="hosted_library_player_queue">Добавить текущую очередь</string>
+    <string name="hosted_library_limit">До 20 треков за выбор и 512 МиБ на комнату; передаются только выбранные локальные треки.</string>
+    <string name="hosted_library_selected">Выбрано треков: %1$d</string>
+    <string name="hosted_auto_contributions">Автоматически одобрять треки</string>
+    <string name="hosted_auto_contributions_note">Передаются только треки, явно выбранные гостями.</string>
+    <string name="hosted_guest_controls">Разрешить гостям управлять воспроизведением</string>
+</resources>

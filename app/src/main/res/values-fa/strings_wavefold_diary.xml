@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wavefold_diary_title">دفترچه موسیقی</string>
+    <string name="wavefold_diary_subtitle">شنیده‌های خود را روزبه‌روز مرور کنید</string>
+    <string name="wavefold_diary_local">شنیدن‌های ثبت‌شده روی این دستگاه. امروز یا یکی از روزهای گذشته را انتخاب کنید تا جزئیات آن را ببینید.</string>
+    <string name="wavefold_diary_today">امروز</string>
+    <string name="wavefold_diary_previous_month">ماه قبل</string>
+    <string name="wavefold_diary_next_month">ماه بعد</string>
+    <string name="wavefold_diary_time">مدت شنیدن</string>
+    <string name="wavefold_diary_tracks">قطعه‌های ثبت‌شده</string>
+    <string name="wavefold_diary_plays">تعداد پخش</string>
+    <string name="wavefold_diary_top_tracks">آنچه شنیده‌اید</string>
+    <string name="wavefold_diary_order">بیشترین مدت شنیدن در ابتدا، بر اساس مجموع روزانه</string>
+    <string name="wavefold_diary_empty">هیچ شنیدنی در این روز ثبت نشده است.</string>
+    <string name="wavefold_diary_partial">بعضی از سوابق قدیمی جزئیات روزانه قطعه‌ها یا تعداد پخش را ندارند. فقط داده‌های موجود نمایش داده می‌شوند.</string>
+    <string name="wavefold_diary_loading">در حال بارگذاری دفترچه شنیدن…</string>
+    <string name="wavefold_diary_failed">خواندن داده‌های شنیدن ممکن نبود. دوباره تلاش کنید.</string>
+    <string name="wavefold_diary_refresh">تازه‌سازی دفترچه</string>
+</resources>

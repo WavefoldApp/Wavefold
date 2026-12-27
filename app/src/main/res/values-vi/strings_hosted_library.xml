@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hosted_library_title">Nhạc trong phòng</string>
+    <string name="hosted_library_notice">Chọn bài hát, album, EP hoặc danh sách phát từ thư viện. Phòng sử dụng trình phát và hàng đợi chung.</string>
+    <string name="hosted_library_player_queue">Thêm hàng đợi hiện tại</string>
+    <string name="hosted_library_limit">Tối đa 20 bài mỗi lựa chọn và 512 MiB mỗi phòng; chỉ chia sẻ các bài cục bộ đã chọn.</string>
+    <string name="hosted_library_selected">Bài đã chọn: %1$d</string>
+    <string name="hosted_auto_contributions">Tự động duyệt bài hát</string>
+    <string name="hosted_auto_contributions_note">Chỉ chia sẻ bài hát do khách chủ động chọn.</string>
+    <string name="hosted_guest_controls">Cho phép khách điều khiển phát nhạc</string>
+</resources>

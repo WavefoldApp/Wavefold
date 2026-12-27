@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hosted_library_title">방 음악</string>
+    <string name="hosted_library_notice">라이브러리에서 곡, 앨범, EP 또는 재생목록을 선택하세요. 방은 플레이어와 공유 대기열을 사용합니다.</string>
+    <string name="hosted_library_player_queue">현재 대기열 추가</string>
+    <string name="hosted_library_limit">선택당 최대 20곡, 방당 512 MiB이며 선택한 로컬 곡만 공유됩니다.</string>
+    <string name="hosted_library_selected">선택한 곡: %1$d</string>
+    <string name="hosted_auto_contributions">곡 자동 승인</string>
+    <string name="hosted_auto_contributions_note">게스트가 직접 선택한 곡만 공유됩니다.</string>
+    <string name="hosted_guest_controls">게스트의 재생 제어 허용</string>
+</resources>

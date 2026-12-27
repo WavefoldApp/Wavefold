@@ -13,11 +13,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.music.bitchord.R
 import com.music.bitchord.sharedui.resources.Res
-import com.music.bitchord.sharedui.resources.spotify_logo
 import com.music.bitchord.data.model.ShelfItem
 import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.download.Downloads
@@ -32,9 +33,8 @@ import com.music.bitchord.ui.replay.ReplayStoryPage
 // sits on its "On device" shelf, and the way in to Replay at its head.
 
 /**
- * The phone's folders, drawn as a list under the Replay cards: Downloads and
- * Local Music, the song cache when Settings has it shown, and the two remote
- * libraries it can reach.
+ * The remaining service links: optional cache and configured remote
+ * libraries. Local Music and Downloads use playlist-style collection cards.
  */
 @Composable
 fun libraryLinks(): List<LibraryLink> {
@@ -42,7 +42,6 @@ fun libraryLinks(): List<LibraryLink> {
     val smbHost by AppSettings.smbHost.collectAsStateWithLifecycle()
     val smbShare by AppSettings.smbShare.collectAsStateWithLifecycle()
     val showCacheFolder by AppSettings.showCacheFolder.collectAsStateWithLifecycle()
-    val spotifyConnected by AppSettings.spotifySpdcToken.collectAsStateWithLifecycle()
     fun link(title: String, subtitle: String, browseId: String, icon: ImageVector = deviceFolderIcon(browseId) ?: Icons.Rounded.Cloud) = LibraryLink(
         item = ShelfItem(
             title = title,
@@ -54,16 +53,6 @@ fun libraryLinks(): List<LibraryLink> {
         icon = icon,
     )
     return listOfNotNull(
-        link(
-            stringResource(R.string.downloads),
-            stringResource(R.string.downloaded_songs),
-            "local:downloads",
-        ),
-        link(
-            stringResource(R.string.local_music),
-            stringResource(R.string.audio_files_on_device),
-            "local:all",
-        ),
         // Opt-in from Settings → Storage: what the song cache is holding from
         // YouTube and JioSaavn. See [com.music.bitchord.playback.AudioCache.cachedSongs].
         link(
@@ -82,13 +71,6 @@ fun libraryLinks(): List<LibraryLink> {
             stringResource(R.string.smb_subtitle),
             com.music.bitchord.data.smb.SmbConfig.BROWSE_ID,
         ).takeIf { smbHost.isNotBlank() && smbShare.isNotBlank() },
-        // Only while signed in to Spotify in Settings → Accounts; it opens that
-        // account's playlists rather than a browse page.
-        link(
-            stringResource(R.string.spotify),
-            stringResource(R.string.spotify_library_subtitle),
-            SPOTIFY_BROWSE_ID,
-        ).takeIf { spotifyConnected.isNotBlank() }?.copy(logo = Res.drawable.spotify_logo),
     )
 }
 
@@ -99,9 +81,20 @@ fun libraryLinks(): List<LibraryLink> {
  * costs nothing.
  */
 @Composable
-fun libraryDeviceItems(downloadedReleases: List<SavedCollection>): List<ShelfItem> {
+fun libraryDeviceItems(downloadedReleases: List<SavedCollection>, downloadedTrackCount: Int?): List<ShelfItem> {
     val downloadedPlaylist = stringResource(R.string.downloaded_playlist)
-    return downloadedReleases.map { release ->
+    val context = LocalContext.current
+    val downloads = ShelfItem(
+        title = stringResource(R.string.downloads),
+        subtitle = downloadedTrackCount?.let { pluralStringResource(R.plurals.song_count_plural, it, it) }
+            ?: stringResource(R.string.downloaded_songs),
+        thumbnailUrl = "android.resource://${context.packageName}/${R.drawable.wavefold_downloads_cover}",
+        videoId = null,
+        browseId = "local:downloads",
+    )
+    // Keep the Downloads entry when no files have been downloaded yet; saved
+    // albums/playlists remain separately visible after the collection card.
+    return listOf(downloads) + downloadedReleases.map { release ->
         ShelfItem(
             title = release.title,
             // The credit the release was downloaded with, because this is also

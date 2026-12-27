@@ -90,8 +90,8 @@ object LyricsRepository {
         artist: String,
         durationMs: Long,
         album: String? = null,
-        sources: Set<LyricsSource> = LyricsSource.entries.toSet(),
-        order: List<LyricsSource> = LyricsSource.entries,
+        sources: Set<LyricsSource> = LyricsSource.offered.toSet(),
+        order: List<LyricsSource> = LyricsSource.offered,
         prioritizeSyllableSync: Boolean = false,
         isrc: String? = null,
         /** Called from the provider job itself, including for lazily-started providers. */
@@ -273,8 +273,7 @@ object LyricsRepository {
                     ?.lines
             LyricsSource.UNISON -> Unison.lyrics(title, artist, durationMs, album)
             LyricsSource.SIMP_MUSIC -> SimpMusicLyrics.lyrics(videoId, durationMs)
-            LyricsSource.YOUTUBE_TRANSCRIPT -> YouTubeTranscriptLyrics.lyrics(videoId)
-            LyricsSource.YOUTUBE_MUSIC -> YouTubeMusicLyrics.lyrics(videoId)
+            LyricsSource.YOUTUBE_TRANSCRIPT, LyricsSource.YOUTUBE_MUSIC -> null
             LyricsSource.LRCLIB -> LrcLib.lyrics(title, artist, durationMs)
             LyricsSource.KUGOU -> KuGou.lyrics(title, artist, durationMs, album)
             LyricsSource.MEGALOBIZ -> Megalobiz.lyrics(title, artist)

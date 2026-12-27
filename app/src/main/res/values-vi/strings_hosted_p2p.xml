@@ -1,0 +1,6 @@
+<resources>
+    <string name="hosted_direct_opt_in">Cho phép âm thanh P2P trực tiếp</string>
+    <string name="hosted_direct_warning">Nhanh hơn khi cả hai đồng ý. Người tham gia khác và Cloudflare STUN có thể thấy IP của bạn. Nếu không sẽ dùng Tor.</string>
+    <string name="hosted_direct_active">Âm thanh P2P trực tiếp</string>
+    <string name="hosted_direct_tor">Âm thanh riêng tư qua Tor</string>
+</resources>

@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="membership_badges">Üyelik rozetleri</string>
+  <string name="membership_age">Hesap yaşı</string>
+  <string name="membership_current">Mevcut</string>
+  <string name="membership_next">Sonraki</string>
+  <string name="membership_unlocked">Açıldı</string>
+  <string name="membership_locked">Kilitli</string>
+  <string name="membership_milestones">Tüm rozetler</string>
+  <string name="membership_remaining">%1$s kaldı</string>
+  <string name="membership_starter">Başlangıç</string>
+  <string name="membership_ruby">Yakut</string>
+  <string name="membership_topaz">Topaz</string>
+  <string name="membership_citrine">Sitrin</string>
+  <string name="membership_emerald">Zümrüt</string>
+  <string name="membership_turquoise">Turkuaz</string>
+  <string name="membership_sapphire">Safir</string>
+  <string name="membership_amethyst">Ametist</string>
+  <string name="membership_rose_quartz">Pembe kuvars</string>
+  <string name="membership_opal">Opal</string>
+  <string name="membership_prism">Prizma</string>
+  <string name="membership_prism_number">Prizma %1$d</string>
+</resources>

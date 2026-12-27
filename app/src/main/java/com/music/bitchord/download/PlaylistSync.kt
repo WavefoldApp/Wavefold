@@ -32,6 +32,7 @@ import com.music.bitchord.data.YtMusicRepository
 import com.music.bitchord.data.model.LikeStatus
 import com.music.bitchord.data.model.Song
 import com.music.bitchord.data.settings.AppSettings
+import com.music.bitchord.data.sources.SourceRegistry
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -230,7 +231,7 @@ object PlaylistSync {
         // repeat that check.
         if (approved || likedOnly) running.lock() else if (!running.tryLock()) return
         try {
-            if (!storageWritable(context)) return
+            if (!SourceRegistry.youtubeEnabled() || !storageWritable(context)) return
             var whole = true
             if (!likedOnly && AppSettings.syncDownloadedPlaylists.value) {
                 for (id in Downloads.collections.value.keys) {

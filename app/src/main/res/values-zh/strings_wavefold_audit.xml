@@ -1,0 +1,28 @@
+<resources>
+    <string name="wavefold_audit_title">音乐整理</string>
+    <string name="wavefold_audit_subtitle">检查可能的重复曲目、缺失标签和拆分的发行版本</string>
+    <string name="wavefold_audit_intro">离线检查本地曲库。建议基于已索引的元数据，并不证明录音相同。此工具不会修改或删除文件和播放列表。</string>
+    <string name="wavefold_audit_scanned">已检查曲目：%1$d</string>
+    <string name="wavefold_audit_scanning">正在检查所选曲库…</string>
+    <string name="wavefold_audit_failed">无法读取曲库。请检查音乐文件夹的访问权限后重试。</string>
+    <string name="wavefold_audit_refresh">重新检查</string>
+    <string name="wavefold_audit_selected">已选择</string>
+    <string name="wavefold_audit_duplicates">可能重复</string>
+    <string name="wavefold_audit_duplicates_hint">曲目和发行信息匹配的不同文件</string>
+    <string name="wavefold_audit_duplicates_advice">删除前请比较文件、版本和音质。不同录音可能有相同标签；不会比较音频。</string>
+    <string name="wavefold_audit_incomplete">元数据不完整</string>
+    <string name="wavefold_audit_incomplete_hint">缺少信息或信息有限的曲目</string>
+    <string name="wavefold_audit_incomplete_advice">点按曲目以查看建议检查的字段。单曲和独立录音可能没有部分信息。</string>
+    <string name="wavefold_audit_fragmented">可能拆分的发行版本</string>
+    <string name="wavefold_audit_fragmented_hint">不同曲库条目中的专辑信息匹配</string>
+    <string name="wavefold_audit_fragmented_advice">比较专辑艺人、发行日期以及碟片或曲目编号。独立版本可能是有意区分的；不会自动合并专辑。</string>
+    <string name="wavefold_audit_no_results">此类别没有建议。</string>
+    <string name="wavefold_audit_examples">示例：%1$d · 组内曲目：%2$d</string>
+    <string name="wavefold_audit_page">第 %1$d 页，共 %2$d 页</string>
+    <string name="wavefold_audit_field_title">缺少标题</string>
+    <string name="wavefold_audit_field_filename_title">标题可能是文件名</string>
+    <string name="wavefold_audit_field_artist">缺少艺人</string>
+    <string name="wavefold_audit_field_album">缺少专辑</string>
+    <string name="wavefold_audit_field_duration">缺少时长</string>
+    <string name="wavefold_audit_field_track">缺少曲目编号</string>
+</resources>

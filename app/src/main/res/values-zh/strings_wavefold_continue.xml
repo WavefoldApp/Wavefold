@@ -1,0 +1,4 @@
+<resources>
+    <string name="wavefold_continue_playback">从上次停止处继续</string>
+    <string name="wavefold_continue_playback_subtitle">恢复上次的播放队列和播放位置，但不会自动播放。</string>
+</resources>

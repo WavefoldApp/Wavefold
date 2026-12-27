@@ -1,0 +1,18 @@
+<resources>
+    <string name="wavefold_backup_export_title">Ekspor cadangan</string>
+    <string name="wavefold_backup_import_title">Pulihkan cadangan</string>
+    <string name="wavefold_backup_export_subtitle">Daftar putar, folder, favorit, riwayat dengar, pengaturan, dan profil lokal. Tanpa akun atau audio.</string>
+    <string name="wavefold_backup_import_subtitle">Pulihkan cadangan Wavefold atau cadangan riwayat dengar lama.</string>
+    <string name="wavefold_backup_export_done">Cadangan disimpan • %1$d daftar putar, %2$d bulan</string>
+    <string name="wavefold_backup_restore_done">Cadangan dipulihkan • %1$d daftar putar, %2$d bulan</string>
+    <string name="wavefold_backup_processing">Menyiapkan cadangan…</string>
+    <string name="wavefold_backup_confirm_title">Pulihkan cadangan ini?</string>
+    <string name="wavefold_backup_confirm_summary">%1$d daftar putar, %2$d bulan mendengarkan</string>
+    <string name="wavefold_backup_confirm_warning">Cadangan mengganti daftar putar lokal, folder, riwayat, pengaturan portabel, dan profil. Akun, file, dan izin folder tidak berubah. Pilih folder musik terlebih dahulu di perangkat lain.</string>
+    <string name="wavefold_backup_legacy_warning">Cadangan lama hanya berisi riwayat dengar dan pengaturan portabel. Daftar putar, folder, dan profil tidak berubah.</string>
+    <string name="wavefold_backup_restore_button">Pulihkan</string>
+    <string name="wavefold_backup_invalid">Cadangan yang valid tidak dapat dibaca. Data tidak diubah.</string>
+    <string name="wavefold_backup_failed">Cadangan tidak dapat diselesaikan. Periksa ruang kosong dan akses file.</string>
+    <string name="wavefold_backup_restore_failed">Cadangan tidak dapat dipulihkan. Data sebelumnya dipertahankan jika memungkinkan.</string>
+    <string name="wavefold_backup_missing_tracks">%1$d referensi lagu lokal tidak dapat dicocokkan di perangkat ini.</string>
+</resources>

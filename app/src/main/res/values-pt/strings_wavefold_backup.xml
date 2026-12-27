@@ -1,0 +1,18 @@
+<resources>
+    <string name="wavefold_backup_export_title">Exportar backup</string>
+    <string name="wavefold_backup_import_title">Restaurar backup</string>
+    <string name="wavefold_backup_export_subtitle">Playlists, pastas, curtidas, histórico, configurações e perfil local. Sem conta ou envio de áudio.</string>
+    <string name="wavefold_backup_import_subtitle">Restaure um backup do Wavefold ou um backup antigo de escutas.</string>
+    <string name="wavefold_backup_export_done">Backup salvo • %1$d playlists, %2$d meses</string>
+    <string name="wavefold_backup_restore_done">Backup restaurado • %1$d playlists, %2$d meses</string>
+    <string name="wavefold_backup_processing">Preparando backup…</string>
+    <string name="wavefold_backup_confirm_title">Restaurar este backup?</string>
+    <string name="wavefold_backup_confirm_summary">%1$d playlists, %2$d meses de escuta</string>
+    <string name="wavefold_backup_confirm_warning">Substitui suas playlists locais, pastas, histórico, configurações portáteis e perfil pelos dados do backup. Contas, arquivos e permissões de pastas não são alterados. Em outro dispositivo, selecione sua pasta de músicas antes de restaurar.</string>
+    <string name="wavefold_backup_legacy_warning">Este backup antigo contém apenas histórico de escuta e configurações portáteis. Playlists, pastas e perfil não serão alterados.</string>
+    <string name="wavefold_backup_restore_button">Restaurar</string>
+    <string name="wavefold_backup_invalid">Não foi possível ler um backup válido. Nenhum dado foi alterado.</string>
+    <string name="wavefold_backup_failed">Não foi possível concluir o backup. Confira o espaço livre e o acesso ao arquivo.</string>
+    <string name="wavefold_backup_restore_failed">Não foi possível restaurar o backup. Os dados anteriores foram preservados quando possível.</string>
+    <string name="wavefold_backup_missing_tracks">%1$d referências de faixas locais não puderam ser identificadas neste dispositivo.</string>
+</resources>

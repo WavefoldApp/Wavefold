@@ -154,6 +154,18 @@ data class Song(
      * non-history rows (e.g. search results, library).
      */
     val feedbackToken: String? = null,
+    /** Disc number from local metadata, so disc two never interleaves with disc one. */
+    val discNumber: Int? = null,
+    /** Device-specific album reference, kept separate from catalogue links and portable listening stats. */
+    val localAlbumPageId: String? = null,
+    /** Explicit rating of the matched local release, independent from the track rating. */
+    val localReleaseExplicit: Boolean? = null,
+    /** Offline release ordering metadata, never based on a file timestamp. */
+    val localReleaseDate: String? = null,
+    val localAlbumArtist: String? = null,
+    val localReleaseType: String? = null,
+    /** Original per-file artist tag before a local guest-credit enrichment. */
+    val localFileArtist: String? = null,
 ) {
     /** Legacy derived property: true if and only if [queueTier] is [QueueTier.AUTOPLAY]. */
     val fromAutoplay: Boolean get() = queueTier == QueueTier.AUTOPLAY
@@ -314,7 +326,7 @@ fun String?.durationMillis(): Long {
 
 /** As [Song.artworkAt], for artwork that isn't a track's. */
 fun String?.artworkAt(px: Int): String? {
-    if (this == null) return null
+    if (this == null || startsWith("content://") || startsWith("file://")) return this
     val sized = this.replace(SIZE_HINT, "w$px-h$px")
     return when {
         isGoogleImageHost(this) -> sized.replace(PARAM_SIZE_HINT, "=s$px")
@@ -449,6 +461,7 @@ data class BrowseItem(
     val subtitle: String,
     val thumbnailUrl: String?,
     val type: BrowseType,
+    val isExplicit: Boolean? = null,
 )
 
 /** Search rows are heterogeneous once filters other than "Songs" are used. */
@@ -486,6 +499,7 @@ data class ShelfItem(
      * picture the player can show. Drawn as a 16:9 card, as the web player does.
      */
     val isVideo: Boolean = false,
+    val isExplicit: Boolean? = null,
 )
 
 /**
@@ -699,6 +713,8 @@ data class DetailPage(
      * fetched with a session; see [SubscriptionState].
      */
     val subscription: SubscriptionState? = null,
+    /** Explicit release rating reported by the catalogue or card. */
+    val isExplicit: Boolean? = null,
 )
 
 /**

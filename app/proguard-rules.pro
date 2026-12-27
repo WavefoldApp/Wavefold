@@ -26,18 +26,9 @@
     public static int println(...);
 }
 
-# ---- Script engines and extractors ------------------------------------------
-# Rhino compiles and runs YouTube's player JavaScript and binds Java classes into
-# it reflectively; NewPipe and InnerTubeX drive it and parse with nanojson/jsoup.
--keep class org.mozilla.javascript.** { *; }
--keep class org.mozilla.classfile.** { *; }
--keep class org.schabi.newpipe.** { *; }
--keep class com.grack.nanojson.** { *; }
--keep class org.jsoup.** { *; }
--keep class com.metrolist.** { *; }
+# Custom source modules still use QuickJS; the old service extractors and
+# their keep rules were removed. JSoup is reached directly by lyrics metadata.
 -keep class com.dokar.quickjs.** { *; }
-# QuackJS: InnerTubeX's pure-Kotlin engine for the player's signature and n code.
--keep class meow.nyx.quackjs.** { *; }
 
 # ---- Native and crypto --------------------------------------------------------
 # ONNX Runtime and QuickJS are called from JNI, which R8 cannot see. SMBJ picks
@@ -98,3 +89,4 @@
 -dontwarn org.conscrypt.**
 -dontwarn com.android.org.conscrypt.**
 -dontwarn io.github.muntashirakon.adb.**
+

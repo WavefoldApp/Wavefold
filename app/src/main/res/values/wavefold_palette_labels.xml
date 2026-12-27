@@ -1,0 +1,26 @@
+<resources>
+    <string name="app_icon_wf_figo_e_vinho">Figo e Vinho</string>
+    <string name="app_icon_wf_petroleo">Petróleo</string>
+    <string name="app_icon_wf_horizonte_polar">Horizonte Polar</string>
+    <string name="app_icon_wf_cafe_e_cobre">Café e Cobre</string>
+    <string name="app_icon_wf_iris_eletrica">Íris Elétrica</string>
+    <string name="app_icon_wf_ameixa_azul">Ameixa Azul</string>
+    <string name="app_icon_wf_peonia">Peônia</string>
+    <string name="app_icon_wf_mata_atlantica">Mata Atlântica</string>
+    <string name="app_icon_wf_tempestade">Tempestade</string>
+    <string name="app_icon_wf_nevoa_de_lavanda">Névoa de Lavanda</string>
+    <string name="app_icon_wf_areia_fria">Areia Fria</string>
+    <string name="app_icon_wf_atlantico_noturno">Atlântico Noturno</string>
+    <string name="app_icon_wf_azul_ardosia">Azul ardósia</string>
+    <string name="app_icon_wf_oliva_seco">Oliva seco</string>
+    <string name="app_icon_wf_borgonha">Borgonha</string>
+    <string name="app_icon_wf_perola">Pérola</string>
+    <string name="app_icon_wf_vidro_champanhe">Vidro champanhe</string>
+    <string name="app_icon_wf_vidro_fume">Vidro fumê</string>
+    <string name="app_icon_wf_vidro_lapis_lazuli">Vidro lápis-lazúli</string>
+    <string name="app_icon_wf_vidro_orquidea">Vidro orquídea</string>
+    <string name="app_icon_wf_prata_escovada">Prata escovada</string>
+    <string name="app_icon_wf_fosforo">Fósforo</string>
+    <string name="app_icon_wf_ouro_noturno">Ouro noturno</string>
+    <string name="app_icon_wf_ceramica_azul">Cerâmica azul</string>
+</resources>

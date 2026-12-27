@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hosted_library_title">موسيقى الغرفة</string>
+    <string name="hosted_library_notice">اختر مقاطع أو ألبومات أو أسطوانات قصيرة أو قوائم تشغيل من مكتبتك. تستخدم الغرفة المشغل وقائمة الانتظار المشتركة.</string>
+    <string name="hosted_library_player_queue">إضافة قائمة الانتظار الحالية</string>
+    <string name="hosted_library_limit">حتى 20 مقطعًا لكل اختيار و512 MiB لكل غرفة؛ تتم مشاركة المقاطع المحلية المحددة فقط.</string>
+    <string name="hosted_library_selected">المقاطع المحددة: %1$d</string>
+    <string name="hosted_auto_contributions">الموافقة التلقائية على المقاطع</string>
+    <string name="hosted_auto_contributions_note">تتم مشاركة المقاطع التي يختارها الضيوف صراحةً فقط.</string>
+    <string name="hosted_guest_controls">السماح للضيوف بالتحكم في التشغيل</string>
+</resources>

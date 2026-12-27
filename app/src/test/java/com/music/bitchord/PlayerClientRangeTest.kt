@@ -30,10 +30,8 @@ class PlayerClientRangeTest {
     }
 
     @Test
-    fun `visionOS URLs are fetched as visionOS, not as an iPhone`() {
-        val client = PlayerClient.forStreamUrl(gv("VISIONOS", "1.02"))
-        assertEquals("VISIONOS", client.clientName)
-        val agent = client.mediaHeaders().getValue("User-Agent")
-        assertTrue(agent, agent.startsWith("com.google.visionos.youtube/1.02"))
+    fun `retired host is blocked independently of range caps`() {
+        assertTrue(com.music.bitchord.data.RetiredMusicServices.blocks("rr1---sn-abc.googlevideo.com"))
+        assertTrue(!com.music.bitchord.data.RetiredMusicServices.blocks("example.org"))
     }
 }

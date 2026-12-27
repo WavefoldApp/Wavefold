@@ -1,0 +1,18 @@
+<resources>
+    <string name="wavefold_backup_export_title">Експортувати резервну копію</string>
+    <string name="wavefold_backup_import_title">Відновити резервну копію</string>
+    <string name="wavefold_backup_export_subtitle">Плейлисти, папки, улюблене, історія прослуховування, налаштування та локальний профіль. Без акаунта й аудіо.</string>
+    <string name="wavefold_backup_import_subtitle">Відновіть копію Wavefold або стару копію історії прослуховування.</string>
+    <string name="wavefold_backup_export_done">Копію збережено • плейлистів: %1$d, місяців: %2$d</string>
+    <string name="wavefold_backup_restore_done">Копію відновлено • плейлистів: %1$d, місяців: %2$d</string>
+    <string name="wavefold_backup_processing">Підготовка копії…</string>
+    <string name="wavefold_backup_confirm_title">Відновити цю копію?</string>
+    <string name="wavefold_backup_confirm_summary">Плейлистів: %1$d, місяців прослуховування: %2$d</string>
+    <string name="wavefold_backup_confirm_warning">Копія замінить локальні плейлисти, папки, історію, переносні налаштування та профіль. Акаунти, файли й дозволи папок не зміняться. На іншому пристрої спочатку виберіть папку музики.</string>
+    <string name="wavefold_backup_legacy_warning">Стара копія містить лише історію та переносні налаштування. Плейлисти, папки й профіль не зміняться.</string>
+    <string name="wavefold_backup_restore_button">Відновити</string>
+    <string name="wavefold_backup_invalid">Не вдалося прочитати дійсну копію. Дані не змінено.</string>
+    <string name="wavefold_backup_failed">Не вдалося завершити копіювання. Перевірте вільне місце та доступ до файлу.</string>
+    <string name="wavefold_backup_restore_failed">Не вдалося відновити копію. Попередні дані збережено за можливості.</string>
+    <string name="wavefold_backup_missing_tracks">Не вдалося зіставити %1$d посилань на локальні треки на цьому пристрої.</string>
+</resources>

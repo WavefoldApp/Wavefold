@@ -1,0 +1,8 @@
+<resources>
+
+
+    <string name="online_track_metadata">Metadata daring</string>
+    <string name="online_track_metadata_subtitle">Mencari artis yang belum tercantum di katalog publik Apple dan MusicBrainz. Audio tidak dikirim.</string>
+    <string name="auto_write_track_credits">Tulis artis secara otomatis</string>
+    <string name="auto_write_track_credits_subtitle">Memperbarui kredit terverifikasi pada file yang dapat ditulis jika aman, jika tidak menyimpannya di Wavefold.</string>
+</resources>

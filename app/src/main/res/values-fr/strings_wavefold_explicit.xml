@@ -1,0 +1,8 @@
+<resources>
+
+
+    <string name="online_track_metadata">Métadonnées en ligne</string>
+    <string name="online_track_metadata_subtitle">Recherche les artistes manquants dans les catalogues publics Apple et MusicBrainz. Aucun audio envoyé.</string>
+    <string name="auto_write_track_credits">Écrire automatiquement les artistes</string>
+    <string name="auto_write_track_credits_subtitle">Met à jour les crédits vérifiés si le fichier le permet, sinon les conserve dans Wavefold.</string>
+</resources>

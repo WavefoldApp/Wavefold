@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="membership_badges">Значки учасника</string>
+  <string name="membership_age">Вік облікового запису</string>
+  <string name="membership_current">Поточний</string>
+  <string name="membership_next">Наступний</string>
+  <string name="membership_unlocked">Відкрито</string>
+  <string name="membership_locked">Заблоковано</string>
+  <string name="membership_milestones">Усі значки</string>
+  <string name="membership_remaining">Залишилося %1$s</string>
+  <string name="membership_starter">Початківець</string>
+  <string name="membership_ruby">Рубін</string>
+  <string name="membership_topaz">Топаз</string>
+  <string name="membership_citrine">Цитрин</string>
+  <string name="membership_emerald">Смарагд</string>
+  <string name="membership_turquoise">Бірюза</string>
+  <string name="membership_sapphire">Сапфір</string>
+  <string name="membership_amethyst">Аметист</string>
+  <string name="membership_rose_quartz">Рожевий кварц</string>
+  <string name="membership_opal">Опал</string>
+  <string name="membership_prism">Призма</string>
+  <string name="membership_prism_number">Призма %1$d</string>
+</resources>

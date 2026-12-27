@@ -1,0 +1,8 @@
+<resources>
+
+
+    <string name="online_track_metadata">Metadati online</string>
+    <string name="online_track_metadata_subtitle">Cerca gli artisti mancanti nei cataloghi pubblici di Apple e MusicBrainz. Nessun audio viene inviato.</string>
+    <string name="auto_write_track_credits">Salva artisti automaticamente</string>
+    <string name="auto_write_track_credits_subtitle">Aggiorna i crediti verificati nei file scrivibili quando è sicuro, altrimenti li conserva in Wavefold.</string>
+</resources>

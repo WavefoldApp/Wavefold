@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_kind_album">ألبوم</string>
+    <string name="library_kind_playlist">قائمة تشغيل</string>
+    <string name="library_search_in">البحث في %1$s</string>
+    <string name="library_search_no_matches">لا نتائج لـ «%1$s»</string>
+    <string name="library_search_no_matches_hint">جرّب تهجئة أو كلمة بحث أخرى</string>
+    <string name="library_sort_alphabetical">أبجدياً</string>
+    <string name="library_sort_alphabetical_desc">أبجدياً (عكسياً)</string>
+    <string name="library_sort_recents">الأحدث</string>
+    <string name="library_view_grid">عرض شبكي</string>
+    <string name="library_view_list">عرض قائمة</string>
+    <plurals name="library_item_count">
+        <item quantity="zero">%1$d عنصر</item>
+        <item quantity="one">%1$d عنصر</item>
+        <item quantity="two">%1$d عنصران</item>
+        <item quantity="few">%1$d عناصر</item>
+        <item quantity="many">%1$d عنصراً</item>
+        <item quantity="other">%1$d عنصر</item>
+    </plurals>
+</resources>

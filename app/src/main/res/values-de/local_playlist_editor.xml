@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_playlist_editor_title">Playlist bearbeiten</string>
+    <string name="local_playlist_editor_name">Name</string>
+    <string name="local_playlist_editor_description">Beschreibung</string>
+    <string name="local_playlist_editor_cover">Cover auswählen</string>
+    <string name="local_playlist_editor_reset_cover">Automatisches Cover verwenden</string>
+    <string name="local_playlist_editor_error">Die Playlist konnte nicht gespeichert werden. Versuche es mit einem kleineren Bild oder entferne das Cover.</string>
+</resources>

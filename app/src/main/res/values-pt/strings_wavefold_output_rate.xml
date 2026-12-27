@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="wavefold_rate_active">Saída ativa</string>
+  <string name="wavefold_rate_negotiated">Taxa negociada</string>
+  <string name="wavefold_rate_mixer">Taxa do mixer do sistema</string>
+  <string name="wavefold_rate_default">Taxa padrão do sistema</string>
+</resources>

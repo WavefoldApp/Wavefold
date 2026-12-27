@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wavefold_diary_title">مذكرات الموسيقى</string>
+    <string name="wavefold_diary_subtitle">استكشف ما استمعت إليه يومًا بيوم</string>
+    <string name="wavefold_diary_local">الاستماع المسجّل على هذا الجهاز. اختر اليوم أو أي يوم سابق لعرض تفاصيله.</string>
+    <string name="wavefold_diary_today">اليوم</string>
+    <string name="wavefold_diary_previous_month">الشهر السابق</string>
+    <string name="wavefold_diary_next_month">الشهر التالي</string>
+    <string name="wavefold_diary_time">مدة الاستماع</string>
+    <string name="wavefold_diary_tracks">المقاطع المسجّلة</string>
+    <string name="wavefold_diary_plays">مرات التشغيل</string>
+    <string name="wavefold_diary_top_tracks">ما استمعت إليه</string>
+    <string name="wavefold_diary_order">الأكثر استماعًا أولًا، حسب الإجماليات اليومية</string>
+    <string name="wavefold_diary_empty">لم يُسجّل أي استماع في هذا اليوم.</string>
+    <string name="wavefold_diary_partial">بعض السجلات القديمة لا تحتوي على تفاصيل المقاطع اليومية أو عدد مرات التشغيل. تُعرض البيانات المتاحة فقط.</string>
+    <string name="wavefold_diary_loading">جارٍ تحميل مذكرات الاستماع…</string>
+    <string name="wavefold_diary_failed">تعذّرت قراءة بيانات الاستماع. حاول مجددًا.</string>
+    <string name="wavefold_diary_refresh">تحديث المذكرات</string>
+</resources>

@@ -12,8 +12,11 @@ import com.music.bitchord.data.stats.ListeningStats
 import com.music.bitchord.data.stats.RankedSong
 import com.music.bitchord.data.stats.ReplayYearData
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.CancellationException
 import java.time.LocalDate
 import java.time.Month
+import java.time.Duration
+import java.time.ZonedDateTime
 import java.util.Locale
 
 /**
@@ -70,6 +73,21 @@ class ReplayYear(val data: ReplayYearData) {
     val personality: ListeningPersonality? = personalityOf(summary.hourOfDay)
 
     val slides: List<YearSlide> = YearSlide.entries.filter(::eligible)
+
+    /** Only cards with meaningful recorded listening data may be exported. */
+    fun canShare(slide: YearSlide): Boolean = slide in slides && when (slide) {
+        YearSlide.OPENER -> false
+        YearSlide.MINUTES -> summary.totalMs >= 60_000L
+        YearSlide.BUSIEST_DAY -> summary.busiestDay != null && summary.busiestDayMs > 0
+        YearSlide.CLOCK -> personality != null
+        YearSlide.GENRES -> summary.genres.isNotEmpty()
+        YearSlide.ARTIST_REVEAL, YearSlide.TOP_ARTISTS -> summary.artists.isNotEmpty()
+        YearSlide.SONG_REVEAL, YearSlide.TOP_SONGS -> summary.songs.isNotEmpty()
+        YearSlide.ALBUMS -> summary.albums.isNotEmpty()
+        YearSlide.MONTHS -> data.monthTops.isNotEmpty()
+        YearSlide.DISCOVERY -> summary.distinctSongs > 0 || summary.distinctArtists > 0 || summary.distinctAlbums > 0
+        YearSlide.SUMMARY -> !summary.isEmpty
+    }
 
     /** Each card's song, or null for one with nothing fitting to play. */
     val clips: Map<YearSlide, Song?> = planClips()
@@ -146,10 +164,11 @@ class ReplayYear(val data: ReplayYearData) {
     companion object {
         /**
          * Which year's story the button opens on [today], or null when it isn't
-         * up: only December, 1st to 31st, for the year that is ending.
+         * up: December 8 through December 31 inclusive, in the device's local
+         * calendar. Ends at midnight as December 31 turns into January 1.
          */
         fun yearShown(today: LocalDate): Int? =
-            if (today.month == Month.DECEMBER) today.year else null
+            com.music.bitchord.data.profile.SeasonalCelebration.recapYear(today)
 
         /**
          * The song most played by [artist], other than any in [avoid].
@@ -193,25 +212,53 @@ class ReplayYear(val data: ReplayYearData) {
     }
 }
 
-/**
- * The year the button on Home offers, or null while there is none.
- *
- * Read a moment after Home appears rather than with it: Home's first frame is
- * the app opening, and a dozen month files are not worth a dropped frame of it.
- * Re-read whenever [active] comes back, so a year that grew while the app was
- * in the background is the year that opens.
- */
+internal data class ReplayYearAvailability(
+    val offeredYear: Int?,
+    val story: ReplayYear?,
+    val loading: Boolean,
+    val failed: Boolean,
+    val resolved: Boolean,
+)
+
+/** Seasonal eligibility does not depend on listening history or a remote service. */
 @Composable
-fun rememberReplayYear(active: Boolean): ReplayYear? {
-    var year by remember { mutableStateOf<ReplayYear?>(null) }
+internal fun rememberReplayYear(active: Boolean, requested: Boolean): ReplayYearAvailability {
+    // Recheck on becoming visible and at local midnight, without polling or
+    // keeping a background alarm alive when Replay is not on screen.
+    var today by remember { mutableStateOf(LocalDate.now()) }
     LaunchedEffect(active) {
-        if (!active) return@LaunchedEffect
-        val shown = ReplayYear.yearShown(LocalDate.now()) ?: run { year = null; return@LaunchedEffect }
-        delay(HOME_SETTLE_MS)
-        val data = ListeningStats.year(shown)
-        year = if (data.summary.isEmpty) null else ReplayYear(data)
+        today = LocalDate.now()
+        while (active) {
+            val now = ZonedDateTime.now()
+            today = now.toLocalDate()
+            val next = now.toLocalDate().plusDays(1).atStartOfDay(now.zone)
+            delay(Duration.between(now, next).toMillis().coerceAtLeast(1L) + 100L)
+        }
     }
-    return year
+    val offered = ReplayYear.yearShown(today)
+    var story by remember(offered) { mutableStateOf<ReplayYear?>(null) }
+    var loading by remember(offered) { mutableStateOf(offered != null) }
+    var failed by remember(offered) { mutableStateOf(false) }
+    var resolved by remember(offered) { mutableStateOf(false) }
+    LaunchedEffect(active, requested, offered, today) {
+        if (!active || offered == null || resolved) return@LaunchedEffect
+        if (!requested) delay(HOME_SETTLE_MS)
+        loading = true
+        failed = false
+        try {
+            val data = ListeningStats.year(offered)
+            story = if (data.summary.isEmpty) null else ReplayYear(data)
+            resolved = true
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            story = null
+            failed = true
+        } finally {
+            loading = false
+        }
+    }
+    return ReplayYearAvailability(offered, story, loading, failed, resolved)
 }
 
 private const val HOME_SETTLE_MS = 900L

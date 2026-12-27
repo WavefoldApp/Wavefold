@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="wavefold_rate_active">Đầu ra đang hoạt động</string>
+  <string name="wavefold_rate_negotiated">Tần số đã thương lượng</string>
+  <string name="wavefold_rate_mixer">Tần số bộ trộn hệ thống</string>
+  <string name="wavefold_rate_default">Tần số mặc định hệ thống</string>
+</resources>

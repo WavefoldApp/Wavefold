@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="wavefold_rate_active">Etkin çıkış</string>
+  <string name="wavefold_rate_negotiated">Anlaşılan hız</string>
+  <string name="wavefold_rate_mixer">Sistem mikseri hızı</string>
+  <string name="wavefold_rate_default">Sistem varsayılan hızı</string>
+</resources>

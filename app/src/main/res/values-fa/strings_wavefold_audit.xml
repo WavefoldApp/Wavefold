@@ -1,0 +1,28 @@
+<resources>
+    <string name="wavefold_audit_title">سامان‌دهی موسیقی</string>
+    <string name="wavefold_audit_subtitle">تکراری‌های احتمالی، برچسب‌های ناقص و آثار جداشده را بررسی کنید</string>
+    <string name="wavefold_audit_intro">کتابخانهٔ محلی را آفلاین بررسی کنید. پیشنهادها بر پایهٔ فرادادهٔ نمایه‌شده هستند، نه اثبات یکسان بودن ضبط‌ها. این ابزار پرونده‌ها و فهرست‌های پخش را تغییر نمی‌دهد یا حذف نمی‌کند.</string>
+    <string name="wavefold_audit_scanned">قطعه‌های بررسی‌شده: %1$d</string>
+    <string name="wavefold_audit_scanning">در حال بررسی کتابخانهٔ انتخاب‌شده…</string>
+    <string name="wavefold_audit_failed">خواندن کتابخانه ممکن نبود. دسترسی به پوشهٔ موسیقی را بررسی کرده و دوباره تلاش کنید.</string>
+    <string name="wavefold_audit_refresh">بررسی دوباره</string>
+    <string name="wavefold_audit_selected">انتخاب‌شده</string>
+    <string name="wavefold_audit_duplicates">تکراری‌های احتمالی</string>
+    <string name="wavefold_audit_duplicates_hint">پرونده‌های جدا با اطلاعات قطعه و اثر یکسان</string>
+    <string name="wavefold_audit_duplicates_advice">پیش از حذف، پرونده‌ها، نسخه‌ها و کیفیت صدا را مقایسه کنید. ضبط‌های متفاوت ممکن است برچسب‌های یکسان داشته باشند؛ صدا مقایسه نمی‌شود.</string>
+    <string name="wavefold_audit_incomplete">فرادادهٔ ناقص</string>
+    <string name="wavefold_audit_incomplete_hint">قطعه‌های دارای اطلاعات ناقص یا محدود</string>
+    <string name="wavefold_audit_incomplete_advice">برای دیدن فیلدهای پیشنهادی روی قطعه بزنید. تک‌آهنگ‌ها و ضبط‌های مستقل ممکن است برخی اطلاعات را نداشته باشند.</string>
+    <string name="wavefold_audit_fragmented">آثار احتمالاً جداشده</string>
+    <string name="wavefold_audit_fragmented_hint">اطلاعات آلبوم یکسان در ورودی‌های جداگانه</string>
+    <string name="wavefold_audit_fragmented_advice">هنرمند آلبوم، تاریخ انتشار و شمارهٔ دیسک یا قطعه را مقایسه کنید. جدایی نسخه‌ها ممکن است عمدی باشد؛ آلبوم‌ها خودکار ادغام نمی‌شوند.</string>
+    <string name="wavefold_audit_no_results">در این دسته پیشنهادی وجود ندارد.</string>
+    <string name="wavefold_audit_examples">نمونه‌ها: %1$d · قطعه‌های گروه: %2$d</string>
+    <string name="wavefold_audit_page">صفحهٔ %1$d از %2$d</string>
+    <string name="wavefold_audit_field_title">عنوان ناموجود</string>
+    <string name="wavefold_audit_field_filename_title">عنوان ممکن است نام پرونده باشد</string>
+    <string name="wavefold_audit_field_artist">هنرمند ناموجود</string>
+    <string name="wavefold_audit_field_album">آلبوم ناموجود</string>
+    <string name="wavefold_audit_field_duration">مدت ناموجود</string>
+    <string name="wavefold_audit_field_track">شمارهٔ قطعه ناموجود</string>
+</resources>

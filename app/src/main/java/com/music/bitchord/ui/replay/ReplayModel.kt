@@ -82,7 +82,9 @@ fun rememberReplayState(active: Boolean, pageOpen: Boolean): Pair<ReplayState, (
             }
         }
     }
-    LaunchedEffect(period, active) {
+    var date by remember { mutableStateOf(LocalDate.now()) }
+    LaunchedEffect(active) { if(active)while(true){delay(60_000);date=LocalDate.now()} }
+    LaunchedEffect(period, active,date) {
         if (!active) return@LaunchedEffect
         // Only the first read shows a spinner. Switching period must not blank
         // the charts for the beat it takes to merge the files — that reads as
@@ -197,6 +199,7 @@ fun ReplaySummary.storyHeadline(context: Context, page: ReplayStoryPage): List<H
 }
 
 fun ReplayPeriod.localizedChip(context: Context): String = when (this) {
+    ReplayPeriod.TODAY -> context.getString(R.string.wavefold_daily)
     ReplayPeriod.THIS_WEEK -> context.getString(R.string.replay_this_week)
     ReplayPeriod.THIS_MONTH -> context.getString(R.string.this_month)
     ReplayPeriod.THIS_YEAR -> context.getString(R.string.this_year)
@@ -205,6 +208,7 @@ fun ReplayPeriod.localizedChip(context: Context): String = when (this) {
 
 /** The period picker's short name for each stretch — see `PeriodPicker`. */
 fun ReplayPeriod.localizedTab(context: Context): String = when (this) {
+    ReplayPeriod.TODAY -> context.getString(R.string.wavefold_daily)
     ReplayPeriod.THIS_WEEK -> context.getString(R.string.replay_period_weekly)
     ReplayPeriod.THIS_MONTH -> context.getString(R.string.replay_period_monthly)
     ReplayPeriod.THIS_YEAR -> context.getString(R.string.replay_period_yearly)
@@ -212,7 +216,8 @@ fun ReplayPeriod.localizedTab(context: Context): String = when (this) {
 }
 
 fun ReplaySummary.localizedLabel(context: Context): String = when (period) {
-    ReplayPeriod.THIS_WEEK -> "This week"
+    ReplayPeriod.TODAY -> context.getString(R.string.wavefold_daily)
+    ReplayPeriod.THIS_WEEK -> context.getString(R.string.replay_this_week)
     ReplayPeriod.THIS_MONTH -> DateTimeFormatter.ofPattern("MMMM yyyy", Locale.getDefault())
         .format(LocalDate.now())
         .replaceFirstChar { it.titlecase(Locale.getDefault()) }
@@ -276,6 +281,18 @@ enum class ReplayStoryPage {
     companion object {
         val ordered: List<ReplayStoryPage> = entries
     }
+}
+
+/** A share card must contain an actual listening highlight, not an opening title. */
+internal fun ReplaySummary.canShareReplayPage(page: ReplayStoryPage?): Boolean = when (page) {
+    ReplayStoryPage.INTRO -> false
+    ReplayStoryPage.MINUTES -> totalMs >= 60_000L
+    ReplayStoryPage.SONGS -> songs.isNotEmpty()
+    ReplayStoryPage.ARTISTS -> artists.isNotEmpty()
+    ReplayStoryPage.ALBUMS -> albums.isNotEmpty()
+    ReplayStoryPage.GENRES -> genres.isNotEmpty()
+    ReplayStoryPage.HABITS -> distinctSongs > 0 || distinctArtists > 0
+    ReplayStoryPage.SUMMARY, null -> !isEmpty
 }
 
 // ── Formatting ──────────────────────────────────────────────────────────────

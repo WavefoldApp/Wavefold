@@ -49,6 +49,17 @@ fun isExactArtistMatch(answer: String, wanted: String): Boolean {
     return normalizedArtistName(answer) == name
 }
 
+/** Reject ambiguous exact-name results rather than displaying another artist's biography. */
+fun uniqueArtistBrowseId(wanted: String, candidates: List<BrowseItem>): String? =
+    candidates.asSequence()
+        .filter { it.type == BrowseType.ARTIST && isExactArtistMatch(it.title, wanted) }
+        .map { it.browseId }
+        .filter { it.isNotBlank() }
+        .distinct()
+        .take(2)
+        .toList()
+        .singleOrNull()
+
 /**
  * One name in a credit line.
  *

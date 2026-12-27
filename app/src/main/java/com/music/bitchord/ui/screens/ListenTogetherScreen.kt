@@ -43,7 +43,7 @@ import androidx.compose.material.icons.rounded.Logout
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Share
-import androidx.compose.material3.AlertDialog
+import com.music.bitchord.ui.components.WavefoldOptionsDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -88,6 +88,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.music.bitchord.R
+import com.music.bitchord.data.listentogether.JamInviteLink
 import com.music.bitchord.data.listentogether.ListenTogether
 import com.music.bitchord.data.listentogether.PartyActivity
 import com.music.bitchord.data.listentogether.PartyMember
@@ -127,11 +128,9 @@ internal fun ServerUrlError.toMessageRes(): Int = when (this) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ListenTogetherScreen(
-    signedIn: Boolean,
     inviteCode: String? = null,
     inviteServer: String? = null,
     onInviteHandled: () -> Unit = {},
-    onSignIn: () -> Unit,
     contentPadding: PaddingValues,
     /**
      * Opens the server editor, which is mounted at the root rather than here.
@@ -141,6 +140,10 @@ fun ListenTogetherScreen(
     onEditServer: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    if (!ListenTogether.legacyTransportAllowed) {
+        LaunchedEffect(inviteCode) { if (inviteCode != null) onInviteHandled() }
+        return
+    }
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
     val scope = rememberCoroutineScope()
@@ -149,6 +152,8 @@ fun ListenTogetherScreen(
     val customServer by ListenTogether.customServerUrl.collectAsStateWithLifecycle()
     val connectionState by ListenTogether.serverConnectionState.collectAsStateWithLifecycle()
     val activity by ListenTogether.activity.collectAsStateWithLifecycle()
+    val missingLocalTrack by ListenTogether.missingLocalTrack.collectAsStateWithLifecycle()
+    val localName = ListenTogether.localProfileName()
 
     var codeInput by remember(inviteCode) { mutableStateOf(inviteCode.orEmpty()) }
     var busy by remember { mutableStateOf(false) }
@@ -216,9 +221,10 @@ fun ListenTogetherScreen(
     val openPartyPreview: (String, String?) -> Unit = { previewCode, previewServer ->
         busy = true
         failure = null
+        val selectedServer = previewServer ?: ListenTogether.effectiveIdleServerBase()
         scope.launch {
-            ListenTogether.previewParty(previewCode, previewServer)
-                .onSuccess { sheet = PartySheet.Confirm(it, previewServer) }
+            ListenTogether.previewParty(previewCode, selectedServer)
+                .onSuccess { sheet = PartySheet.Confirm(it, selectedServer) }
                 .onFailure { failure = it.message }
             busy = false
         }
@@ -235,11 +241,10 @@ fun ListenTogetherScreen(
         }
     }
 
-    // A link tap is already an explicit request to join. Signed-out users keep
-    // the populated code while the sign-in page is open.
-    LaunchedEffect(inviteCode, inviteServer, signedIn) {
+    // Link opens a preview; actually joining still requires confirmation.
+    LaunchedEffect(inviteCode, inviteServer, busy) {
         val code = inviteCode ?: return@LaunchedEffect
-        if (!signedIn || busy) return@LaunchedEffect
+        if (busy) return@LaunchedEffect
 
         val activeServer = (ListenTogether.activePartyServerBase() ?: ListenTogether.effectiveIdleServerBase()).trim().trimEnd('/')
         val targetServer = inviteServer?.trim()?.trimEnd('/')
@@ -269,7 +274,7 @@ fun ListenTogetherScreen(
 
     pendingServerSwitchInvite?.let { (codeToJoin, serverToSet) ->
         val isSwitchToOfficial = serverToSet.isBlank()
-        AlertDialog(
+        WavefoldOptionsDialog(
             onDismissRequest = {
                 pendingServerSwitchInvite = null
                 onInviteHandled()
@@ -309,7 +314,7 @@ fun ListenTogetherScreen(
                         // Same next step as any other invite: the confirm
                         // sheet, not an immediate join. This dialog is only
                         // consent to talk to a different server at all.
-                        openPartyPreview(toJoin, toSet.ifBlank { null })
+                        openPartyPreview(toJoin, toSet.ifBlank { ListenTogether.defaultServer })
                         onInviteHandled()
                     },
                 ) {
@@ -357,7 +362,7 @@ fun ListenTogetherScreen(
                     maxMembers = maxMembers,
                     onMaxMembersChange = { maxMembers = it.coerceIn(2, 10) },
                     busy = busy,
-                    enabled = signedIn && ListenTogether.hasServer,
+                    enabled = ListenTogether.hasServer,
                     error = failure,
                     onCreate = {
                         busy = true
@@ -383,9 +388,30 @@ fun ListenTogetherScreen(
                         failure = null
                     },
                     busy = busy,
-                    enabled = signedIn && ListenTogether.hasServer,
+                    enabled = ListenTogether.hasServer,
                     error = failure,
                     onSubmit = { openPartyPreview(codeInput, null) },
+                    onPaste = {
+                        val pasted = clipboard.getText()?.text?.trim().orEmpty().lineSequence().firstOrNull().orEmpty()
+                        val parsed = JamInviteLink.parseKnownServerInvite(pasted, listOf(
+                            ListenTogether.defaultServer, customServer, ListenTogether.effectiveIdleServerBase(),
+                        ))
+                        if (parsed != null) {
+                            codeInput = parsed.code
+                            val target = parsed.serverUrl
+                            val active = ListenTogether.activePartyServerBase() ?: ListenTogether.effectiveIdleServerBase()
+                            if (target != null && !target.equals(active, ignoreCase = true)) {
+                                pendingServerSwitchInvite = parsed.code to target
+                            } else {
+                                openPartyPreview(parsed.code, target)
+                            }
+                        } else if (Regex("[A-Za-z0-9]{${ListenTogether.CODE_LENGTH}}").matches(pasted)) {
+                            codeInput = pasted.uppercase()
+                            failure = null
+                        } else {
+                            failure = context.getString(R.string.wavefold_party_invalid_paste)
+                        }
+                    },
                 )
 
                 is PartySheet.Confirm -> JoinConfirmSheet(
@@ -444,7 +470,7 @@ fun ListenTogetherScreen(
 
                 PartySheet.Invite -> InviteSheet(
                     code = state.code.orEmpty(),
-                    link = inviteLinkFor(state.code.orEmpty()),
+                    link = JamInviteLink.wavefoldUrl(state.code.orEmpty(), ListenTogether.activePartyServerBase()),
                     onShareLink = {
                         sheet = null
                         shareInvite()
@@ -470,21 +496,26 @@ fun ListenTogetherScreen(
     ) {
         SettingsPageTitle(stringResource(R.string.listen_together))
 
-        if (!signedIn) {
-            SettingsGroup(footer = stringResource(R.string.listen_together_sign_in_footer), topSpacing = 0.dp) {
-                SettingsRow(
-                    icon = SfIcons.Login,
-                    title = stringResource(R.string.sign_in),
-                    subtitle = stringResource(R.string.not_signed_in),
-                    onClick = onSignIn,
-                )
-            }
+        SettingsGroup(footer = stringResource(R.string.wavefold_party_local_footer), topSpacing = 0.dp) {
+            SettingsRow(
+                icon = SfIcons.Groups,
+                title = stringResource(R.string.wavefold_party_local_profile),
+                subtitle = nickname.ifBlank { localName },
+            )
+        }
+
+        if (state.inParty) missingLocalTrack?.let { track ->
+            Text(
+                text = stringResource(R.string.wavefold_party_missing_local, track.title),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.error,
+            )
         }
 
         if (!state.inParty) {
             PartyLanding(
-                avatarUrl = ListenTogether.myAvatarUrl(),
-                enabled = signedIn && ListenTogether.hasServer && !busy,
+                enabled = ListenTogether.hasServer && !busy,
                 // The last attempt's message does not belong on the next one.
                 onCreate = {
                     failure = null

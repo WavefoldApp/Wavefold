@@ -1,0 +1,18 @@
+<resources>
+    <string name="wavefold_backup_export_title">Exportera säkerhetskopia</string>
+    <string name="wavefold_backup_import_title">Återställ säkerhetskopia</string>
+    <string name="wavefold_backup_export_subtitle">Spellistor, mappar, favoriter, lyssningshistorik, inställningar och lokal profil. Inget konto eller ljud krävs.</string>
+    <string name="wavefold_backup_import_subtitle">Återställ en Wavefold-kopia eller en äldre kopia av lyssningshistoriken.</string>
+    <string name="wavefold_backup_export_done">Kopia sparad • %1$d spellistor, %2$d månader</string>
+    <string name="wavefold_backup_restore_done">Kopia återställd • %1$d spellistor, %2$d månader</string>
+    <string name="wavefold_backup_processing">Förbereder säkerhetskopia…</string>
+    <string name="wavefold_backup_confirm_title">Återställa denna kopia?</string>
+    <string name="wavefold_backup_confirm_summary">%1$d spellistor, %2$d månaders lyssning</string>
+    <string name="wavefold_backup_confirm_warning">Kopian ersätter lokala spellistor, mappar, historik, överförbara inställningar och profil. Konton, filer och mappbehörigheter ändras inte. Välj först musikmappen på en annan enhet.</string>
+    <string name="wavefold_backup_legacy_warning">Den äldre kopian innehåller bara historik och överförbara inställningar. Spellistor, mappar och profil ändras inte.</string>
+    <string name="wavefold_backup_restore_button">Återställ</string>
+    <string name="wavefold_backup_invalid">Ingen giltig kopia kunde läsas. Inga data ändrades.</string>
+    <string name="wavefold_backup_failed">Kopian kunde inte slutföras. Kontrollera ledigt utrymme och filåtkomst.</string>
+    <string name="wavefold_backup_restore_failed">Kopian kunde inte återställas. Tidigare data bevarades där det var möjligt.</string>
+    <string name="wavefold_backup_missing_tracks">%1$d lokala spårreferenser kunde inte matchas på enheten.</string>
+</resources>

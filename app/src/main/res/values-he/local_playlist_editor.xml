@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_playlist_editor_title">עריכת פלייליסט</string>
+    <string name="local_playlist_editor_name">שם</string>
+    <string name="local_playlist_editor_description">תיאור</string>
+    <string name="local_playlist_editor_cover">בחירת תמונת עטיפה</string>
+    <string name="local_playlist_editor_reset_cover">שימוש בעטיפה אוטומטית</string>
+    <string name="local_playlist_editor_error">לא ניתן לשמור את הפלייליסט. כדאי לנסות תמונה קטנה יותר או להסיר את העטיפה.</string>
+</resources>

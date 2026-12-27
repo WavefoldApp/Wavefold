@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wavefold_artist_singles">Sencillos</string>
+    <string name="wavefold_artist_eps">EP</string>
+    <string name="wavefold_artist_appears_on">Aparece en</string>
+</resources>

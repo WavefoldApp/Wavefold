@@ -1,0 +1,8 @@
+<resources>
+
+
+    <string name="online_track_metadata">Online metadata</string>
+    <string name="online_track_metadata_subtitle">Finds missing track artists using public Apple and MusicBrainz catalogues. No audio is sent.</string>
+    <string name="auto_write_track_credits">Write track artists automatically</string>
+    <string name="auto_write_track_credits_subtitle">Updates verified credits in writable files when safe; otherwise keeps the correction in Wavefold.</string>
+</resources>

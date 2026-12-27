@@ -1,0 +1,36 @@
+<resources>
+    <string name="metadata_editor">Metadaten bearbeiten</string>
+    <string name="metadata_editor_intro">Bearbeite Tags ohne Änderungen an Audio oder Cover. Erst beim Speichern wird geschrieben.</string>
+    <string name="metadata_editor_title">Titel</string>
+    <string name="metadata_editor_artist">Interpret</string>
+    <string name="metadata_editor_album_artist">Albuminterpret</string>
+    <string name="metadata_editor_disc">CD-Nummer</string>
+    <string name="metadata_editor_loading">Datei-Tags werden gelesen…</string>
+    <string name="metadata_editor_saving">Änderungen werden gespeichert…</string>
+    <string name="metadata_editor_unsupported">Die Tags dieser Datei lassen sich in dieser Version nicht sicher bearbeiten.</string>
+    <string name="metadata_editor_invalid">Prüfe Titel- und CD-Nummer (z. B. 2/12) sowie Datum.</string>
+    <string name="metadata_editor_permission">Dateibearbeitung erlauben</string>
+    <string name="metadata_editor_copy">Bearbeitete Kopie speichern</string>
+    <string name="metadata_editor_done">Metadaten gespeichert.</string>
+    <string name="metadata_editor_copy_done">Bearbeitete Kopie gespeichert. Original unverändert.</string>
+    <string name="metadata_editor_no_permission">Schreibzugriff erforderlich. Erlaube die Bearbeitung oder speichere eine Kopie, falls verfügbar.</string>
+    <string name="metadata_editor_changed">Die Datei wurde geändert. Lade sie vor dem Speichern neu.</string>
+    <string name="metadata_editor_need_copy">Die Tags brauchen mehr Platz. Speichere eine Kopie, um das Original zu schützen.</string>
+    <string name="metadata_editor_no_space">Tags können im verfügbaren Platz oder Format nicht sicher geschrieben werden.</string>
+    <string name="metadata_editor_failed">Speicherung konnte nicht verifiziert werden. Prüfe die Datei vor einem weiteren Versuch.</string>
+    <string name="metadata_editor_read_permission">Datei konnte nicht direkt gelesen werden. Autorisiere den Ordner unter Einstellungen → Lokale Musik erneut und versuche es noch einmal.</string>
+    <string name="metadata_editor_read_only">Schreibgeschützte Metadaten</string>
+    <string name="metadata_batch_title">Metadaten im Stapel bearbeiten</string>
+    <string name="metadata_batch_scope">%1$d lokale Titel ausgewählt</string>
+    <string name="metadata_batch_intro">Wähle die Felder für alle ausgewählten Titel. Titelnamen und Titelnummern bleiben unverändert.</string>
+    <string name="metadata_batch_invalid">Gib für jedes ausgewählte Feld einen Wert ein. Verwende ein vierstelliges Jahr und eine gültige Discnummer.</string>
+    <string name="metadata_batch_preview">Änderungsvorschau</string>
+    <string name="metadata_batch_progress">%1$d von %2$d Titeln verarbeitet</string>
+    <string name="metadata_batch_counts">Änderungen: %1$d · Identisch: %2$d · Kopie nötig: %3$d · Kein Zugriff: %4$d · Nicht unterstützt: %5$d</string>
+    <string name="metadata_batch_copy_hint">Titel mit zu wenig Tag-Speicherplatz werden übersprungen. Speichere im Einzel-Editor eine separate bearbeitete Kopie.</string>
+    <string name="metadata_batch_confirm">Nur die angezeigten Änderungen werden geschrieben. Identische, unzugängliche und nicht unterstützte Dateien bleiben unverändert.</string>
+    <string name="metadata_batch_save">Änderungen an %1$d Titeln speichern</string>
+    <string name="metadata_batch_results">Gespeichert: %1$d · Berechtigung nötig: %2$d · Nicht gespeichert: %3$d</string>
+    <string name="metadata_batch_permission">Schreiben für %1$d Titel erlauben</string>
+    <string name="metadata_batch_retry">Schreiben für %1$d Titel erneut versuchen</string>
+</resources>

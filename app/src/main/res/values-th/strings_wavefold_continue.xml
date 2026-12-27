@@ -1,0 +1,4 @@
+<resources>
+    <string name="wavefold_continue_playback">เล่นต่อจากจุดที่ค้างไว้</string>
+    <string name="wavefold_continue_playback_subtitle">กู้คืนคิวและตำแหน่งการเล่นล่าสุดโดยไม่เริ่มเล่นอัตโนมัติ</string>
+</resources>

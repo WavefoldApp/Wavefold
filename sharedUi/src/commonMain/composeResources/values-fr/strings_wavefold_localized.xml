@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_addons_empty">Recherchez dans toutes les extensions activées. Les titres sont lus depuis l’extension.</string>
+    <string name="search_addons_hint">Rechercher dans les extensions</string>
+    <string name="search_addons_no_results">Aucune extension ne contient « %1$s ».</string>
+</resources>

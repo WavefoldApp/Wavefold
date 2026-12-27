@@ -40,6 +40,7 @@ object BoundedContextPersistence {
     )
 
     private lateinit var prefs: SharedPreferences
+    private var enabled = false
     private val json = Json {
         ignoreUnknownKeys = true
         encodeDefaults = true
@@ -49,12 +50,22 @@ object BoundedContextPersistence {
     @Synchronized
     fun init(context: Context) {
         prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        if (!enabled) clearImmediately()
+    }
+
+    @Synchronized
+    fun setEnabled(value: Boolean) {
+        enabled = value
+        // Invalidate writers that were already encoding while the setting
+        // was switched off. An immediate clear also covers abrupt shutdown.
+        if (!value && ::prefs.isInitialized) clearImmediately()
     }
 
     /** Test-only dependency injection; production uses [init]. */
     @Synchronized
     internal fun initForTesting(testPrefs: SharedPreferences) {
         prefs = testPrefs
+        enabled = true
         writer = Executor { it.run() }
     }
 
@@ -75,7 +86,9 @@ object BoundedContextPersistence {
 
     fun save(state: State) {
         synchronized(this) {
+            if (!enabled) return
             val queued = pending != null
+            generation++
             pending = state
             if (queued) return
         }
@@ -88,20 +101,25 @@ object BoundedContextPersistence {
             pending = null
             next to generation
         }
-        val encoded = encode(state) ?: return
+        val encoded = encode(state)
         synchronized(this) {
-            if (startedAt != generation) return
-            write(state, encoded).apply()
+            if (!enabled || startedAt != generation) return
+            if (encoded == null) clear() else write(state, encoded).apply()
         }
     }
 
     fun saveImmediately(state: State) {
-        synchronized(this) {
+        val startedAt = synchronized(this) {
+            if (!enabled) return
             generation += 1
             pending = null
+            generation
         }
-        val encoded = encode(state) ?: return
-        synchronized(this) { write(state, encoded).commit() }
+        val encoded = encode(state)
+        synchronized(this) {
+            if (!enabled || generation != startedAt) return
+            if (encoded == null) clearImmediately() else write(state, encoded).commit()
+        }
     }
 
     private fun write(state: State, encoded: String): SharedPreferences.Editor =
@@ -120,16 +138,17 @@ object BoundedContextPersistence {
      */
     @Synchronized
     fun savePlaybackState(currentEntryId: String?, positionMs: Long) {
-        if (currentEntryId.isNullOrBlank() || !prefs.contains(KEY_STATE)) return
+        if (!enabled || currentEntryId.isNullOrBlank() || !prefs.contains(KEY_STATE)) return
         if (runCatching { prefs.getString(KEY_CURRENT_ENTRY_ID, null) }.getOrNull() != currentEntryId) return
-        prefs.edit()
-            .putLong(KEY_POSITION, positionMs.coerceAtLeast(0L))
-            .apply()
+        val position = positionMs.coerceAtLeast(0L)
+        if (prefs.getLong(KEY_POSITION, -1L) == position) return
+        prefs.edit().putLong(KEY_POSITION, position).apply()
     }
 
     /** A malformed snapshot is treated as absent by design. */
     @Synchronized
     fun load(): State? {
+        if (!enabled) return null
         val raw = runCatching { prefs.getString(KEY_STATE, null) }.getOrNull() ?: return null
         val state = decode(raw) ?: return null
         val currentEntryId = state.entries[state.currentIndex].song.queueEntryId
@@ -480,6 +499,13 @@ object BoundedContextPersistence {
         val playbackSource: String? = null,
         val playbackSourceType: String? = null,
         val playbackSourceId: String? = null,
+        val trackNumber: Int? = null,
+        val discNumber: Int? = null,
+        val localAlbumPageId: String? = null,
+        val localReleaseDate: String? = null,
+        val localAlbumArtist: String? = null,
+        val localFileArtist: String? = null,
+        val localReleaseType: String? = null,
     ) {
         fun toSong(): Song? {
             if (videoId.isBlank()) return null
@@ -514,6 +540,13 @@ object BoundedContextPersistence {
                 playbackSource = playbackSource,
                 playbackSourceType = sourceType,
                 playbackSourceId = playbackSourceId,
+                trackNumber = trackNumber,
+                discNumber = discNumber,
+                localAlbumPageId = localAlbumPageId,
+                localReleaseDate = localReleaseDate,
+                localAlbumArtist = localAlbumArtist,
+                localFileArtist = localFileArtist,
+                localReleaseType = localReleaseType,
             )
         }
 
@@ -544,6 +577,13 @@ object BoundedContextPersistence {
                 playbackSource = song.playbackSource,
                 playbackSourceType = song.playbackSourceType?.name,
                 playbackSourceId = song.playbackSourceId,
+                trackNumber = song.trackNumber,
+                discNumber = song.discNumber,
+                localAlbumPageId = song.localAlbumPageId,
+                localReleaseDate = song.localReleaseDate,
+                localAlbumArtist = song.localAlbumArtist,
+                localFileArtist = song.localFileArtist,
+                localReleaseType = song.localReleaseType,
             )
         }
     }

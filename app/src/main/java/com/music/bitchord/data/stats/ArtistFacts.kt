@@ -235,17 +235,8 @@ object ArtistFacts {
         dirty = true
     }
 
-    private fun fetchGenres(name: String) {
-        val url = "https://musicbrainz.org/ws/2/artist/?fmt=json&limit=$SEARCH_LIMIT" +
-            "&query=${Uri.encode(musicBrainzQuery(name))}"
-        val request = Request.Builder().url(url).header("User-Agent", USER_AGENT).build()
-        val body = Http.client.newCall(request).execute().use { response ->
-            // A 503 is MusicBrainz shedding load. Returning without stamping
-            // [StoredArtist.genresAt] leaves the artist to be asked again.
-            if (!response.isSuccessful) return
-            response.body?.string()
-        } ?: return
-
+    private suspend fun fetchGenres(name: String) {
+        val body = com.music.bitchord.data.MusicBrainzMetadataClient.search("artist",musicBrainzQuery(name),SEARCH_LIMIT) ?: return
         val genres = genresFromMusicBrainz(body, name)
         val entry = known[key(name)] ?: StoredArtist(key = key(name))
         known[key(name)] = entry.copy(genres = genres, genresAt = System.currentTimeMillis())

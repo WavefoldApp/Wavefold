@@ -1,0 +1,18 @@
+<resources>
+    <string name="wavefold_backup_export_title">Sicherung exportieren</string>
+    <string name="wavefold_backup_import_title">Sicherung wiederherstellen</string>
+    <string name="wavefold_backup_export_subtitle">Playlists, Ordner, Favoriten, Hörverlauf, Einstellungen und lokales Profil. Kein Konto oder Audio erforderlich.</string>
+    <string name="wavefold_backup_import_subtitle">Eine Wavefold-Sicherung oder eine ältere Hörverlaufssicherung wiederherstellen.</string>
+    <string name="wavefold_backup_export_done">Sicherung gespeichert • %1$d Playlists, %2$d Monate</string>
+    <string name="wavefold_backup_restore_done">Sicherung wiederhergestellt • %1$d Playlists, %2$d Monate</string>
+    <string name="wavefold_backup_processing">Sicherung wird vorbereitet…</string>
+    <string name="wavefold_backup_confirm_title">Diese Sicherung wiederherstellen?</string>
+    <string name="wavefold_backup_confirm_summary">%1$d Playlists, %2$d Monate Hörverlauf</string>
+    <string name="wavefold_backup_confirm_warning">Die Sicherung ersetzt deine lokalen Playlists, Ordner, den Hörverlauf, portable Einstellungen und das Profil. Konten, Dateien und Ordnerberechtigungen bleiben unverändert. Wähle auf einem anderen Gerät zuerst deinen Musikordner aus.</string>
+    <string name="wavefold_backup_legacy_warning">Diese ältere Sicherung enthält nur Hörverlauf und portable Einstellungen. Playlists, Ordner und Profil bleiben unverändert.</string>
+    <string name="wavefold_backup_restore_button">Wiederherstellen</string>
+    <string name="wavefold_backup_invalid">Keine gültige Sicherung gefunden. Es wurden keine Daten geändert.</string>
+    <string name="wavefold_backup_failed">Sicherung konnte nicht abgeschlossen werden. Prüfe den freien Speicher und den Dateizugriff.</string>
+    <string name="wavefold_backup_restore_failed">Sicherung konnte nicht wiederhergestellt werden. Frühere Daten wurden soweit möglich beibehalten.</string>
+    <string name="wavefold_backup_missing_tracks">%1$d lokale Titel konnten auf diesem Gerät nicht zugeordnet werden.</string>
+</resources>

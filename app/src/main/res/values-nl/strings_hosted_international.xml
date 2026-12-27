@@ -1,0 +1,6 @@
+<resources>
+    <string name="hosted_experimental_settings">Experimentele privéruimte, ook met gasten op afstand</string>
+    <string name="hosted_audio_rights_title">Deze lokale audio delen?</string>
+    <string name="hosted_audio_rights_notice">Deel alleen audio die je aan deze deelnemers mag verspreiden. Ze ontvangen een tijdelijke, versleutelde kopie; de app kan niet garanderen dat een deelnemer geen kopie bewaart.</string>
+    <string name="hosted_audio_rights_confirm">Ik heb toestemming — delen</string>
+</resources>

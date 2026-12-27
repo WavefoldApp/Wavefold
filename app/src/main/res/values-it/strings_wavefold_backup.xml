@@ -1,0 +1,18 @@
+<resources>
+    <string name="wavefold_backup_export_title">Esporta backup</string>
+    <string name="wavefold_backup_import_title">Ripristina backup</string>
+    <string name="wavefold_backup_export_subtitle">Playlist, cartelle, preferiti, cronologia, impostazioni e profilo locale. Senza account o audio.</string>
+    <string name="wavefold_backup_import_subtitle">Ripristina un backup Wavefold o un vecchio backup della cronologia.</string>
+    <string name="wavefold_backup_export_done">Backup salvato • %1$d playlist, %2$d mesi</string>
+    <string name="wavefold_backup_restore_done">Backup ripristinato • %1$d playlist, %2$d mesi</string>
+    <string name="wavefold_backup_processing">Preparazione del backup…</string>
+    <string name="wavefold_backup_confirm_title">Ripristinare questo backup?</string>
+    <string name="wavefold_backup_confirm_summary">%1$d playlist, %2$d mesi di ascolti</string>
+    <string name="wavefold_backup_confirm_warning">Il backup sostituisce playlist locali, cartelle, cronologia, impostazioni portatili e profilo. Account, file e autorizzazioni delle cartelle non cambiano. Su un altro dispositivo, seleziona prima la cartella della musica.</string>
+    <string name="wavefold_backup_legacy_warning">Questo vecchio backup contiene solo cronologia e impostazioni portatili. Playlist, cartelle e profilo restano invariati.</string>
+    <string name="wavefold_backup_restore_button">Ripristina</string>
+    <string name="wavefold_backup_invalid">Impossibile leggere un backup valido. Nessun dato modificato.</string>
+    <string name="wavefold_backup_failed">Impossibile completare il backup. Controlla lo spazio libero e l’accesso al file.</string>
+    <string name="wavefold_backup_restore_failed">Impossibile ripristinare il backup. I dati precedenti sono stati conservati quando possibile.</string>
+    <string name="wavefold_backup_missing_tracks">%1$d riferimenti a brani locali non sono stati identificati su questo dispositivo.</string>
+</resources>

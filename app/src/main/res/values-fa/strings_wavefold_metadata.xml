@@ -1,0 +1,36 @@
+<resources>
+    <string name="metadata_editor">ویرایش فراداده</string>
+    <string name="metadata_editor_intro">برچسب‌ها را بدون تغییر صدا یا جلد ویرایش کنید. تغییرات فقط هنگام ذخیره نوشته می‌شوند.</string>
+    <string name="metadata_editor_title">عنوان</string>
+    <string name="metadata_editor_artist">هنرمند</string>
+    <string name="metadata_editor_album_artist">هنرمند آلبوم</string>
+    <string name="metadata_editor_disc">شمارهٔ دیسک</string>
+    <string name="metadata_editor_loading">در حال خواندن برچسب‌ها…</string>
+    <string name="metadata_editor_saving">در حال ذخیرهٔ تغییرات…</string>
+    <string name="metadata_editor_unsupported">ویرایش ایمن برچسب‌های این پرونده در این نسخه ممکن نیست.</string>
+    <string name="metadata_editor_invalid">شمارهٔ قطعه و دیسک (مثلاً 2/12) و تاریخ را بررسی کنید.</string>
+    <string name="metadata_editor_permission">اجازهٔ ویرایش پرونده</string>
+    <string name="metadata_editor_copy">ذخیرهٔ نسخهٔ ویرایش‌شده</string>
+    <string name="metadata_editor_done">فراداده ذخیره شد.</string>
+    <string name="metadata_editor_copy_done">نسخه ذخیره شد. اصل بدون تغییر است.</string>
+    <string name="metadata_editor_no_permission">دسترسی نوشتن لازم است. ویرایش را مجاز کنید یا در صورت امکان نسخه‌ای ذخیره کنید.</string>
+    <string name="metadata_editor_changed">پرونده تغییر کرده است. پیش از ذخیره دوباره بارگذاری کنید.</string>
+    <string name="metadata_editor_need_copy">برچسب‌ها فضای بیشتری نیاز دارند. برای حفظ اصل، نسخه‌ای ذخیره کنید.</string>
+    <string name="metadata_editor_no_space">بازنویسی ایمن برچسب‌ها در فضای یا قالب موجود ممکن نیست.</string>
+    <string name="metadata_editor_failed">ذخیره تأیید نشد. پیش از تلاش دوباره پرونده را بررسی کنید.</string>
+    <string name="metadata_editor_read_permission">خواندن مستقیم پرونده ممکن نبود. در تنظیمات ← موسیقی محلی دوباره دسترسی به پوشه را مجاز کنید و تلاش کنید.</string>
+    <string name="metadata_editor_read_only">فرادادهٔ فقط خواندنی</string>
+    <string name="metadata_batch_title">ویرایش گروهی فراداده</string>
+    <string name="metadata_batch_scope">%1$d قطعه محلی انتخاب شده</string>
+    <string name="metadata_batch_intro">فیلدهایی را برای اعمال به همه قطعه‌های انتخاب‌شده مشخص کنید. عنوان و شماره قطعه‌ها تغییر نمی‌کنند.</string>
+    <string name="metadata_batch_invalid">برای هر فیلد انتخابی مقداری وارد کنید. سال چهاررقمی و شماره دیسک معتبر باشد.</string>
+    <string name="metadata_batch_preview">پیش‌نمایش تغییرات</string>
+    <string name="metadata_batch_progress">%1$d از %2$d قطعه پردازش شده</string>
+    <string name="metadata_batch_counts">تغییرات: %1$d · یکسان: %2$d · نیازمند کپی: %3$d · غیرقابل دسترس: %4$d · پشتیبانی‌نشده: %5$d</string>
+    <string name="metadata_batch_copy_hint">قطعه‌هایی که به فضای بیشتری برای برچسب نیاز دارند رد می‌شوند. در ویرایشگر تکی یک نسخه ویرایش‌شده جداگانه ذخیره کنید.</string>
+    <string name="metadata_batch_confirm">فقط تغییرات فهرست‌شده نوشته می‌شوند. فایل‌های یکسان، غیرقابل دسترس و پشتیبانی‌نشده دست‌نخورده می‌مانند.</string>
+    <string name="metadata_batch_save">ذخیره تغییرات در %1$d قطعه</string>
+    <string name="metadata_batch_results">ذخیره‌شده: %1$d · نیازمند مجوز: %2$d · ذخیره‌نشده: %3$d</string>
+    <string name="metadata_batch_permission">اجازه نوشتن در %1$d قطعه</string>
+    <string name="metadata_batch_retry">تلاش دوباره برای نوشتن در %1$d قطعه</string>
+</resources>

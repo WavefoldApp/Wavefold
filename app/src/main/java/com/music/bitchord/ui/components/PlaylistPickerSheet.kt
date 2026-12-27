@@ -324,7 +324,7 @@ private fun PlaylistSearchField(query: String, onQueryChange: (String) -> Unit) 
  * one swaps for the other.
  */
 @Composable
-private fun SheetTopBar(
+internal fun SheetTopBar(
     leadingIcon: ImageVector,
     leadingDescription: String,
     onLeading: () -> Unit,
@@ -370,6 +370,11 @@ private fun PlaylistRow(playlist: UserPlaylist, selected: Boolean, onClick: () -
             .padding(horizontal = 22.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        if (playlist.playlistId == com.music.bitchord.data.OfflinePlaylists.LIKED_ID ||
+            com.music.bitchord.data.OfflinePlaylists.isLikedPage(playlist.playlistId)
+        ) {
+            LikedMusicCollectionCover(Modifier.size(44.dp).clip(RoundedCornerShape(7.dp)))
+        } else {
         AsyncImage(
             model = playlist.thumbnailUrl.artworkAt(ROW_ART_PX),
             contentDescription = null,
@@ -379,6 +384,7 @@ private fun PlaylistRow(playlist: UserPlaylist, selected: Boolean, onClick: () -
                 .thumbnailBorder(RoundedCornerShape(7.dp))
                 .background(MaterialTheme.colorScheme.surfaceVariant),
         )
+        }
         Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {
             Text(

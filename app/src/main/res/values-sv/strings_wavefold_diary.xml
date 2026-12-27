@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wavefold_diary_title">Musikdagbok</string>
+    <string name="wavefold_diary_subtitle">Utforska ditt lyssnande dag för dag</string>
+    <string name="wavefold_diary_local">Lyssning som registrerats på den här enheten. Välj idag eller en tidigare dag för att visa detaljerna.</string>
+    <string name="wavefold_diary_today">Idag</string>
+    <string name="wavefold_diary_previous_month">Föregående månad</string>
+    <string name="wavefold_diary_next_month">Nästa månad</string>
+    <string name="wavefold_diary_time">Lyssningstid</string>
+    <string name="wavefold_diary_tracks">Registrerade låtar</string>
+    <string name="wavefold_diary_plays">Spelningar</string>
+    <string name="wavefold_diary_top_tracks">Det du har lyssnat på</string>
+    <string name="wavefold_diary_order">Mest lyssnade först, baserat på dagliga totaler</string>
+    <string name="wavefold_diary_empty">Ingen lyssning har registrerats denna dag.</string>
+    <string name="wavefold_diary_partial">Vissa äldre poster saknar dagliga låtuppgifter eller antal spelningar. Endast tillgängliga data visas.</string>
+    <string name="wavefold_diary_loading">Läser in lyssningsdagboken…</string>
+    <string name="wavefold_diary_failed">Kunde inte läsa lyssningsdata. Försök igen.</string>
+    <string name="wavefold_diary_refresh">Uppdatera dagboken</string>
+</resources>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wavefold_diary_title">Diari musik</string>
+    <string name="wavefold_diary_subtitle">Jelajahi riwayat dengar hari demi hari</string>
+    <string name="wavefold_diary_local">Aktivitas mendengarkan yang tercatat di perangkat ini. Pilih hari ini atau hari sebelumnya untuk melihat detailnya.</string>
+    <string name="wavefold_diary_today">Hari ini</string>
+    <string name="wavefold_diary_previous_month">Bulan sebelumnya</string>
+    <string name="wavefold_diary_next_month">Bulan berikutnya</string>
+    <string name="wavefold_diary_time">Waktu mendengarkan</string>
+    <string name="wavefold_diary_tracks">Trek tercatat</string>
+    <string name="wavefold_diary_plays">Pemutaran</string>
+    <string name="wavefold_diary_top_tracks">Yang kamu dengarkan</string>
+    <string name="wavefold_diary_order">Paling sering didengarkan menurut total harian</string>
+    <string name="wavefold_diary_empty">Tidak ada aktivitas mendengarkan yang tercatat pada hari ini.</string>
+    <string name="wavefold_diary_partial">Beberapa catatan lama tidak berisi detail trek harian atau jumlah pemutaran. Hanya data yang tersedia yang ditampilkan.</string>
+    <string name="wavefold_diary_loading">Memuat diari mendengarkan…</string>
+    <string name="wavefold_diary_failed">Tidak dapat membaca data mendengarkan. Coba lagi.</string>
+    <string name="wavefold_diary_refresh">Segarkan diari</string>
+</resources>

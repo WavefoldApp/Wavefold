@@ -51,6 +51,17 @@ import java.util.concurrent.atomic.AtomicLong
  */
 object Http {
 
+    // Retained for callers compiled against the old shared API. No setting
+    // or restored source list can enable retired providers.
+    const val youtubeMusicEnabled = RetiredMusicServices.youtubeAvailable
+
+    private val retiredServicesGuard = okhttp3.Interceptor { chain ->
+        if (RetiredMusicServices.blocks(chain.request().url.host)) {
+            throw java.io.IOException("Music service no longer supported")
+        }
+        chain.proceed(chain.request())
+    }
+
     // ---- Temporary data-usage instrumentation --------------------------
     //
     // Added to answer, with real numbers instead of code-reading, which of
@@ -185,8 +196,12 @@ object Http {
         .connectionPool(ConnectionPool(16, 5, TimeUnit.MINUTES))
         // YouTube on IPv4 only, on networks where the families split its link
         // from its media; everything else resolves as the system does.
-        .dns(YouTubeAddressFamily.dns)
-        .addInterceptor(YouTubeAddressFamily.connectGuard)
+        .dns(okhttp3.Dns { host ->
+            if (RetiredMusicServices.blocks(host)) throw java.net.UnknownHostException("Music service no longer supported")
+            okhttp3.Dns.SYSTEM.lookup(host)
+        })
+        .addInterceptor(retiredServicesGuard)
+        .addNetworkInterceptor(retiredServicesGuard) // also rejects redirected requests
         // The selector is asked once per connection, so a proxy change takes
         // effect for new connections without rebuilding every client that was
         // derived from this one.

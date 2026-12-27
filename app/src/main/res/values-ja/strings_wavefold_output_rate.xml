@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="wavefold_rate_active">アクティブ出力</string>
+  <string name="wavefold_rate_negotiated">ネゴシエート済みレート</string>
+  <string name="wavefold_rate_mixer">システムミキサーレート</string>
+  <string name="wavefold_rate_default">システム既定レート</string>
+</resources>

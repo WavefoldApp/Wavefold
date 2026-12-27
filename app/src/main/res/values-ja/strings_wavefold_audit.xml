@@ -1,0 +1,28 @@
+<resources>
+    <string name="wavefold_audit_title">音楽の整理</string>
+    <string name="wavefold_audit_subtitle">重複の可能性、タグの不足、分割されたリリースを確認</string>
+    <string name="wavefold_audit_intro">ローカルライブラリをオフラインで確認します。候補はインデックス済みメタデータに基づき、同じ録音であることを証明するものではありません。ファイルやプレイリストは変更・削除されません。</string>
+    <string name="wavefold_audit_scanned">確認した曲: %1$d</string>
+    <string name="wavefold_audit_scanning">選択した音楽ライブラリを確認中…</string>
+    <string name="wavefold_audit_failed">ライブラリを読み込めませんでした。音楽フォルダへのアクセス権を確認して再試行してください。</string>
+    <string name="wavefold_audit_refresh">再確認</string>
+    <string name="wavefold_audit_selected">選択済み</string>
+    <string name="wavefold_audit_duplicates">重複の可能性</string>
+    <string name="wavefold_audit_duplicates_hint">曲とリリースの情報が一致する別ファイル</string>
+    <string name="wavefold_audit_duplicates_advice">削除前にファイル、バージョン、音質を比較してください。異なる録音でもタグが同じことがあります。音声は比較しません。</string>
+    <string name="wavefold_audit_incomplete">メタデータ不足</string>
+    <string name="wavefold_audit_incomplete_hint">情報がない、または少ない曲</string>
+    <string name="wavefold_audit_incomplete_advice">曲をタップして確認する項目を表示します。シングルや自主制作の録音には情報がない場合があります。</string>
+    <string name="wavefold_audit_fragmented">分割されたリリースの可能性</string>
+    <string name="wavefold_audit_fragmented_hint">別々の項目で一致するアルバム情報</string>
+    <string name="wavefold_audit_fragmented_advice">アルバムアーティスト、発売日、ディスク番号や曲番号を比較してください。別エディションの場合があり、アルバムの自動統合は行いません。</string>
+    <string name="wavefold_audit_no_results">このカテゴリに候補はありません。</string>
+    <string name="wavefold_audit_examples">例: %1$d · グループ内の曲: %2$d</string>
+    <string name="wavefold_audit_page">%1$d / %2$d ページ</string>
+    <string name="wavefold_audit_field_title">タイトルなし</string>
+    <string name="wavefold_audit_field_filename_title">タイトルがファイル名の可能性</string>
+    <string name="wavefold_audit_field_artist">アーティストなし</string>
+    <string name="wavefold_audit_field_album">アルバムなし</string>
+    <string name="wavefold_audit_field_duration">再生時間なし</string>
+    <string name="wavefold_audit_field_track">曲番号なし</string>
+</resources>

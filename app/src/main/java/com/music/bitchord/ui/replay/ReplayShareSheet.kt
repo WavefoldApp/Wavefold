@@ -14,6 +14,8 @@ import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -85,14 +87,26 @@ fun ReplayShareSheet(
     page: ReplayStoryPage?,
     onDismiss: () -> Unit,
 ) {
+    if (!summary.canShareReplayPage(page)) {
+        LaunchedEffect(summary, page) { onDismiss() }
+        return
+    }
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var poster by remember { mutableStateOf<Bitmap?>(null) }
-    var failed by remember { mutableStateOf(false) }
-    var saved by remember { mutableStateOf(false) }
+    var aspect by remember { mutableStateOf(ReplayImageAspect.STORY) }
+    var poster by remember(summary, page, aspect) { mutableStateOf<Bitmap?>(null) }
+    var failed by remember(summary, page, aspect) { mutableStateOf(false) }
+    var fileType by remember { mutableStateOf(ReplayImageFileType.PNG) }
+    var saved by remember(aspect, fileType) { mutableStateOf(false) }
+    var writing by remember { mutableStateOf(false) }
+    var exportFailed by remember(aspect, fileType) { mutableStateOf(false) }
+    val formatted = poster
 
-    LaunchedEffect(summary, page) {
-        poster = runCatching { renderReplayPoster(context, summary, holder, memberSince, page) }
+    LaunchedEffect(summary, page, aspect) {
+        poster = runCatching {
+            if (aspect == ReplayImageAspect.STORY) renderReplayPoster(context, summary, holder, memberSince, page)
+            else renderAdaptiveReplayPoster(context, summary, holder, page, aspect)
+        }
             .onFailure { failed = true }
             .getOrNull()
     }
@@ -101,6 +115,7 @@ fun ReplayShareSheet(
         Modifier
             .fillMaxWidth()
             .navigationBarsPadding()
+            .verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp)
             .padding(bottom = 20.dp),
     ) {
@@ -127,14 +142,14 @@ fun ReplayShareSheet(
         // nobody scrolls past, and the targets are the point of the sheet.
         Box(
             Modifier
-                .fillMaxWidth(0.42f)
+                .fillMaxWidth(if (aspect == ReplayImageAspect.STORY) 0.38f else 0.62f)
                 .align(Alignment.CenterHorizontally)
-                .aspectRatio(9f / 16f)
+                .aspectRatio(aspect.ratio)
                 .clip(RoundedCornerShape(18.dp))
                 .background(MaterialTheme.colorScheme.surfaceVariant),
             contentAlignment = Alignment.Center,
         ) {
-            val image = poster
+            val image = formatted
             when {
                 image != null -> Image(
                     bitmap = image.asImageBitmap(),
@@ -152,7 +167,10 @@ fun ReplayShareSheet(
             }
         }
 
-        Spacer(Modifier.height(22.dp))
+        Spacer(Modifier.height(14.dp))
+        ReplayShareFormatControls(aspect, { if (!writing) aspect = it }, fileType, { if (!writing) fileType = it })
+        if (exportFailed) Text(stringResource(R.string.replay_export_failed), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+        Spacer(Modifier.height(16.dp))
 
         // Two buttons, not a row of app icons.
         //
@@ -167,32 +185,51 @@ fun ReplayShareSheet(
         // Disabled rather than hidden while the poster renders: buttons that
         // appear a second after the sheet does are buttons that get tapped at
         // exactly the moment they move.
-        val ready = poster != null
+        val ready = formatted != null
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             ShareAction(
                 label = if (saved) stringResource(R.string.saved) else stringResource(R.string.save),
                 icon = Icons.Rounded.Download,
                 accent = false,
-                enabled = ready && !saved,
+                enabled = ready && !saved && !writing,
                 modifier = Modifier.weight(1f),
             ) {
-                val image = poster ?: return@ShareAction
-                scope.launch { saved = saveToGallery(context, image, summary.label) }
+                val image = formatted ?: return@ShareAction
+                val chosenType = fileType
+                val chosenAspect = aspect
+                writing = true
+                scope.launch {
+                    try {
+                        saved = saveToGallery(context, image, "${summary.label}-${chosenAspect.slug}", fileType = chosenType)
+                        exportFailed = !saved
+                    } finally { writing = false }
+                }
             }
             ShareAction(
                 label = stringResource(R.string.share),
                 icon = Icons.Rounded.IosShare,
                 accent = true,
-                enabled = ready,
+                enabled = ready && !writing,
                 modifier = Modifier.weight(1f),
             ) {
-                val image = poster ?: return@ShareAction
+                val image = formatted ?: return@ShareAction
+                val chosenType = fileType
+                val chosenAspect = aspect
+                writing = true
                 scope.launch {
-                    val uri = cacheForSharing(context, image) ?: return@launch
-                    context.startActivity(
-                        Intent.createChooser(sendIntent(uri), context.getString(R.string.share_your_replay)),
-                    )
-                    onDismiss()
+                    try {
+                        val uri = cacheForSharing(context, image, "replay-${chosenAspect.slug}.${chosenType.extension}", chosenType)
+                        if (uri == null) {
+                            exportFailed = true
+                            return@launch
+                        }
+                        context.startActivity(
+                            Intent.createChooser(sendIntent(uri, chosenType), context.getString(R.string.share_your_replay)),
+                        )
+                        onDismiss()
+                    } catch (_: android.content.ActivityNotFoundException) {
+                        exportFailed = true
+                    } finally { writing = false }
                 }
             }
         }
@@ -321,8 +358,10 @@ internal fun ShareAction(
 
 private enum class ActionState { IDLE, BUSY, SAVED }
 
-internal fun sendIntent(uri: Uri) = Intent(Intent.ACTION_SEND)
-    .setType(MIME)
+internal fun sendIntent(uri: Uri) = sendIntent(uri, ReplayImageFileType.PNG)
+
+internal fun sendIntent(uri: Uri, fileType: ReplayImageFileType) = Intent(Intent.ACTION_SEND)
+    .setType(fileType.mime)
     .putExtra(Intent.EXTRA_STREAM, uri)
     .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
 
@@ -341,13 +380,14 @@ internal suspend fun cacheForSharing(
     context: Context,
     bitmap: Bitmap,
     fileName: String = "replay.png",
+    fileType: ReplayImageFileType = ReplayImageFileType.PNG,
 ): Uri? = withContext(Dispatchers.IO) {
     runCatching {
         val folder = File(context.cacheDir, SHARE_FOLDER).apply { mkdirs() }
         // One name, overwritten: the folder is a hand-off point, not an album,
         // and a file per share would accumulate megabytes nobody ever looks at.
         val file = File(folder, fileName)
-        FileOutputStream(file).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        FileOutputStream(file).use { check(bitmap.compress(fileType.compressFormat, fileType.quality, it)) }
         FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
     }.getOrNull()
 }
@@ -365,17 +405,18 @@ internal suspend fun saveToGallery(
     context: Context,
     bitmap: Bitmap,
     label: String,
-    prefix: String = "bitchord-replay",
+    prefix: String = "wavefold-replay",
+    fileType: ReplayImageFileType = ReplayImageFileType.PNG,
 ): Boolean = withContext(Dispatchers.IO) {
-    val name = "$prefix-${label.replace(' ', '-').lowercase(Locale.ROOT)}.png"
+    val name = "$prefix-${label.replace(' ', '-').lowercase(Locale.ROOT)}.${fileType.extension}"
     runCatching {
         val values = ContentValues().apply {
             put(MediaStore.Images.Media.DISPLAY_NAME, name)
-            put(MediaStore.Images.Media.MIME_TYPE, MIME)
+            put(MediaStore.Images.Media.MIME_TYPE, fileType.mime)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 put(
                     MediaStore.Images.Media.RELATIVE_PATH,
-                    "${Environment.DIRECTORY_PICTURES}/BitChord",
+                    "${Environment.DIRECTORY_PICTURES}/Wavefold",
                 )
             }
         }
@@ -383,11 +424,10 @@ internal suspend fun saveToGallery(
             .insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
             ?: error("no row")
         context.contentResolver.openOutputStream(uri)?.use {
-            bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)
+            check(bitmap.compress(fileType.compressFormat, fileType.quality, it))
         } ?: error("no stream")
         true
     }.getOrDefault(false)
 }
 
-private const val MIME = "image/png"
 private const val SHARE_FOLDER = "shared"

@@ -1,0 +1,4 @@
+<resources>
+    <string name="wavefold_continue_playback">המשך מהמקום שבו עצרת</string>
+    <string name="wavefold_continue_playback_subtitle">משחזר את התור ואת מיקום ההשמעה האחרונים בלי להתחיל לנגן.</string>
+</resources>

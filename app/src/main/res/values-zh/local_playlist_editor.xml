@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_playlist_editor_title">编辑播放列表</string>
+    <string name="local_playlist_editor_name">名称</string>
+    <string name="local_playlist_editor_description">描述</string>
+    <string name="local_playlist_editor_cover">选择封面</string>
+    <string name="local_playlist_editor_reset_cover">使用自动封面</string>
+    <string name="local_playlist_editor_error">无法保存播放列表。请尝试较小的图片，或移除封面。</string>
+</resources>

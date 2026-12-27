@@ -50,6 +50,7 @@ import androidx.compose.ui.util.lerp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.music.bitchord.data.settings.AppSettings
 import com.music.bitchord.ui.player.PlayerBackHandler
+import com.music.bitchord.ui.components.backdrop.Backdrop
 import com.music.bitchord.ui.player.additiveChrome
 import com.music.bitchord.ui.utils.containSheetGestures
 import dev.chrisbanes.haze.HazeState
@@ -92,6 +93,10 @@ fun <T : Any> HeldContextMenu(
     inPlayerSheet: Boolean = false,
     /** Optional controls-free rendering; all other origins keep their captured picture. */
     preview: (@Composable (T) -> Unit)? = null,
+    /** Shelf cards include text at the lower corners; their artwork already has a radius. */
+    clipCapturedPicture: Boolean = true,
+    /** Collection menus share the exact same snapshot frost as the player's overflow. */
+    menuBackdrop: Backdrop? = null,
     actions: @Composable (T) -> Unit,
 ) {
     val requested = if (item != null && held != null) item to held else null
@@ -120,6 +125,7 @@ fun <T : Any> HeldContextMenu(
     val progress = remember { Animatable(0f) }
     LaunchedEffect(open) {
         if (open) {
+            if (menuBackdrop != null && progress.value == 0f) awaitMenuStill(menuBackdrop)
             progress.animateTo(
                 1f,
                 if (reduceMotion) {
@@ -156,6 +162,7 @@ fun <T : Any> HeldContextMenu(
     // The scrim does less work when the blur is there to push the page back,
     // and more when it is the only thing doing it.
     val scrimColor = when {
+        menuBackdrop != null -> Color.Black.copy(alpha = if (dark) 0.30f else 0.14f)
         reduceDynamicBlur && dark -> Color.Black.copy(alpha = 0.62f)
         reduceDynamicBlur -> Color.Black.copy(alpha = 0.36f)
         dark -> Color.Black.copy(alpha = 0.30f)
@@ -187,7 +194,7 @@ fun <T : Any> HeldContextMenu(
                 Modifier
                     .fillMaxSize()
                     .then(
-                        if (reduceDynamicBlur) {
+                        if (reduceDynamicBlur || menuBackdrop != null) {
                             Modifier
                         } else {
                             Modifier.optimizedHazeEffect(
@@ -233,22 +240,27 @@ fun <T : Any> HeldContextMenu(
                         bitmap = image,
                         contentDescription = null,
                         contentScale = ContentScale.FillBounds,
-                        modifier = Modifier.fillMaxSize().clip(pictureShape),
+                        modifier = Modifier.fillMaxSize().then(if (clipCapturedPicture) Modifier.clip(pictureShape) else Modifier),
                     )
                 }
             }
-            Column(
+            Box(
                 Modifier
                     // Taps between rows land on the menu, not the scrim under it.
                     .pointerInput(Unit) {}
-                    // The same frosted plate the held item sits on, so the
-                    // item and its menu read as one thing lifted off the page.
-                    .iosMenuPanel(fillOverride = plate, rimOverride = hairline)
-                    .padding(vertical = 8.dp),
+                    .then(
+                        if (menuBackdrop != null) {
+                            Modifier.iosMenuPanel(translucent = true, backdrop = menuBackdrop, hazeState = hazeState)
+                        } else Modifier.iosMenuPanel(fillOverride = plate, rimOverride = hairline),
+                    ),
+                propagateMinConstraints = true,
             ) {
-                // Added onto the plate, on a dark one only: see [IosMenuPopover].
-                Column(Modifier.additiveChrome(dark && !plain)) {
-                    actions(menuItem)
+                if (menuBackdrop != null) {
+                    IosMenuContents { actions(menuItem) }
+                } else {
+                    Column(Modifier.padding(vertical = 8.dp).additiveChrome(dark && !plain)) {
+                        actions(menuItem)
+                    }
                 }
             }
         },

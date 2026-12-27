@@ -1,0 +1,9 @@
+<resources>
+    <string name="replay_export_aspect">Image format</string>
+    <string name="replay_export_story">Story · 9:16</string>
+    <string name="replay_export_feed">Portrait · 4:5</string>
+    <string name="replay_export_square">Square · 1:1</string>
+    <string name="replay_export_landscape">Landscape · 16:9</string>
+    <string name="replay_export_file_type">File type</string>
+    <string name="replay_export_failed">Could not export the image. Try again.</string>
+</resources>

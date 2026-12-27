@@ -1,0 +1,6 @@
+<resources>
+    <string name="hosted_experimental_settings">實驗性私人房間，包括遙距訪客</string>
+    <string name="hosted_audio_rights_title">分享此本機音訊？</string>
+    <string name="hosted_audio_rights_notice">請只分享你獲授權向這些參加者分發的音訊。參加者會收到一份經加密的暫時副本；應用程式無法保證參加者不會保留副本。</string>
+    <string name="hosted_audio_rights_confirm">我已獲得授權 — 分享</string>
+</resources>

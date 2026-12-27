@@ -1,0 +1,36 @@
+<resources>
+    <string name="metadata_editor">Edit metadata</string>
+    <string name="metadata_editor_intro">Edit this file’s tags without changing its audio or cover. Changes are only written when you save.</string>
+    <string name="metadata_editor_title">Title</string>
+    <string name="metadata_editor_artist">Artist</string>
+    <string name="metadata_editor_album_artist">Album artist</string>
+    <string name="metadata_editor_disc">Disc number</string>
+    <string name="metadata_editor_loading">Reading file tags…</string>
+    <string name="metadata_editor_saving">Saving changes…</string>
+    <string name="metadata_editor_unsupported">This file’s tags cannot be safely edited in this version.</string>
+    <string name="metadata_editor_invalid">Check track and disc numbers (for example, 2/12) and the date.</string>
+    <string name="metadata_editor_permission">Allow file editing</string>
+    <string name="metadata_editor_copy">Save edited copy</string>
+    <string name="metadata_editor_done">Metadata saved.</string>
+    <string name="metadata_editor_copy_done">Edited copy saved. Original unchanged.</string>
+    <string name="metadata_editor_no_permission">File write access is required. Allow editing or save a copy if available.</string>
+    <string name="metadata_editor_changed">The file changed since it was opened. Reload before saving.</string>
+    <string name="metadata_editor_need_copy">The new tags need more space. Save an edited copy to keep the original safe.</string>
+    <string name="metadata_editor_no_space">The tags cannot be rewritten safely in the available space or format.</string>
+    <string name="metadata_editor_failed">Could not verify the save. Check the file before retrying.</string>
+    <string name="metadata_editor_read_permission">Unable to read this file directly. Re-authorize its folder in Settings → Local music, then try again.</string>
+    <string name="metadata_editor_read_only">Read-only metadata</string>
+    <string name="metadata_batch_title">Batch metadata editor</string>
+    <string name="metadata_batch_scope">%1$d local tracks selected</string>
+    <string name="metadata_batch_intro">Select the fields to apply to every selected track. Track titles and track numbers stay unchanged.</string>
+    <string name="metadata_batch_invalid">Enter a value for each selected field. Use a four-digit year and a valid disc number.</string>
+    <string name="metadata_batch_preview">Preview changes</string>
+    <string name="metadata_batch_progress">%1$d of %2$d tracks processed</string>
+    <string name="metadata_batch_counts">Changes: %1$d · Identical: %2$d · Need a copy: %3$d · Inaccessible: %4$d · Unsupported: %5$d</string>
+    <string name="metadata_batch_copy_hint">Tracks that need more tag space are skipped. Use the individual editor to save a separate edited copy.</string>
+    <string name="metadata_batch_confirm">Only the listed changes will be written. Identical, inaccessible and unsupported files remain unchanged.</string>
+    <string name="metadata_batch_save">Save changes to %1$d tracks</string>
+    <string name="metadata_batch_results">Saved: %1$d · Permission required: %2$d · Not saved: %3$d</string>
+    <string name="metadata_batch_permission">Allow writing to %1$d tracks</string>
+    <string name="metadata_batch_retry">Retry %1$d inaccessible writes</string>
+</resources>

@@ -1,0 +1,6 @@
+<resources>
+    <string name="hosted_direct_opt_in">Zezwól na bezpośrednie audio P2P</string>
+    <string name="hosted_direct_warning">Szybciej za zgodą obu stron. Drugi uczestnik i Cloudflare STUN mogą zobaczyć Twój IP. W przeciwnym razie używany jest Tor.</string>
+    <string name="hosted_direct_active">Bezpośrednie audio P2P</string>
+    <string name="hosted_direct_tor">Prywatne audio przez Tor</string>
+</resources>

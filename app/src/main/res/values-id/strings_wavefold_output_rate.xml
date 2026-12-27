@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="wavefold_rate_active">Keluaran aktif</string>
+  <string name="wavefold_rate_negotiated">Laju yang dinegosiasikan</string>
+  <string name="wavefold_rate_mixer">Laju mixer sistem</string>
+  <string name="wavefold_rate_default">Laju bawaan sistem</string>
+</resources>

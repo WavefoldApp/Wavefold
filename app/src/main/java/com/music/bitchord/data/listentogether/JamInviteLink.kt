@@ -11,7 +11,10 @@ import java.net.URLEncoder
 data class ParsedJamInvite(
     val code: String,
     val serverUrl: String? = null,
-)
+) {
+    // Do not expose an invite capability through diagnostics or interpolation.
+    override fun toString(): String = "ParsedJamInvite([redacted])"
+}
 
 /** Relays a BitChord web or scheme invite from [com.music.bitchord.MainActivity] to Compose. */
 object JamInviteLink {
@@ -21,6 +24,7 @@ object JamInviteLink {
     private const val EXTRA_CONSUMED = "bitchord.jamInviteConsumed"
     private const val HOST = "bitchord.kushagrasingh.in"
     private const val CUSTOM_SCHEME = "bitchord"
+    private const val WAVEFOLD_SCHEME = "wavefold"
     private const val CUSTOM_HOST = "party"
 
     private val _pending = MutableStateFlow<ParsedJamInvite?>(null)
@@ -34,10 +38,32 @@ object JamInviteLink {
             intent.getBooleanExtra(EXTRA_CONSUMED, false)
         ) return false
 
-        val invite = parseInvite(intent.dataString) ?: return false
+        val supplied = intent.dataString
+        if (!ListenTogether.legacyTransportAllowed) {
+            if (!isInviteRoute(supplied)) return false
+            // Consume even malformed invitations on disabled routes. Do not
+            // keep their payload on the Activity or pass it to the music router.
+            intent.data = null
+            intent.clipData = null
+            intent.putExtra(EXTRA_CONSUMED, true)
+            return true
+        }
+        val invite = parseInvite(supplied) ?: return false
         intent.putExtra(EXTRA_CONSUMED, true)
         _pending.value = invite
         return true
+    }
+
+    internal fun isInviteRoute(value: String?): Boolean {
+        val uri = runCatching { URI(value ?: return false) }.getOrNull() ?: return false
+        val scheme = uri.scheme?.lowercase() ?: return false
+        val host = uri.host?.lowercase() ?: return false
+        return when (scheme) {
+            CUSTOM_SCHEME, WAVEFOLD_SCHEME -> host == CUSTOM_HOST
+            "http", "https" -> host == HOST &&
+                (uri.path.orEmpty() == "/invite" || uri.path.orEmpty().startsWith("/invite/"))
+            else -> false
+        }
     }
 
     fun handled() {
@@ -56,11 +82,12 @@ object JamInviteLink {
         val uri = runCatching { URI(value ?: return null) }.getOrNull() ?: return null
         val scheme = uri.scheme?.lowercase() ?: return null
         val host = uri.host?.lowercase() ?: return null
+        if (uri.userInfo != null) return null
         val query = uri.rawQuery
         val server = extractQueryParam(query, "server")?.let { sanitizeServerUrl(it) }
 
         // 1. Custom scheme: bitchord://party/<CODE> or bitchord://party?code=<CODE>
-        if (scheme == CUSTOM_SCHEME && host == CUSTOM_HOST) {
+        if ((scheme == CUSTOM_SCHEME || scheme == WAVEFOLD_SCHEME) && host == CUSTOM_HOST) {
             val pathPart = uri.path.orEmpty().trim('/').takeIf { it.isNotBlank() }
             val candidate = pathPart ?: extractQueryParam(query, "code") ?: return null
             val code = cleanCode(candidate) ?: return null
@@ -97,9 +124,26 @@ object JamInviteLink {
         }
     }
 
+    /** Wavefold-specific QR that won't open the original BitChord when both are installed. */
+    fun wavefoldUrl(code: String, server: String?): String =
+        schemeUrl(code, server).replaceFirst("bitchord:", "wavefold:")
+
+    /** Recognizes web invitations only from a server already configured on this device. */
+    fun parseKnownServerInvite(supplied: String, knownServers: List<String>): ParsedJamInvite? {
+        parseInvite(supplied)?.let { return it }
+        val uri = runCatching { URI(supplied) }.getOrNull() ?: return null
+        if (uri.rawQuery != null || uri.rawFragment != null || uri.userInfo != null) return null
+        return knownServers.asSequence().filter { it.isNotBlank() }.mapNotNull { raw ->
+            val base = raw.trimEnd('/')
+            val prefix = "$base/invite/"
+            supplied.takeIf { it.startsWith(prefix) }?.removePrefix(prefix)
+                ?.takeIf { Regex("[A-Za-z0-9]{${JamInvite.CODE_LENGTH}}").matches(it) }
+                ?.let { ParsedJamInvite(it.uppercase(), base) }
+        }.firstOrNull()
+    }
+
     private fun cleanCode(raw: String): String? {
-        val cleaned = raw.filter { it.isLetterOrDigit() }.uppercase()
-        return if (cleaned.length == ListenTogether.CODE_LENGTH) cleaned else null
+        return raw.takeIf { CODE.matches(it) }?.uppercase()
     }
 
     private fun extractQueryParam(query: String?, paramName: String): String? {
@@ -120,10 +164,13 @@ object JamInviteLink {
             "https://$trimmed"
         }
         val uri = runCatching { URI(withScheme) }.getOrNull() ?: return null
-        if (uri.host.isNullOrBlank()) return null
+        if (uri.host.isNullOrBlank() || uri.userInfo != null || uri.rawQuery != null ||
+            uri.rawFragment != null
+        ) return null
         return withScheme
     }
 
-    private val INVITE_PATH = Regex("""/invite/([A-Za-z0-9]{${ListenTogether.CODE_LENGTH}})""")
+    private val CODE = Regex("[A-Za-z0-9]{${JamInvite.CODE_LENGTH}}")
+    private val INVITE_PATH = Regex("""/invite/([A-Za-z0-9]{${JamInvite.CODE_LENGTH}})""")
 }
 

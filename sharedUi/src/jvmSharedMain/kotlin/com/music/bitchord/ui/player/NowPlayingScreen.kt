@@ -153,7 +153,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.unit.sp
-import com.music.bitchord.ui.components.ExplicitBadge
 import com.music.bitchord.ui.components.VideoThumbnails
 import com.music.bitchord.ui.components.menuAnchor
 import com.music.bitchord.ui.theme.HideStatusBar
@@ -445,23 +444,21 @@ private const val SPOTIFY_CANVAS_RESUME_DELAY_MS = 1_000L
 /** How long an outgoing Spotify Canvas takes to fade back to its cover once an AutoMix starts. */
 private const val AUTOMIX_CANVAS_RETIRE_MS = 700
 
-/** [image] filling this scope, centred and cropped as [ContentScale.Crop] would. */
 /** Draws as usual, and keeps what it drew in [layer] for a still taken later. */
 private fun Modifier.recordBackdrop(layer: GraphicsLayer): Modifier = drawWithContent {
     layer.record { this@drawWithContent.drawContent() }
     drawLayer(layer)
 }
 
-internal fun DrawScope.drawCropped(image: ImageBitmap, alpha: Float = 1f) {
+internal fun DrawScope.drawFitted(image: ImageBitmap, alpha: Float = 1f) {
     if (size.width <= 0f || size.height <= 0f) return
-    val scale = maxOf(size.width / image.width, size.height / image.height)
-    val srcWidth = (size.width / scale).roundToInt().coerceIn(1, image.width)
-    val srcHeight = (size.height / scale).roundToInt().coerceIn(1, image.height)
+    val scale = minOf(size.width / image.width, size.height / image.height)
+    val width = (image.width * scale).roundToInt().coerceAtLeast(1)
+    val height = (image.height * scale).roundToInt().coerceAtLeast(1)
     drawImage(
         image = image,
-        srcOffset = IntOffset((image.width - srcWidth) / 2, (image.height - srcHeight) / 2),
-        srcSize = IntSize(srcWidth, srcHeight),
-        dstSize = IntSize(size.width.roundToInt(), size.height.roundToInt()),
+        dstOffset = IntOffset(((size.width - width) / 2f).roundToInt(), ((size.height - height) / 2f).roundToInt()),
+        dstSize = IntSize(width, height),
         alpha = alpha,
     )
 }
@@ -935,6 +932,7 @@ fun NowPlayingScreen(
     queueIndex: Int,
     hasPrevious: Boolean,
     hasNext: Boolean,
+    swipeSkipsTracks: Boolean = true,
     repeatMode: Int,
     queueRepeatMode: Int = repeatMode,
     queuePresentationPending: Boolean = false,
@@ -973,7 +971,7 @@ fun NowPlayingScreen(
     onSeekFraction: (Float) -> Unit,
     onToggleShuffle: () -> Unit,
     onCycleRepeat: () -> Unit,
-    onToggleAutoplay: () -> Unit,
+    onToggleAutoplay: (() -> Unit)?,
     onJumpTo: (Int) -> Unit,
     onRemoveFromQueue: (Int) -> Unit,
     onMoveInQueue: (Int, Int) -> Unit,
@@ -990,6 +988,8 @@ fun NowPlayingScreen(
     onQueueSwipeToQueue: suspend (Int, Song) -> Boolean = { _, _ -> false },
     queueUndoNotice: @Composable (HazeState) -> Unit = {},
     onQueueBulkAction: suspend (List<Song>, QueueBulkAction) -> Boolean = { _, _ -> false },
+    queueDownloadsEnabled: Boolean = true,
+    externalQueueReadOnly: Boolean = false,
     onQueueRemoveEntries: suspend (List<QueueEntryIdentity>) -> Unit = {},
     onQueueAddAllToPlaylist: (List<Song>) -> Unit = {},
     /** The platform's Settings-backed AutoMix control, sized by the queue row. */
@@ -1002,6 +1002,9 @@ fun NowPlayingScreen(
      * so the host resolves those by [name].
      */
     onOpenArtist: (browseId: String?, name: String) -> Unit,
+    // Read-only display override for native local file credits; don't register
+    // their local IDs in the streaming service's in-memory artist index.
+    localArtistCredits: (Song) -> List<com.music.bitchord.data.model.ArtistRef>? = { null },
     /** Return to the queue-level page named by the caption above the player. */
     onOpenPlaybackSource: () -> Unit,
     /**
@@ -1080,7 +1083,7 @@ fun NowPlayingScreen(
     val openAudioOutput = rememberOutputPicker { showAudioOutput = true }
     // Listening in a party whose host has taken the controls: the transport
     // keeps only play/pause, which from here moves this device alone.
-    val controlsLocked = rememberControlsLocked()
+    val controlsLocked = rememberControlsLocked() || externalQueueReadOnly
     var showListenTogetherMembers by remember { mutableStateOf(false) }
     // Who's actually in the party is worth a look before the settings page —
     // see [ListenTogetherMembersSheet]. Only meaningful once there is a party
@@ -1936,33 +1939,43 @@ fun NowPlayingScreen(
             else -> infoTransition.cancelDrag()
         }
     }
-    val skipSwipeGesture = Modifier.pointerInput(showAudioPipeline, showCast, panelScrolling, controlsLocked, queueOpen) {
+    val skipSwipeGesture = if (!swipeSkipsTracks) Modifier else Modifier.pointerInput(
+        showAudioPipeline, showCast, panelScrolling, controlsLocked, queueOpen,
+    ) {
         if (showAudioPipeline || showCast || panelScrolling || queueOpen) return@pointerInput
         var total = 0f
         var acceptsDrag = false
-        detectHorizontalDragGestures(
-            onDragStart = {
-                total = 0f
-                acceptsDrag = startInfoDrag()
-            },
-            onDragCancel = {
-                if (!acceptsDrag) return@detectHorizontalDragGestures
-                setSwipeOffset(0f)
-                infoTransition.cancelDrag()
-            },
-            onDragEnd = {
-                if (!acceptsDrag) return@detectHorizontalDragGestures
-                releaseInfoDrag(total)
-                setSwipeOffset(0f)
-            },
-            onHorizontalDrag = { _, delta ->
-                if (!acceptsDrag) return@detectHorizontalDragGestures
-                total += delta
-                // Damped: it's a hint, not a drag-to-position.
-                setSwipeOffset(total * 0.35f)
-                infoTransition.dragBy(total)
-            },
-        )
+        fun cancelActiveDrag() {
+            if (!acceptsDrag) return
+            acceptsDrag = false
+            setSwipeOffset(0f)
+            infoTransition.cancelDrag()
+        }
+        try {
+            detectHorizontalDragGestures(
+                onDragStart = {
+                    total = 0f
+                    acceptsDrag = startInfoDrag()
+                },
+                onDragCancel = { cancelActiveDrag() },
+                onDragEnd = {
+                    if (!acceptsDrag) return@detectHorizontalDragGestures
+                    acceptsDrag = false
+                    releaseInfoDrag(total)
+                    setSwipeOffset(0f)
+                },
+                onHorizontalDrag = { _, delta ->
+                    if (!acceptsDrag) return@detectHorizontalDragGestures
+                    total += delta
+                    // Damped: it is a hint, not a drag-to-position.
+                    setSwipeOffset(total * 0.35f)
+                    infoTransition.dragBy(total)
+                },
+            )
+        } finally {
+            // Removing pointer input (e.g. the setting changes) never commits a skip.
+            cancelActiveDrag()
+        }
     }
 
     // The scrubber's two halves, shared by both layouts so a drop point is held
@@ -2827,6 +2840,7 @@ fun NowPlayingScreen(
                                     onOpenMenu = onOpenMenu,
                                     onOpenAlbum = onOpenAlbum,
                                     onOpenArtist = onOpenArtist,
+                                    localArtistCredits = localArtistCredits,
                                     iconSize = 25.dp,
                                 )
                             },
@@ -2973,6 +2987,7 @@ fun NowPlayingScreen(
                             undoNotice = queueUndoNotice,
                             selection = queueSelection,
                             onBulkAction = onQueueBulkAction,
+                            downloadsEnabled = queueDownloadsEnabled,
                             onRemoveSelected = onQueueRemoveEntries,
                             modifier = Modifier.fillMaxSize(),
                             onAddAllToPlaylist = onQueueAddAllToPlaylist,
@@ -4142,7 +4157,7 @@ fun NowPlayingScreen(
                                 }
                             } else if (heroIncomingStill != null && pair != null) {
                                 AutoMixIncomingStill(
-                                    heroIncomingStill, pair::reveal, pair.generation, polish = !stillMoving,
+                                    heroIncomingStill, pair::reveal, pair.generation, polish = !stillMoving, fillEdges = true,
                                 )
                             } else AutoMixPlayerCover(
                                 // Decode at the sleeve's *expanded* size, always.
@@ -4195,9 +4210,9 @@ fun NowPlayingScreen(
                                         ) {
                                             if (canvas?.source == CanvasSource.APPLE && stillTakesOver() && coverLoaded()) {
                                                 drawContent()
-                                                drawCropped(frame.image, alpha = clipTransitionAlpha())
+                                                drawFitted(frame.image, alpha = clipTransitionAlpha())
                                             } else {
-                                                drawCropped(frame.image)
+                                                drawFitted(frame.image)
                                             }
                                         }
                                     },
@@ -4261,7 +4276,7 @@ fun NowPlayingScreen(
                                     }
                                     val incoming = autoMixFrames?.incoming
                                     if (gesturePair == null && incoming != null && pair?.liveOutgoing == true && !pair.liveIncoming) {
-                                        AutoMixIncomingStill(incoming, pair::reveal, pair.generation)
+                                        AutoMixIncomingStill(incoming, pair::reveal, pair.generation, fillEdges = true)
                                     }
                                 }
                             }
@@ -4505,11 +4520,7 @@ fun NowPlayingScreen(
                                             enabled = scrolling,
                                             // Before the title, in the artist line's
                                             // colour.
-                                            leading = if (song.isExplicit == true) {
-                                                { ExplicitBadge(color = artistColor) }
-                                            } else {
-                                                null
-                                            },
+
                                             onOverflowChange = { titleOverflowing = it },
                                             // Only the tracks YouTube hands us a browse id for
                                             // lead anywhere; the rest stay plain text.
@@ -4517,8 +4528,9 @@ fun NowPlayingScreen(
                                         )
                                         ArtistCreditsMarquee(
                                             text = song.artist,
-                                            credits = remember(song.artist, song.artists, song.artistId) {
-                                                artistCredits(song.artist, song.artists, song.artistId)
+                                            credits = remember(song, localArtistCredits) {
+                                                localArtistCredits(song)?.map { com.music.bitchord.data.model.ArtistCredit(it.name, it.browseId) }
+                                                    ?: artistCredits(song.artist, song.artists, song.artistId)
                                             },
                                             style = MaterialTheme.typography.titleLarge.copy(
                                                 fontWeight = FontWeight.W500,
@@ -4546,7 +4558,7 @@ fun NowPlayingScreen(
                                 if (signedIn || song.usesDeviceLikes(signedIn)) {
                                     val liked = likeStatus == LikeStatus.LIKE
                                     CircleGlyph(
-                                        icon = if (liked) BitChordIcons.StarFilled else BitChordIcons.Star,
+                                        icon = if (liked) BitChordIcons.HeartFilled else BitChordIcons.Heart,
                                         contentDescription = stringResource(
                                             if (liked) Res.string.remove_from_liked else Res.string.like,
                                         ),
@@ -4782,6 +4794,7 @@ fun NowPlayingScreen(
                                     undoNotice = queueUndoNotice,
                                     selection = queueSelection,
                                     onBulkAction = onQueueBulkAction,
+                                    downloadsEnabled = queueDownloadsEnabled,
                                     onRemoveSelected = onQueueRemoveEntries,
                                     onDragActiveChange = onQueueDragActiveChange,
                                     onAddAllToPlaylist = onQueueAddAllToPlaylist,

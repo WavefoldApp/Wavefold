@@ -1,0 +1,8 @@
+<resources>
+
+
+    <string name="online_track_metadata">מטא-נתונים מקוונים</string>
+    <string name="online_track_metadata_subtitle">מאתר אמנים חסרים בקטלוגים הציבוריים של Apple ו-MusicBrainz. לא נשלח שמע.</string>
+    <string name="auto_write_track_credits">שמירת אמנים אוטומטית</string>
+    <string name="auto_write_track_credits_subtitle">מעדכן קרדיטים מאומתים בקבצים הניתנים לכתיבה כשזה בטוח, אחרת שומר ב-Wavefold.</string>
+</resources>

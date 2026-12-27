@@ -1,0 +1,4 @@
+<resources>
+    <string name="wavefold_continue_playback">Продовжити з місця зупинки</string>
+    <string name="wavefold_continue_playback_subtitle">Відновлює останню чергу й позицію без запуску відтворення.</string>
+</resources>

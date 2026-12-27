@@ -35,11 +35,9 @@ class LibrarySearchTest {
         assertFalse(item("Workout").matchesLibraryQuery("chill"))
     }
 
-    @Test fun onlyPlaylistsAndAlbumsUseTheNewPage() {
-        assertTrue(usesSpotifyStylePage(HomeShelf("Playlists", emptyList())))
-        assertTrue(usesSpotifyStylePage(HomeShelf("Albums", emptyList())))
-        assertFalse(usesSpotifyStylePage(HomeShelf("Artists", emptyList())))
-        assertFalse(usesSpotifyStylePage(HomeShelf("On device", emptyList())))
+
+    @Test fun matchesFolderName() {
+        assertTrue(item("Minhas coleções", "Pasta").matchesLibraryQuery("coleções pasta"))
     }
 
     @Test fun filtersAShelf() {
