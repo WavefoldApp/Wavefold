@@ -15,7 +15,7 @@ permissions:
   contents: read
 concurrency:
   group: wavefold-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+  cancel-in-progress: false
 jobs:
   source-policy:
     name: Repository and release policies
@@ -79,6 +79,8 @@ jobs:
     name: Validate Android
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    outputs:
+      cache-key: ${{ steps.gradle-cache.outputs.cache-primary-key }}
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -88,16 +90,30 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v6.5.0
+        with:
+          cache-provider: external
+      - name: Restore Gradle cache
+        id: gradle-cache
+        uses: actions/cache/restore@v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper/dists
+            !~/.gradle/caches/**/*.lock
+            !~/.gradle/wrapper/dists/**/*.lck
+          key: wavefold-gradle-v1-${{ runner.os }}-${{ runner.arch }}-jdk17-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties') }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            wavefold-gradle-v1-${{ runner.os }}-${{ runner.arch }}-jdk17-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties') }}-
       - name: Set up Android command-line tools
         uses: android-actions/setup-android@v4.0.4
       - name: Android SDK packages
         run: sdkmanager "platforms;android-36" "platforms;android-37.0" "build-tools;35.0.0" "build-tools;37.0.0" "ndk;27.0.12077973" "cmake;3.22.1"
       - name: JVM and shared UI tests
-        run: ./gradlew :shared:jvmTest :sharedUi:jvmTest --no-daemon --max-workers=2
+        run: ./gradlew :shared:jvmTest :sharedUi:jvmTest --build-cache --no-daemon --max-workers=2
       - name: Android unit tests and debug build
         run: |
-          ./gradlew :app:testDevDebugUnitTest --no-daemon --max-workers=2 -Pbitchord.bundleWear=false
-          ./gradlew :app:assembleDevDebug --no-daemon --max-workers=2 -Pbitchord.bundleWear=false
+          ./gradlew :app:testDevDebugUnitTest --build-cache --no-daemon --max-workers=2 -Pbitchord.bundleWear=false
+          ./gradlew :app:assembleDevDebug --build-cache --no-daemon --max-workers=2 -Pbitchord.bundleWear=false
       - uses: actions/upload-artifact@v7.0.2
         if: success() && !startsWith(github.ref, 'refs/tags/')
         with:
@@ -115,6 +131,34 @@ jobs:
             sharedUi/build/reports/tests/
           if-no-files-found: ignore
           retention-days: 7
+      - name: Save refreshed Gradle cache
+        if: success() && github.event_name == 'push' && github.repository == 'WavefoldApp/Wavefold' && (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main')
+        uses: actions/cache/save@v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper/dists
+            !~/.gradle/caches/**/*.lock
+            !~/.gradle/wrapper/dists/**/*.lck
+          key: ${{ steps.gradle-cache.outputs.cache-primary-key }}
+  rotate-cache:
+    name: Rotate validated Gradle cache
+    needs: [validate, source-policy, wiring, catalog, codec]
+    if: github.event_name == 'push' && github.repository == 'WavefoldApp/Wavefold' && (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Discard superseded cache generations
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CACHE_KEY: ${{ needs.validate.outputs.cache-key }}
+        run: python3 .github/scripts/rotate_gradle_cache.py
   release-plan:
     name: Validate release channel
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/') && github.repository == 'WavefoldApp/Wavefold'
@@ -152,7 +196,19 @@ jobs:
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v6.5.0
         with:
-          cache-read-only: true
+          cache-provider: external
+      - name: Restore Gradle cache
+        id: gradle-cache
+        uses: actions/cache/restore@v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper/dists
+            !~/.gradle/caches/**/*.lock
+            !~/.gradle/wrapper/dists/**/*.lck
+          key: wavefold-gradle-v1-${{ runner.os }}-${{ runner.arch }}-jdk17-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties') }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            wavefold-gradle-v1-${{ runner.os }}-${{ runner.arch }}-jdk17-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties') }}-
       - name: Set up Android command-line tools
         uses: android-actions/setup-android@v4.0.4
       - name: Android SDK packages
@@ -182,7 +238,7 @@ jobs:
       - name: Build release APKs
         env:
           SUFFIX: ${{ needs.release-plan.outputs.suffix }}
-        run: ./gradlew :app:assembleProdRelease --no-daemon --max-workers=2 -Pwavefold.versionSuffix="$SUFFIX"
+        run: ./gradlew :app:assembleProdRelease --no-build-cache --no-daemon --max-workers=2 -Pwavefold.versionSuffix="$SUFFIX"
       - name: Verify and package release
         env:
           TAG: ${{ github.ref_name }}
