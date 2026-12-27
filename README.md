@@ -8,7 +8,7 @@
 
 An open-source local music player for Android, built around a personalized listening experience independent of streaming services.
 
-**English** · [Português (Brasil)](README.pt-BR.md)
+**English** · [Português (Brasil)](docs/pt-BR/README.md)
 
 [Releases](https://github.com/WavefoldApp/Wavefold/releases) · [Development](https://github.com/WavefoldApp/Wavefold/tree/dev) · [Issues](https://github.com/WavefoldApp/Wavefold/issues) · [GPL-3.0 License](LICENSE)
 
@@ -51,7 +51,7 @@ Local music playback requires neither an account nor an internet connection. Lis
 - **Discord Rich Presence (official Social SDK):** opt-in sharing of the current local track, artist and playback progress through the installed Discord app; optional audio quality and project link. This is an SDK-enabled development feature, not yet a verified public release.
 - **Last.fm and ListenBrainz:** optional scrobbling with user-authorized accounts, independently of local playback.
 
-The normal open-source build works without the proprietary Discord SDK. For an authorized SDK-enabled test build, see [Discord Rich Presence setup](https://github.com/WavefoldApp/Wavefold/blob/dev/docs/DISCORD.md).
+The normal open-source build works without the proprietary Discord SDK. For an authorized SDK-enabled test build, see [Discord Rich Presence setup](https://github.com/WavefoldApp/Wavefold/blob/dev/docs/en/DISCORD.md).
 
 ## Installation
 
@@ -78,7 +78,7 @@ On Windows, use `gradlew.bat` instead of `./gradlew`. Full setup, testing, contr
 - **`dev`:** development, fixes, tests and betas.
 - **`main`:** changes reviewed through pull requests, stable tags and releases.
 
-See the [documentation index](ADDITIONAL.md) for project guides, credits, and security.
+See the [documentation index](docs/en/INDEX.md) for project guides, credits, and security.
 
 Found a problem or have an idea? Open an [issue](https://github.com/WavefoldApp/Wavefold/issues). Contributions should preserve the stability, privacy and visual identity of the project.
 
