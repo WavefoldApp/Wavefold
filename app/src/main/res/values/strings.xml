@@ -124,7 +124,7 @@
     <string name="test">Test</string>
     <string name="testing">Testing…</string>
     <string name="connected">Connected</string>
-    <string name="account_integrations">Account &amp; integrations</string>
+    <string name="account_integrations">Integrations</string>
     <string name="youtube_premium_audio">YouTube Premium audio</string>
     <string name="youtube_premium_audio_subtitle">I have Premium: stream the higher-quality ~256 kbps Opus instead of the standard 160 kbps</string>
     <string name="spotify">Spotify</string>

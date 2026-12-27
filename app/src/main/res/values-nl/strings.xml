@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="account_integrations">Account en integraties</string>
+    <string name="account_integrations">Integraties</string>
     <string name="add_to_library">Toevoegen aan bibliotheek</string>
     <string name="add_to_playlist">Toevoegen aan afspeellijst</string>
     <string name="add_to_queue">Toevoegen aan wachtrij</string>

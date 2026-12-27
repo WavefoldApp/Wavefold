@@ -121,7 +121,7 @@
     <string name="test">Testa</string>
     <string name="testing">Testar…</string>
     <string name="connected">Ansluten</string>
-    <string name="account_integrations">Konto &amp; integrationer</string>
+    <string name="account_integrations">Integrationer</string>
     <string name="spotify">Spotify</string>
     <string name="spotify_connect_subtitle">Logga in för att ladda dina spellistor. Uppspelning sker via YouTube Music.</string>
     <string name="spotify_sign_in">Logga in med Spotify</string>

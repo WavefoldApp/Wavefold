@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="account_integrations">الحساب وعمليات التكامل</string>
+    <string name="account_integrations">عمليات التكامل</string>
     <string name="add_to_library">إضافة إلى المكتبة</string>
     <string name="add_to_playlist">إضافة إلى قائمة تشغيل</string>
     <string name="add_to_queue">إضافة إلى قائمة الانتظار</string>
