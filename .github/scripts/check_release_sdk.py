@@ -46,7 +46,7 @@ def main():
         run(TOOLS / "aapt", "package", "-f", "-M", manifest,
             "-I", SDK / "platforms/android-37.0/android.jar", "-F", base)
 
-        def make_apk(dest, abis=(), wear=None):
+        def make_apk(dest, abis=(), wear=None, v3=True):
             unsigned = root / "unsigned.apk"
             unsigned.write_bytes(base.read_bytes())
             with zipfile.ZipFile(unsigned, "a") as z:
@@ -55,14 +55,15 @@ def main():
                 if wear is not None:
                     z.write(wear, "assets/wear/BitChordWear.apk")
             run(TOOLS / "apksigner", "sign", "--ks", key, "--ks-key-alias", "fixture",
-                "--ks-pass", f"pass:{pw}", "--out", dest, unsigned)
+                "--ks-pass", f"pass:{pw}", "--v2-signing-enabled", "true",
+                "--v3-signing-enabled", str(v3).lower(), "--v1-signing-enabled", "false", "--out", dest, unsigned)
 
         wear = root / "wear.apk"
         make_apk(wear)
         src = root / "app/build/outputs/apk/prod/release"
         src.mkdir(parents=True)
         for abi in ABI:
-            make_apk(src / f"app-prod-{abi}-release.apk", (abi,))
+            make_apk(src / f"app-prod-{abi}-release.apk", (abi,), v3=(abi != "arm64-v8a"))
         make_apk(src / "app-prod-universal-release.apk", ABI, wear)
         # Prove the actual SDK emits a format the parser can check, and use
         # the production script (not a mocked subprocess).
@@ -75,7 +76,44 @@ def main():
         result = subprocess.run([sys.executable, str(SCRIPT), TAG], cwd=root,
                                 env=bad_env, capture_output=True, text=True)
         assert result.returncode != 0 and "Signing certificate mismatch" in result.stderr
-        print("Real build-tools 37: four signed APKs, Wear companion, and wrong-certificate rejection passed.")
+        verifier = SCRIPT.with_name("VerifyReleaseCertificate.java")
+        cmd = ["java", "--class-path", str(TOOLS/"lib/apksigner.jar"), str(verifier), env["EXPECTED_CERT"]]
+        def reject(apk):
+            result = subprocess.run([*cmd, str(apk)], capture_output=True, text=True)
+            assert result.returncode != 0, f"Unexpected acceptance: {apk.name}"
+        reject(base)
+        apk = src / "app-prod-arm64-v8a-release.apk"
+        tampered = root / "tampered.apk"
+        tampered.write_bytes(apk.read_bytes())
+        with zipfile.ZipFile(tampered, "a") as z:
+            z.writestr("untrusted.txt", b"test tampering")
+        reject(tampered)
+        second = root / "second.p12"
+        run("keytool", "-genkeypair", "-alias", "second", "-keyalg", "RSA",
+            "-keysize", "2048", "-validity", "2", "-dname", "CN=Second fixture",
+            "-keystore", second, "-storetype", "PKCS12", "-storepass", pw,
+            "-keypass", pw, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        multi = root / "multi.apk"
+        run(TOOLS / "apksigner", "sign", "--ks", key, "--ks-pass", f"pass:{pw}",
+            "--next-signer", "--ks", second, "--ks-pass", f"pass:{pw}",
+            "--v2-signing-enabled", "true", "--v3-signing-enabled", "false",
+            "--v1-signing-enabled", "false", "--out", multi, base)
+        reject(multi)
+        stamp = root / "stamped.apk"
+        run(TOOLS / "apksigner", "sign", "--ks", key, "--ks-pass", f"pass:{pw}",
+            "--stamp-signer", "--ks", second, "--ks-pass", f"pass:{pw}",
+            "--out", stamp, base)
+        reject(stamp)
+        lineage = root / "lineage"
+        run(TOOLS / "apksigner", "rotate", "--out", lineage,
+            "--old-signer", "--ks", key, "--ks-pass", f"pass:{pw}",
+            "--new-signer", "--ks", second, "--ks-pass", f"pass:{pw}")
+        rotated = root / "rotated.apk"
+        run(TOOLS / "apksigner", "sign", "--lineage", lineage,
+            "--ks", key, "--ks-pass", f"pass:{pw}", "--next-signer",
+            "--ks", second, "--ks-pass", f"pass:{pw}", "--out", rotated, base)
+        reject(rotated)
+        print("Real build-tools 37: V2/V3, four signed APKs, Wear companion, wrong key, unsigned, tampered, multiple signers, source stamp and key rotation rejection passed.")
 
 
 if __name__ == "__main__":
