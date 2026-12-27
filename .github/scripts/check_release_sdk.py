@@ -72,6 +72,18 @@ def main():
         assert len(list(output.glob("Wavefold-*.apk"))) == 4
         assert len((output / "SHA256SUMS").read_text().splitlines()) == 4
         shutil.rmtree(output)
+        # Reproduce the real packaging problem: a dependency adds an x86
+        # library to an otherwise complete universal APK. Reject despite its
+        # valid signature, then restore the correct signed variant.
+        universal = src / "app-prod-universal-release.apk"
+        correct = universal.read_bytes()
+        make_apk(universal, (*ABI, "x86"), wear)
+        unsupported = subprocess.run([sys.executable, str(SCRIPT), TAG], cwd=root,
+                                     env=env, capture_output=True, text=True)
+        assert unsupported.returncode != 0 and "Unexpected native architecture" in unsupported.stderr
+        assert "x86" in unsupported.stdout
+        universal.write_bytes(correct)
+        shutil.rmtree(output)
         bad_env = dict(env, EXPECTED_CERT="0" * 64)
         result = subprocess.run([sys.executable, str(SCRIPT), TAG], cwd=root,
                                 env=bad_env, capture_output=True, text=True)

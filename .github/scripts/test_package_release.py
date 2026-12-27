@@ -18,9 +18,14 @@ class PackagePolicy(unittest.TestCase):
                 src=Path("app/build/outputs/apk/prod/release")
                 src.mkdir(parents=True)
                 arches={"universal":"arm64-v8a armeabi-v7a x86_64","arm64-v8a":"arm64-v8a","armeabi-v7a":"armeabi-v7a","x86_64":"x86_64"}
+                if bad=="extra_abi":
+                    arches["universal"] += " x86"
                 for name in arches:
                     if bad=="missing" and name=="x86_64": continue
                     with zipfile.ZipFile(src/(name+".apk"),"w") as z:
+                        for abi in arches[name].split():
+                            if not (bad=="payload_mismatch" and name=="universal" and abi=="x86_64"):
+                                z.writestr(f"lib/{abi}/libfixture.so",b"fixture")
                         if name=="universal" and bad!="wear":
                             z.writestr("assets/wear/BitChordWear.apk",b"synthetic fixture only")
                 def fake(cmd,text=True):
@@ -45,5 +50,5 @@ class PackagePolicy(unittest.TestCase):
     def test_correct_assets(self):
         self.run_case()
     def test_rejects_incomplete_or_wrong_assets(self):
-        for bad in ["cert","package","missing","wear"]:
+        for bad in ["cert","package","missing","wear","extra_abi","payload_mismatch"]:
             with self.subTest(bad=bad): self.run_case(bad)
