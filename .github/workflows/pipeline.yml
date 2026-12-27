@@ -106,6 +106,8 @@ jobs:
             wavefold-gradle-v1-${{ runner.os }}-${{ runner.arch }}-jdk21-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties') }}-
       - name: Install Android SDK packages with Android CLI
         run: bash .github/scripts/setup_android_cli.sh
+      - name: Verify real SDK release packaging
+        run: python3 .github/scripts/check_release_sdk.py
       - name: JVM and shared UI tests
         run: ./gradlew :shared:jvmTest :sharedUi:jvmTest --build-cache --no-daemon --max-workers=2
       - name: Android unit tests and debug build
