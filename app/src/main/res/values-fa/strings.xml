@@ -550,7 +550,7 @@
     <string name="shared_link">پیوند اشتراک‌گذاری‌شده</string>
     <string name="opened_file">فایل بازشده</string>
     <string name="radio_started">رادیوی %1$s شروع شد</string>
-    <string name="saved_to_bitchord_folder">در Music/BitChord ذخیره شد</string>
+    <string name="saved_to_bitchord_folder">در Music/Wavefold ذخیره شد</string>
     <string name="nothing_downloading">چیزی در حال دانلود نیست</string>
     <string name="nothing_to_explore">در حال حاضر چیزی برای کاوش نیست</string>
     <string name="no_youtube_music_results">نتیجه‌ای از یوتیوب موزیک یافت نشد</string>
@@ -633,7 +633,7 @@
     <string name="integrate_spotify_canvas">راه‌اندازی بوم اسپاتیفای</string>
     <string name="lastfm_login">ورود به لست‌اف‌ام</string>
     <string name="lastfm_login_description">برای فعال‌سازی اسکرابل با حساب لست‌اف‌ام خود وارد شوید.</string>
-    <string name="lastfm_waiting_for_approval">در صفحهٔ لست‌اف‌ام به بیت‌کورد اجازه دهید، سپس به اینجا برگردید. این مرحله به‌طور خودکار تمام می‌شود.</string>
+    <string name="lastfm_waiting_for_approval">در صفحهٔ لست‌اف‌ام به Wavefold اجازه دهید، سپس به اینجا برگردید. این مرحله به‌طور خودکار تمام می‌شود.</string>
     <string name="lastfm_continue_in_browser">ادامه به لست‌اف‌ام</string>
     <string name="lastfm_open_again">باز کردن دوبارهٔ لست‌اف‌ام</string>
     <string name="lastfm_sign_in_expired">مهلت آن ورود منقضی شد. برای تلاش مجدد روی «ادامه به لست‌اف‌ام» ضربه بزنید.</string>

@@ -350,7 +350,7 @@
     <string name="downloads_finished">Загрузки · завершено</string>
     <string name="downloading_progress">Загрузка · %1$d%%</string>
     <string name="starting">Начало</string>
-    <string name="saved_to_bitchord_folder">Сохранено в Музыка/BitChord</string>
+    <string name="saved_to_bitchord_folder">Сохранено в Музыка/Wavefold</string>
     <string name="nothing_downloading">Ничего не загружается</string>
     <string name="nothing_to_explore">Сейчас нечего смотреть в обзоре</string>
     <string name="no_youtube_music_results">Нет результатов из YouTube Music</string>
@@ -422,7 +422,7 @@
     <string name="integrate_spotify_canvas">Настроить Spotify Canvas</string>
     <string name="lastfm_login">Вход в Last.fm</string>
     <string name="lastfm_login_description">Войдите в свой аккаунт Last.fm, чтобы включить скробблинг.</string>
-    <string name="lastfm_waiting_for_approval">Разрешите доступ BitChord на странице Last.fm и вернитесь сюда. Остальное произойдёт само.</string>
+    <string name="lastfm_waiting_for_approval">Разрешите доступ Wavefold на странице Last.fm и вернитесь сюда. Остальное произойдёт само.</string>
     <string name="lastfm_continue_in_browser">Перейти на Last.fm</string>
     <string name="lastfm_open_again">Открыть Last.fm снова</string>
     <string name="lastfm_sign_in_expired">Срок входа истёк. Нажмите «Перейти на Last.fm», чтобы попробовать снова.</string>

@@ -361,7 +361,7 @@
     <string name="starting">กำลังเริ่ม</string>
     <string name="start_radio">เริ่มวิทยุ</string>
     <string name="radio_started">เริ่มวิทยุ %1$s แล้ว</string>
-    <string name="saved_to_bitchord_folder">บันทึกลง Music/BitChord แล้ว</string>
+    <string name="saved_to_bitchord_folder">บันทึกลง Music/Wavefold แล้ว</string>
     <string name="nothing_downloading">ไม่มีการดาวน์โหลด</string>
     <string name="nothing_to_explore">ยังไม่มีอะไรให้สำรวจตอนนี้</string>
     <string name="no_youtube_music_results">ไม่มีผลลัพธ์จาก YouTube Music</string>
@@ -415,7 +415,7 @@
     <string name="integrate_spotify_canvas">ตั้งค่า Spotify Canvas</string>
     <string name="lastfm_login">เข้าสู่ระบบ Last.fm</string>
     <string name="lastfm_login_description">ลงชื่อเข้าใช้บัญชี Last.fm ของคุณเพื่อเปิดใช้งานการสโครบเบิล</string>
-    <string name="lastfm_waiting_for_approval">อนุญาต BitChord ในหน้า Last.fm แล้วกลับมาที่นี่ ส่วนที่เหลือจะเสร็จเอง</string>
+    <string name="lastfm_waiting_for_approval">อนุญาต Wavefold ในหน้า Last.fm แล้วกลับมาที่นี่ ส่วนที่เหลือจะเสร็จเอง</string>
     <string name="lastfm_continue_in_browser">ไปที่ Last.fm</string>
     <string name="lastfm_open_again">เปิด Last.fm อีกครั้ง</string>
     <string name="lastfm_sign_in_expired">การลงชื่อเข้าใช้นี้หมดอายุแล้ว แตะ ไปที่ Last.fm เพื่อลองอีกครั้ง</string>

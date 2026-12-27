@@ -39,7 +39,7 @@ enum class PresencePlatform(val wire: String) { Android("android"), Pc("pc") }
 class Presence(
     private val platform: PresencePlatform,
     private val installId: String,
-    private val endpoint: String = ENDPOINT,
+    private val endpoint: String,
     private val enabled: Boolean = true,
 ) {
     private val open = MutableStateFlow(false)
@@ -119,7 +119,6 @@ class Presence(
     }
 
     companion object {
-        const val ENDPOINT = "https://api.bitchord.kushagrasingh.in/api/presence"
         private const val TAG = "Presence"
         private const val DEFAULT_INTERVAL_SEC = 300
         private const val MIN_INTERVAL_SEC = 60

@@ -338,7 +338,7 @@
     <string name="downloads_finished">Pobieranie · zakończone</string>
     <string name="downloading_progress">Pobieranie · %1$d%%</string>
     <string name="starting">Rozpoczynanie</string>
-    <string name="saved_to_bitchord_folder">Zapisano w Music/BitChord</string>
+    <string name="saved_to_bitchord_folder">Zapisano w Music/Wavefold</string>
     <string name="nothing_downloading">Nic się nie pobiera</string>
     <string name="nothing_to_explore">Nie ma teraz nic do odkrycia</string>
     <string name="no_youtube_music_results">Brak wyników z YouTube Music</string>
@@ -365,7 +365,7 @@
     <string name="integrate_spotify_canvas">Skonfiguruj Spotify Canvas</string>
     <string name="lastfm_login">Logowanie do Last.fm</string>
     <string name="lastfm_login_description">Zaloguj się za pomocą konta Last.fm, aby włączyć scrobbling.</string>
-    <string name="lastfm_waiting_for_approval">Zezwól BitChord na stronie Last.fm, a potem wróć tutaj. Reszta zrobi się sama.</string>
+    <string name="lastfm_waiting_for_approval">Zezwól Wavefold na stronie Last.fm, a potem wróć tutaj. Reszta zrobi się sama.</string>
     <string name="lastfm_continue_in_browser">Przejdź do Last.fm</string>
     <string name="lastfm_open_again">Otwórz Last.fm ponownie</string>
     <string name="lastfm_sign_in_expired">To logowanie wygasło. Dotknij Przejdź do Last.fm, aby spróbować ponownie.</string>

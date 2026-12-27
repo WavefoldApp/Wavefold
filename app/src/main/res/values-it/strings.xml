@@ -381,7 +381,7 @@
     <string name="starting">Avvio</string>
     <string name="start_radio">Avvia radio</string>
     <string name="radio_started">Radio %1$s avviata</string>
-    <string name="saved_to_bitchord_folder">Salvato in Musica/BitChord</string>
+    <string name="saved_to_bitchord_folder">Salvato in Musica/Wavefold</string>
     <string name="nothing_downloading">Nessun download in corso</string>
     <string name="nothing_to_explore">Niente da esplorare al momento</string>
     <string name="no_youtube_music_results">Nessun risultato da YouTube Music</string>
@@ -444,7 +444,7 @@
     <string name="integrate_spotify_canvas">Configura Spotify Canvas</string>
     <string name="lastfm_login">Accesso Last.fm</string>
     <string name="lastfm_login_description">Accedi con il tuo account Last.fm per attivare lo scrobbling.</string>
-    <string name="lastfm_waiting_for_approval">Autorizza BitChord nella pagina di Last.fm, poi torna qui. Il resto avviene da sé.</string>
+    <string name="lastfm_waiting_for_approval">Autorizza Wavefold nella pagina di Last.fm, poi torna qui. Il resto avviene da sé.</string>
     <string name="lastfm_continue_in_browser">Continua su Last.fm</string>
     <string name="lastfm_open_again">Riapri Last.fm</string>
     <string name="lastfm_sign_in_expired">L\'accesso è scaduto. Tocca Continua su Last.fm per riprovare.</string>

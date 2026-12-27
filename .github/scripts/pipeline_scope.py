@@ -10,7 +10,7 @@ import subprocess
 from pathlib import Path
 
 ALLOWED_BOOTSTRAP = frozenset({
-    ".github/dependabot.yml", ".github/workflows/pipeline.yml",
+    ".github/dependabot.yml", ".github/workflows/pipeline.yml", ".github/FUNDING.yml",
     ".github/scripts/pipeline_scope.py", ".github/scripts/test_pipeline_scope.py",
     ".github/scripts/test_dependabot.py",
     ".github/scripts/VerifyReleaseCertificate.java", ".github/scripts/check_release_gradle.sh",
@@ -28,12 +28,17 @@ ALLOWED_BOOTSTRAP = frozenset({
 })
 
 
-def mode_for(app: str, event: str, ref: str, base_ref: str, changed: set[str]) -> str:
+def mode_for(app: str, event: str, ref: str, base_ref: str, changed: set[str],
+             funding_present: bool = False) -> str:
     if re.search(r'(?m)^\s*applicationId\s*=\s*"app\.wavefold\.player"\s*$', app):
         return "full"
     legacy = re.search(r'(?m)^\s*applicationId\s*=\s*"com\.music\.bitchord"\s*$', app)
     main = ((event == "pull_request" and base_ref == "main")
             or (event == "push" and ref == "refs/heads/main"))
+    # The inherited sponsor link may be removed, never redirected to an
+    # unverified payment destination by a configuration-only change.
+    if ".github/FUNDING.yml" in changed and funding_present:
+        raise ValueError("Legacy-main funding change must remove the inherited file")
     if legacy and main and changed and changed <= ALLOWED_BOOTSTRAP:
         return "legacy-config"
     raise ValueError("Full Wavefold source required; only listed CI files may change on legacy main.")
@@ -56,7 +61,8 @@ def main():
     changed = set(subprocess.check_output(
         ["git", "diff", "--name-only", "--no-renames", "-z", a.base_sha, "HEAD"]
     ).decode().rstrip("\0").split("\0"))
-    print(mode_for(app, a.event, a.ref, a.base_ref, changed))
+    print(mode_for(app, a.event, a.ref, a.base_ref, changed,
+                   funding_present=Path(".github/FUNDING.yml").exists()))
 
 
 if __name__ == "__main__":
