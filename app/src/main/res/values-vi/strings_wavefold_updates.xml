@@ -1,0 +1,11 @@
+<resources>
+    <string name="wavefold_update_source">Bản phát hành chính thức trên GitHub</string>
+    <string name="wavefold_update_check">Kiểm tra cập nhật</string>
+    <string name="wavefold_update_checking">Đang kiểm tra cập nhật…</string>
+    <string name="wavefold_update_current">Không có bản cập nhật mới hơn</string>
+    <string name="wavefold_update_error">Không thể kiểm tra cập nhật. Hãy thử lại.</string>
+    <string name="wavefold_update_test_build">Bản phát triển này dùng gói riêng. Cài đặt bản chính thức riêng biệt.</string>
+    <string name="wavefold_update_repository">Kho mã chính thức</string>
+    <string name="wavefold_update_beta">Kênh beta</string>
+    <string name="wavefold_update_stable">Kênh ổn định</string>
+</resources>

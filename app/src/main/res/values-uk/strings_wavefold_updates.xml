@@ -1,0 +1,11 @@
+<resources>
+    <string name="wavefold_update_source">Офіційні випуски на GitHub</string>
+    <string name="wavefold_update_check">Перевірити оновлення</string>
+    <string name="wavefold_update_checking">Перевірка оновлень…</string>
+    <string name="wavefold_update_current">Новіших оновлень немає</string>
+    <string name="wavefold_update_error">Не вдалося перевірити оновлення. Спробуйте ще раз.</string>
+    <string name="wavefold_update_test_build">Ця збірка має окремий пакет. Установіть офіційний випуск окремо.</string>
+    <string name="wavefold_update_repository">Офіційний репозиторій</string>
+    <string name="wavefold_update_beta">Бета-канал</string>
+    <string name="wavefold_update_stable">Стабільний канал</string>
+</resources>

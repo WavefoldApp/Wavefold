@@ -1,0 +1,11 @@
+<resources>
+    <string name="wavefold_update_source">Resmî GitHub sürümleri</string>
+    <string name="wavefold_update_check">Güncellemeleri denetle</string>
+    <string name="wavefold_update_checking">Güncellemeler denetleniyor…</string>
+    <string name="wavefold_update_current">Daha yeni güncelleme yok</string>
+    <string name="wavefold_update_error">Güncellemeler denetlenemedi. Tekrar deneyin.</string>
+    <string name="wavefold_update_test_build">Bu geliştirme sürümü ayrı bir paket kullanır. Resmî sürümleri ayrı yükleyin.</string>
+    <string name="wavefold_update_repository">Resmî depo</string>
+    <string name="wavefold_update_beta">Beta kanalı</string>
+    <string name="wavefold_update_stable">Kararlı kanal</string>
+</resources>

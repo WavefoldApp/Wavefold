@@ -92,7 +92,7 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md) before co
 
 ## Publishing
 
-- `dev`: development builds, tests and beta tags, such as `v2.0.0-beta.1`.
+- `dev`: development builds, tests and beta tags, such as `v2.0.0-beta`, `v2.0.0-beta.1`.
 - `main`: stable releases, such as `v2.0.0`.
 
 Pushes and pull requests run validation; only valid tags trigger publication. Signing requires protected configuration and certificate verification as described in [docs/PIPELINE.md](docs/PIPELINE.md). Never include keys, passwords or signing files in the repository. Review inherited resource licenses, including fonts, before public distribution.

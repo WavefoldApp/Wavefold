@@ -196,6 +196,7 @@ import com.music.bitchord.ui.navigation.AppRoute
 import com.music.bitchord.ui.screens.EqualizerPresetPage
 import com.music.bitchord.ui.screens.SettingsChoicePage
 import com.music.bitchord.ui.screens.WavefoldCreditsScreen
+import com.music.bitchord.ui.screens.WavefoldUpdatesScreen
 import com.music.bitchord.ui.screens.LibraryAuditScreen
 import com.music.bitchord.ui.screens.MetadataEditorScreen
 import com.music.bitchord.ui.screens.BatchMetadataEditorScreen
@@ -3584,6 +3585,8 @@ private fun BitChordApp(
                                 LibraryAuditScreen(contentPadding = listPadding)
                             } else if (pageRoute == AppRoute.Credits) {
                                 WavefoldCreditsScreen(contentPadding = listPadding)
+                            } else if (pageRoute == AppRoute.Updates) {
+                                WavefoldUpdatesScreen(contentPadding = listPadding, onOpenUpdate = { showUpdateDialog = true })
                             } else if (pageRoute is AppRoute.SettingsChoice) {
                                 SettingsChoicePage(
                                     choice = pageRoute.choice,
@@ -3615,6 +3618,7 @@ private fun BitChordApp(
                                     onWearOs = { navigator.push(AppRoute.WearOs) },
                                     onAppLanguage = { showAppLanguage = true },
                                     onCredits = { navigator.push(AppRoute.Credits) },
+                                    onUpdates = { navigator.push(AppRoute.Updates) },
                                     onEditSignatureApi = { editingSignatureApi = true },
                                     onEditProxy = { showProxyEditor = true },
                                     onConfirmBitPerfect = { confirmBitPerfect = it },
@@ -4394,7 +4398,7 @@ private fun BitChordApp(
                             is AppRoute.LibraryShowAll -> organizer.page(route.shelf.moreBrowseId.orEmpty())?.title ?: route.shelf.title
                             is AppRoute.ArtistShelf -> route.shelf.title
                             AppRoute.Moods -> stringResource(R.string.find_your_mood)
-                            AppRoute.AccountScrobbling -> stringResource(R.string.account_scrobbling)
+                            AppRoute.AccountScrobbling -> stringResource(R.string.account_integrations)
                             AppRoute.Sources -> stringResource(R.string.sources)
                             AppRoute.ListenTogether -> stringResource(R.string.listen_together)
                             AppRoute.WearOs -> stringResource(R.string.wear_os_page_title)
@@ -4405,6 +4409,7 @@ private fun BitChordApp(
                             AppRoute.Profile -> stringResource(R.string.local_user_profile)
                             AppRoute.Settings -> stringResource(R.string.settings)
                             AppRoute.Credits -> stringResource(R.string.wavefold_credits)
+                            AppRoute.Updates -> stringResource(R.string.wavefold_updates)
                             AppRoute.LibraryAudit -> stringResource(R.string.wavefold_audit_title)
                             is AppRoute.MetadataEditor -> stringResource(R.string.metadata_editor)
                             is AppRoute.BatchMetadataEditor -> stringResource(R.string.metadata_batch_title)

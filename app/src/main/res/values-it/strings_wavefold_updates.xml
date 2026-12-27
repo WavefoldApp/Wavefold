@@ -1,0 +1,11 @@
+<resources>
+    <string name="wavefold_update_source">Versioni ufficiali su GitHub</string>
+    <string name="wavefold_update_check">Controlla aggiornamenti</string>
+    <string name="wavefold_update_checking">Ricerca aggiornamenti…</string>
+    <string name="wavefold_update_current">Nessun aggiornamento più recente</string>
+    <string name="wavefold_update_error">Impossibile verificare gli aggiornamenti. Riprova.</string>
+    <string name="wavefold_update_test_build">Questa versione di sviluppo usa un pacchetto separato. Installa le versioni ufficiali separatamente.</string>
+    <string name="wavefold_update_repository">Repository ufficiale</string>
+    <string name="wavefold_update_beta">Canale beta</string>
+    <string name="wavefold_update_stable">Canale stabile</string>
+</resources>

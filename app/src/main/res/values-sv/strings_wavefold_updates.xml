@@ -1,0 +1,11 @@
+<resources>
+    <string name="wavefold_update_source">Officiella GitHub-versioner</string>
+    <string name="wavefold_update_check">Sök efter uppdateringar</string>
+    <string name="wavefold_update_checking">Söker efter uppdateringar…</string>
+    <string name="wavefold_update_current">Ingen nyare uppdatering tillgänglig</string>
+    <string name="wavefold_update_error">Kunde inte söka efter uppdateringar. Försök igen.</string>
+    <string name="wavefold_update_test_build">Den här utvecklingsversionen använder ett separat paket. Installera officiella versioner separat.</string>
+    <string name="wavefold_update_repository">Officiellt kodarkiv</string>
+    <string name="wavefold_update_beta">Betakanal</string>
+    <string name="wavefold_update_stable">Stabil kanal</string>
+</resources>

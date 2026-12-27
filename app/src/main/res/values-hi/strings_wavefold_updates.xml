@@ -1,0 +1,11 @@
+<resources>
+    <string name="wavefold_update_source">GitHub पर आधिकारिक रिलीज़</string>
+    <string name="wavefold_update_check">अपडेट जाँचें</string>
+    <string name="wavefold_update_checking">अपडेट जाँचे जा रहे हैं…</string>
+    <string name="wavefold_update_current">कोई नया अपडेट उपलब्ध नहीं है</string>
+    <string name="wavefold_update_error">अपडेट जाँचे नहीं जा सके। फिर से प्रयास करें।</string>
+    <string name="wavefold_update_test_build">यह डेवलपमेंट बिल्ड अलग पैकेज का उपयोग करता है। आधिकारिक रिलीज़ अलग से इंस्टॉल करें।</string>
+    <string name="wavefold_update_repository">आधिकारिक रिपॉज़िटरी</string>
+    <string name="wavefold_update_beta">बीटा चैनल</string>
+    <string name="wavefold_update_stable">स्थिर चैनल</string>
+</resources>

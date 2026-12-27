@@ -1,0 +1,11 @@
+<resources>
+    <string name="wavefold_update_source">الإصدارات الرسمية على GitHub</string>
+    <string name="wavefold_update_check">التحقق من التحديثات</string>
+    <string name="wavefold_update_checking">جارٍ التحقق من التحديثات…</string>
+    <string name="wavefold_update_current">لا يوجد تحديث أحدث</string>
+    <string name="wavefold_update_error">تعذّر التحقق من التحديثات. حاول مرة أخرى.</string>
+    <string name="wavefold_update_test_build">يستخدم إصدار التطوير حزمة منفصلة. ثبّت الإصدارات الرسمية بشكل منفصل.</string>
+    <string name="wavefold_update_repository">المستودع الرسمي</string>
+    <string name="wavefold_update_beta">قناة بيتا</string>
+    <string name="wavefold_update_stable">القناة المستقرة</string>
+</resources>

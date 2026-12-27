@@ -1,65 +1,55 @@
 package com.music.bitchord
 
 import com.music.bitchord.data.AppUpdateChecker
-import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.buildJsonObject
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonArray
+import org.junit.Assert.*
 import org.junit.Test
 
-/** The update checker asks the new repo and the old one, and takes the newest release either has. */
+/** Official Wavefold channel, version and release asset selection. No network needed. */
 class UpdateRepoChoiceTest {
-
-    private fun candidate(version: String, repo: String) = AppUpdateChecker.Candidate(
-        release = buildJsonObject { put("html_url", JsonPrimitive("https://github.com/$repo/releases/tag/v$version")) },
-        version = version,
-        asset = null,
-    )
-
-    private fun repoOf(c: AppUpdateChecker.Candidate?) =
-        c?.release?.get("html_url")?.toString()?.substringAfter("github.com/")?.substringBefore("/releases")
-
-    @Test
-    fun `before the move only the old repo answers`() {
-        val best = AppUpdateChecker.newest(listOf(null, candidate("1.11.1", "kushagrasinghx/BitChord")))
-        assertEquals("1.11.1", best?.version)
+    private fun release(version: String, pre: Boolean = version.contains("-beta"), draft: Boolean = false,
+                        repo: String = "WavefoldApp/Wavefold", digest: String = "sha256:" + "a".repeat(64),
+                        assetVersion: String = version, suffix: String = ""): String {
+        val name = "Wavefold-${assetVersion}${suffix}.apk"
+        return """{"tag_name":"v$version","draft":$draft,"prerelease":$pre,"assets":[
+            {"name":"$name","browser_download_url":"https://github.com/$repo/releases/download/v$version/$name",
+             "state":"uploaded","digest":"$digest","size":40000000}]}"""
     }
+    private fun choose(current: String, vararg releases: String) =
+        AppUpdateChecker.findWavefoldUpdate(Json.parseToJsonElement(releases.joinToString(",", "[", "]")).jsonArray,
+            current, listOf("arm64-v8a"))
 
-    @Test
-    fun `a newer release on the new repo wins`() {
-        val best = AppUpdateChecker.newest(
-            listOf(candidate("1.12", "TeamBitChord/BitChord"), candidate("1.11.1", "kushagrasinghx/BitChord")),
-        )
-        assertEquals("1.12", best?.version)
-        assertEquals("TeamBitChord/BitChord", repoOf(best))
+    @Test fun stableNeverReceivesBeta() {
+        assertNull(choose("2.0.0", release("2.0.1-beta")))
+        assertEquals("2.0.1", choose("2.0.0", release("2.1.0-beta"), release("2.0.1"))?.version)
     }
-
-    @Test
-    fun `a newer release on the old repo wins too`() {
-        val best = AppUpdateChecker.newest(
-            listOf(candidate("1.12", "TeamBitChord/BitChord"), candidate("1.12.1", "kushagrasinghx/BitChord")),
-        )
-        assertEquals("1.12.1", best?.version)
+    @Test fun betaNumbersAreComparedNumerically() {
+        assertEquals("2.0.0-beta.10", choose("2.0.0-beta.1", release("2.0.0-beta.2"), release("2.0.0-beta.10"))?.version)
+        assertNull(choose("2.0.0-beta.10", release("2.0.0-beta.2")))
+        assertEquals("2.0.0-beta.1", choose("2.0.0-beta", release("2.0.0-beta.1"))?.version)
     }
-
-    @Test
-    fun `the same release through the old address goes by the new repo`() {
-        val best = AppUpdateChecker.newest(
-            listOf(candidate("1.12", "TeamBitChord/BitChord"), candidate("1.12", "kushagrasinghx/BitChord")),
-        )
-        assertEquals("TeamBitChord/BitChord", repoOf(best))
+    @Test fun previewMovesToFirstBetaAndStableBeatsBeta() {
+        assertEquals("2.0.0-beta", choose("2.0.0-preview", release("2.0.0-beta"))?.version)
+        assertEquals("2.0.0", choose("2.0.0-beta.10", release("2.0.0"))?.version)
+        assertNull(choose("2.0.0-beta", release("2.0.0-beta")))
     }
-
-    @Test
-    fun `a release beats the beta of the same version`() {
-        val best = AppUpdateChecker.newest(
-            listOf(candidate("1.12-beta1", "TeamBitChord/BitChord"), candidate("1.12", "kushagrasinghx/BitChord")),
-        )
-        assertEquals("1.12", best?.version)
+    @Test fun ignoresDraftForeignAndInconsistentAssets() {
+        assertNull(choose("2.0.0-beta", release("2.0.1", draft = true), release("9.0.0", repo = "Another/Project"),
+            release("3.0.0", assetVersion = "2.0.0"), release("4.0.0", digest = ""), release("5.0.0-beta", pre = false),
+            release("6.0.0", suffix = "_x86_64"), release("7.0.0-beta.0")))
     }
-
-    @Test
-    fun `neither repo answering offers nothing`() {
-        assertNull(AppUpdateChecker.newest(listOf(null, null)))
+    @Test fun selectsDeviceCompatibleOfficialApk() {
+        assertEquals("Wavefold-2.0.0-beta.1_arm64-v8a.apk",
+            choose("2.0.0-beta", release("2.0.0-beta.1", suffix = "_arm64-v8a"))?.asset?.name)
+        assertEquals("Wavefold-2.0.0-beta.1.apk",
+            choose("2.0.0-beta", release("2.0.0-beta.1"))?.asset?.name)
+    }
+    @Test fun noPublishedReleasesMeansNoUpdate() {
+        assertNull(choose("2.0.0"))
+        assertTrue(AppUpdateChecker.usesBetaChannel("2.0.0-beta"))
+        assertTrue(AppUpdateChecker.usesBetaChannel("2.0.0-preview"))
+        assertFalse(AppUpdateChecker.usesBetaChannel("2.0.0"))
+        assertTrue(AppUpdateChecker.isNewer("2.0.1", "2.0.0"))
     }
 }

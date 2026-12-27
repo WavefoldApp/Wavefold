@@ -1,0 +1,11 @@
+<resources>
+    <string name="wavefold_update_source">Rilis resmi di GitHub</string>
+    <string name="wavefold_update_check">Periksa pembaruan</string>
+    <string name="wavefold_update_checking">Memeriksa pembaruan…</string>
+    <string name="wavefold_update_current">Tidak ada pembaruan yang lebih baru</string>
+    <string name="wavefold_update_error">Gagal memeriksa pembaruan. Coba lagi.</string>
+    <string name="wavefold_update_test_build">Build pengembangan ini memakai paket terpisah. Instal rilis resmi secara terpisah.</string>
+    <string name="wavefold_update_repository">Repositori resmi</string>
+    <string name="wavefold_update_beta">Kanal beta</string>
+    <string name="wavefold_update_stable">Kanal stabil</string>
+</resources>

@@ -92,7 +92,7 @@ Leia [CONTRIBUTING.md](CONTRIBUTING.md) e [SECURITY.md](SECURITY.md) antes de co
 
 ## Publicação
 
-- `dev`: testes de desenvolvimento e tags beta, como `v2.0.0-beta.1`.
+- `dev`: testes de desenvolvimento e tags beta, como `v2.0.0-beta`, `v2.0.0-beta.1`.
 - `main`: releases estáveis, como `v2.0.0`.
 
 Pushes e PRs executam a validação; apenas tags válidas disparam a publicação. A assinatura exige as configurações protegidas e a verificação do certificado conforme [docs/PIPELINE.md](docs/PIPELINE.md). Não inclua chaves, senhas ou arquivos de assinatura no repositório. Antes de distribuir publicamente, revise também as licenças de recursos herdados, incluindo as fontes.

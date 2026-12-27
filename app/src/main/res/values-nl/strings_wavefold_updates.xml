@@ -1,0 +1,11 @@
+<resources>
+    <string name="wavefold_update_source">Officiële GitHub-releases</string>
+    <string name="wavefold_update_check">Controleren op updates</string>
+    <string name="wavefold_update_checking">Controleren op updates…</string>
+    <string name="wavefold_update_current">Geen nieuwere update beschikbaar</string>
+    <string name="wavefold_update_error">Updates controleren mislukt. Probeer opnieuw.</string>
+    <string name="wavefold_update_test_build">Deze ontwikkelversie gebruikt een apart pakket. Installeer officiële releases afzonderlijk.</string>
+    <string name="wavefold_update_repository">Officiële repository</string>
+    <string name="wavefold_update_beta">Bètakanaal</string>
+    <string name="wavefold_update_stable">Stabiel kanaal</string>
+</resources>

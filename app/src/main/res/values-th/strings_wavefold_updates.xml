@@ -1,0 +1,11 @@
+<resources>
+    <string name="wavefold_update_source">รุ่นทางการบน GitHub</string>
+    <string name="wavefold_update_check">ตรวจสอบการอัปเดต</string>
+    <string name="wavefold_update_checking">กำลังตรวจสอบการอัปเดต…</string>
+    <string name="wavefold_update_current">ไม่มีการอัปเดตใหม่กว่า</string>
+    <string name="wavefold_update_error">ตรวจสอบการอัปเดตไม่ได้ โปรดลองอีกครั้ง</string>
+    <string name="wavefold_update_test_build">รุ่นพัฒนานี้ใช้แพ็กเกจแยกต่างหาก โปรดติดตั้งรุ่นทางการแยกกัน</string>
+    <string name="wavefold_update_repository">ที่เก็บโค้ดทางการ</string>
+    <string name="wavefold_update_beta">ช่องเบต้า</string>
+    <string name="wavefold_update_stable">ช่องเสถียร</string>
+</resources>
