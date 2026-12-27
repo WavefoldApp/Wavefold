@@ -1,6 +1,8 @@
 # Pipeline Wavefold
 
-`dev`: commits de desenvolvimento e tags beta (`v2.0.0-beta`, `v2.0.0-beta.1`, por exemplo).
+[English](../en/PIPELINE.md) · [Documentação](INDEX.md)
+
+`dev`: commits de desenvolvimento e tags beta (`v2.0.0-beta`, `v2.0.1-beta`, por exemplo).
 `main`: integrações via PR e tags estáveis (`v2.0.0`).
 Pushes e pull requests executam testes e compilação de desenvolvimento.
 Antes de uma tag, use um commit dedicado no formato `chore(release): wavefold v2.0.0-beta` (com a versão correspondente), validado pelo pipeline.
@@ -12,6 +14,7 @@ Configure o ambiente protegido `wavefold-release` no GitHub e restrinja a public
 
 ## Revisão antes de cada commit
 
+- Aguarde o workflow anterior terminar (sucesso ou falha); não interrompa a execução.
 - Examine `git status` e `git diff --cached`. Inclua só código, recursos necessários, testes, documentação e licenças.
 - Exclua caches, builds, credenciais, dados pessoais, arquivos temporários e materiais legados comprovadamente sem uso.
 - Não apague testes, recurso ativo ou licença apenas por parecer antigo. Preserve a origem e os créditos.

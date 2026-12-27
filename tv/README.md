@@ -17,4 +17,4 @@ For local development with the Android SDK configured:
 ./gradlew :tv:assembleProdDebug
 ```
 
-The [Wavefold pipeline](../docs/PIPELINE.md) currently publishes only Android phone releases and the companion build. A successful TV compile is not evidence of a production-ready TV app.
+The [Wavefold pipeline](../docs/en/PIPELINE.md) currently publishes only Android phone releases and the companion build. A successful TV compile is not evidence of a production-ready TV app.

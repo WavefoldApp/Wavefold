@@ -36,7 +36,7 @@ the same signing key. So the watch app takes the phone app's ids:
 | `devDebug` | `app.wavefold.player.dev` | the phone's `devDebug` (debug key) |
 | `prodRelease` | `app.wavefold.player` | the phone's `prodRelease` (release key) |
 
-A watch build only finds a phone build of the same flavor **and** signing certificate. The signed release pipeline embeds the companion in the production phone APK. See [the pipeline](../docs/PIPELINE.md). Do not use a different signing key for updates.
+A watch build only finds a phone build of the same flavor **and** signing certificate. The signed release pipeline embeds the companion in the production phone APK. See [the pipeline](../docs/en/PIPELINE.md). Do not use a different signing key for updates.
 
 ## Build and install
 

@@ -1,14 +1,14 @@
 <div align="center">
 
-<img src="docs/assets/wavefold-logo.svg" width="96" alt="Ícone Wavefold">
+<img src="../assets/wavefold-logo.svg" width="96" alt="Ícone Wavefold">
 
 # Wavefold · Desenvolvimento
 
 **Biblioteca local, áudio e experiência pessoal.**
 
-[English](README.md) · **Português (Brasil)**
+[English](../../README.md) · **Português (Brasil)**
 
-[Main](https://github.com/WavefoldApp/Wavefold/tree/main) · [GitHub Actions](https://github.com/WavefoldApp/Wavefold/actions/workflows/pipeline.yml?query=branch%3Adev) · [Issues](https://github.com/WavefoldApp/Wavefold/issues) · [GPL-3.0](LICENSE)
+[Main](https://github.com/WavefoldApp/Wavefold/tree/main) · [GitHub Actions](https://github.com/WavefoldApp/Wavefold/actions/workflows/pipeline.yml?query=branch%3Adev) · [Issues](https://github.com/WavefoldApp/Wavefold/issues) · [GPL-3.0](../../LICENSE)
 
 [![Pipeline dev](https://github.com/WavefoldApp/Wavefold/actions/workflows/pipeline.yml/badge.svg?branch=dev)](https://github.com/WavefoldApp/Wavefold/actions/workflows/pipeline.yml?query=branch%3Adev)
 
@@ -49,7 +49,7 @@ A linha atual não inclui YouTube Music, Spotify, Ouvir Junto ou Conectar ao PC.
 - **Discord Rich Presence (Social SDK oficial):** compartilhamento opcional da faixa local atual, artista e progresso pelo app Discord instalado; qualidade de áudio e link do projeto opcionais. É um recurso em desenvolvimento para builds com SDK, ainda não validado em release pública.
 - **Last.fm e ListenBrainz:** scrobbling opcional com contas autorizadas pelo usuário, sem dependência para reprodução local.
 
-O build normal de código aberto funciona sem o SDK proprietário do Discord. Para um build de teste autorizado com SDK, consulte [Configuração do Discord Rich Presence](docs/DISCORD.md).
+O build normal de código aberto funciona sem o SDK proprietário do Discord. Para um build de teste autorizado com SDK, consulte [Configuração do Discord Rich Presence](DISCORD.md).
 
 ## Ambiente de desenvolvimento
 
@@ -63,7 +63,7 @@ O build normal de código aberto funciona sem o SDK proprietário do Discord. Pa
 | Android Build Tools | 35.0.0 e 37.0.0 |
 | NDK / CMake | 27.0.12077973 / 3.22.1 |
 
-As versões nos arquivos Gradle e no [pipeline](.github/workflows/pipeline.yml) são a referência em caso de atualização.
+As versões nos arquivos Gradle e no [pipeline](../../.github/workflows/pipeline.yml) são a referência em caso de atualização.
 
 ```bash
 git clone --branch dev https://github.com/WavefoldApp/Wavefold.git
@@ -83,14 +83,14 @@ O APK de teste fica em `app/build/outputs/apk/dev/debug/`. O pacote de desenvolv
 
 | Diretório | Responsabilidade |
 | --- | --- |
-| [app/](app/) | Aplicativo Android, biblioteca local, player, perfil, configurações e recursos |
-| [shared/](shared/) | Código Kotlin compartilhado |
-| [sharedUi/](sharedUi/) | Componentes de interface, temas e testes compartilhados |
-| [native/](native/) | Componentes nativos |
-| [wearos/](wearos/) | Companion Wear OS |
-| [tv/](tv/) | Base TV herdada; publicação separada ainda não validada |
-| [tools/](tools/) | Ferramentas e verificações de regressão |
-| [.github/](.github/) | Pipeline, políticas de publicação e testes independentes |
+| [app/](../../app/) | Aplicativo Android, biblioteca local, player, perfil, configurações e recursos |
+| [shared/](../../shared/) | Código Kotlin compartilhado |
+| [sharedUi/](../../sharedUi/) | Componentes de interface, temas e testes compartilhados |
+| [native/](../../native/) | Componentes nativos |
+| [wearos/](../../wearos/) | Companion Wear OS |
+| [tv/](../../tv/) | Base TV herdada; publicação separada ainda não validada |
+| [tools/](../../tools/) | Ferramentas e verificações de regressão |
+| [.github/](../../.github/) | Pipeline, políticas de publicação e testes independentes |
 
 ## Testes e qualidade
 
@@ -105,7 +105,7 @@ python3 .github/scripts/run_wiring_tests.py privacy
 ./gradlew :app:testDevDebugUnitTest -Pbitchord.bundleWear=false --no-daemon
 ```
 
-O GitHub Actions também executa testes de catálogo SQLite com 10 mil e 100 mil faixas sintéticas, testes AAC/ALAC com sinais gerados, e a compilação debug. A validação com um milhão de faixas é reservada a PRs para main, tags ou execução manual com `full_catalog`. Relatórios e builds de teste ficam nos artefatos do workflow. Consulte [Pipeline Wavefold](docs/PIPELINE.md) para os detalhes.
+O GitHub Actions também executa testes de catálogo SQLite com 10 mil e 100 mil faixas sintéticas, testes AAC/ALAC com sinais gerados, e a compilação debug. A validação com um milhão de faixas é reservada a PRs para main, tags ou execução manual com `full_catalog`. Relatórios e builds de teste ficam nos artefatos do workflow. Consulte [Pipeline Wavefold](PIPELINE.md) para os detalhes.
 
 Valide também em um dispositivo Android: reprodução offline, restauração de fila, rotas de áudio, gestos, acessibilidade e fluidez em aparelhos com memória limitada. Testes sintéticos não comprovam sozinhos o desempenho de uma biblioteca real.
 
@@ -116,17 +116,17 @@ Valide também em um dispositivo Android: reprodução offline, restauração de
 3. Revise `git status` e `git diff --cached` antes de commitar. Remova caches, builds, arquivos temporários, credenciais e materiais legados sem uso; mantenha testes, recursos ativos e licenças.
 4. Envie seu pull request para `dev`. A integração de uma versão estável em `main` ocorre por pull request revisado.
 
-Leia [CONTRIBUTING.md](CONTRIBUTING.md) e [SECURITY.md](SECURITY.md) antes de contribuir ou reportar vulnerabilidades.
+Leia [CONTRIBUTING.md](../../CONTRIBUTING.md) e [SECURITY.md](../../SECURITY.md) antes de contribuir ou reportar vulnerabilidades.
 
 ## Publicação
 
 - `dev`: testes de desenvolvimento e tags beta, como `v2.0.0-beta`, `v2.0.0-beta.1`.
 - `main`: releases estáveis, como `v2.0.0`.
 
-Pushes e PRs executam a validação; apenas tags válidas disparam a publicação. A assinatura exige as configurações protegidas e a verificação do certificado conforme [docs/PIPELINE.md](docs/PIPELINE.md). Não inclua chaves, senhas ou arquivos de assinatura no repositório. Antes de distribuir publicamente, revise também as licenças de recursos herdados, incluindo as fontes.
+Pushes e PRs executam a validação; apenas tags válidas disparam a publicação. A assinatura exige as configurações protegidas e a verificação do certificado conforme [docs/PIPELINE.md](PIPELINE.md). Não inclua chaves, senhas ou arquivos de assinatura no repositório. Antes de distribuir publicamente, revise também as licenças de recursos herdados, incluindo as fontes.
 
 ## Créditos
 
-Wavefold é um fork de [TeamBitChord/BitChord](https://github.com/TeamBitChord/BitChord), com identidade e desenvolvimento próprios. Preserva a licença [GNU GPL v3.0](LICENSE) e os créditos da base original; veja [MAINTAINERS.md](MAINTAINERS.md) e [licenses/](licenses/). Componentes de terceiros mantêm suas respectivas licenças.
+Wavefold é um fork de [TeamBitChord/BitChord](https://github.com/TeamBitChord/BitChord), com identidade e desenvolvimento próprios. Preserva a licença [GNU GPL v3.0](../../LICENSE) e os créditos da base original; veja [MAINTAINERS.md](../../MAINTAINERS.md) e [licenses/](../../licenses/). Componentes de terceiros mantêm suas respectivas licenças.
 
-Para guias técnicos adicionais, consulte o [índice de documentação](ADDITIONAL.md).
+Para guias técnicos adicionais, consulte o [índice de documentação](INDEX.md).

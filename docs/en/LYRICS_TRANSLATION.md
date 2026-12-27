@@ -1,5 +1,7 @@
 # Lyrics translation
 
+[Português (Brasil)](../pt-BR/LYRICS_TRANSLATION.md) · [Documentation](INDEX.md)
+
 ## Overview
 
 Wavefold can translate the currently displayed lyrics into the configured translation language, or the app language when no override is set. The translation keeps the original lyric timestamps, scroll

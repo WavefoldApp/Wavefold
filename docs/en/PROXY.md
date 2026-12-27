@@ -1,12 +1,14 @@
 # Proxy support
 
+[Português (Brasil)](../pt-BR/PROXY.md) · [Documentation](INDEX.md)
+
 Wavefold can route optional HTTP and HTTPS traffic through an HTTP or SOCKS5 proxy.
 The setting is under **Settings → Network → Proxy**. A per-source override is
 available from each user-added addon's row on **Settings → Sources**.
 
 ## What is routed
 
-Local files play without a proxy or internet connection. Optional network features use the shared OkHttp client, [`Http.client`](../shared/src/jvmSharedMain/kotlin/com/music/bitchord/data/Http.kt),
+Local files play without a proxy or internet connection. Optional network features use the shared OkHttp client, [`Http.client`](../../shared/src/jvmSharedMain/kotlin/com/music/bitchord/data/Http.kt),
 for supported requests including:
 
 - addon manifest, search, metadata and stream requests;

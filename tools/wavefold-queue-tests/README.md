@@ -11,4 +11,4 @@ Run the wiring check from the repository root:
 python3 tools/wavefold-queue-tests/check-wiring.py
 ```
 
-For the full Android validation and other local playback tests, use the [pipeline guide](../../docs/PIPELINE.md). Real-device tests remain necessary for playback, restoration and physical audio output.
+For the full Android validation and other local playback tests, use the [pipeline guide](../../docs/en/PIPELINE.md). Real-device tests remain necessary for playback, restoration and physical audio output.

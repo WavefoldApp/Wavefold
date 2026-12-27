@@ -6,7 +6,7 @@
 
 **Your local library, audio and personal listening experience.**
 
-**English** · [Português (Brasil)](README.pt-BR.md)
+**English** · [Português (Brasil)](docs/pt-BR/README.md)
 
 [Main](https://github.com/WavefoldApp/Wavefold/tree/main) · [GitHub Actions](https://github.com/WavefoldApp/Wavefold/actions/workflows/pipeline.yml?query=branch%3Adev) · [Issues](https://github.com/WavefoldApp/Wavefold/issues) · [GPL-3.0](LICENSE)
 
@@ -49,7 +49,7 @@ The current development line does not include YouTube Music, Spotify, Listen Tog
 - **Discord Rich Presence (official Social SDK):** opt-in sharing of the current local track, artist and playback progress through the installed Discord app; optional audio quality and project link. This is an SDK-enabled development feature, not yet a verified public release.
 - **Last.fm and ListenBrainz:** optional scrobbling with user-authorized accounts, independently of local playback.
 
-The normal open-source build works without the proprietary Discord SDK. For an authorized SDK-enabled test build, see [Discord Rich Presence setup](docs/DISCORD.md).
+The normal open-source build works without the proprietary Discord SDK. For an authorized SDK-enabled test build, see [Discord Rich Presence setup](docs/en/DISCORD.md).
 
 ## Development environment
 
@@ -105,7 +105,7 @@ python3 .github/scripts/run_wiring_tests.py privacy
 ./gradlew :app:testDevDebugUnitTest -Pbitchord.bundleWear=false --no-daemon
 ```
 
-GitHub Actions also runs SQLite catalog tests with 10,000 and 100,000 synthetic tracks, AAC/ALAC tests with generated signals, and the debug build. One-million-track validation is reserved for pull requests to main, tags, or manual runs with `full_catalog`. Test reports and development builds are stored as workflow artifacts. See [Pipeline Wavefold](docs/PIPELINE.md) for details.
+GitHub Actions also runs SQLite catalog tests with 10,000 and 100,000 synthetic tracks, AAC/ALAC tests with generated signals, and the debug build. One-million-track validation is reserved for pull requests to main, tags, or manual runs with `full_catalog`. Test reports and development builds are stored as workflow artifacts. See [Pipeline Wavefold](docs/en/PIPELINE.md) for details.
 
 Test on a real Android device as well: offline playback, queue restoration, audio routes, gestures, accessibility and smoothness on memory-constrained devices. Synthetic tests alone do not establish the performance of a real library.
 
@@ -116,14 +116,14 @@ Test on a real Android device as well: offline playback, queue restoration, audi
 3. Review `git status` and `git diff --cached` before committing. Remove caches, build outputs, temporary files, credentials and unused legacy material; preserve tests, active resources and licenses.
 4. Open a pull request targeting `dev`. A stable version is integrated into `main` through a reviewed pull request.
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md) before contributing or reporting vulnerabilities. See the [documentation index](ADDITIONAL.md) for feature-specific guides.
+Read [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md) before contributing or reporting vulnerabilities. See the [documentation index](docs/en/INDEX.md) for feature-specific guides.
 
 ## Publishing
 
 - `dev`: development builds, tests and beta tags, such as `v2.0.0-beta`, `v2.0.0-beta.1`.
 - `main`: stable releases, such as `v2.0.0`.
 
-Pushes and pull requests run validation; only valid tags trigger publication. Signing requires protected configuration and certificate verification as described in [docs/PIPELINE.md](docs/PIPELINE.md). Never include keys, passwords or signing files in the repository. Review inherited resource licenses, including fonts, before public distribution.
+Pushes and pull requests run validation; only valid tags trigger publication. Signing requires protected configuration and certificate verification as described in [docs/en/PIPELINE.md](docs/en/PIPELINE.md). Never include keys, passwords or signing files in the repository. Review inherited resource licenses, including fonts, before public distribution.
 
 ## Credits
 
