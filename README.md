@@ -18,7 +18,7 @@ A linha atual do Wavefold não inclui integração com YouTube Music, Spotify, O
 
 A base Android é Kotlin/Jetpack Compose e Gradle. Consulte os arquivos de configuração para as versões exigidas do SDK/JDK. No diretório raiz, use `./gradlew :app:assembleDevDebug` para uma compilação de desenvolvimento (no Windows, `gradlew.bat :app:assembleDevDebug`). Uma assinatura de produção é configurada separadamente; nunca publique chaves ou senhas.
 
-O snapshot contém código, testes, recursos e documentação da prévia 167. O fluxo de publicação é:
+O snapshot contém código, testes e recursos da prévia 167, adaptada da base BitChord v1.12. O fluxo de publicação é:
 
 - `dev`: desenvolvimento e prévias/betas;
 - `main`: código estável revisado por pull request, tags e releases principais.
@@ -27,7 +27,7 @@ Não foi criado nenhum APK ou release nesta publicação da branch. A validaçã
 
 ## Créditos e licença
 
-Wavefold é um fork de [TeamBitChord/BitChord](https://github.com/TeamBitChord/BitChord), e mantém os créditos, histórico de origem e licença [GPL-3.0](LICENSE). Os componentes de terceiros têm suas respectivas licenças. Veja também [MAINTAINERS.md](MAINTAINERS.md) e [notas da prévia 167](WAVEFOLD-PREVIEW167.md).
+Wavefold é um fork de [TeamBitChord/BitChord](https://github.com/TeamBitChord/BitChord), e mantém os créditos, histórico de origem e licença [GPL-3.0](LICENSE). Os componentes de terceiros têm suas respectivas licenças. Veja também [MAINTAINERS.md](MAINTAINERS.md).
 
 Wavefold não é afiliado à Apple ou ao Google.
 
