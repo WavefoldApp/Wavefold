@@ -7,7 +7,7 @@ import zipfile
 import package_release
 
 class PackagePolicy(unittest.TestCase):
-    def run_case(self, bad=None):
+    def run_case(self, bad=None, signer="Signer #1"):
         cert="a"*64
         cwd=Path.cwd()
         with tempfile.TemporaryDirectory() as t:
@@ -25,7 +25,18 @@ class PackagePolicy(unittest.TestCase):
                 def fake(cmd,text=True):
                     name=Path(cmd[-1]).stem
                     if "apksigner" in cmd[0]:
-                        return "Signer #1 certificate SHA-256 digest: "+("b"*64 if bad=="cert" else cert)
+                        if bad=="missing_cert":
+                            return "DOES NOT CONTAIN A CERTIFICATE"
+                        record = signer + " certificate SHA-256 digest: " + ("b"*64 if bad=="cert" else cert)
+                        if bad=="extra_signer":
+                            record += "\nSigner #2 certificate SHA-256 digest: " + cert
+                        if bad=="rotation":
+                            record += "\nV3.1 Signer: certificate SHA-256 digest: " + "b"*64
+                        if bad=="stamp":
+                            record += "\nSource Stamp Signer: certificate SHA-256 digest: " + cert
+                        if bad=="malformed":
+                            record += "00"
+                        return record
                     pkg="wrong" if bad=="package" else "app.wavefold.player"
                     return f"package: name='{pkg}' versionCode='167' versionName='2.0.0-beta.1'\nnative-code: "+" ".join(f"'{a}'" for a in arches.get(name,"arm64-v8a").split())
                 with patch.dict(os.environ,{"ANDROID_HOME":t,"EXPECTED_CERT":cert}),patch("sys.argv",["package_release.py","v2.0.0-beta.1"]),patch("subprocess.check_output",side_effect=fake):
@@ -37,7 +48,9 @@ class PackagePolicy(unittest.TestCase):
                         self.assertNotIn("![",Path("release-output/release-notes.md").read_text())
                         self.assertNotIn("BitChord",Path("release-output/release-notes.md").read_text())
             finally: os.chdir(cwd)
-    def test_correct_assets(self): self.run_case()
+    def test_correct_assets(self):
+        for signer in ["Signer #1", "Signer:", "V3.0 Signer:"]:
+            with self.subTest(signer=signer): self.run_case(signer=signer)
     def test_rejects_incomplete_or_wrong_assets(self):
-        for bad in ["cert","package","missing","wear"]:
+        for bad in ["cert","package","missing","wear","missing_cert","extra_signer","rotation","stamp","malformed"]:
             with self.subTest(bad=bad): self.run_case(bad)
