@@ -22,21 +22,13 @@ def main():
     out.mkdir(exist_ok=False)
     seen=set()
     def verify(apk):
-        sig = subprocess.check_output([str(sdk/"apksigner"),"verify","--print-certs",str(apk)], text=True)
-        # Build-tools 37 labels v3 signatures "V3.0 Signer:", unlike older
-        # apksigner versions that print "Signer #1". Require exactly one
-        # certificate record, with a recognized single-signer label and the
-        # pinned fingerprint; never silently ignore an additional signer.
-        records = [line.strip() for line in sig.splitlines()
-                   if "certificate SHA-256 digest:" in line]
-        match = re.fullmatch(
-            r"(?:Signer #1|Signer:|V3\.0 Signer:) certificate SHA-256 digest: ([0-9a-fA-F]{64})",
-            records[0],
-        ) if len(records) == 1 else None
-        if match is None:
-            raise ValueError(f"Unexpected signing certificate output: {apk.name}")
-        if match.group(1).lower() != cert:
-            raise ValueError(f"Signing certificate mismatch: {apk.name}")
+        # Use apksig's structured verification result, not mutable CLI labels.
+        verifier = Path(__file__).with_name("VerifyReleaseCertificate.java").resolve()
+        sig = subprocess.run(["java", "--class-path", str(sdk/"lib/apksigner.jar"),
+                              str(verifier), cert, str(apk)], capture_output=True, text=True)
+        if sig.returncode != 0:
+            message = (sig.stderr or sig.stdout).strip()
+            raise ValueError(f"APK signature check failed: {apk.name}: {message}")
         meta = subprocess.check_output([str(sdk/"aapt"),"dump","badging",str(apk)], text=True)
         if not re.search(r"package: name='app\.wavefold\.player' versionCode='"+expected_code+r"' versionName='"+re.escape(version)+r"'", meta):
             raise ValueError(f"Package/version mismatch: {apk.name}")
