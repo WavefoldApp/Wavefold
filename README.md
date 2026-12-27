@@ -15,7 +15,7 @@
 </div>
 
 > [!IMPORTANT]
-> This is the Wavefold 2.0.0 development branch. Changes may be incomplete; a successful build is not a substitute for testing on real devices. Stable versions are integrated into `main` through pull requests.
+> This is the Wavefold v2.0.0 development branch. Changes may be incomplete; a successful build is not a substitute for testing on real devices. Stable versions are integrated into `main` through pull requests.
 
 ## Current scope
 
@@ -88,7 +88,7 @@ Test on a real Android device as well: offline playback, queue restoration, audi
 3. Review `git status` and `git diff --cached` before committing. Remove caches, build outputs, temporary files, credentials and unused legacy material; preserve tests, active resources and licenses.
 4. Open a pull request targeting `dev`. A stable version is integrated into `main` through a reviewed pull request.
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md) before contributing or reporting vulnerabilities.
+Read [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md) before contributing or reporting vulnerabilities. See the [documentation index](ADDITIONAL.md) for feature-specific guides.
 
 ## Publishing
 

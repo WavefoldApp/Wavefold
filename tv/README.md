@@ -1,24 +1,20 @@
-# BitChord TV
+# Wavefold · Android TV development
 
-Android TV / Google TV build of BitChord: a remote-first Compose-for-TV interface
-(home, library, search, settings, a full-screen now-playing view with synced
-lyrics, display refresh-rate switching, spatial audio, and QR-code sign-in).
+This directory retains the inherited Android TV / Google TV implementation. It is not an official Wavefold TV release: the module still has legacy application identifiers and requires a separate branding, local-library and real-device review before distribution.
 
-This module holds only what differs from the phone app. Everything else — the
-data and playback layers, resources, native code — is built straight from
-[`app/`](../app), together with the shared `:shared` and `:sharedUi` modules.
+The TV interface uses Compose for TV and reuses the phone app's data, playback, resources and native code, together with `:shared` and `:sharedUi`. Do not assume phone features or network integrations are supported on TV.
 
-| Path | What it is |
+| Path | Responsibility |
 | --- | --- |
-| `src/main/java/.../ui/tv/**`, `TvActivity.kt` | The TV interface |
-| `src/main/java/...` (same path as a file under `app/`) | A phone-app class TV patches; it replaces the `app/` one at build time |
-| `src/main/res` | TV-only resources: banner, fonts, TV theme |
-| `src/main/AndroidManifest.xml` | TV's own manifest (`LEANBACK_LAUNCHER`, `TvActivity`) |
+| `src/main/java/.../ui/tv/**`, `TvActivity.kt` | Remote-first TV interface |
+| `src/main/java/...` | TV replacements for selected phone classes |
+| `src/main/res` | TV-only resources and theme |
+| `src/main/AndroidManifest.xml` | TV-specific manifest and launcher |
 
-## Build
+For local development with the Android SDK configured:
 
 ```bash
 ./gradlew :tv:assembleProdDebug
 ```
 
-The module is only included when an Android SDK is available, like `:app`.
+The [Wavefold pipeline](../docs/PIPELINE.md) currently publishes only Android phone releases and the companion build. A successful TV compile is not evidence of a production-ready TV app.

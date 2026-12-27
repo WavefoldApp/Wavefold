@@ -15,7 +15,7 @@
 </div>
 
 > [!IMPORTANT]
-> Esta é a branch de desenvolvimento do Wavefold 2.0.0. Mudanças podem estar incompletas; um build aprovado não substitui testes em aparelhos reais. As versões estáveis são integradas à `main` por pull request.
+> Esta é a branch de desenvolvimento do Wavefold v2.0.0. Mudanças podem estar incompletas; um build aprovado não substitui testes em aparelhos reais. As versões estáveis são integradas à `main` por pull request.
 
 ## Escopo atual
 
@@ -100,3 +100,5 @@ Pushes e PRs executam a validação; apenas tags válidas disparam a publicaçã
 ## Créditos
 
 Wavefold é um fork de [TeamBitChord/BitChord](https://github.com/TeamBitChord/BitChord), com identidade e desenvolvimento próprios. Preserva a licença [GNU GPL v3.0](LICENSE) e os créditos da base original; veja [MAINTAINERS.md](MAINTAINERS.md) e [licenses/](licenses/). Componentes de terceiros mantêm suas respectivas licenças.
+
+Para guias técnicos adicionais, consulte o [índice de documentação](ADDITIONAL.md).
