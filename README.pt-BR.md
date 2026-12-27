@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="app/src/main/ic_launcher-playstore.png" width="96" alt="Ícone Wavefold">
+<img src="docs/assets/wavefold-logo.svg" width="96" alt="Ícone Wavefold">
 
 # Wavefold · Desenvolvimento
 
