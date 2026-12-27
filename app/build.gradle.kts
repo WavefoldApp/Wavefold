@@ -158,8 +158,8 @@ android {
     // two cannot drift. See wearos/protocol/.../WearProtocol.kt.
     sourceSets {
         getByName("main") {
-            kotlin.srcDir("../wearos/protocol")
-            if (discordSdkIncluded) assets.srcDir(discordNoticesOutput)
+            kotlin.directories.add("../wearos/protocol")
+            if (discordSdkIncluded) assets.directories.add(discordNoticesOutput.get().asFile.absolutePath)
         }
     }
 

@@ -104,10 +104,8 @@ jobs:
           key: wavefold-gradle-v1-${{ runner.os }}-${{ runner.arch }}-jdk17-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties') }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
             wavefold-gradle-v1-${{ runner.os }}-${{ runner.arch }}-jdk17-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties') }}-
-      - name: Set up Android command-line tools
-        uses: android-actions/setup-android@v4.0.4
-      - name: Android SDK packages
-        run: sdkmanager "platforms;android-36" "platforms;android-37.0" "build-tools;35.0.0" "build-tools;37.0.0" "ndk;27.0.12077973" "cmake;3.22.1"
+      - name: Install Android SDK packages with Android CLI
+        run: bash .github/scripts/setup_android_cli.sh
       - name: JVM and shared UI tests
         run: ./gradlew :shared:jvmTest :sharedUi:jvmTest --build-cache --no-daemon --max-workers=2
       - name: Android unit tests and debug build
@@ -209,10 +207,8 @@ jobs:
           key: wavefold-gradle-v1-${{ runner.os }}-${{ runner.arch }}-jdk17-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties') }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
             wavefold-gradle-v1-${{ runner.os }}-${{ runner.arch }}-jdk17-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties') }}-
-      - name: Set up Android command-line tools
-        uses: android-actions/setup-android@v4.0.4
-      - name: Android SDK packages
-        run: sdkmanager "platforms;android-36" "platforms;android-37.0" "build-tools;35.0.0" "build-tools;37.0.0" "ndk;27.0.12077973" "cmake;3.22.1"
+      - name: Install Android SDK packages with Android CLI
+        run: bash .github/scripts/setup_android_cli.sh
       - name: Prepare signing configuration
         env:
           SIGNING_KEY: ${{ secrets.WAVEFOLD_KEYSTORE_BASE64 }}
