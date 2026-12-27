@@ -1734,4 +1734,8 @@
     <string name="anniversary_continue">Continue</string>
     <string name="anniversary_celebrations">Anniversary celebrations</string>
     <string name="anniversary_use_both">Use theme and icon</string>
+    <string name="addon_import_json">Import .json</string>
+    <string name="addon_import_json_invalid">Invalid add-on JSON. Choose an address descriptor up to 256 KB.</string>
+    <string name="addon_import_json_missing">The JSON needs an address in url, baseUrl or manifestUrl.</string>
+    <string name="addon_import_json_review">Address imported. Review it, then Test or Save.</string>
 </resources>

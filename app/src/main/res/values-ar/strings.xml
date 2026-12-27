@@ -381,4 +381,8 @@
     <string name="anniversary_continue">متابعة</string>
     <string name="anniversary_celebrations">احتفالات الذكرى السنوية</string>
     <string name="anniversary_use_both">استخدام المظهر والأيقونة</string>
+    <string name="addon_import_json">استيراد .json</string>
+    <string name="addon_import_json_invalid">ملف JSON للإضافة غير صالح. اختر ملف عنوان بحجم 256 كيلوبايت أو أقل.</string>
+    <string name="addon_import_json_missing">يجب أن يتضمن JSON عنوانًا في url أو baseUrl أو manifestUrl.</string>
+    <string name="addon_import_json_review">تم استيراد العنوان. راجعه ثم اختر اختبار أو حفظ.</string>
 </resources>

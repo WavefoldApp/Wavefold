@@ -1811,4 +1811,8 @@
     <string name="anniversary_continue">繼續</string>
     <string name="anniversary_celebrations">週年慶祝</string>
     <string name="anniversary_use_both">使用主題和圖示</string>
+    <string name="addon_import_json">匯入 .json</string>
+    <string name="addon_import_json_invalid">無效的外掛 JSON。請選擇不超過 256 KB 的位址檔案。</string>
+    <string name="addon_import_json_missing">JSON 必須在 url、baseUrl 或 manifestUrl 中包含位址。</string>
+    <string name="addon_import_json_review">已匯入位址。請檢查，然後測試或儲存。</string>
 </resources>

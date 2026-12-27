@@ -1884,4 +1884,8 @@
     <string name="anniversary_continue">Продолжить</string>
     <string name="anniversary_celebrations">Празднование годовщины</string>
     <string name="anniversary_use_both">Использовать тему и значок</string>
+    <string name="addon_import_json">Импорт .json</string>
+    <string name="addon_import_json_invalid">Недопустимый JSON дополнения. Выберите файл адреса размером до 256 КБ.</string>
+    <string name="addon_import_json_missing">JSON должен содержать адрес в url, baseUrl или manifestUrl.</string>
+    <string name="addon_import_json_review">Адрес импортирован. Проверьте его, затем протестируйте или сохраните.</string>
 </resources>

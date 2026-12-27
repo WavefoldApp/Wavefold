@@ -1705,4 +1705,8 @@
     <string name="anniversary_continue">Fortsätt</string>
     <string name="anniversary_celebrations">Jubileumsfiranden</string>
     <string name="anniversary_use_both">Använd tema och ikon</string>
+    <string name="addon_import_json">Importera .json</string>
+    <string name="addon_import_json_invalid">Ogiltig JSON för tillägg. Välj en adressfil på högst 256 KB.</string>
+    <string name="addon_import_json_missing">JSON behöver en adress i url, baseUrl eller manifestUrl.</string>
+    <string name="addon_import_json_review">Adressen importerades. Kontrollera den och testa eller spara.</string>
 </resources>

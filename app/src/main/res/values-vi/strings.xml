@@ -1751,4 +1751,8 @@
     <string name="anniversary_continue">Tiếp tục</string>
     <string name="anniversary_celebrations">Kỷ niệm ngày tham gia</string>
     <string name="anniversary_use_both">Dùng giao diện và biểu tượng</string>
+    <string name="addon_import_json">Nhập .json</string>
+    <string name="addon_import_json_invalid">JSON tiện ích không hợp lệ. Chọn tệp địa chỉ tối đa 256 KB.</string>
+    <string name="addon_import_json_missing">JSON cần có địa chỉ trong url, baseUrl hoặc manifestUrl.</string>
+    <string name="addon_import_json_review">Đã nhập địa chỉ. Kiểm tra rồi thử hoặc lưu.</string>
 </resources>

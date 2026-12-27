@@ -52,7 +52,7 @@ The current development line does not include YouTube Music, Spotify, Listen Tog
 
 **Updates:** choose Stable (stable releases only) or Beta (stable releases and beta prereleases). The choice is saved locally; switching never offers a downgrade.
 
-**Add-ons:** optional compatible add-ons use Wavefold's own client identity. Open add-ons can still be imported with their existing URLs. BitChord-only authentication is not supported; protected Wavefold add-ons require an explicitly configured Wavefold verification service (not included in the public build).
+**Add-ons:** optional compatible add-ons use Wavefold's own client identity. Open add-ons can still be imported with their existing URLs. In the add-on editor, select **Import .json** to open a local UTF-8 address descriptor (up to 256 KB), for example `{"url":"https://addon.example.com"}`. The keys `baseUrl` and `manifestUrl` are also accepted. Review the address, then Test or Save; local JSON never installs executable code or changes authentication settings. A manifest without an address needs the server URL. BitChord-only authentication is not supported; protected Wavefold add-ons require an explicitly configured Wavefold verification service (not included in the public build).
 
 The normal open-source build works without the proprietary Discord SDK. For an authorized SDK-enabled test build, see [Discord Rich Presence setup](docs/en/DISCORD.md).
 
