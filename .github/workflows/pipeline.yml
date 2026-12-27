@@ -116,6 +116,9 @@ jobs:
           ./gradlew :app:assembleDevDebug --build-cache --no-daemon --max-workers=2 -Pbitchord.bundleWear=false
       - name: Android release lint
         run: ./gradlew :app:lintVitalProdRelease --build-cache --no-daemon --max-workers=2 -Pbitchord.bundleWear=false
+      - name: Verify production APK packaging with disposable signing key
+        if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
+        run: bash .github/scripts/check_release_gradle.sh
       - uses: actions/upload-artifact@v7.0.2
         if: success() && !startsWith(github.ref, 'refs/tags/')
         with:
