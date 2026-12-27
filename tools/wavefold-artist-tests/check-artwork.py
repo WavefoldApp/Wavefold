@@ -13,7 +13,8 @@ assert store.index('putString(key,owned).commit()') < store.index('previous?.let
 assert 'remove(key).commit()' in store
 assert 'ActivityResultContracts.GetContent()' in ui and 'IosMenuContents' in ui
 assert 'Dispatchers.IO' in ui and 'registerOnSharedPreferenceChangeListener' in ui
-assert 'if (LocalGroups.isArtist(page.browseId))' in detail
+assert 'val localArtist = LocalGroups.isArtist(page.browseId)' in detail
+assert 'if (localArtist && customArtistPhoto != null)' in detail
 assert 'original.copy(thumbnailUrl=customArtistPhoto)' in detail
 assert 'song.copy(thumbnailUrl = song.thumbnailUrl ?: page.thumbnailUrl' in detail
 assert 'customPhoto ?: remember(group.songs)' in folder

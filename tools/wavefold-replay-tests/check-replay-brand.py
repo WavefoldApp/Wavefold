@@ -13,7 +13,9 @@ for p in ['ui/replay/ReplayStories.kt','ui/replay/year/ReplayYearStories.kt','ui
     assert '"Wavefold"' in s
     assert '"BitChord"' not in s
 model=(java/'ui/replay/year/ReplayYearModel.kt').read_text()
-assert 'today.dayOfMonth >= 8' in model
+assert 'SeasonalCelebration.recapYear(today)' in model
+season=(java/'data/profile/SeasonalCelebration.kt').read_text()
+assert 'day.month == Month.DECEMBER && day.dayOfMonth >= 8' in season
 assert 'today.month == Month.JANUARY' not in model
 assert '.atStartOfDay(now.zone)' in model
 assert 'while (active)' in model

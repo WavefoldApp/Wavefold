@@ -16,3 +16,15 @@ Configure o ambiente protegido `wavefold-release` no GitHub e restrinja a public
 - Não apague testes, recurso ativo ou licença apenas por parecer antigo. Preserve a origem e os créditos.
 - Não faça push forçado; abra PR de dev para main quando houver uma versão estável revisada.
 - A publicação das tags depende da conclusão do pipeline e da configuração de assinatura pelo mantenedor.
+
+## Suítes de validação
+
+A publicação é bloqueada se qualquer uma das suítes falhar:
+
+- **Repository and release policies:** integridade dos arquivos rastreados, ausência de credenciais, política de tags, assinatura e pacotes simulados.
+- **Static regressions:** três grupos independentes (biblioteca, interface, privacidade), verificando ligações do código e mudanças recentes.
+- **SQLite catalog:** dados sintéticos de 10 mil e 100 mil faixas no CI padrão; até um milhão em PR para main, tags ou execução manual `full_catalog`.
+- **Synthetic AAC and ALAC:** sinais de teste gerados por FFmpeg, decodificação e comparação byte a byte do PCM lossless.
+- **Validate Android:** testes JVM de shared e sharedUi, testes unitários do app, casos de ordenação/mixes, Recap anual e orçamentos de memória, seguidos do build de desenvolvimento.
+
+Os testes estáticos não substituem validação física do áudio, gestos e desempenho. Os APKs de desenvolvimento são artefatos do CI, nunca releases públicas do app de produção.
