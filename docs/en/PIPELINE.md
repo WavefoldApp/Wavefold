@@ -26,8 +26,9 @@ Release publication is blocked if any required suite fails:
 - **Repository and release policies:** tracked-file hygiene, absence of credentials, tag policy, signing and simulated packages.
 - **Static regressions:** independent library, interface and privacy checks of current source wiring.
 - **SQLite catalog:** synthetic catalogs of 10,000 and 100,000 tracks in standard CI; one million for main pull requests, tags or the manual `full_catalog` run.
-- **Synthetic AAC and ALAC:** generated FFmpeg signals, decoding and byte-for-byte lossless PCM comparison.
-- **Validate Android:** shared and shared UI JVM tests, Android unit tests, sorting, mixes, annual Recap and memory budgets, followed by a development APK build.
+- **Synthetic audio codecs and conversion:** generated AAC/ALAC fixtures, lossless PCM comparison, and MP3/FLAC conversion with embedded cover and metadata checks.
+- **Validate Android:** shared and shared UI JVM tests, Android unit tests, sorting, mixes, annual Recap and memory budgets, followed by a development APK build and production vital lint in one Gradle task graph.
+- **Production packaging parity (dev pushes):** independent, parallel job builds all production APKs with a disposable key and performs the same packaging checks.
 
 Static checks do not replace physical validation of audio, gestures and performance. Development APKs are CI artifacts, never public production releases.
 
@@ -37,4 +38,6 @@ The CI and signed-release jobs run on JDK 21 to support the Android Lint toolcha
 
 The Android job restores the most recent Gradle generation compatible with the operating system, architecture, JDK and wrapper version. JVM tests and the debug APK use Gradle task caching. Once Android validation succeeds, a trusted push to `dev` or `main` saves a unique generation. After every validation suite passes, the rotation job confirms the new cache is present in GitHub's API and only then retires older generations from the same branch and cache family. A missing or failed upload leaves the previous generation in place.
 
-Pull requests, tags and signed builds restore only: they never save or delete caches. The signed build does not reuse cached Gradle task output. Cached paths do not include APKs, project files, signing configuration, credentials or the Gradle configuration cache. Legacy cache families are left alone. The first run may be cold; subsequent compatible runs should reuse the saved state. Check actual restore and save results in GitHub Actions before claiming a measured speed improvement.
+The tag validation job saves a temporary, same-run Gradle cache for the signed job, avoiding a second cold dependency download. The signed job restores that cache but uses `--no-build-cache`; it never writes a cache, and its production APKs are built and verified with the protected key. Once publication succeeds, a separate job retires only the temporary caches of that tag and run. If signing or publishing fails, the cache is retained for retries. Pull requests remain restore-only. No project or signing files, credentials, or real signed task outputs are cached. Branch rotation remains isolated.
+
+Release channel validation runs in parallel, but the signing job depends on every required validation suite. The Android validation uses one Gradle invocation with three workers; production packaging parity is parallel on dev pushes rather than serial. The SDK setup installs only missing pinned components, while verifying their presence. Check actual Actions step durations and restore/save results before claiming a measured speed improvement.

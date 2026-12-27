@@ -10,6 +10,7 @@ import urllib.error
 
 REPO = "WavefoldApp/Wavefold"
 BRANCHES = {"refs/heads/dev", "refs/heads/main"}
+TAG = re.compile(r"refs/tags/v[0-9]+\.[0-9]+\.[0-9]+(?:-beta(?:\.[0-9]+)?)?")
 KEY = re.compile(r"(wavefold-gradle-v1-(?:Linux|Windows|macOS)-(?:X64|ARM64)-jdk(?:17|21)-)[a-f0-9]{64}-[0-9]+-[0-9]+")
 
 def timestamp(value):
@@ -43,6 +44,19 @@ def rotation_plan(entries, ref, current_key):
                if entry["key"] != current_key and when < created]
     return newest["id"], sorted(set(expired))
 
+def tag_cleanup_plan(entries, ref, current_key, run_id):
+    """Only the published tag's own validation caches from this run, including retries."""
+    if not TAG.fullmatch(ref) or not KEY.fullmatch(current_key) or not re.fullmatch(r"[0-9]+", run_id):
+        return []
+    prefix = current_key.rsplit("-", 2)[0]
+    if current_key.rsplit("-", 2)[-2] != run_id:
+        return []
+    return sorted({entry["id"] for entry in entries
+                   if entry.get("ref") == ref and isinstance(entry.get("id"), int)
+                   and isinstance(entry.get("key"), str) and KEY.fullmatch(entry["key"])
+                   and entry["key"].rsplit("-", 2)[0] == prefix
+                   and entry["key"].rsplit("-", 2)[-2] == run_id})
+
 def request(path, token, method="GET"):
     req = urllib.request.Request("https://api.github.com/repos/" + REPO + path,
         method=method, headers={"Accept": "application/vnd.github+json",
@@ -66,7 +80,27 @@ def main():
     repo, ref, event = (os.getenv("GITHUB_REPOSITORY"), os.getenv("GITHUB_REF"),
                         os.getenv("GITHUB_EVENT_NAME"))
     key, token = os.getenv("CACHE_KEY", ""), os.getenv("GH_TOKEN", "")
-    if repo != REPO or ref not in BRANCHES or event != "push" or not KEY.fullmatch(key) or not token:
+    if repo != REPO or event != "push" or not KEY.fullmatch(key) or not token:
+        print("Cache rotation skipped outside a trusted push.")
+        return
+    if os.getenv("CACHE_CLEANUP_MODE") == "published-tag":
+        run_id = os.getenv("GITHUB_RUN_ID", "")
+        if not TAG.fullmatch(ref or "") or not re.fullmatch(r"[0-9]+", run_id):
+            print("Tag cache cleanup skipped outside its published tag.")
+            return
+        try:
+            ids = tag_cleanup_plan(list_caches(token, ref), ref, key, run_id)
+            for cache_id in ids:
+                try:
+                    request("/actions/caches/" + str(cache_id), token, "DELETE")
+                except urllib.error.HTTPError as exc:
+                    if exc.code != 404:
+                        raise
+            print(f"Retired {len(ids)} temporary caches of this published tag.")
+        except (OSError, ValueError, KeyError, TypeError, RuntimeError):
+            print("::warning::Tag cache cleanup unavailable; branch caches remain untouched.")
+        return
+    if ref not in BRANCHES:
         print("Cache rotation skipped outside a trusted branch push.")
         return
     try:

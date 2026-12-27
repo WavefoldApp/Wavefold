@@ -28,8 +28,9 @@ A publicação é bloqueada se qualquer uma das suítes falhar:
 - **Repository and release policies:** integridade dos arquivos rastreados, ausência de credenciais, política de tags, assinatura e pacotes simulados.
 - **Static regressions:** três grupos independentes (biblioteca, interface, privacidade), verificando ligações do código e mudanças recentes.
 - **SQLite catalog:** dados sintéticos de 10 mil e 100 mil faixas no CI padrão; até um milhão em PR para main, tags ou execução manual `full_catalog`.
-- **Synthetic AAC and ALAC:** sinais de teste gerados por FFmpeg, decodificação e comparação byte a byte do PCM lossless.
-- **Validate Android:** testes JVM de shared e sharedUi, testes unitários do app, casos de ordenação/mixes, Recap anual e orçamentos de memória, seguidos do build de desenvolvimento.
+- **Codecs e conversão sintéticos:** fixtures AAC/ALAC geradas, comparação PCM lossless e conversão MP3/FLAC com verificação da capa incorporada e dos metadados.
+- **Validate Android:** testes JVM de shared e sharedUi, testes unitários do app, casos de ordenação/mixes, Recap anual e orçamentos de memória, seguidos do build debug e lint vital de produção no mesmo grafo Gradle.
+- **Paridade de empacotamento (push na dev):** tarefa independente, em paralelo, que gera os APKs de produção com chave descartável e faz as mesmas verificações.
 
 Os testes estáticos não substituem validação física do áudio, gestos e desempenho. Os APKs de desenvolvimento são artefatos do CI, nunca releases públicas do app de produção.
 
@@ -44,10 +45,6 @@ um push confiável de `dev` ou `main` salva uma nova geração única por execu�
 Quando todas as suítes terminam com sucesso, a tarefa de rotação confirma que o
 novo cache está disponível na API do GitHub e só então remove gerações antigas
 do mesmo ramo e família. Um upload ausente ou falho mantém o cache anterior.
-PRs, tags e o build assinado apenas restauram; nunca gravam nem removem caches.
-O build assinado não reutiliza saídas de tarefas Gradle de builds anteriores.
-Os caminhos em cache não incluem APKs, arquivos do projeto, configuração de
-assinatura, tokens ou configuração de cache do Gradle. Entradas legadas de
-outras famílias não são apagadas pela rotação. A primeira execução pode ser
-fria; as seguintes devem usar os caches compatíveis. O relatório de recuperação
-e gravação do Actions é a referência para verificar o ganho real.
+A validação da tag salva um cache Gradle temporário da mesma execução para o build assinado, evitando uma segunda recuperação fria de dependências. O build assinado restaura esse cache, mas usa `--no-build-cache`, nunca grava cache e gera e verifica os APKs de produção com a chave protegida. Após a publicação bem-sucedida, uma tarefa separada remove apenas os caches temporários daquela tag e execução; se a assinatura ou publicação falhar, o cache fica para novas tentativas. PRs apenas restauram. Arquivos do projeto, chaves, credenciais e saídas assinadas reais não entram no cache. A rotação das branches continua isolada.
+
+A validação do canal da tag roda em paralelo, mas a assinatura aguarda todas as suítes obrigatórias. A validação Android usa uma invocação Gradle com três workers; a paridade de produção roda em paralelo nos pushes à dev. O SDK instala apenas componentes fixados que faltam e confere a presença dos exigidos. Os tempos reais e restauração/gravação de cache no Actions são a referência para medir o ganho.

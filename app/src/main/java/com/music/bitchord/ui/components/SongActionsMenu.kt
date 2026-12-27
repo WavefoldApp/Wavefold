@@ -197,6 +197,7 @@ fun SongActionsMenu(
     /** Queue rows already belong to the queue, so hide its insertion actions. */
     fromQueue: Boolean = false,
     onEditMetadata: (() -> Unit)? = null,
+    onConvertAudio: (() -> Unit)? = null,
     onSongInfo: () -> Unit,
 ) {
     var pickingSleepTimer by remember { mutableStateOf(false) }
@@ -396,6 +397,9 @@ fun SongActionsMenu(
         }
         onEditMetadata?.let {
             ActionRow(SfIcons.Pencil, stringResource(R.string.metadata_editor), accent = palette.accent, onClick = it)
+        }
+        onConvertAudio?.let {
+            ActionRow(SfIcons.Cached, stringResource(R.string.wavefold_convert_audio), accent = palette.accent, onClick = it)
         }
         ActionRow(SfIcons.Info, stringResource(R.string.song_info), accent = palette.accent) {
             onSongInfo()

@@ -26,6 +26,6 @@ if version is None:
 print("v" + version.group(1) + "-beta")
 PY
 )"
-./gradlew :app:assembleProdRelease --no-build-cache --no-daemon --max-workers=2 -Pwavefold.versionSuffix=beta
+./gradlew :app:assembleProdRelease --no-build-cache --no-daemon --parallel --max-workers="${GRADLE_WORKERS:-3}" -Pwavefold.versionSuffix=beta
 python3 .github/scripts/package_release.py "$tag"
 echo "Actual production APKs and embedded Wear companion verified with an ephemeral key."

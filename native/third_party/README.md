@@ -7,6 +7,10 @@
 | Oboe | https://github.com/google/oboe | 1.11.0 (SHA-256 pinned in `app/src/main/cpp/CMakeLists.txt`) | Apache-2.0 | `libbitchord_exclusive.so` (AAudio exclusive output) |
 | libusb | https://github.com/libusb/libusb | 1.0.27 (SHA-256 pinned in `app/src/main/cpp/CMakeLists.txt`) | LGPL-2.1-or-later | `libbitchord_usb.so` (direct USB output) |
 
+## Local audio converter
+
+The dedicated MP3/FLAC converter uses FFmpeg 8.0.4 and LAME 3.100. See [source, build and licensing notes](../converter/README.md).
+
 ## Adapted code
 
 The bit-perfect output (`app/src/main/cpp/bitperfect/`,
