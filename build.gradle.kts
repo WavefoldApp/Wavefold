@@ -8,7 +8,7 @@
  * No "v" in the name — the in-app updater reads it as a number; the "v" is the
  * release tag's alone.
  */
-extra["bitchordVersionCode"] = 167
+extra["bitchordVersionCode"] = 168
 extra["bitchordVersionName"] = "2.0.0"
 
 /*
