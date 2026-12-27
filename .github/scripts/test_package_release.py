@@ -47,6 +47,15 @@ class PackagePolicy(unittest.TestCase):
                         self.assertNotIn("![",Path("release-output/release-notes.md").read_text())
                         self.assertNotIn("BitChord",Path("release-output/release-notes.md").read_text())
             finally: os.chdir(cwd)
+    def test_release_notes_in_english_for_both_channels(self):
+        beta = package_release.release_notes("2.0.0-beta")
+        stable = package_release.release_notes("2.0.0")
+        self.assertIn("Development beta. Local music player for Android.", beta)
+        self.assertIn("Stable release. Local music player for Android.", stable)
+        for notes in (beta, stable):
+            self.assertIn("Signature and integrity verified", notes)
+            self.assertNotIn("![", notes)
+            self.assertNotIn("BitChord", notes)
     def test_correct_assets(self):
         self.run_case()
     def test_rejects_incomplete_or_wrong_assets(self):
