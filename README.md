@@ -15,7 +15,7 @@ An open-source local music player for Android, built around a personalized liste
 </div>
 
 > [!NOTE]
-> Wavefold is under development. Version 2.0.0 is available on the [`dev`](https://github.com/WavefoldApp/Wavefold/tree/dev) branch and does not yet have a stable release in this repository. The `main` branch will be the basis for stable versions following review and validation.
+> Wavefold is under development. Version v2.0.0 is available on the [`dev`](https://github.com/WavefoldApp/Wavefold/tree/dev) branch and does not yet have a stable release in this repository. The `main` branch will be the basis for stable versions following review and validation.
 
 ## Meet Wavefold
 
@@ -70,6 +70,8 @@ On Windows, use `gradlew.bat` instead of `./gradlew`. Full setup, testing, contr
 
 - **`dev`:** development, fixes, tests and betas.
 - **`main`:** changes reviewed through pull requests, stable tags and releases.
+
+See the [documentation index](ADDITIONAL.md) for project guides, credits, and security.
 
 Found a problem or have an idea? Open an [issue](https://github.com/WavefoldApp/Wavefold/issues). Contributions should preserve the stability, privacy and visual identity of the project.
 

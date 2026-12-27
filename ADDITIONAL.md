@@ -1,16 +1,12 @@
-# Additional Documentation
+# Wavefold documentation
 
-Additional BitChord project and development information will be maintained here.
+Wavefold v2.0.0 is currently developed on `dev`. The main branch is reserved for reviewed stable releases; its inherited source baseline is not a published Wavefold release.
 
-## Project
-- [Listen Together Server Documentation](backend/README.md): Architecture, synchronization protocol, and deployment instructions for the party server.
-- [Lyrics Translation](docs/LYRICS_TRANSLATION.md): Pipeline documentation for on-demand lyrics translation, timing projection, and UI transitions.
-
-## Development
-Placeholder for project development notes and environment guides.
-
-## Technical Notes
-Placeholder for component-specific technical documentation and implementation notes.
-
-## Future Documentation
-Placeholder for future project and technical documentation.
+- [Development and contribution guide](CONTRIBUTING.md)
+- [Pipeline and release policy](https://github.com/WavefoldApp/Wavefold/blob/dev/docs/PIPELINE.md)
+- [Lyrics translation](docs/LYRICS_TRANSLATION.md)
+- [Network and proxy](docs/PROXY.md)
+- [Wear OS companion](wearos/README.md)
+- [Android TV status](tv/README.md)
+- [Security](SECURITY.md)
+- [Credits](MAINTAINERS.md)
