@@ -77,4 +77,4 @@ All contributed code and dependencies must be strictly compatible with GPLv3. Av
 
 ## Wavefold development workflow
 
-Use `dev` for development, PRs for integration into `main`, and follow the [pipeline and pre-commit cleanup policy](docs/PIPELINE.md).
+Use `dev` for development, PRs for integration into `main`, and follow the [pipeline and pre-commit cleanup policy](docs/en/PIPELINE.md).

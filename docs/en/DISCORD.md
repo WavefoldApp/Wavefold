@@ -1,12 +1,14 @@
 # Discord Rich Presence · Development
 
+[Português (Brasil)](../pt-BR/DISCORD.md) · [Documentation](INDEX.md)
+
 Wavefold implements Rich Presence through the official [Discord Social SDK](https://docs.discord.com/developers/discord-social-sdk/development-guides/setting-rich-presence). The Android adapter uses the registered Wavefold application ID. It does not request a Discord password, user token, gateway connection, OAuth login, microphone or voice permissions.
 
 ## Developer setup
 
 The normal open-source build omits the separately licensed Discord SDK and reports that presence is unavailable. Obtain the official Android SDK from the Discord developer portal using an authorized developer account. Keep the AAR and its accompanying `License-Notices.txt` outside this repository.
 
-Use Android SDK and NDK versions from the [development README](../README.md). For an authorized local test build:
+Use Android SDK and NDK versions from the [development README](../../README.md). For an authorized local test build:
 
 ```bash
 ./gradlew :app:assembleDevDebug -Pbitchord.bundleWear=false \
