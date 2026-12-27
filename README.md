@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="Logo.png" width="112" alt="Wavefold icon">
+<img src="docs/assets/wavefold-logo.svg" width="96" alt="Wavefold icon">
 
 # Wavefold
 
@@ -45,6 +45,13 @@ Wavefold started as a fork of [BitChord](https://github.com/TeamBitChord/BitChor
 ## Privacy and offline functionality
 
 Local music playback requires neither an account nor an internet connection. Listening history, statistics and organization are stored locally. Optional features, such as fetching lyrics or external information, checking for updates and user-authorized integrations, may use the network. The current development line does not include YouTube Music, Spotify, Listen Together or Connect to PC.
+
+## Optional integrations
+
+- **Discord Rich Presence (official Social SDK):** opt-in sharing of the current local track, artist and playback progress through the installed Discord app; optional audio quality and project link. This is an SDK-enabled development feature, not yet a verified public release.
+- **Last.fm and ListenBrainz:** optional scrobbling with user-authorized accounts, independently of local playback.
+
+The normal open-source build works without the proprietary Discord SDK. For an authorized SDK-enabled test build, see [Discord Rich Presence setup](https://github.com/WavefoldApp/Wavefold/blob/dev/docs/DISCORD.md).
 
 ## Installation
 
