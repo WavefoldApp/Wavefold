@@ -1,0 +1,11 @@
+<resources>
+    <string name="wavefold_update_source">Official GitHub releases</string>
+    <string name="wavefold_update_check">Check for updates</string>
+    <string name="wavefold_update_checking">Checking for updates…</string>
+    <string name="wavefold_update_current">No newer update available</string>
+    <string name="wavefold_update_error">Could not check for updates. Try again.</string>
+    <string name="wavefold_update_test_build">This development build uses a separate package. Install official releases separately.</string>
+    <string name="wavefold_update_repository">Official repository</string>
+    <string name="wavefold_update_beta">Beta channel</string>
+    <string name="wavefold_update_stable">Stable channel</string>
+</resources>

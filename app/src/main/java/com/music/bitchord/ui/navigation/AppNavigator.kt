@@ -19,6 +19,7 @@ sealed interface AppRoute {
     data object Profile : AppRoute
     data object Settings : AppRoute
     data object Credits : AppRoute
+    data object Updates : AppRoute
     data object LibraryAudit : AppRoute
     data class MetadataEditor(val song: com.music.bitchord.data.model.Song) : AppRoute
     data class BatchMetadataEditor(val songs: List<com.music.bitchord.data.model.Song>, val title: String) : AppRoute

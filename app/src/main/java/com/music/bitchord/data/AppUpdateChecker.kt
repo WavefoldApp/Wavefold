@@ -2,10 +2,12 @@ package com.music.bitchord.data
 
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import androidx.core.content.FileProvider
+import androidx.core.content.pm.PackageInfoCompat
 import com.music.bitchord.BuildConfig
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -17,6 +19,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.sync.Mutex
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -24,24 +27,14 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonPrimitive
 import okhttp3.Call
+import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.File
 import java.io.IOException
 import java.security.MessageDigest
+import java.util.concurrent.TimeUnit
 
-/**
- * BitChord ships as a sideloaded APK off GitHub Releases rather than through
- * a store, so there's nothing to push an update notice on its own — this
- * polls the releases once per launch and compares them against the running
- * build. It asks every repo in [RELEASE_REPOS] and takes the newest version
- * any of them has, so a move of the repo doesn't strand installed apps. The phone app goes by the latest release's tag; the TV app,
- * which not every release ships, goes by the newest TV APK (see [findTvUpdate]).
- *
- * The update itself is also handled here: the release's `.apk` asset is
- * downloaded into the app's cache and handed to the system package installer,
- * so the whole round trip stays inside the app instead of bouncing out to a
- * browser.
- */
+/** Wavefold's official GitHub release check and opt-in verified APK installer. */
 object AppUpdateChecker {
 
     data class UpdateInfo(
@@ -78,20 +71,30 @@ object AppUpdateChecker {
     @Volatile
     private var activeCall: Call? = null
 
-    /**
-     * Where releases are published. The repo is moving to the TeamBitChord
-     * organization, from v1.12 on; until the move, the new repo doesn't exist
-     * and answers 404, and the old one still has the releases. GitHub sends a
-     * transferred repo's old address on to its new one, so after the move both
-     * may answer with the same releases. Either way the newest version wins.
-     */
-    private val RELEASE_REPOS = listOf("TeamBitChord/BitChord", "kushagrasinghx/BitChord")
+    const val REPOSITORY_URL = "https://github.com/WavefoldApp/Wavefold"
+    const val RELEASES_URL = "$REPOSITORY_URL/releases"
+    internal const val RELEASE_API = "https://api.github.com/repos/WavefoldApp/Wavefold/releases?per_page=30"
+    private const val PHONE_PACKAGE = "app.wavefold.player"
+    private const val PHONE_PREFIX = "Wavefold-"
+    private val checkLock = Mutex()
+    // Dedicated client: never attach media-provider tokens or WebDAV credentials.
+    private val updateClient by lazy {
+        OkHttpClient.Builder()
+            .connectTimeout(10, TimeUnit.SECONDS)
+            .readTimeout(25, TimeUnit.SECONDS)
+            .followSslRedirects(false)
+            .build()
+    }
 
-    private fun releasesUrl(repo: String) = "https://api.github.com/repos/$repo/releases"
-    private fun latestReleaseUrl(repo: String) = "${releasesUrl(repo)}/latest"
-    /** Newest first; how far back the TV app looks for the last release that shipped it. */
-    private fun recentReleasesUrl(repo: String) = "${releasesUrl(repo)}?per_page=30"
-    private const val TV_APK_PREFIX = "BitChordTV-"
+    enum class CheckState { Idle, Checking, Current, Available, Failed, Unsupported }
+    private val _checkState = MutableStateFlow(CheckState.Idle)
+    val checkState = _checkState.asStateFlow()
+
+    internal fun usesBetaChannel(version: String): Boolean =
+        version.endsWith("-preview") || Regex("-beta(?:\\.?[1-9][0-9]*)?$").containsMatchIn(version)
+    val betaChannel: Boolean get() = usesBetaChannel(BuildConfig.VERSION_NAME)
+    val supported: Boolean get() = BuildConfig.APPLICATION_ID == PHONE_PACKAGE &&
+        BuildConfig.UPDATE_APK_PREFIX == PHONE_PREFIX
 
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -121,58 +124,72 @@ object AppUpdateChecker {
     )
 
     suspend fun check() = withContext(Dispatchers.IO) {
-        runCatching {
-            val prefix = BuildConfig.UPDATE_APK_PREFIX
-            // Wavefold has no official release repository configured yet.
-            // Never offer or check upstream BitChord APK updates for this fork.
-            if (prefix == "Wavefold-") {
+        if (!checkLock.tryLock()) return@withContext
+        try {
+            if (!supported) {
                 _available.value = null
-                return@runCatching
+                _checkState.value = CheckState.Unsupported
+                return@withContext
             }
-            val abis = Build.SUPPORTED_ABIS.toList()
-            val isTv = prefix == TV_APK_PREFIX
-            val candidate = newest(RELEASE_REPOS.map { repo -> candidateFrom(repo, isTv, abis, prefix) })
-                ?: return@runCatching
-            val release = candidate.release
-            val url = release["html_url"]?.jsonPrimitive?.contentOrNull ?: return@runCatching
-            val asset = candidate.asset
-            if (isNewer(candidate.version, BuildConfig.VERSION_NAME)) {
-                _available.value = UpdateInfo(
-                    version = candidate.version,
-                    releaseUrl = url,
-                    apkUrl = asset?.url,
-                    apkSha256 = asset?.sha256,
-                    apkSize = asset?.size,
-                    notes = release["body"]?.jsonPrimitive?.contentOrNull,
-                )
+            // Preserve any download while refreshing; never substitute another APK mid-transfer.
+            if (downloadJob?.isActive == true || _download.value is DownloadState.Ready) return@withContext
+            _checkState.value = CheckState.Checking
+            val body = updateClient.newCall(Request.Builder().url(RELEASE_API)
+                .header("Accept", "application/vnd.github+json").build()).execute().use { response ->
+                if (!response.isSuccessful) throw IOException("Release check failed: HTTP ${response.code}")
+                response.body?.string() ?: throw IOException("Empty release response")
             }
+            val parsed = json.parseToJsonElement(body) as? JsonArray ?: throw IOException("Invalid release response")
+            val candidate = findWavefoldUpdate(parsed, BuildConfig.VERSION_NAME, Build.SUPPORTED_ABIS.toList())
+            val asset = candidate?.asset
+            _available.value = if (candidate != null && asset != null) UpdateInfo(
+                version = candidate.version,
+                releaseUrl = "$RELEASES_URL/tag/v${candidate.version}",
+                apkUrl = asset.url,
+                apkSha256 = asset.sha256,
+                apkSize = asset.size,
+                notes = candidate.release["body"]?.jsonPrimitive?.contentOrNull,
+            ) else null
+            _checkState.value = if (_available.value != null) CheckState.Available else CheckState.Current
+        } catch (e: CancellationException) {
+            _checkState.value = if (_available.value != null) CheckState.Available else CheckState.Idle
+            throw e
+        } catch (_: Exception) {
+            _available.value = null
+            _checkState.value = CheckState.Failed
+        } finally {
+            checkLock.unlock()
         }
     }
 
-    /**
-     * What one repo offers this app: its latest release, or for the TV app its
-     * newest TV APK. Null when the repo doesn't exist (yet), can't be reached,
-     * or has nothing for this app, so one repo's failure never hides the other.
-     */
-    private fun candidateFrom(repo: String, isTv: Boolean, abis: List<String>, prefix: String): Candidate? =
-        runCatching {
-            val request = Request.Builder()
-                .url(if (isTv) recentReleasesUrl(repo) else latestReleaseUrl(repo))
-                .build()
-            val body = Http.client.newCall(request).execute().use { response ->
-                if (!response.isSuccessful) null else response.body?.string()
-            } ?: return@runCatching null
-            val parsed = json.parseToJsonElement(body)
-            if (isTv) {
-                findTvUpdate(parsed as? JsonArray ?: return@runCatching null, abis, prefix)
-            } else {
-                val release = parsed as? JsonObject ?: return@runCatching null
-                val tag = release["tag_name"]?.jsonPrimitive?.contentOrNull ?: return@runCatching null
-                val asset = selectUpdateApk(release, abis, prefix)
-                if (prefix == "Wavefold-" && asset == null) return@runCatching null
-                Candidate(release, tag.removePrefix("v"), asset)
-            }
-        }.getOrNull()
+    /** Only published Wavefold phone APKs from this repository and the installed release channel. */
+    internal fun findWavefoldUpdate(releases: JsonArray, current: String, abis: List<String>): Candidate? {
+        val releaseTag = Regex("v(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-beta(?:\\.[1-9][0-9]*)?)?")
+        val allowBeta = usesBetaChannel(current)
+        return newest(releases.filterIsInstance<JsonObject>().mapNotNull { release ->
+            val tag = release["tag_name"]?.jsonPrimitive?.contentOrNull ?: return@mapNotNull null
+            if (!releaseTag.matches(tag) || release["draft"]?.jsonPrimitive?.contentOrNull != "false") return@mapNotNull null
+            val version = tag.removePrefix("v")
+            val pre = version.contains("-beta")
+            if (release["prerelease"]?.jsonPrimitive?.contentOrNull != pre.toString() || (pre && !allowBeta)) return@mapNotNull null
+            if (!isNewer(version, current)) return@mapNotNull null
+            // The published filenames and download URL must agree exactly with the tag.
+            val validNames = (abis.filter { it in setOf("arm64-v8a", "armeabi-v7a", "x86_64") }
+                .map { "$PHONE_PREFIX${version}_$it.apk" } + "$PHONE_PREFIX$version.apk").toSet()
+            val assets = release["assets"] as? JsonArray ?: return@mapNotNull null
+            val filtered = JsonArray(assets.filterIsInstance<JsonObject>().filter { asset ->
+                val name = asset["name"]?.jsonPrimitive?.contentOrNull ?: return@filter false
+                val url = asset["browser_download_url"]?.jsonPrimitive?.contentOrNull
+                val digest = asset["digest"]?.jsonPrimitive?.contentOrNull
+                val size = asset["size"]?.jsonPrimitive?.contentOrNull?.toLongOrNull() ?: 0L
+                name in validNames && url == "$RELEASES_URL/download/$tag/$name" &&
+                    digest != null && Regex("sha256:[0-9a-fA-F]{64}").matches(digest) && size > 0L
+            })
+            val safeRelease = JsonObject(release + ("assets" to filtered))
+            val asset = selectUpdateApk(safeRelease, abis, PHONE_PREFIX) ?: return@mapNotNull null
+            Candidate(release, version, asset)
+        })
+    }
 
     /**
      * The highest version among the repos' candidates. On a tie the earlier
@@ -323,7 +340,7 @@ object AppUpdateChecker {
         _download.value = DownloadState.Downloading(0f)
 
         val dir = File(context.cacheDir, CACHE_SUBDIR).apply { mkdirs() }
-        val target = File(dir, "bitchord-${info.version}.apk")
+        val target = File(dir, "wavefold-${info.version}.apk")
         val partial = File(dir, target.name + PARTIAL_SUFFIX)
         // Drop anything that isn't this version's partial download.
         dir.listFiles()?.forEach { if (it != partial) it.delete() }
@@ -338,6 +355,7 @@ object AppUpdateChecker {
                 // Checked on the finished file rather than while streaming, so a
                 // download that was resumed across several attempts is covered too.
                 val failure = verifyDownload(info.apkSize, info.apkSha256, partial)
+
                 if (failure != null) {
                     // Never leave a file that failed verification where a later
                     // install could pick it up.
@@ -349,6 +367,12 @@ object AppUpdateChecker {
                 // doesn't take, the next pass finds the partial already
                 // complete (416) and tries the move again.
                 if (!partial.renameTo(target)) throw IOException("Couldn't save the downloaded update")
+                val identityFailure = verifyInstalledIdentity(context, target)
+                if (identityFailure != null) {
+                    target.delete()
+                    _download.value = DownloadState.Failed(identityFailure)
+                    return@withContext
+                }
                 _download.value = DownloadState.Ready(target)
                 return@withContext
             } catch (e: CancellationException) {
@@ -395,7 +419,7 @@ object AppUpdateChecker {
             .header("Accept-Encoding", "identity")
             .apply { if (have > 0) header("Range", "bytes=$have-") }
             .build()
-        val call = Http.client.newCall(request)
+        val call = updateClient.newCall(request)
         activeCall = call
         try {
             if (downloadCancelled) return false
@@ -504,6 +528,7 @@ object AppUpdateChecker {
      * launched anyway and shows its own "not allowed" prompt with a way in.
      */
     fun installApk(context: Context, file: File) {
+        if (!supported || _download.value != DownloadState.Ready(file)) return
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
             !context.packageManager.canRequestPackageInstalls()
         ) {
@@ -543,28 +568,38 @@ object AppUpdateChecker {
         )
     }
 
+    /** Refuse a foreign signer, package or version-code downgrade before offering Install. */
+    @Suppress("DEPRECATION")
+    private fun verifyInstalledIdentity(context: Context, file: File): String? = runCatching {
+        val pm = context.packageManager
+        val flag = if (Build.VERSION.SDK_INT >= 28) PackageManager.GET_SIGNING_CERTIFICATES else PackageManager.GET_SIGNATURES
+        val installed = pm.getPackageInfo(context.packageName, flag)
+        val archive = pm.getPackageArchiveInfo(file.absolutePath, flag) ?: return "Invalid APK"
+        if (!isExpectedPackage(archive.packageName, context.packageName)) return "Incorrect APK package"
+        if (PackageInfoCompat.getLongVersionCode(archive) < PackageInfoCompat.getLongVersionCode(installed)) return "APK downgrade refused"
+        fun signers(info: android.content.pm.PackageInfo): Set<String> {
+            val signatures = if (Build.VERSION.SDK_INT >= 28) info.signingInfo?.apkContentsSigners else info.signatures
+            return signatures.orEmpty().map { it.toCharsString() }.toSet()
+        }
+        val own = signers(installed)
+        if (own.isEmpty() || own != signers(archive)) "APK signature does not match the installed app" else null
+    }.getOrElse { "Could not verify APK signing identity" }
+
     /** Whether a downloaded APK's package is the one installed; an unreadable archive is not. */
     internal fun isExpectedPackage(archivePackage: String?, ownPackage: String): Boolean =
         archivePackage != null && archivePackage == ownPackage
 
-    /** A version split into its numeric dotted parts and whether it carries a "-suffix" (e.g. "-beta2"). */
-    private data class ParsedVersion(val parts: List<Int>, val isPreRelease: Boolean)
+    private data class ParsedVersion(val parts: List<Int>, val rank: Int, val beta: Long)
 
     private fun parseVersion(raw: String): ParsedVersion {
-        val dash = raw.indexOf('-')
-        val base = if (dash >= 0) raw.substring(0, dash) else raw
-        return ParsedVersion(base.split(".").map { it.toIntOrNull() ?: 0 }, dash >= 0)
+        val base = raw.substringBefore('-')
+        val suffix = raw.substringAfter('-', "")
+        val rank = if (suffix.isEmpty()) 2 else if (suffix.startsWith("beta")) 1 else 0
+        val beta = suffix.removePrefix("beta").removePrefix(".").toLongOrNull() ?: 0L
+        return ParsedVersion(base.split(".").map { it.toIntOrNull() ?: 0 }, rank, beta)
     }
 
-    /**
-     * Numeric, dot-separated comparison — "1.10" outranks "1.9" — with one
-     * extra rule: a "-betaN" build (see the debug build type's
-     * `versionNameSuffix` in app/build.gradle.kts) is treated as older than a
-     * plain release of the same numbers, since the beta by definition predates
-     * the tag it was testing toward. Without this, a beta and the release it
-     * matches compare equal and testers never get nudged onto the real build.
-     */
-    private fun isNewer(latest: String, current: String): Boolean {
+    internal fun isNewer(latest: String, current: String): Boolean {
         val l = parseVersion(latest)
         val c = parseVersion(current)
         for (i in 0 until maxOf(l.parts.size, c.parts.size)) {
@@ -572,6 +607,6 @@ object AppUpdateChecker {
             val b = c.parts.getOrElse(i) { 0 }
             if (a != b) return a > b
         }
-        return c.isPreRelease && !l.isPreRelease
+        return l.rank > c.rank || (l.rank == c.rank && l.rank == 1 && l.beta > c.beta)
     }
 }

@@ -1,0 +1,11 @@
+<resources>
+    <string name="wavefold_update_source">גרסאות רשמיות ב-GitHub</string>
+    <string name="wavefold_update_check">בדיקת עדכונים</string>
+    <string name="wavefold_update_checking">בודק עדכונים…</string>
+    <string name="wavefold_update_current">אין עדכון חדש יותר</string>
+    <string name="wavefold_update_error">לא ניתן לבדוק עדכונים. נסו שוב.</string>
+    <string name="wavefold_update_test_build">גרסת פיתוח זו משתמשת בחבילה נפרדת. התקינו גרסאות רשמיות בנפרד.</string>
+    <string name="wavefold_update_repository">המאגר הרשמי</string>
+    <string name="wavefold_update_beta">ערוץ בטא</string>
+    <string name="wavefold_update_stable">ערוץ יציב</string>
+</resources>

@@ -208,6 +208,7 @@ fun SettingsScreen(
     onWearOs: () -> Unit,
     onAppLanguage: () -> Unit,
     onCredits: () -> Unit = {},
+    onUpdates: () -> Unit = {},
     onEditSignatureApi: () -> Unit,
     /** Opens the app-wide proxy editor, under Network. */
     onEditProxy: () -> Unit = {},
@@ -2204,7 +2205,7 @@ fun SettingsScreen(
             val updatesTitle = stringResource(R.string.wavefold_updates)
             row(updatesTitle, "updates", "apk", settingId = R.string.wavefold_updates) {
                 SettingsRow(icon = SfIcons.Cached, title = updatesTitle,
-                    subtitle = stringResource(R.string.wavefold_updates_preview))
+                    subtitle = stringResource(R.string.wavefold_update_source), onClick = onUpdates)
             }
             val socialTitle = stringResource(R.string.wavefold_socials)
             row(socialTitle, "redes", "social", settingId = R.string.wavefold_socials) {

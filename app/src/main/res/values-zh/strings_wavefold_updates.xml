@@ -1,0 +1,11 @@
+<resources>
+    <string name="wavefold_update_source">GitHub 官方版本</string>
+    <string name="wavefold_update_check">检查更新</string>
+    <string name="wavefold_update_checking">正在检查更新…</string>
+    <string name="wavefold_update_current">暂无更新版本</string>
+    <string name="wavefold_update_error">无法检查更新，请重试。</string>
+    <string name="wavefold_update_test_build">此开发版本使用独立应用包，请单独安装官方版本。</string>
+    <string name="wavefold_update_repository">官方仓库</string>
+    <string name="wavefold_update_beta">测试版渠道</string>
+    <string name="wavefold_update_stable">稳定版渠道</string>
+</resources>

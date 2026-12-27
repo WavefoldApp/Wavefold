@@ -1,0 +1,11 @@
+<resources>
+    <string name="wavefold_update_source">نسخه‌های رسمی در GitHub</string>
+    <string name="wavefold_update_check">بررسی به‌روزرسانی‌ها</string>
+    <string name="wavefold_update_checking">در حال بررسی به‌روزرسانی‌ها…</string>
+    <string name="wavefold_update_current">به‌روزرسانی جدیدتری موجود نیست</string>
+    <string name="wavefold_update_error">بررسی به‌روزرسانی‌ها ناموفق بود. دوباره تلاش کنید.</string>
+    <string name="wavefold_update_test_build">این نسخهٔ توسعه از بستهٔ جداگانه‌ای استفاده می‌کند. نسخه‌های رسمی را جداگانه نصب کنید.</string>
+    <string name="wavefold_update_repository">مخزن رسمی</string>
+    <string name="wavefold_update_beta">کانال بتا</string>
+    <string name="wavefold_update_stable">کانال پایدار</string>
+</resources>

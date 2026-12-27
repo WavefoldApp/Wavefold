@@ -1,0 +1,11 @@
+<resources>
+    <string name="wavefold_update_source">GitHub 官方版本</string>
+    <string name="wavefold_update_check">檢查更新</string>
+    <string name="wavefold_update_checking">正在檢查更新…</string>
+    <string name="wavefold_update_current">沒有更新的版本</string>
+    <string name="wavefold_update_error">無法檢查更新，請再試一次。</string>
+    <string name="wavefold_update_test_build">此開發版本使用獨立套件，請另外安裝官方版本。</string>
+    <string name="wavefold_update_repository">官方儲存庫</string>
+    <string name="wavefold_update_beta">測試版頻道</string>
+    <string name="wavefold_update_stable">穩定版頻道</string>
+</resources>

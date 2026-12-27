@@ -59,7 +59,7 @@ def main():
         with apk.open("rb") as stream: digest = hashlib.file_digest(stream,"sha256").hexdigest()
         sums.append(f"{digest}  {apk.name}")
     (out/"SHA256SUMS").write_text("\n".join(sums)+"\n")
-    label = "Beta de desenvolvimento" if "-beta." in version else "Versão estável"
+    label = "Beta de desenvolvimento" if "-beta" in version else "Versão estável"
     (out/"release-notes.md").write_text(f"# Wavefold {version}\n\n{label}. Player musical local para Android.\n\n- APK universal e variantes por arquitetura.\n- Assinatura e integridade verificadas pelo pipeline.\n- Consulte o histórico de commits e o código-fonte desta tag para detalhes.\n")
 if __name__ == "__main__":
     main()

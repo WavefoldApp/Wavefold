@@ -1,0 +1,11 @@
+<resources>
+    <string name="wavefold_update_source">Versions officielles sur GitHub</string>
+    <string name="wavefold_update_check">Rechercher des mises à jour</string>
+    <string name="wavefold_update_checking">Recherche de mises à jour…</string>
+    <string name="wavefold_update_current">Aucune mise à jour plus récente</string>
+    <string name="wavefold_update_error">Impossible de rechercher les mises à jour. Réessayez.</string>
+    <string name="wavefold_update_test_build">Cette version de développement utilise un paquet distinct. Installez les versions officielles séparément.</string>
+    <string name="wavefold_update_repository">Dépôt officiel</string>
+    <string name="wavefold_update_beta">Canal bêta</string>
+    <string name="wavefold_update_stable">Canal stable</string>
+</resources>

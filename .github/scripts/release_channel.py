@@ -5,9 +5,9 @@ import sys
 from pathlib import Path
 
 def channel(tag, version):
-    match = re.fullmatch(r"v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-(beta\.[1-9]\d*))?", tag)
+    match = re.fullmatch(r"v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-(beta(?:\.[1-9]\d*)?))?", tag)
     if not match:
-        raise ValueError("Expected vMAJOR.MINOR.PATCH or vMAJOR.MINOR.PATCH-beta.N")
+        raise ValueError("Expected vMAJOR.MINOR.PATCH or vMAJOR.MINOR.PATCH-beta[.N]")
     if ".".join(match.groups()[:3]) != version:
         raise ValueError("Tag does not match app versionName")
     suffix = match.group(4) or ""

@@ -165,7 +165,7 @@
     <string name="wavefold_top_artists">Artistas más escuchados</string>
     <string name="wavefold_top_tracks">Canciones más escuchadas</string>
     <string name="wavefold_updates">Actualizaciones</string>
-    <string name="wavefold_updates_preview">Canal de pruebas · actualización manual por APK hasta publicar una fuente oficial.</string>
+
     <plurals name="wavefold_playlist_count">
         <item quantity="one">%d lista</item>
         <item quantity="other">%d listas</item>

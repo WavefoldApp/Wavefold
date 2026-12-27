@@ -1,0 +1,11 @@
+<resources>
+    <string name="wavefold_update_source">GitHub の公式リリース</string>
+    <string name="wavefold_update_check">更新を確認</string>
+    <string name="wavefold_update_checking">更新を確認中…</string>
+    <string name="wavefold_update_current">新しい更新はありません</string>
+    <string name="wavefold_update_error">更新を確認できませんでした。もう一度お試しください。</string>
+    <string name="wavefold_update_test_build">この開発版は別のパッケージです。公式版は別途インストールしてください。</string>
+    <string name="wavefold_update_repository">公式リポジトリ</string>
+    <string name="wavefold_update_beta">ベータチャンネル</string>
+    <string name="wavefold_update_stable">安定版チャンネル</string>
+</resources>
