@@ -29,3 +29,20 @@ A publicação é bloqueada se qualquer uma das suítes falhar:
 - **Validate Android:** testes JVM de shared e sharedUi, testes unitários do app, casos de ordenação/mixes, Recap anual e orçamentos de memória, seguidos do build de desenvolvimento.
 
 Os testes estáticos não substituem validação física do áudio, gestos e desempenho. Os APKs de desenvolvimento são artefatos do CI, nunca releases públicas do app de produção.
+
+## Cache rotativo de build
+
+O trabalho Android restaura a última geração Gradle compatível com o sistema,
+arquitetura, JDK e versão do wrapper antes de compilar. Os testes e APK debug
+usam também o cache de tarefas do Gradle. Após a validação bem-sucedida,
+um push confiável de `dev` ou `main` salva uma nova geração única por execução.
+Quando todas as suítes terminam com sucesso, a tarefa de rotação confirma que o
+novo cache está disponível na API do GitHub e só então remove gerações antigas
+do mesmo ramo e família. Um upload ausente ou falho mantém o cache anterior.
+PRs, tags e o build assinado apenas restauram; nunca gravam nem removem caches.
+O build assinado não reutiliza saídas de tarefas Gradle de builds anteriores.
+Os caminhos em cache não incluem APKs, arquivos do projeto, configuração de
+assinatura, tokens ou configuração de cache do Gradle. Entradas legadas de
+outras famílias não são apagadas pela rotação. A primeira execução pode ser
+fria; as seguintes devem usar os caches compatíveis. O relatório de recuperação
+e gravação do Actions é a referência para verificar o ganho real.
