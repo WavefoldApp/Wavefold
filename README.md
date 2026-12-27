@@ -30,3 +30,5 @@ Não foi criado nenhum APK ou release nesta publicação da branch. A validaçã
 Wavefold é um fork de [TeamBitChord/BitChord](https://github.com/TeamBitChord/BitChord), e mantém os créditos, histórico de origem e licença [GPL-3.0](LICENSE). Os componentes de terceiros têm suas respectivas licenças. Veja também [MAINTAINERS.md](MAINTAINERS.md) e [notas da prévia 167](WAVEFOLD-PREVIEW167.md).
 
 Wavefold não é afiliado à Apple ou ao Google.
+
+O [pipeline do GitHub Actions](docs/PIPELINE.md) valida as alterações, separa betas de versões estáveis e exige assinatura verificada antes de publicar.

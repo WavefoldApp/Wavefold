@@ -60,3 +60,8 @@ AGENTS.md
 *.p12
 *.pfx
 *.pass
+
+# Pipeline outputs and local script caches
+/release-output/
+__pycache__/
+*.pyc
