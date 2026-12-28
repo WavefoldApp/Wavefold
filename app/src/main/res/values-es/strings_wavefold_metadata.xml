@@ -33,4 +33,7 @@
     <string name="metadata_batch_results">Guardadas: %1$d · Requieren permiso: %2$d · No guardadas: %3$d</string>
     <string name="metadata_batch_permission">Permitir escritura en %1$d pistas</string>
     <string name="metadata_batch_retry">Reintentar escritura en %1$d pistas</string>
+    <string name="metadata_batch_select_title">Seleccionar canciones y lanzamientos</string>
+    <string name="metadata_batch_select_hint">Selecciona canciones individuales o álbumes, EP y sencillos completos. La selección se conserva entre categorías.</string>
+    <string name="metadata_batch_clear_selection">Borrar selección</string>
 </resources>

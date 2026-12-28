@@ -164,6 +164,13 @@ data class Song(
     val localReleaseDate: String? = null,
     val localAlbumArtist: String? = null,
     val localReleaseType: String? = null,
+    /** Independent file-tag evidence for edition classification. These values
+     * are not inferred from the number of local files. */
+    val localDeclaredReleaseType: String? = null,
+    /** Exact matching catalogue evidence, distinct from a numerical inference. */
+    val localCatalogueReleaseType: String? = null,
+    val localReleaseTotalTracks: Int? = null,
+    val localReleaseTotalDiscs: Int? = null,
     /** Original per-file artist tag before a local guest-credit enrichment. */
     val localFileArtist: String? = null,
 ) {

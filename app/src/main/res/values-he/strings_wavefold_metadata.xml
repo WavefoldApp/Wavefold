@@ -33,4 +33,7 @@
     <string name="metadata_batch_results">נשמרו: %1$d · נדרשת הרשאה: %2$d · לא נשמרו: %3$d</string>
     <string name="metadata_batch_permission">מתן הרשאת כתיבה ל-%1$d רצועות</string>
     <string name="metadata_batch_retry">ניסיון כתיבה חוזר ב-%1$d רצועות</string>
+    <string name="metadata_batch_select_title">בחירת שירים ויצירות</string>
+    <string name="metadata_batch_select_hint">בחרו שירים בודדים או אלבומים, מיני־אלבומים וסינגלים שלמים. הבחירה נשמרת בין הקטגוריות.</string>
+    <string name="metadata_batch_clear_selection">ניקוי בחירה</string>
 </resources>

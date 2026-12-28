@@ -279,6 +279,10 @@ object OfflinePlaylists {
         localAlbumArtist = localAlbumArtist,
         localFileArtist = localFileArtist,
         localReleaseType = localReleaseType,
+        localDeclaredReleaseType = localDeclaredReleaseType,
+        localCatalogueReleaseType = localCatalogueReleaseType,
+        localReleaseTotalTracks = localReleaseTotalTracks,
+        localReleaseTotalDiscs = localReleaseTotalDiscs,
     )
 
     private fun load(): List<OfflinePlaylist> {
@@ -357,6 +361,10 @@ object OfflinePlaylists {
         putOpt("localAlbumArtist", localAlbumArtist)
         putOpt("localFileArtist", localFileArtist)
         putOpt("localReleaseType", localReleaseType)
+        putOpt("localDeclaredReleaseType", localDeclaredReleaseType)
+        putOpt("localCatalogueReleaseType", localCatalogueReleaseType)
+        putOpt("localReleaseTotalTracks", localReleaseTotalTracks)
+        putOpt("localReleaseTotalDiscs", localReleaseTotalDiscs)
         putOpt("albumName", albumName)
         put("isVideo", isVideo)
         isExplicit?.let { put("isExplicit", it) }
@@ -387,6 +395,10 @@ object OfflinePlaylists {
             localAlbumArtist = obj.text("localAlbumArtist"),
             localFileArtist = obj.text("localFileArtist"),
             localReleaseType = obj.text("localReleaseType"),
+            localDeclaredReleaseType = obj.text("localDeclaredReleaseType"),
+            localCatalogueReleaseType = obj.text("localCatalogueReleaseType"),
+            localReleaseTotalTracks = obj.optInt("localReleaseTotalTracks").takeIf { it > 0 },
+            localReleaseTotalDiscs = obj.optInt("localReleaseTotalDiscs").takeIf { it > 0 },
             albumName = obj.text("albumName"),
             isVideo = obj.optBoolean("isVideo"),
             isExplicit = if (obj.has("isExplicit") && !obj.isNull("isExplicit")) obj.optBoolean("isExplicit") else null,

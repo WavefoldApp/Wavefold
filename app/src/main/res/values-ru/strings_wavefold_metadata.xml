@@ -33,4 +33,7 @@
     <string name="metadata_batch_results">Сохранено: %1$d · Требуется разрешение: %2$d · Не сохранено: %3$d</string>
     <string name="metadata_batch_permission">Разрешить запись для %1$d треков</string>
     <string name="metadata_batch_retry">Повторить запись для %1$d треков</string>
+    <string name="metadata_batch_select_title">Выбрать песни и релизы</string>
+    <string name="metadata_batch_select_hint">Выберите отдельные песни или целые альбомы, EP и синглы. Выбор сохраняется при смене категорий.</string>
+    <string name="metadata_batch_clear_selection">Очистить выбор</string>
 </resources>

@@ -33,4 +33,7 @@
     <string name="metadata_batch_results">已保存：%1$d · 需要权限：%2$d · 未保存：%3$d</string>
     <string name="metadata_batch_permission">允许写入 %1$d 首歌曲</string>
     <string name="metadata_batch_retry">重试写入 %1$d 首歌曲</string>
+    <string name="metadata_batch_select_title">选择歌曲和发行作品</string>
+    <string name="metadata_batch_select_hint">选择单首歌曲或完整专辑、EP 和单曲。切换类别时会保留已选项目。</string>
+    <string name="metadata_batch_clear_selection">清除选择</string>
 </resources>

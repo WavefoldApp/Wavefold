@@ -50,7 +50,11 @@ internal object LocalTrackCreditRepository {
         val names = (0 until (a?.length() ?: 0)).mapNotNull { index -> a?.optString(index)?.takeIf(String::isNotBlank) }
         val credits=row.optJSONArray("artistNames")
         val identities=(0 until (credits?.length() ?: 0)).mapNotNull { credits?.optString(it)?.takeIf(String::isNotBlank) }
-        Entry(names, row.optLong("retryAt", 0),LocalReleaseKind.stored(row.optString("releaseKind")),row.has("releaseKind"),identities,row.has("artistNames"))
+        val kind = LocalReleaseKind.stored(row.optString("releaseKind"))
+        // Recheck previously inconclusive results once with the revised resolver;
+        // keep confirmed credits and classifications instead of wiping the cache.
+        val checked = kind != null || row.optInt("releaseKindRevision") >= 2
+        Entry(names, row.optLong("retryAt", 0),kind,checked,identities,row.has("artistNames"))
     }.getOrNull()
 
     /** Bounded read-ahead so projecting a library is not one query per track. */
@@ -65,7 +69,7 @@ internal object LocalTrackCreditRepository {
     }
 
     private fun save(context:Context,entries:Map<String,Entry>, changedSongs:List<Song>) {
-        val values=entries.mapValues { (_,e)->JSONObject().put("extras",JSONArray(e.extras)).put("retryAt",e.retryAt).put("releaseKind",e.releaseKind?.name ?: JSONObject.NULL).put("artistNames",JSONArray(e.artistNames)).toString() }
+        val values=entries.mapValues { (_,e)->JSONObject().put("extras",JSONArray(e.extras)).put("retryAt",e.retryAt).put("releaseKind",e.releaseKind?.name ?: JSONObject.NULL).put("releaseKindRevision",2).put("artistNames",JSONArray(e.artistNames)).toString() }
         runCatching{LocalMetadataDatabase.of(context).put(SPACE,values)}
         synchronized(memory){memory.putAll(entries)}
         if(changedSongs.isNotEmpty()) {
@@ -79,7 +83,10 @@ internal object LocalTrackCreditRepository {
     internal fun applyCachedWithDeclared(context:Context,song:Song,duplicateArtistByline:String?,embeddedArtists:List<String> = emptyList()):Song {
         if(song.localUri==null)return song
         val entry=key(song)?.let{load(context,it)}
-        var tagged=if(song.localReleaseType==null && entry?.releaseKind!=null) song.copy(localReleaseType=entry.releaseKind.name) else song
+        val catalogueKind = entry?.releaseKind?.name
+        var tagged = if (song.localCatalogueReleaseType != catalogueKind) song.copy(localCatalogueReleaseType = catalogueKind) else song
+        val effectiveKind = LocalReleaseKind.effective(tagged)?.name
+        if (effectiveKind != tagged.localReleaseType) tagged = tagged.copy(localReleaseType = effectiveKind)
         val manual=LocalArtistTagWriter.manuallyEditedArtist(context,song)
         // Structured per-artist file values take precedence; exact catalogue
         // evidence is optional and must never override a manual artist edit.
@@ -160,7 +167,7 @@ internal object LocalTrackCreditRepository {
             val hash=key(song)?:return@mapNotNull null
             val cached=load(context,hash)
             val updateCredits=!manual && (cached==null || cached.retryAt<=now)
-            val updateKind=song.localReleaseType==null && cached?.releaseKindChecked!=true
+            val updateKind=song.localDeclaredReleaseType==null && LocalReleaseKind.fromTitle(song.albumName)==null && cached?.releaseKindChecked!=true
             val ambiguous=(song.localFileArtist?:song.artist).let { ',' in it || '&' in it || ';' in it || " x " in it.lowercase(Locale.ROOT) }
             val updateIdentities=!manual && ambiguous && song.artists.isEmpty() && cached?.identitiesChecked!=true
             if(!updateCredits && !updateKind && !updateIdentities)return@mapNotNull null

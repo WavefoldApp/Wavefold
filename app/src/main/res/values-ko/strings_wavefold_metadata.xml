@@ -33,4 +33,7 @@
     <string name="metadata_batch_results">저장됨: %1$d · 권한 필요: %2$d · 저장되지 않음: %3$d</string>
     <string name="metadata_batch_permission">트랙 %1$d개 쓰기 허용</string>
     <string name="metadata_batch_retry">트랙 %1$d개 쓰기 다시 시도</string>
+    <string name="metadata_batch_select_title">곡 및 발매작 선택</string>
+    <string name="metadata_batch_select_hint">개별 곡 또는 전체 앨범, EP, 싱글을 선택하세요. 카테고리를 바꿔도 선택이 유지됩니다.</string>
+    <string name="metadata_batch_clear_selection">선택 해제</string>
 </resources>

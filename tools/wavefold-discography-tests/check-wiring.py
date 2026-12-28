@@ -6,8 +6,7 @@ g=(a/'data/LocalGroups.kt').read_text()
 d=(a/'ui/screens/DetailScreen.kt').read_text()
 assert 'LocalMusicSort.DISCOGRAPHY -> sortedByDiscography()' in g
 assert 'rawSongs.visibleSongs(hideExplicit).sortedForLibrary(folderSort)' in d
-assert 'LocalReleaseKind.stored(song.localReleaseType)' in s
-assert 'LocalReleaseKind.fromTitle(song.albumName)' in s
+assert 'LocalReleaseKind.effective(song)' in s
 assert 'LocalReleaseKind.SINGLE.name' in s and 'byType' in s
 assert 'compareValues(a.date, b.date)' in s and 'compareValues(a.discNumber' in s
 assert 'LocalAlbumCredit.resolve(ordered)' in s

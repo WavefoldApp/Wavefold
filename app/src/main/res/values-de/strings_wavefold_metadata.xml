@@ -33,4 +33,7 @@
     <string name="metadata_batch_results">Gespeichert: %1$d · Berechtigung nötig: %2$d · Nicht gespeichert: %3$d</string>
     <string name="metadata_batch_permission">Schreiben für %1$d Titel erlauben</string>
     <string name="metadata_batch_retry">Schreiben für %1$d Titel erneut versuchen</string>
+    <string name="metadata_batch_select_title">Songs und Veröffentlichungen auswählen</string>
+    <string name="metadata_batch_select_hint">Wähle einzelne Songs oder ganze Alben, EPs und Singles. Deine Auswahl bleibt beim Kategorienwechsel erhalten.</string>
+    <string name="metadata_batch_clear_selection">Auswahl löschen</string>
 </resources>

@@ -33,4 +33,7 @@
     <string name="metadata_batch_results">Disimpan: %1$d · Perlu izin: %2$d · Tidak disimpan: %3$d</string>
     <string name="metadata_batch_permission">Izinkan penulisan pada %1$d trek</string>
     <string name="metadata_batch_retry">Coba tulis ulang %1$d trek</string>
+    <string name="metadata_batch_select_title">Pilih lagu dan rilisan</string>
+    <string name="metadata_batch_select_hint">Pilih lagu satu per satu atau album, EP, dan singel lengkap. Pilihan tetap tersimpan saat berpindah kategori.</string>
+    <string name="metadata_batch_clear_selection">Hapus pilihan</string>
 </resources>

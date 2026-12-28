@@ -33,4 +33,7 @@
     <string name="metadata_batch_results">Zapisano: %1$d · Wymagane uprawnienia: %2$d · Niezapisane: %3$d</string>
     <string name="metadata_batch_permission">Zezwól na zapis %1$d utworów</string>
     <string name="metadata_batch_retry">Ponów zapis %1$d utworów</string>
+    <string name="metadata_batch_select_title">Wybierz utwory i wydania</string>
+    <string name="metadata_batch_select_hint">Wybierz pojedyncze utwory albo całe albumy, EP-ki i single. Wybór jest zachowywany między kategoriami.</string>
+    <string name="metadata_batch_clear_selection">Wyczyść wybór</string>
 </resources>

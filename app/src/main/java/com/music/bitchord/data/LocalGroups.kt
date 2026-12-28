@@ -54,6 +54,7 @@ object LocalGroups {
     const val PREFIX = "local:group:"
     private const val ALBUM = "album"
     private const val RELEASE = "release"
+    private const val EDITION = "edition"
     private const val ARTIST = "artist"
     private const val FOLDER = "folder"
 
@@ -63,7 +64,7 @@ object LocalGroups {
     internal fun mediaStoreAlbumPageId(albumId: Long): String = pageId(RELEASE, "local:all", albumId.toString())
 
     internal fun isLocalAlbum(browseId: String?): Boolean =
-        parse(browseId)?.kind.let { it == ALBUM || it == RELEASE }
+        parse(browseId)?.kind.let { it == ALBUM || it == RELEASE || it == EDITION }
 
     /**
      * A local file can have an album tag without an online release ID. Reuse the
@@ -84,6 +85,15 @@ object LocalGroups {
             "local:all"
         }
         return albumPageId(folder, album)
+    }
+
+    private fun releaseTitleKey(name: String?): String = LocalAdvisoryMatch.key(name.orEmpty())
+
+    /** Some MediaStore providers reuse an album ID for differently named editions.
+     * Keep existing IDs for ordinary releases, splitting only known collisions. */
+    private fun editionId(rawId: String, title: String): String {
+        val raw = parse(rawId)?.takeIf { it.kind == RELEASE } ?: return rawId
+        return pageId(EDITION, raw.folderId, raw.name + ":" + releaseTitleKey(title))
     }
 
     /** Music tags name separate collaborators with commas. Preserve the display byline. */
@@ -126,7 +136,7 @@ object LocalGroups {
     private fun pageId(kind: String, folderId: String, name: String) =
         "$PREFIX$kind:${folderId.removePrefix("local:")}:$name"
 
-    private val KINDS = setOf(ALBUM, RELEASE, ARTIST, FOLDER)
+    private val KINDS = setOf(ALBUM, RELEASE, EDITION, ARTIST, FOLDER)
 
     private class Parsed(val kind: String, val folderId: String, val name: String)
 
@@ -148,7 +158,7 @@ object LocalGroups {
     fun typeOf(browseId: String): BrowseType? =
         parse(browseId)?.let {
             when (it.kind) {
-                ALBUM, RELEASE -> BrowseType.ALBUM
+                ALBUM, RELEASE, EDITION -> BrowseType.ALBUM
                 // A directory is a list somebody put together by hand, which is
                 // what a playlist is too — and it plays like one.
                 FOLDER -> BrowseType.PLAYLIST
@@ -170,6 +180,11 @@ object LocalGroups {
         return when (group.kind) {
             ALBUM -> folderSongs.filter { it.albumName == group.name }.sortedForAlbum()
             RELEASE -> folderSongs.filter { it.localAlbumPageId == browseId }.sortedForAlbum()
+            EDITION -> {
+                val raw = pageId(RELEASE, group.folderId, group.name.substringBefore(':'))
+                val title = group.name.substringAfter(':', "")
+                folderSongs.filter { it.localAlbumPageId == raw && releaseTitleKey(it.albumName) == title }.sortedForAlbum()
+            }
             FOLDER -> folderSongs.filter { it.directory() == group.name }.sortedByTitle()
             else -> {
                 val key = LocalTrackCredits.displayKey(group.name)
@@ -228,7 +243,15 @@ object LocalGroups {
                 song.localAlbumPageId?.takeIf { id -> base == "local:all" && id.startsWith("${PREFIX}${RELEASE}:all:") }
                     ?: albumPageId(base, checkNotNull(song.albumName))
             }
-            .map { (id, group) -> album(id, checkNotNull(group.first().albumName), group) }
+            .flatMap { (id, group) ->
+                val titles = group.groupBy { releaseTitleKey(it.albumName) }
+                if (titles.size < 2 || parse(id)?.kind != RELEASE) {
+                    listOf(album(id, checkNotNull(group.first().albumName), group))
+                } else titles.values.map { edition ->
+                    val title = checkNotNull(edition.first().albumName)
+                    album(editionId(id, title), title, edition)
+                }
+            }
         return (asked + derived).sortedWith(
             compareByDescending<LocalGroup> { it.downloadId != null }
                 .thenBy { it.title.lowercase(Locale.ROOT) },
@@ -243,15 +266,17 @@ object LocalGroups {
         val name = parse(browseId)?.takeIf { it.kind == ARTIST }?.name ?: return emptyList()
         val alphabet = Collator.getInstance().apply { strength = Collator.PRIMARY }
         val libraryByAlbum = library.filter { it.localAlbumPageId != null }.groupBy { it.localAlbumPageId }
-        val libraryByTitle = library.filter { !it.albumName.isNullOrBlank() }.groupBy { LocalAdvisoryMatch.albumKey(it.albumName.orEmpty()) }
+        val libraryByTitle = library.filter { !it.albumName.isNullOrBlank() }.groupBy { releaseTitleKey(it.albumName) }
         return albumsOf(browseId, songs, emptyList()).map { album ->
             // A featured artist's profile only contains the tracks they
             // appear on. Look up the full local release by its existing ID,
             // without borrowing a similarly named album by another artist.
             val albumId = album.songs.mapNotNull { it.localAlbumPageId }.distinct().singleOrNull()
             val lead = LocalAlbumCredit.resolve(album.songs)
-            val complete = albumId?.let { libraryByAlbum[it] }.orEmpty().ifEmpty {
-                libraryByTitle[LocalAdvisoryMatch.albumKey(album.title)].orEmpty().filter { row ->
+            val complete = albumId?.let { libraryByAlbum[it] }.orEmpty().filter { row ->
+                releaseTitleKey(row.albumName) == releaseTitleKey(album.title)
+            }.ifEmpty {
+                libraryByTitle[releaseTitleKey(album.title)].orEmpty().filter { row ->
                     val rowCredit = LocalAlbumCredit.resolve(listOf(row))
                     lead != null && rowCredit != null &&
                         LocalAdvisoryMatch.key(lead.display) == LocalAdvisoryMatch.key(rowCredit.display)
@@ -260,13 +285,15 @@ object LocalGroups {
             val entire = (complete + album.songs)
                 .distinctBy { it.localUri ?: it.videoId }
             val credit = LocalAlbumCredit.resolve(entire)
-            val declared = entire.mapNotNull { LocalReleaseKind.stored(it.localReleaseType) }.distinct().singleOrNull()
-            val kind = declared ?: LocalReleaseKind.fromTitle(album.title) ?: LocalReleaseKind.ALBUM
+            val kind = LocalReleaseKind.classifyRelease(entire)
+            val hasCollision = albumId?.let { libraryByAlbum[it] }.orEmpty()
+                .any { releaseTitleKey(it.albumName) != releaseTitleKey(album.title) }
+            val destination = if (hasCollision && albumId != null) editionId(albumId, album.title) else album.browseId
             val date = LocalReleaseDates.forRelease(entire.mapNotNull { LocalReleaseDates.normalize(it.localReleaseDate) })
             val subtitle = listOfNotNull(credit?.display,date?.take(4)).joinToString(" · ")
             ArtistRelease(kind,date,
                 ShelfItem(title=album.title,subtitle=subtitle,thumbnailUrl=album.thumbnailUrl,
-                    videoId=null,browseId=album.browseId,isExplicit=entire.any { it.isExplicit == true || it.localReleaseExplicit == true }),
+                    videoId=null,browseId=destination,isExplicit=entire.any { it.isExplicit == true || it.localReleaseExplicit == true }),
                 owned=credit?.owns(name)==true)
         }.sortedWith(Comparator { a,b ->
             compareValues(a.date == null,b.date == null).takeIf { it != 0 }
@@ -326,7 +353,7 @@ object LocalGroups {
         val group = parse(browseId) ?: return null
         return when (group.kind) {
             ALBUM -> album(browseId, group.name, songs)
-            RELEASE -> songs.firstNotNullOfOrNull { it.albumName }?.let { album(browseId, it, songs) }
+            RELEASE, EDITION -> songs.firstNotNullOfOrNull { it.albumName }?.let { album(browseId, it, songs) }
             FOLDER -> folder(group.folderId, group.name, songs)
             else -> artist(group.folderId, group.name, songs)
         }
