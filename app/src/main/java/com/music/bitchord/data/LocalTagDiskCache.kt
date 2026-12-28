@@ -50,7 +50,7 @@ internal object LocalTagDiskCache {
             val row = JSONArray(value)
             // A legacy row has never scanned total-track/disc tags. Rescan
             // once in bounded background batches, not on initial launch.
-            if (row.length()<10) return@runCatching null
+            if (row.length()<11 || row.optInt(10) != 2) return@runCatching null
             val rating = when (row.optInt(0, -1)) { 1 -> true; 0 -> false; else -> null }
             ExplicitAudioTags.FileTags(rating,
                 if (row.isNull(1)) null else LocalReleaseDates.normalize(row.optString(1)),
@@ -82,6 +82,7 @@ internal object LocalTagDiskCache {
                 .put(tags.totalTracks ?: org.json.JSONObject.NULL)
                 .put(tags.totalDiscs ?: org.json.JSONObject.NULL)
                 .put(JSONArray(tags.structuredArtistNames))
+                .put(2)
                 .toString()
         }
         runCatching { store(context).put(NAME, values) }

@@ -9,7 +9,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -24,7 +23,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.music.bitchord.R
@@ -210,14 +208,6 @@ private fun label(f:LocalMetadataEdit.Field)=when(f){
     LocalMetadataEdit.Field.TRACK->R.string.sort_track_number
     LocalMetadataEdit.Field.DISC->R.string.metadata_editor_disc
 }
-@Composable private fun MetadataAction(title:String,enabled:Boolean,primary:Boolean,onClick:()->Unit){
-    val c=MaterialTheme.colorScheme
-    Box(Modifier.fillMaxWidth().heightIn(min=48.dp).clip(RoundedCornerShape(16.dp))
-        .background(if(primary&&enabled)c.primary else c.surfaceContainerHighest)
-        .clickable(enabled=enabled,role=Role.Button,onClick=onClick).padding(12.dp),contentAlignment=Alignment.Center){
-        Text(title,color=if(!enabled)c.onSurfaceVariant else if(primary)c.onPrimary else c.onSurface,style=MaterialTheme.typography.labelLarge)
-    }
-}
 
 
 /** The selected scope is immutable while an exact read-only preview is shown.
@@ -229,7 +219,7 @@ internal fun BatchMetadataEditorScreen(songs:List<Song>,scopeTitle:String,conten
     val context=LocalContext.current
     val scope=rememberCoroutineScope()
     val colors=MaterialTheme.colorScheme
-    val tracks=remember(songs){songs.filter{it.localUri!=null}.distinctBy{it.localUri}}
+    val tracks=remember(songs){com.music.bitchord.data.BatchMetadataTargets.eligible(songs)}
     val fields=LocalMetadataEdit.batchFields.toList()
     var selected by remember{mutableStateOf(setOf<LocalMetadataEdit.Field>())}
     var draft by remember {mutableStateOf(mapOf<LocalMetadataEdit.Field,String>())}

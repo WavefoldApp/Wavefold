@@ -77,6 +77,8 @@ internal object ExplicitAudioTags {
         var releaseDate: String? = null
         var albumArtist: String? = null
         var releaseType: String? = null
+        private var releaseTypePriority = -1
+        private var conflictingReleaseType = false
         var totalTracks: Int? = null
         var totalDiscs: Int? = null
         private fun total(value: String) = value.trim().toIntOrNull()?.takeIf { it in 1..100_000 }
@@ -111,12 +113,25 @@ internal object ExplicitAudioTags {
                 "ALBUMARTIST", "TPE2", "TP2", "AART" -> if (albumArtist == null)
                     albumArtist = value.trim().trimEnd('\u0000').take(512)
                         .takeIf { it.isNotBlank() && it != "<unknown>" }
-                "TRACKTOTAL", "TOTALTRACKS" -> totalTracks = total(value) ?: totalTracks
-                "DISCTOTAL", "TOTALDISCS" -> totalDiscs = total(value) ?: totalDiscs
+                "TRACKTOTAL", "TOTALTRACKS", "TOTALTRACK", "TRACKCOUNT" -> totalTracks = total(value) ?: totalTracks
+                "DISCTOTAL", "TOTALDISCS", "TOTALDISC", "DISCCOUNT" -> totalDiscs = total(value) ?: totalDiscs
                 "TRACKNUMBER", "TRCK", "TRK" -> if ('/' in value) totalTracks = total(value.substringAfter('/')) ?: totalTracks
                 "DISCNUMBER", "TPOS", "TPA" -> if ('/' in value) totalDiscs = total(value.substringAfter('/')) ?: totalDiscs
-                "RELEASETYPE", "ALBUMTYPE", "MUSICBRAINZALBUMTYPE", "MUSICBRAINZRELEASETYPE" ->
-                    if (releaseType == null) releaseType = LocalReleaseKind.fromTag(value)?.name
+                "RELEASETYPE", "ALBUMTYPE", "RELEASEGROUPTYPE", "MUSICBRAINZALBUMTYPE", "MUSICBRAINZRELEASETYPE",
+                "MUSICBRAINZRELEASEGROUPTYPE", "MUSICBRAINZPRIMARYRELEASETYPE", "MUSICBRAINZRELEASEGROUPPRIMARYTYPE" -> {
+                    val type = LocalReleaseKind.fromTag(value)?.name ?: return
+                    val priority = when (key) {
+                        "MUSICBRAINZPRIMARYRELEASETYPE", "MUSICBRAINZRELEASEGROUPPRIMARYTYPE" -> 4
+                        "MUSICBRAINZALBUMTYPE", "MUSICBRAINZRELEASETYPE", "MUSICBRAINZRELEASEGROUPTYPE" -> 3
+                        "RELEASETYPE", "RELEASEGROUPTYPE" -> 2
+                        else -> 1
+                    }
+                    if (priority > releaseTypePriority) {
+                        releaseType=type;releaseTypePriority=priority;conflictingReleaseType=false
+                    } else if (priority == releaseTypePriority && releaseType != type && !conflictingReleaseType) {
+                        releaseType=null;conflictingReleaseType=true
+                    }
+                }
                 "RELEASEDATE", "TDRL", "DATE", "TDRC", "TYER", "TYE", "YEAR", "©DAY" -> {
                     val date = LocalReleaseDates.normalize(value) ?: return
                     val priority = when (key) {

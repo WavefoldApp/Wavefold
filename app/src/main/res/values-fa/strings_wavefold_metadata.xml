@@ -33,4 +33,7 @@
     <string name="metadata_batch_results">ذخیره‌شده: %1$d · نیازمند مجوز: %2$d · ذخیره‌نشده: %3$d</string>
     <string name="metadata_batch_permission">اجازه نوشتن در %1$d قطعه</string>
     <string name="metadata_batch_retry">تلاش دوباره برای نوشتن در %1$d قطعه</string>
+    <string name="metadata_batch_select_title">انتخاب آهنگ‌ها و آثار</string>
+    <string name="metadata_batch_select_hint">آهنگ‌های جداگانه یا آلبوم‌ها، EPها و تک‌آهنگ‌های کامل را انتخاب کنید. انتخاب بین دسته‌ها حفظ می‌شود.</string>
+    <string name="metadata_batch_clear_selection">پاک کردن انتخاب</string>
 </resources>

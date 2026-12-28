@@ -17,6 +17,31 @@ class LocalGroupsTest {
         Song(videoId = id, title = title, artist = artist, thumbnailUrl = null, albumName = album, trackNumber = track)
 
     @Test
+    fun coalescedMediaStoreIdDoesNotMergeAlbumEpAndSingle() {
+        val rawId = LocalGroups.mediaStoreAlbumPageId(123)
+        val ep = song("ep", "Blue", album="Release - EP", track=1)
+            .copy(localAlbumPageId=rawId,localUri="content://media/ep",localDeclaredReleaseType="EP")
+        val single = song("single", "Blue", album="Release - Single", track=1)
+            .copy(localAlbumPageId=rawId,localUri="content://media/single",localDeclaredReleaseType="SINGLE")
+        val album = song("album", "Blue", album="Release", track=1)
+            .copy(localAlbumPageId=rawId,localUri="content://media/album",localDeclaredReleaseType="ALBUM")
+        val rows=listOf(ep,single,album)
+        val groups = LocalGroups.albumsOf("local:all",rows,emptyList())
+        assertEquals(3, groups.size)
+        assertEquals(3, groups.map { it.browseId }.distinct().size)
+        for (group in groups) {
+            assertEquals(group.songs,LocalGroups.songsOf(group.browseId,rows))
+            assertEquals(BrowseType.ALBUM,LocalGroups.typeOf(group.browseId))
+        }
+        val artist=LocalGroups.artistPageId("local:all","Artist")
+        val cards=LocalGroups.artistReleaseCards(artist,rows,rows)
+        assertEquals(setOf("ALBUM","EP","SINGLE"), cards.map{it.kind.name}.toSet())
+        val partial=LocalGroups.artistReleaseCards(artist,listOf(ep),rows).single()
+        assertEquals("EP",partial.kind.name)
+        assertEquals(listOf(ep),LocalGroups.songsOf(checkNotNull(partial.item.browseId),rows))
+    }
+
+    @Test
     fun eachCommaSeparatedCreditOpensItsOwnLocalPage() {
         val collab = song("collab", "B", artist = "Érica,  Zeca, , ÉRICA")
             .copy(localUri = "content://media/external/audio/media/7")

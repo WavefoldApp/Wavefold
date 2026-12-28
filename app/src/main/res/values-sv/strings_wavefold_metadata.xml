@@ -33,4 +33,7 @@
     <string name="metadata_batch_results">Sparade: %1$d · Behörighet krävs: %2$d · Inte sparade: %3$d</string>
     <string name="metadata_batch_permission">Tillåt skrivning för %1$d låtar</string>
     <string name="metadata_batch_retry">Försök skriva till %1$d låtar igen</string>
+    <string name="metadata_batch_select_title">Välj låtar och utgåvor</string>
+    <string name="metadata_batch_select_hint">Välj enskilda låtar eller hela album, EP-skivor och singlar. Urvalet behålls mellan kategorier.</string>
+    <string name="metadata_batch_clear_selection">Rensa urval</string>
 </resources>

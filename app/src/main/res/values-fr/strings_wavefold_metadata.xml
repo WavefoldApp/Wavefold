@@ -33,4 +33,7 @@
     <string name="metadata_batch_results">Enregistrés : %1$d · Autorisation requise : %2$d · Non enregistrés : %3$d</string>
     <string name="metadata_batch_permission">Autoriser l’écriture pour %1$d titres</string>
     <string name="metadata_batch_retry">Réessayer l’écriture pour %1$d titres</string>
+    <string name="metadata_batch_select_title">Sélectionner des titres et des sorties</string>
+    <string name="metadata_batch_select_hint">Sélectionnez des titres individuels ou des albums, EP et singles complets. La sélection est conservée entre les catégories.</string>
+    <string name="metadata_batch_clear_selection">Effacer la sélection</string>
 </resources>

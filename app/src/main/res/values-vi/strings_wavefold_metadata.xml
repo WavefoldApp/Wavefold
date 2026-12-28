@@ -33,4 +33,7 @@
     <string name="metadata_batch_results">Đã lưu: %1$d · Cần quyền: %2$d · Chưa lưu: %3$d</string>
     <string name="metadata_batch_permission">Cho phép ghi vào %1$d bài hát</string>
     <string name="metadata_batch_retry">Thử ghi lại %1$d bài hát</string>
+    <string name="metadata_batch_select_title">Chọn bài hát và bản phát hành</string>
+    <string name="metadata_batch_select_hint">Chọn từng bài hát hoặc toàn bộ album, EP và đĩa đơn. Lựa chọn được giữ khi chuyển danh mục.</string>
+    <string name="metadata_batch_clear_selection">Xóa lựa chọn</string>
 </resources>

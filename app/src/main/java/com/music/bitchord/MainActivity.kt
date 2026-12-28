@@ -201,6 +201,8 @@ import com.music.bitchord.ui.screens.WavefoldUpdatesScreen
 import com.music.bitchord.ui.screens.LibraryAuditScreen
 import com.music.bitchord.ui.screens.MetadataEditorScreen
 import com.music.bitchord.ui.screens.BatchMetadataEditorScreen
+import com.music.bitchord.ui.screens.BatchMetadataSelectionScreen
+import com.music.bitchord.data.BatchMetadataTargets
 import com.music.bitchord.ui.screens.AudioConverterScreen
 import com.music.bitchord.data.AudioConversionPolicy
 import com.music.bitchord.ui.screens.WearOsScreen
@@ -3584,6 +3586,20 @@ private fun BitChordApp(
                                     onSaved = { viewModel.onLocalMetadataEdited(pageRoute.song) })
                             } else if (pageRoute is AppRoute.AudioConverter) {
                                 AudioConverterScreen(pageRoute.songs, pageRoute.title, listPadding)
+                            } else if (pageRoute is AppRoute.BatchMetadataSelection) {
+                                val library by viewModel.localLibrarySongs.collectWavefoldState()
+                                LaunchedEffect(Unit) { viewModel.loadLibrarySongs() }
+                                val selectionTitle = stringResource(R.string.metadata_batch_select_title)
+                                BatchMetadataSelectionScreen(
+                                    library = library, seed = pageRoute.seed,
+                                    restoredSelection = pageRoute.savedSelection,
+                                    onSelectionChanged = { pageRoute.savedSelection = it },
+                                    contentPadding = listPadding,
+                                    onRetry = viewModel::loadLibrarySongs,
+                                    onContinue = { selected ->
+                                        if (selected.isNotEmpty()) navigator.push(AppRoute.BatchMetadataEditor(selected, selectionTitle))
+                                    },
+                                )
                             } else if (pageRoute is AppRoute.BatchMetadataEditor) {
                                 BatchMetadataEditorScreen(songs = pageRoute.songs, scopeTitle = pageRoute.title,
                                     contentPadding = listPadding, onSaved = viewModel::onLocalMetadataEditedBatch)
@@ -4419,6 +4435,7 @@ private fun BitChordApp(
                             AppRoute.LibraryAudit -> stringResource(R.string.wavefold_audit_title)
                             is AppRoute.MetadataEditor -> stringResource(R.string.metadata_editor)
                             is AppRoute.AudioConverter -> stringResource(R.string.wavefold_convert_audio)
+                            is AppRoute.BatchMetadataSelection -> stringResource(R.string.metadata_batch_select_title)
                             is AppRoute.BatchMetadataEditor -> stringResource(R.string.metadata_batch_title)
                             is AppRoute.SettingsSection -> stringResource(route.category.title)
                             is AppRoute.SettingsChoice -> stringResource(route.choice.title)
@@ -5147,6 +5164,11 @@ private fun BitChordApp(
                     songActions = null
                     dismissPlayer()
                     navigator.push(AppRoute.MetadataEditor(song))
+                }) else null,
+                onEditBatchMetadata = if (BatchMetadataTargets.uri(song) != null) ({
+                    songActions = null
+                    dismissPlayer()
+                    navigator.push(AppRoute.BatchMetadataSelection(listOf(song)))
                 }) else null,
                 onConvertAudio = if (AudioConversionPolicy.localUri(song.localUri)) ({
                     songActions = null
@@ -5995,18 +6017,24 @@ private fun BitChordApp(
                     if (eligible.isNotEmpty()) navigator.push(AppRoute.AudioConverter(eligible, target.title))
                     else Toast.makeText(context, R.string.no_tracks_here, Toast.LENGTH_SHORT).show()
                 } else null,
-                onEditBatchMetadata = if (
+                // An entire release starts selected; additional songs/EPs/singles
+                // can be selected from the same immutable file picker. The
+                // entire local library is never preselected automatically.
+                onEditBatchMetadata = when {
+                    target.browseId == "local:all" -> ({
+                        browseActions = null
+                        navigator.push(AppRoute.BatchMetadataSelection(emptyList()))
+                    })
                     target.browseId?.startsWith("local:") == true &&
-                    target.browseId != "local:all" &&
-                    ((target.type == BrowseType.ALBUM && LocalGroups.isLocalAlbum(target.browseId)) ||
-                        (target.type == BrowseType.PLAYLIST && !protectedCollection &&
-                            (offlineEditable != null || importEditable != null)))
-                ) act { rows ->
-                    val eligible = rows.filter { it.localUri?.let { uri -> uri.startsWith("content://") || uri.startsWith("file://") } == true }
-                        .distinctBy { it.localUri }
-                    if (eligible.isNotEmpty()) navigator.push(AppRoute.BatchMetadataEditor(eligible, target.title))
-                    else Toast.makeText(context, R.string.no_tracks_here, Toast.LENGTH_SHORT).show()
-                } else null,
+                        ((target.type == BrowseType.ALBUM && LocalGroups.isLocalAlbum(target.browseId)) ||
+                            (target.type == BrowseType.PLAYLIST && !protectedCollection &&
+                                (offlineEditable != null || importEditable != null))) -> act { rows ->
+                        val eligible = BatchMetadataTargets.eligible(rows)
+                        if (eligible.isNotEmpty()) navigator.push(AppRoute.BatchMetadataSelection(eligible))
+                        else Toast.makeText(context, R.string.no_tracks_here, Toast.LENGTH_SHORT).show()
+                    }
+                    else -> null
+                },
                 onPlayNext = act(playSongsNext),
                 onAddToQueue = act(addSongsToQueue),
                 onPlay = act { songs ->

@@ -33,4 +33,7 @@
     <string name="metadata_batch_results">Kaydedildi: %1$d · İzin gerekli: %2$d · Kaydedilmedi: %3$d</string>
     <string name="metadata_batch_permission">%1$d parça için yazmaya izin ver</string>
     <string name="metadata_batch_retry">%1$d parçada yazmayı yeniden dene</string>
+    <string name="metadata_batch_select_title">Şarkıları ve yayınları seç</string>
+    <string name="metadata_batch_select_hint">Tek tek şarkıları veya albüm, EP ve single’ların tamamını seç. Seçimin kategoriler arasında korunur.</string>
+    <string name="metadata_batch_clear_selection">Seçimi temizle</string>
 </resources>

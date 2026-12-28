@@ -219,11 +219,16 @@ object LocalMediaRepository {
     private fun withDeclaredTags(context: Context, song: Song, tags: ExplicitAudioTags.FileTags?): Song {
         val releaseDate = tags?.releaseDate ?: song.localReleaseDate
         val albumArtist = tags?.albumArtist ?: song.localAlbumArtist
-        val releaseType = LocalReleaseKind.resolve(song.title, song.albumName, tags?.releaseType, song.localReleaseType,
-            tags?.totalTracks, song.trackNumber, song.discNumber, tags?.totalDiscs)?.name
-        return if (releaseDate == song.localReleaseDate &&
-            albumArtist == song.localAlbumArtist && releaseType == song.localReleaseType) song
-        else song.copy(localReleaseDate = releaseDate, localAlbumArtist = albumArtist, localReleaseType = releaseType)
+        val declared = if (tags != null) tags.releaseType else song.localDeclaredReleaseType
+        val totalTracks = if (tags != null) tags.totalTracks else song.localReleaseTotalTracks
+        val totalDiscs = if (tags != null) tags.totalDiscs else song.localReleaseTotalDiscs
+        val releaseType = LocalReleaseKind.resolve(song.title, song.albumName, declared, song.localReleaseType,
+            totalTracks, song.trackNumber, song.discNumber, totalDiscs, song.durationText)?.name
+        return if (releaseDate == song.localReleaseDate && albumArtist == song.localAlbumArtist &&
+            releaseType == song.localReleaseType && declared == song.localDeclaredReleaseType &&
+            totalTracks == song.localReleaseTotalTracks && totalDiscs == song.localReleaseTotalDiscs) song
+        else song.copy(localReleaseDate = releaseDate, localAlbumArtist = albumArtist, localReleaseType = releaseType,
+            localDeclaredReleaseType = declared, localReleaseTotalTracks = totalTracks, localReleaseTotalDiscs = totalDiscs)
     }
 
     internal fun cachedStructuredArtistNames(context:Context,song:Song):List<String> =

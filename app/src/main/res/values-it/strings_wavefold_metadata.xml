@@ -33,4 +33,7 @@
     <string name="metadata_batch_results">Salvati: %1$d · Autorizzazione richiesta: %2$d · Non salvati: %3$d</string>
     <string name="metadata_batch_permission">Consenti scrittura per %1$d brani</string>
     <string name="metadata_batch_retry">Riprova la scrittura per %1$d brani</string>
+    <string name="metadata_batch_select_title">Seleziona brani e pubblicazioni</string>
+    <string name="metadata_batch_select_hint">Seleziona singoli brani o album, EP e singoli completi. La selezione resta valida tra le categorie.</string>
+    <string name="metadata_batch_clear_selection">Cancella selezione</string>
 </resources>

@@ -33,4 +33,7 @@
     <string name="metadata_batch_results">保存済み: %1$d · 許可が必要: %2$d · 未保存: %3$d</string>
     <string name="metadata_batch_permission">%1$d曲への書き込みを許可</string>
     <string name="metadata_batch_retry">%1$d曲への書き込みを再試行</string>
+    <string name="metadata_batch_select_title">曲とリリースを選択</string>
+    <string name="metadata_batch_select_hint">個別の曲、またはアルバム、EP、シングル全体を選択します。カテゴリを切り替えても選択内容は保持されます。</string>
+    <string name="metadata_batch_clear_selection">選択を解除</string>
 </resources>

@@ -33,4 +33,7 @@
     <string name="metadata_batch_results">Збережено: %1$d · Потрібен дозвіл: %2$d · Не збережено: %3$d</string>
     <string name="metadata_batch_permission">Дозволити запис для %1$d треків</string>
     <string name="metadata_batch_retry">Повторити запис для %1$d треків</string>
+    <string name="metadata_batch_select_title">Вибрати пісні й релізи</string>
+    <string name="metadata_batch_select_hint">Виберіть окремі пісні або цілі альбоми, EP та сингли. Вибір зберігається під час зміни категорій.</string>
+    <string name="metadata_batch_clear_selection">Очистити вибір</string>
 </resources>

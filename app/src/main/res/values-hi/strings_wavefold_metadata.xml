@@ -33,4 +33,7 @@
     <string name="metadata_batch_results">सहेजे गए: %1$d · अनुमति ज़रूरी: %2$d · नहीं सहेजे गए: %3$d</string>
     <string name="metadata_batch_permission">%1$d ट्रैक में लिखने की अनुमति दें</string>
     <string name="metadata_batch_retry">%1$d ट्रैक में लिखने का फिर प्रयास करें</string>
+    <string name="metadata_batch_select_title">गाने और रिलीज़ चुनें</string>
+    <string name="metadata_batch_select_hint">अलग-अलग गाने या पूरे एल्बम, ईपी और सिंगल चुनें। श्रेणियाँ बदलने पर चयन बना रहता है।</string>
+    <string name="metadata_batch_clear_selection">चयन हटाएँ</string>
 </resources>

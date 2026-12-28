@@ -197,6 +197,7 @@ fun SongActionsMenu(
     /** Queue rows already belong to the queue, so hide its insertion actions. */
     fromQueue: Boolean = false,
     onEditMetadata: (() -> Unit)? = null,
+    onEditBatchMetadata: (() -> Unit)? = null,
     onConvertAudio: (() -> Unit)? = null,
     onSongInfo: () -> Unit,
 ) {
@@ -397,6 +398,9 @@ fun SongActionsMenu(
         }
         onEditMetadata?.let {
             ActionRow(SfIcons.Pencil, stringResource(R.string.metadata_editor), accent = palette.accent, onClick = it)
+        }
+        onEditBatchMetadata?.let {
+            ActionRow(SfIcons.Pencil, stringResource(R.string.metadata_batch_title), accent = palette.accent, onClick = it)
         }
         onConvertAudio?.let {
             ActionRow(SfIcons.Cached, stringResource(R.string.wavefold_convert_audio), accent = palette.accent, onClick = it)

@@ -33,4 +33,7 @@
     <string name="metadata_batch_results">Saved: %1$d · Permission required: %2$d · Not saved: %3$d</string>
     <string name="metadata_batch_permission">Allow writing to %1$d tracks</string>
     <string name="metadata_batch_retry">Retry %1$d inaccessible writes</string>
+    <string name="metadata_batch_select_title">Select songs and releases</string>
+    <string name="metadata_batch_select_hint">Select individual songs or complete albums, EPs and singles. Your selection is kept across categories.</string>
+    <string name="metadata_batch_clear_selection">Clear selection</string>
 </resources>

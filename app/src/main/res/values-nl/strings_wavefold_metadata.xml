@@ -33,4 +33,7 @@
     <string name="metadata_batch_results">Opgeslagen: %1$d · Toestemming nodig: %2$d · Niet opgeslagen: %3$d</string>
     <string name="metadata_batch_permission">Schrijven voor %1$d nummers toestaan</string>
     <string name="metadata_batch_retry">Schrijven voor %1$d nummers opnieuw proberen</string>
+    <string name="metadata_batch_select_title">Nummers en releases selecteren</string>
+    <string name="metadata_batch_select_hint">Selecteer losse nummers of volledige albums, ep’s en singles. Je selectie blijft behouden tussen categorieën.</string>
+    <string name="metadata_batch_clear_selection">Selectie wissen</string>
 </resources>

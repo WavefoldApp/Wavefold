@@ -33,4 +33,7 @@
     <string name="metadata_batch_results">Salvas: %1$d · Permissão necessária: %2$d · Não salvas: %3$d</string>
     <string name="metadata_batch_permission">Permitir gravação em %1$d faixas</string>
     <string name="metadata_batch_retry">Tentar novamente em %1$d faixas sem gravação</string>
+    <string name="metadata_batch_select_title">Selecionar músicas e lançamentos</string>
+    <string name="metadata_batch_select_hint">Selecione músicas individuais ou álbuns, EPs e singles completos. A seleção é mantida entre categorias.</string>
+    <string name="metadata_batch_clear_selection">Limpar seleção</string>
 </resources>

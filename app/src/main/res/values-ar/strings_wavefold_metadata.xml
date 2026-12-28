@@ -33,4 +33,7 @@
     <string name="metadata_batch_results">تم الحفظ: %1$d · يلزم الإذن: %2$d · لم يتم الحفظ: %3$d</string>
     <string name="metadata_batch_permission">السماح بالكتابة في %1$d مقطعًا</string>
     <string name="metadata_batch_retry">إعادة محاولة الكتابة في %1$d مقطعًا</string>
+    <string name="metadata_batch_select_title">اختيار الأغاني والإصدارات</string>
+    <string name="metadata_batch_select_hint">اختر أغاني منفردة أو ألبومات وإصدارات EP وأغاني منفردة كاملة. يتم الاحتفاظ باختيارك بين الفئات.</string>
+    <string name="metadata_batch_clear_selection">مسح التحديد</string>
 </resources>

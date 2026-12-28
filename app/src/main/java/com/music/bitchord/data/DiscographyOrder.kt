@@ -52,8 +52,7 @@ internal fun List<Song>.sortedByDiscography(locale: Locale = Locale.getDefault()
         ?: text(song.artists.firstOrNull()?.name)
         ?: text(LocalTrackCredits.lead(song.localFileArtist ?: song.artist))
         ?: song.artist
-    fun kind(song:Song):LocalReleaseKind? = LocalReleaseKind.stored(song.localReleaseType)
-        ?: LocalReleaseKind.fromTitle(song.albumName)
+    fun kind(song:Song):LocalReleaseKind? = LocalReleaseKind.effective(song)
     for (song in this) {
         val identity = text(song.localAlbumPageId) ?: text(song.albumId)
         val album = text(song.albumName)
