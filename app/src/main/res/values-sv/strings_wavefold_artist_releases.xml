@@ -3,4 +3,5 @@
     <string name="wavefold_artist_singles">Singlar</string>
     <string name="wavefold_artist_eps">EP</string>
     <string name="wavefold_artist_appears_on">Medverkar på</string>
+    <string name="wavefold_release_ep">EP</string>
 </resources>

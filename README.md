@@ -34,7 +34,7 @@ Wavefold is an Android music player focused on local files. Playback requires ne
 - **Organization:** pin or archive playlists, switch between grid and list views, and rearrange collections.
 - **Smart mixes:** listening mixes and rule-based local playlists.
 - **Metadata:** edit one track or multiple tracks, with a review before saving changes.
-- **Offline audio conversion:** convert local MP3/FLAC tracks and albums to new files, with compatible tags and artwork retained. Originals stay untouched; MP3 encoding is lossy. See [converter details](native/converter/README.md).
+- **Local playback:** music files stay on your device. File conversion is handled by the separate Wavefold Converter app.
 
 ### A personal experience
 

@@ -3,4 +3,6 @@
     <string name="wavefold_artist_singles">الأغاني المنفردة</string>
     <string name="wavefold_artist_eps">الأسطوانات المطولة</string>
     <string name="wavefold_artist_appears_on">يظهر في</string>
+    <string name="wavefold_release_ep">أسطوانة مطولة</string>
+    <string name="shelf_single">أغنية منفردة</string>
 </resources>

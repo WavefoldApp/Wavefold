@@ -29,7 +29,7 @@ class PipelineScope(unittest.TestCase):
 
     def test_no_legacy_code_or_other_file_bypass(self):
         for path in ("app/build.gradle.kts", "settings.gradle.kts", "app/src/main/AndroidManifest.xml",
-                     "native/converter/build.sh", "README.md", ".github/workflows/unknown.yml"):
+                     "native/ffmpeg/build.sh", "README.md", ".github/workflows/unknown.yml"):
             with self.subTest(path=path), self.assertRaises(ValueError):
                 mode_for(LEGACY, "pull_request", "refs/pull/1/merge", "main", CONFIG | {path})
 

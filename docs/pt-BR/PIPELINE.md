@@ -28,7 +28,7 @@ A publicação é bloqueada se qualquer uma das suítes falhar:
 - **Repository and release policies:** integridade dos arquivos rastreados, ausência de credenciais, política de tags, assinatura e pacotes simulados.
 - **Static regressions:** três grupos independentes (biblioteca, interface, privacidade), verificando ligações do código e mudanças recentes.
 - **SQLite catalog:** dados sintéticos de 10 mil e 100 mil faixas no CI padrão; até um milhão em PR para main, tags ou execução manual `full_catalog`.
-- **Codecs e conversão sintéticos:** fixtures AAC/ALAC geradas, comparação PCM lossless e conversão MP3/FLAC com verificação da capa incorporada e dos metadados.
+- **Codecs de áudio sintéticos:** fixtures AAC/ALAC geradas e comparação de PCM lossless.
 - **Validate Android:** testes JVM de shared e sharedUi, testes unitários do app, casos de ordenação/mixes, Recap anual e orçamentos de memória, seguidos do build debug e lint vital de produção no mesmo grafo Gradle.
 - **Paridade de empacotamento (push na dev):** tarefa independente, em paralelo, que gera os APKs de produção com chave descartável e faz as mesmas verificações.
 

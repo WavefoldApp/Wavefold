@@ -255,8 +255,7 @@ android {
     }
     packaging {
         jniLibs {
-            // The converter is a PIE in the package-managed native library directory.
-            // Android prohibits executing a copied binary from the app writable data directory.
+            // Keep the existing native playback-library packaging behavior.
             useLegacyPackaging = true
             // AARs such as QuickJS have x86 (32-bit) binaries, but Wavefold's
             // FFmpeg and ONNX decoders only support ARM64, ARMv7 and x86_64.

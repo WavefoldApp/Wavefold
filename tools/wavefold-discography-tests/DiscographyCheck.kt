@@ -37,7 +37,7 @@ fun main(){
     // The same title/MediaStore id can identify an EP, a single and an album.
     // Group by their actual release types and dates, not by category ordering.
     fun release(id:String,kind:String,date:String?,track:Int?,artist:String="Álfa")=
-        song(id,artist,"Shared title",date,track,1,"coalesced","Álfa").copy(localReleaseType=kind)
+        song(id,artist,"Shared title",date,track,1,"coalesced","Álfa").copy(localDeclaredReleaseType=kind)
     val mixed=listOf(
         release("album-2","ALBUM","2024-01-01",2,"Álfa feat. Gamma"),
         release("early-single","SINGLE","2019-07-15",1),
@@ -90,7 +90,7 @@ fun main(){
     println("PASS: mixed albums/EPs/singles; release type/date grouping, ambiguous tags, multiple discs, ID3/FLAC/MP4 metadata, 10,000 tracks in ${elapsed}ms")
     val huge=(0 until 100_000).map{n->
         song("large$n","Artist ${n/100}","Release ${n/10}","${1980+(n/10)%45}-03-01",n%10+1,1,"big${n/10}")
-            .copy(localReleaseType=listOf("ALBUM","EP","SINGLE")[(n/10)%3])
+            .copy(localDeclaredReleaseType=listOf("ALBUM","EP","SINGLE")[(n/10)%3])
     }.shuffled(java.util.Random(29))
     val elapsedLarge=measureTimeMillis{result=huge.sortedByDiscography(pt)}
     check(result.size==100_000 && result.chunked(10).all{g->g.map{it.localAlbumPageId}.distinct().size==1&&g.map{it.trackNumber}==(1..10).toList()})

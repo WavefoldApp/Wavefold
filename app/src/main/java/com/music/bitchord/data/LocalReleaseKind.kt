@@ -108,9 +108,13 @@ internal enum class LocalReleaseKind {
             return cached ?: ALBUM
         }
 
-        fun effective(song: Song): LocalReleaseKind? =
+        /** Evidence tied to the edition, not a stale per-track inference. */
+        fun authoritative(song: Song): LocalReleaseKind? =
             stored(song.localDeclaredReleaseType) ?: fromTitle(song.albumName)
             ?: stored(song.localCatalogueReleaseType)
+
+        fun effective(song: Song): LocalReleaseKind? =
+            authoritative(song)
             ?: fromTrackCount(song.title, song.albumName, song.localReleaseTotalTracks, song.trackNumber,
                 song.discNumber, song.localReleaseTotalDiscs, song.durationText)
             ?: stored(song.localReleaseType)

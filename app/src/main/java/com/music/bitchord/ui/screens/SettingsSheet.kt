@@ -3746,8 +3746,7 @@ fun WavefoldCreditsScreen(contentPadding: PaddingValues) {
             Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("GPLv3", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
                 Text(stringResource(R.string.wavefold_credits_license_note), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
-                Text("FFmpeg 8.0.4 · LAME 3.100", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                TextButton(onClick = { uri.openUri("https://github.com/WavefoldApp/Wavefold/tree/dev/native/converter") }) { Text("FFmpeg / LAME", color = MaterialTheme.colorScheme.onSurface) }
+                TextButton(onClick = { uri.openUri("https://github.com/librempeg/librempeg") }) { Text("librempeg / FFmpeg", color = MaterialTheme.colorScheme.onSurface) }
                 TextButton(onClick = { uri.openUri("https://github.com/TeamBitChord/BitChord") }) { Text(stringResource(R.string.wavefold_original_project), color = MaterialTheme.colorScheme.onSurface) }
             }
         }

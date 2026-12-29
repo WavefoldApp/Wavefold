@@ -45,6 +45,13 @@ class LocalReleaseClassificationTest {
         assertEquals(SINGLE, LocalReleaseKind.classifyRelease(edition(4,List(4){"4:00"}, catalogue="ALBUM", declared="SINGLE")))
     }
 
+    @Test fun sevenTrackShortEpUsesEditionEvidenceNotConventionalCount() {
+        val tracks = edition(7, List(7) { "2:45" }, catalogue = "EP", previous = "ALBUM")
+        assertEquals(EP, LocalReleaseKind.classifyRelease(tracks))
+        assertEquals(EP, LocalReleaseKind.classifyRelease(tracks.reversed()))
+        assertEquals(EP, LocalReleaseKind.classifyRelease(tracks.map { it.copy(localDeclaredReleaseType = "EP") }))
+    }
+
     @Test fun multidiscAndInvalidPositionsAreHandled() {
         assertEquals(ALBUM, LocalReleaseKind.classifyRelease(edition(1,listOf("2:00")).map{it.copy(localReleaseTotalDiscs=2)}))
         assertEquals(ALBUM, LocalReleaseKind.classifyRelease(edition(3,List(3){"2:00"}).map{it.copy(trackNumber=1)}))

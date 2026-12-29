@@ -7,9 +7,9 @@
 | Oboe | https://github.com/google/oboe | 1.11.0 (SHA-256 pinned in `app/src/main/cpp/CMakeLists.txt`) | Apache-2.0 | `libbitchord_exclusive.so` (AAudio exclusive output) |
 | libusb | https://github.com/libusb/libusb | 1.0.27 (SHA-256 pinned in `app/src/main/cpp/CMakeLists.txt`) | LGPL-2.1-or-later | `libbitchord_usb.so` (direct USB output) |
 
-## Local audio converter
+## Audio decoding
 
-The dedicated MP3/FLAC converter uses FFmpeg 8.0.4 and LAME 3.100. See [source, build and licensing notes](../converter/README.md).
+The Media3 decoder uses the GPLv3 librempeg build documented in [native/ffmpeg/build.sh](../ffmpeg/build.sh).
 
 ## Adapted code
 

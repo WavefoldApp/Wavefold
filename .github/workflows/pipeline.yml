@@ -106,7 +106,7 @@ jobs:
   codec:
     needs: preflight
     if: needs.preflight.outputs.mode == 'full'
-    name: Synthetic audio codec and conversion fixtures
+    name: Synthetic audio codec fixtures
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -120,7 +120,6 @@ jobs:
           fixture_dir="$(mktemp -d)"
           trap 'rm -rf "$fixture_dir"' EXIT
           bash tools/wavefold-aac-alac-tests/run-fixtures.sh "$fixture_dir"
-          python3 native/converter/test-fixtures.py
   validate:
     needs: preflight
     if: needs.preflight.outputs.mode == 'full'
