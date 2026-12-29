@@ -1,0 +1,6 @@
+<resources>
+    <string name="aurora_search_all">Semua</string>
+    <string name="aurora_search_hint">Cari di koleksi Anda</string>
+    <string name="aurora_search_explore">Jelajahi koleksi Anda</string>
+    <string name="aurora_search_best">Hasil terbaik</string>
+</resources>

@@ -25,27 +25,31 @@ import com.music.bitchord.data.settings.AppFont
 val AccentRed = Color(0xFFFA2D48)
 
 private val DarkColors = darkColorScheme(
-    primary = Color.White,
-    onPrimary = Color.Black,
-    background = Color.Black,
-    onBackground = Color.White,
-    surface = Color(0xFF0D0D0F),
-    onSurface = Color.White,
-    surfaceVariant = Color(0xFF1C1C1E),
-    onSurfaceVariant = Color(0xFF8E8E93),
-    outline = Color(0xFF2C2C2E),
+    primary = Color(0xFFFF7787),
+    onPrimary = Color(0xFF260D16),
+    background = Color(0xFF161217),
+    onBackground = Color(0xFFFFF5EF),
+    surface = Color(0xFF251E24),
+    onSurface = Color(0xFFFFF5EF),
+    surfaceVariant = Color(0xFF322830),
+    onSurfaceVariant = Color(0xFFD1C2C7),
+    outline = Color(0xFF51424B),
+    surfaceContainer = Color(0xFF251E24),
+    surfaceContainerHighest = Color(0xFF3A3037),
 )
 
 private val LightColors = lightColorScheme(
-    primary = Color.Black,
+    primary = Color(0xFFC91D3B),
     onPrimary = Color.White,
-    background = Color.White,
-    onBackground = Color.Black,
-    surface = Color(0xFFF7F7F9),
-    onSurface = Color.Black,
-    surfaceVariant = Color(0xFFF2F2F7),
-    onSurfaceVariant = Color(0xFF6E6E73),
-    outline = Color(0xFFE5E5EA),
+    background = Color(0xFFFAF3EA),
+    onBackground = Color(0xFF21191C),
+    surface = Color(0xFFF3E8DF),
+    onSurface = Color(0xFF21191C),
+    surfaceVariant = Color(0xFFE9DCD5),
+    onSurfaceVariant = Color(0xFF66565B),
+    outline = Color(0xFFC9B8B5),
+    surfaceContainer = Color(0xFFF3E8DF),
+    surfaceContainerHighest = Color(0xFFE9DCD5),
 )
 
 /**
@@ -176,7 +180,7 @@ fun BitChordTheme(
         typography = when {
             usesArabicScript -> VazirmatnTypography
             font == AppFont.LEGACY -> LegacyTypography
-            else -> BitChordTypography
+            else -> BitChordTypography.withFamily(FontFamily.SansSerif)
         },
         content = content,
     )

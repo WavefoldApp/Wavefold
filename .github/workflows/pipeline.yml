@@ -1,7 +1,7 @@
 name: Wavefold Pipeline
 on:
   push:
-    branches: [dev, main]
+    branches: [dev, main, re-design]
     tags: ['v*']
   pull_request:
     branches: [dev, main]
@@ -193,7 +193,7 @@ jobs:
   production-parity:
     name: Verify production APK packaging
     needs: preflight
-    if: needs.preflight.outputs.mode == 'full' && github.repository == 'WavefoldApp/Wavefold' && (github.event_name == 'pull_request' || (github.event_name == 'push' && (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main')))
+    if: needs.preflight.outputs.mode == 'full' && github.repository == 'WavefoldApp/Wavefold' && (github.event_name == 'pull_request' || (github.event_name == 'push' && (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main' || github.ref == 'refs/heads/re-design')))
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:

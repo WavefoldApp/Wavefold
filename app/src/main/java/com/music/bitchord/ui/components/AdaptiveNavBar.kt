@@ -123,10 +123,10 @@ fun AdaptiveNavBar(
     // Held for the same reason [tabs] is. The surface factory below closes over
     // this shape, and a fresh RoundedCornerShape each pass means a fresh factory
     // lambda, which the tab bar sees as a changed argument and recomposes on.
-    val pillShape = remember { RoundedCornerShape(percent = 50) }
+    val pillShape = remember { RoundedCornerShape(22.dp) }
     val contentColor = if (glass) glassContentColor() else MaterialTheme.colorScheme.onSurface
     val surfaceColor = MaterialTheme.colorScheme.surfaceContainerHigh
-    val selectedColor = contentColor
+    val selectedColor = MaterialTheme.colorScheme.primary
     val unselectedColor = contentColor.copy(alpha = 0.65f)
     val haptics = rememberHaptics()
 
@@ -239,8 +239,8 @@ fun AdaptiveNavBar(
         ),
         // Held too: this is declared `Any?`, so a fresh list every pass is a
         // changed argument by identity and defeats skipping on its own.
-        contentKey = remember(selectedIndex, tabs, contentColor) {
-            listOf(selectedIndex, tabs, contentColor)
+        contentKey = remember(selectedIndex, tabs, contentColor, selectedColor) {
+            listOf(selectedIndex, tabs, contentColor, selectedColor)
         },
         // Expanded, Search shares the tab pill; collapsed, it is the circle at
         // the end of the row.

@@ -678,15 +678,16 @@ val LocalSeasonalBrandMark = androidx.compose.runtime.staticCompositionLocalOf<a
 fun HomeBrandHeader(
     replayYear: ReplayYearBadge? = null,
     modifier: Modifier = Modifier,
+    title: String? = null,
 ) {
     val style = MaterialTheme.typography.displayLarge
-    val logoHeight = with(LocalDensity.current) { (style.fontSize * LOGO_TO_FONT).toDp() }
+    val logoHeight = 26.dp
     Column(modifier = modifier.padding(horizontal = PAGE_GUTTER, vertical = 8.dp)) {
         // The wordmark, and the year story's button right after it when there
         // is a year to tell. Sized off the wordmark so the two keep their
         // proportion under the system font scale.
         Row(
-            modifier = Modifier.padding(bottom = 14.dp),
+            modifier = Modifier.padding(bottom = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             val seasonalMark = LocalSeasonalBrandMark.current
@@ -703,6 +704,8 @@ fun HomeBrandHeader(
                     .aspectRatio(LOGO_ASPECT),
             )
             }
+            Spacer(Modifier.width(12.dp))
+            Text(title ?: stringResource(Res.string.listen_now), style = style, color = MaterialTheme.colorScheme.onBackground, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (replayYear != null) {
                 Spacer(Modifier.width(14.dp))
                 ReplayYearButton(replayYear, height = logoHeight * 0.68f)
@@ -1250,8 +1253,14 @@ internal fun ShelfCard(
 private fun ShelfCardArtwork(item: ShelfItem, isCurrent: Boolean, isPlaying: Boolean) {
         when (item.browseId) {
             "local:downloads" -> DownloadsCollectionCover(showPlaying = isCurrent && isPlaying)
-            "local:all" -> LocalMusicCollectionCover(showPlaying = isCurrent && isPlaying)
-            "local:offline:liked" -> LikedMusicCollectionCover(showPlaying = isCurrent && isPlaying)
+            "local:all", "local:offline:liked" -> {
+                val custom = item.thumbnailUrl?.takeIf { it.startsWith("file://") }
+                if (custom != null) Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(16.dp))) {
+                    AsyncImage(custom, null, Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+                    if (isCurrent && isPlaying) SearchPlayingBars(Modifier.align(Alignment.Center))
+                } else if (item.browseId == "local:all") LocalMusicCollectionCover(showPlaying = isCurrent && isPlaying)
+                else LikedMusicCollectionCover(showPlaying = isCurrent && isPlaying)
+            }
             "local:cache" -> ServiceCard(
                 colors = listOf(Color(0xFF42275A), Color(0xFF734B6D)),
                 trackKey = "local:cache",
@@ -1272,8 +1281,8 @@ private fun ShelfCardArtwork(item: ShelfItem, isCurrent: Boolean, isPlaying: Boo
                     modifier = Modifier
                         .fillMaxWidth()
                         .aspectRatio(1f)
-                        .clip(RoundedCornerShape(12.dp))
-                        .thumbnailBorder(RoundedCornerShape(12.dp))
+                        .clip(RoundedCornerShape(16.dp))
+                        .thumbnailBorder(RoundedCornerShape(16.dp))
                         .background(MaterialTheme.colorScheme.surfaceVariant),
                 ) {
                     AsyncImage(

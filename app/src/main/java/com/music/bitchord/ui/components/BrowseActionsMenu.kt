@@ -156,6 +156,7 @@ fun BrowseActionsMenu(
     onRenameInSheet: (() -> Unit)? = null,
     startRenaming: Boolean = false,
     onEditLocalPlaylist: (() -> Unit)? = null,
+    onEditCover: (() -> Unit)? = null,
     onEditBatchMetadata: (() -> Unit)? = null,
 ) {
     var renaming by remember { mutableStateOf(startRenaming) }
@@ -265,7 +266,7 @@ fun BrowseActionsMenu(
                 ActionRow(SfIcons.Share, stringResource(R.string.share), onClick = it)
             }
             val hasOrganization = onTogglePin != null || onOrganizePlaylist != null ||
-                onRemoveFromLibrary != null || onEditLocalPlaylist != null || onRename != null || onReorder != null || onEditBatchMetadata != null
+                onRemoveFromLibrary != null || onEditCover != null || onEditLocalPlaylist != null || onRename != null || onReorder != null || onEditBatchMetadata != null
             if (hasOrganization) IosMenuSeparator()
             onTogglePin?.let {
                 ActionRow(
@@ -282,6 +283,9 @@ fun BrowseActionsMenu(
             }
             onEditBatchMetadata?.let { edit ->
                 ActionRow(SfIcons.Pencil, stringResource(R.string.metadata_batch_title), onClick = edit)
+            }
+            onEditCover?.let { edit ->
+                ActionRow(SfIcons.Pencil, stringResource(R.string.local_playlist_editor_cover), onClick = edit)
             }
             onEditLocalPlaylist?.let { edit ->
                 ActionRow(SfIcons.Pencil, stringResource(R.string.local_playlist_editor_title), onClick = edit)

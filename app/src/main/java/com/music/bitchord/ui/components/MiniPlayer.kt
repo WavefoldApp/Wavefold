@@ -3,6 +3,11 @@ package com.music.bitchord.ui.components
 import com.music.bitchord.R
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Size
+import com.music.bitchord.playback.PlaybackPosition
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.animation.core.Spring
@@ -370,6 +375,8 @@ fun MiniPlayer(
     animationsActive: Boolean = true,
     modifier: Modifier = Modifier,
     autoMixArtwork: (@Composable (String?, Modifier) -> Unit)? = null,
+    position: PlaybackPosition? = null,
+    durationMs: Long = 0,
 ) {
     val reduceDynamicBlur = useSolidScrollChrome()
     val haptics = rememberHaptics()
@@ -384,7 +391,7 @@ fun MiniPlayer(
     // height if the row's contents ever change it — which is what keeps a pill
     // a pill instead of a rounded rectangle. Same idiom as [FloatingBottomBar]
     // directly below it, so the two shapes are the same family.
-    val shape = RoundedCornerShape(percent = 50)
+    val shape = RoundedCornerShape(20.dp)
     Box(
         modifier = modifier
             .padding(horizontal = BAR_GUTTER)
@@ -473,6 +480,15 @@ fun MiniPlayer(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                if (durationMs > 0 && position != null && animationsActive) {
+                    val active = MaterialTheme.colorScheme.primary
+                    val rail = MaterialTheme.colorScheme.outline
+                    Canvas(Modifier.fillMaxWidth().padding(top = 4.dp, end = 10.dp).height(2.dp)) {
+                        val fraction = (position.positionMs.toDouble() / durationMs).coerceIn(0.0, 1.0).toFloat()
+                        drawRoundRect(rail, cornerRadius = CornerRadius(size.height / 2))
+                        if (fraction > 0f) drawRoundRect(active, size = Size(size.width * fraction, size.height), cornerRadius = CornerRadius(size.height / 2))
+                    }
+                }
             }
             if (isLoading) {
                 Box(Modifier.size(GLYPH_SLOT), contentAlignment = Alignment.Center) {

@@ -275,6 +275,7 @@ import com.music.bitchord.ui.components.BrowseActionsMenu
 import com.music.bitchord.ui.components.LocalPlaylistEditor
 import com.music.bitchord.ui.components.LocalPlaylistEditTarget
 import com.music.bitchord.data.LocalPlaylistCovers
+import com.music.bitchord.data.BuiltinCollectionArtwork
 import com.music.bitchord.data.spotify.LocalPlaylistStore
 import com.music.bitchord.data.SmartPlaylists
 import com.music.bitchord.ui.screens.SmartPlaylistsEffect
@@ -410,6 +411,7 @@ import com.music.bitchord.data.settings.LibraryViewType
 import com.music.bitchord.data.settings.LocalMusicSort
 import com.music.bitchord.ui.screens.HomeScreen
 import com.music.bitchord.ui.screens.LocalHomeScreen
+import com.music.bitchord.ui.screens.AuroraSearchScreen
 import com.music.bitchord.ui.screens.LocalUserProfileScreen
 import com.music.bitchord.ui.screens.rememberLocalProfilePhoto
 import com.music.bitchord.ui.screens.setLocalProfileName
@@ -1132,7 +1134,7 @@ private fun BitChordApp(
     val automaticMixes by OfflinePlaylists.automaticMixes.collectWavefoldState()
     com.music.bitchord.ui.screens.AutomaticMixesEffect(
         library = viewModel.localLibrarySongs,
-        active = appForeground && selectedTab == TAB_LIBRARY && topDetail == null && route == null,
+        active = appForeground && (selectedTab == TAB_LIBRARY || selectedTab == TAB_HOME) && topDetail == null && route == null,
         onLoad = viewModel::loadLibrarySongs,
     )
     val offlinePlaylistGroups = remember(offlinePlaylists) { offlinePlaylists.filterNot { it.isRecap }.map { it.toGroup() } }
@@ -1147,13 +1149,15 @@ private fun BitChordApp(
     LaunchedEffect(selectedTab, youtubeEnabled, appForeground) {
         if (appForeground && selectedTab == TAB_LIBRARY) viewModel.loadLibrarySongs()
     }
+    val builtInArtwork by BuiltinCollectionArtwork.covers.collectWavefoldState()
     val automaticLocalMusicCards = listOf(
         ShelfItem(
             title = stringResource(R.string.local_music),
             subtitle = localMusicTrackCount?.let {
                 androidx.compose.ui.res.pluralStringResource(R.plurals.song_count_plural, it, it)
             } ?: stringResource(R.string.audio_files_on_device),
-            thumbnailUrl = "android.resource://${context.packageName}/${R.drawable.wavefold_local_music_cover}",
+            thumbnailUrl = LocalPlaylistCovers.url(context, BuiltinCollectionArtwork.SCOPE, builtInArtwork[BuiltinCollectionArtwork.LOCAL])
+                ?: "android.resource://${context.packageName}/${R.drawable.wavefold_local_music_cover}",
             videoId = null,
             browseId = "local:all",
         ),
@@ -3937,6 +3941,8 @@ private fun BitChordApp(
                                             playFrom(songs, index, QueueSource(title, PlaybackSourceType.HOME))
                                         },
                                         onSongLongPress = openSongMenu,
+                                        mixCards = mixCards,
+                                        onOpenMix = onLibraryItemClick,
                                     )
                                 } else HomeScreen(
                                     state = if (selectedHomeChip != null) visibleHomeChipFeed else visibleHomeState,
@@ -4053,7 +4059,25 @@ private fun BitChordApp(
                                     pullState = explorePull,
                                     contentPadding = listPadding,
                                 )
-                                TAB_SEARCH -> SearchScreen(
+                                TAB_SEARCH -> if (searchSource == SearchSource.LIBRARY) {
+                                    val localCatalogue by viewModel.localLibrarySongs.collectWavefoldState()
+                                    AuroraSearchScreen(
+                                        query = query, onQueryChange = viewModel::onQueryChange, onSubmit = viewModel::submitSearch,
+                                        library = localCatalogue, hideExplicit = hideExplicit,
+                                        playlists = (ownPlaylistCards + smartCards + mixCards + recapCards).filterNot { it.browseId in organizer.state.archived },
+                                        currentSong = player.song, isPlaying = player.isPlaying, listState = searchListState,
+                                        contentPadding = listPadding, topPadding = topBarHeight() + 4.dp,
+                                        focusRequested = searchFocusRequested, onFocusHandled = { searchFocusRequested = false },
+                                        sourceSwitcher = if (addonsEnabled) ({
+                                            SegmentedControl(options = listOf(stringResource(R.string.library), stringResource(R.string.search_source_addons)), selectedIndex = 0,
+                                                onSelect = { if (it == 1) onSearchSourceChange(SearchSource.ADDONS) })
+                                        }) else null,
+                                        onPlay = { songs, index -> playFrom(songs, index, QueueSource(searchLabel, PlaybackSourceType.SEARCH, "local:all")) },
+                                        onLongPress = openSongMenu, onSwipe = onSongSwipe,
+                                        onOpen = { item -> viewModel.openDetail(item.browseId, item.title, item.subtitle, item.thumbnailUrl, item.type, item.isExplicit) },
+                                        onBrowseLongPress = { item -> openBrowseMenu(BrowseTarget(browseId = item.browseId, title = item.title, subtitle = item.subtitle, thumbnailUrl = item.thumbnailUrl, type = item.type)) },
+                                    )
+                                } else SearchScreen(
                                     query = query,
                                     onQueryChange = viewModel::onQueryChange,
                                     filter = filter,
@@ -4476,7 +4500,7 @@ private fun BitChordApp(
                         modifier = Modifier.align(Alignment.TopCenter),
                         // Only on the Search tab itself, not on anything pushed over it.
                         accessory = if (
-                            selectedTab == TAB_SEARCH && route == null && detail == null && selectedMoodGenre == null
+                            selectedTab == TAB_SEARCH && searchSource != SearchSource.LIBRARY && route == null && detail == null && selectedMoodGenre == null
                         ) {
                             {
                                 // The search field lives up here in the bar, beside the
@@ -4786,6 +4810,7 @@ private fun BitChordApp(
                     // routes and release pages alike — goes with it.
                     val onTabSelected: (Int) -> Unit = selectTab@{ position ->
                         val index = visibleTabIds.getOrNull(position) ?: return@selectTab
+                        val wasSearch = selectedTab == TAB_SEARCH && route == null && detail == null
                         navigator.clear()
                         viewModel.closeMoodGenre()
                         selectedTab = index
@@ -4799,7 +4824,7 @@ private fun BitChordApp(
                                 } else viewModel.loadLibrarySongs()
                             }
                             viewModel.onQueryChange("")
-                            searchFocusRequested = true
+                            searchFocusRequested = wasSearch || searchSource != SearchSource.LIBRARY
                         }
                     }
 
@@ -4897,6 +4922,7 @@ private fun BitChordApp(
                                 pull = playerSheetMotion.takeIf { !reducePlayerMotion },
                                 modifier = Modifier.fillMaxWidth(),
                                 autoMixArtwork = miniArtwork,
+                                position = player.position, durationMs = player.durationMs,
                             )
                             Spacer(Modifier.height(8.dp))
                         }
@@ -6142,6 +6168,9 @@ private fun BitChordApp(
                         viewModel.renamePlaylist(p, name)
                     }
                 },
+                onEditCover = target.browseId?.takeIf(BuiltinCollectionArtwork::supports)?.let { id ->
+                    { browseActions = null; localPlaylistEditId = id }
+                },
                 onEditLocalPlaylist = (smartEditable?.browseId ?: offlineEditable?.browseId ?: importEditable?.browseId)?.let { id ->
                     {
                         browseActions = null
@@ -6226,7 +6255,14 @@ private fun BitChordApp(
             )
         }
         localPlaylistEditId?.let { id ->
-            val target = if (OfflinePlaylists.isOfflinePlaylist(id)) {
+            val target = if (BuiltinCollectionArtwork.supports(id)) {
+                val isLocal = id == BuiltinCollectionArtwork.LOCAL
+                LocalPlaylistEditTarget(id, BuiltinCollectionArtwork.SCOPE,
+                    if (isLocal) context.getString(R.string.local_music) else OfflinePlaylists.get(id)?.title.orEmpty(),
+                    "", builtInArtwork[id],
+                    "android.resource://${context.packageName}/${if (isLocal) R.drawable.wavefold_local_music_cover else R.drawable.wavefold_liked_cover}",
+                    coverOnly = true)
+            } else if (OfflinePlaylists.isOfflinePlaylist(id)) {
                 offlinePlaylists.firstOrNull { it.browseId == id && !it.isLiked && !it.isProtectedCollection }?.let {
                     LocalPlaylistEditTarget(id, LocalPlaylistCovers.OFFLINE, it.title, it.description,
                         it.coverFileName, it.songs.firstNotNullOfOrNull { song -> song.thumbnailUrl?.takeIf(String::isNotBlank) })
@@ -6241,7 +6277,9 @@ private fun BitChordApp(
                 target = target,
                 onDismiss = { localPlaylistEditId = null },
                 onSave = { title, description, cover ->
-                    val saved = if (target.scope == LocalPlaylistCovers.OFFLINE) {
+                    val saved = if (target.coverOnly) {
+                        BuiltinCollectionArtwork.set(context, id, cover)
+                    } else if (target.scope == LocalPlaylistCovers.OFFLINE) {
                         OfflinePlaylists.updateDetails(id, title, description, cover)
                     } else LocalPlaylistStore.updateDetails(id, title, description, cover)
                     if (saved) viewModel.refreshLocalPlaylistDetails(id)
@@ -7462,15 +7500,19 @@ private fun offlinePlaylistChoices(offlinePlaylists: List<com.music.bitchord.dat
     }
 
 @Composable
-private fun wavefoldPlaylistCards(offlinePlaylists: List<com.music.bitchord.data.OfflinePlaylist>) = offlinePlaylists.filterNot { it.isRecap }.map { playlist ->
+private fun wavefoldPlaylistCards(offlinePlaylists: List<com.music.bitchord.data.OfflinePlaylist>): List<ShelfItem> {
+    val context = LocalContext.current
+    val artwork by BuiltinCollectionArtwork.covers.collectWavefoldState()
+    return offlinePlaylists.filterNot { it.isRecap }.map { playlist ->
         ShelfItem(
             title = playlist.title,
             subtitle = stringResource(R.string.local_playlist_subtitle, playlist.songs.size),
-            thumbnailUrl = OfflinePlaylists.artwork(playlist),
+            thumbnailUrl = LocalPlaylistCovers.url(context, BuiltinCollectionArtwork.SCOPE, artwork[playlist.browseId]) ?: OfflinePlaylists.artwork(playlist),
             videoId = null,
             browseId = playlist.browseId,
         )
     }
+}
 
 @Composable
 private fun wavefoldRecapCards(offlinePlaylists: List<com.music.bitchord.data.OfflinePlaylist>) = offlinePlaylists.filter { it.isRecap }.sortedByDescending { it.id }.map { playlist ->

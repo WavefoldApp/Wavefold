@@ -46,6 +46,22 @@ object SearchHistory {
      */
     val addonRecent: StateFlow<List<String>> = _addonRecent.asStateFlow()
 
+    private val _localRecent = MutableStateFlow<List<String>>(emptyList())
+    val localRecent = _localRecent.asStateFlow()
+
+    fun recordLocalQuery(query: String) {
+        val text = query.trim().take(256)
+        if (text.isNotEmpty()) saveLocal((listOf(text) + _localRecent.value.filterNot {
+            it.equals(text, ignoreCase = true)
+        }).take(MAX_ENTRIES))
+    }
+    fun removeLocalQuery(query: String) = saveLocal(_localRecent.value.filterNot { it == query })
+    fun clearLocalQueries() = saveLocal(emptyList())
+    private fun saveLocal(value: List<String>) {
+        _localRecent.value = value
+        if (this::prefs.isInitialized) prefs.edit().putString("wavefold_local_search_history", json.encodeToString(addonSerializer, value)).apply()
+    }
+
     fun recordAddonQuery(query: String) {
         val text = query.trim()
         if (text.isEmpty()) return
@@ -78,6 +94,9 @@ object SearchHistory {
         _recent.value = runCatching {
             json.decodeFromString(serializer, prefs.getString(KEY_HISTORY, null) ?: "[]")
                 .map { it.withCorrectedType() }
+        }.getOrDefault(emptyList())
+        _localRecent.value = runCatching {
+            json.decodeFromString(addonSerializer, prefs.getString("wavefold_local_search_history", null) ?: "[]").take(MAX_ENTRIES)
         }.getOrDefault(emptyList())
         _addonRecent.value = runCatching {
             json.decodeFromString(addonSerializer, prefs.getString(KEY_ADDON_HISTORY, null) ?: "[]")

@@ -184,7 +184,7 @@ fun FloatingBottomBar(
     /** Called when the user taps the currently active tab (scroll-to-top). */
     onActiveTabTap: () -> Unit = {},
 ) {
-    val pillShape = RoundedCornerShape(percent = 50)
+    val pillShape = RoundedCornerShape(22.dp)
     val container = MaterialTheme.colorScheme.surface
     val reduceDynamicBlur = useSolidScrollChrome()
     val useGlass = LocalLiquidGlassEnabled.current && isGlassSupported()
@@ -350,7 +350,7 @@ fun FloatingBottomBar(
                     tab = tab,
                     selected = index == selectedIndex,
                     glassSpec = glassSpec,
-                    selectedTint = adaptiveTint,
+                    selectedTint = MaterialTheme.colorScheme.primary,
                     unselectedTint = adaptiveTint?.copy(alpha = 0.65f),
                     onClick = { onTabSelected(index) },
                     onActiveTabTap = onActiveTabTap,

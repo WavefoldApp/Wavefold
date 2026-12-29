@@ -412,12 +412,10 @@ internal fun SleeveNerdStats(
     /** The button under the stats; nothing where the player offers none. */
     bestPart: @Composable () -> Unit = {},
 ) {
-    val showNerdStats by PlayerSettings.showNerdStats.collectAsStateWithLifecycle()
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier,
     ) {
-        if (showNerdStats) NerdStatsLines(song)
         bestPart()
     }
 }
@@ -667,7 +665,7 @@ internal fun TransportRow(
     compact: Boolean = false,
     animationsActive: Boolean = true,
 ) {
-    val playSize = if (compact) 58.dp else 74.dp
+    val playSize = if (compact) 34.dp else 42.dp
     val playTouch = if (compact) 76.dp else 92.dp
     val skipSize = if (compact) 44.dp else PLAYER_SKIP_ICON_SIZE
     val reduceAnimation by PlayerSettings.reduceAnimation.collectAsStateWithLifecycle()
@@ -1387,6 +1385,7 @@ internal fun TransportGlyph(
                 previous = skipPrevious,
             )
         } else if (playPauseMotion != null) {
+            Box(Modifier.size(touchSize * .78f).background(Color(0xFFC91D3B), CircleShape))
             ExpandedPlayPauseGlyph(
                 motion = playPauseMotion,
                 interactionSource = interactionSource,
