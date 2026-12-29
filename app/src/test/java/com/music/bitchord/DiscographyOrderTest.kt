@@ -1,6 +1,8 @@
 package com.music.bitchord
 
 import com.music.bitchord.data.sortedByDiscography
+import com.music.bitchord.data.sortedForLibrary
+import com.music.bitchord.data.settings.LocalMusicSort
 import com.music.bitchord.data.LocalReleaseDates
 import com.music.bitchord.data.model.Song
 import org.junit.Assert.assertEquals
@@ -64,5 +66,54 @@ class DiscographyOrderTest {
         val second = track("reissue", "Same", "2025-01-01")
         val other = track("other", "Other", "2024-03-01")
         assertEquals(listOf("original","other","reissue"), order(second,first,other))
+    }
+
+    @Test fun artistAlwaysWinsOverTrackAndReleaseTitle() {
+        val zebra = track("A title", "A title", "2020", "Zebra")
+        val alpha = track("Z title", "Z title", "2025", "Alpha")
+        val beta = track("B title", "B title", "2010", "Beta")
+        assertEquals(listOf("Z title","B title","A title"), order(zebra,beta,alpha))
+        assertEquals(listOf("Z title","B title","A title"),
+            listOf(zebra,beta,alpha).sortedForLibrary(LocalMusicSort.DISCOGRAPHY).map { it.videoId })
+        assertEquals(listOf("A title","B title","Z title"),
+            listOf(zebra,beta,alpha).sortedForLibrary(LocalMusicSort.TITLE_ASC).map { it.videoId })
+    }
+
+    @Test fun reusedAlbumIdentityCannotMergeDifferentArtistsWithSameSingleTitle() {
+        val zebra = track("zebra", "Same title", "2020", "Zebra", identity="shared")
+        val alpha = track("alpha", "Same title", "2025", "Alpha", identity="shared")
+        val beta = track("beta", "Other title", "2010", "Beta")
+        assertEquals(listOf("alpha","beta","zebra"), order(zebra,beta,alpha))
+        assertEquals(listOf("alpha","beta","zebra"), order(alpha,beta,zebra))
+        // Missing album artist still uses actual track credit.
+        assertEquals(listOf("alpha","beta","zebra"),
+            order(zebra.copy(localAlbumArtist=null),beta,alpha.copy(localAlbumArtist=null)))
+    }
+
+    @Test fun collaborationUsesPrimaryArtistAndChronologicalReleaseOrder() {
+        val early = track("early", "Z release", "2020", "Alpha, Zebra")
+        val late = track("late", "A release", "2025", "Alpha")
+        val another = track("another", "A", "2010", "Beta")
+        assertEquals(listOf("early","late","another"), order(another,late,early))
+    }
+
+    @Test fun originalArtistCreditWinsOverEnrichedFeaturingByline() {
+        val zebra = track("zebra", "A title", "2020", "Guest, Zebra")
+            .copy(localAlbumArtist="<unknown>", localFileArtist="Zebra")
+        val beta = track("beta", "Z title", "2020", "Beta")
+        assertEquals(listOf("beta","zebra"), order(zebra,beta))
+    }
+
+    @Test fun unknownArtistNeverSortsAmongKnownArtistsByTitle() {
+        val missing = track("missing", "A title", "1990", "Unknown Artist")
+        val zebra = track("zebra", "Z title", "2020", "Zebra")
+        assertEquals(listOf("zebra","missing"), order(missing,zebra))
+    }
+
+    @Test fun creditedAlbumKeepsGuestTracksTogether() {
+        val first=track("first","Album","2020","Alpha",number=1,total=2,kind="ALBUM")
+        val guest=first.copy(videoId="guest",title="Guest song",artist="Zebra",trackNumber=2,localAlbumArtist=null)
+        val beta=track("beta","Other","2010","Beta")
+        assertEquals(listOf("first","guest","beta"),order(guest,beta,first))
     }
 }
