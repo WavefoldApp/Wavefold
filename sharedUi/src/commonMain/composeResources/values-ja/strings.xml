@@ -236,4 +236,5 @@
     <plurals name="library_item_count">
         <item quantity="other">%1$d件</item>
     </plurals>
+    <string name="listen_now">今すぐ聴く</string>
 </resources>
