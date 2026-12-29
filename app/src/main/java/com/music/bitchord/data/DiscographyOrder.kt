@@ -52,16 +52,31 @@ internal fun List<Song>.sortedByDiscography(locale: Locale = Locale.getDefault()
     fun text(s: String?): String? = s?.trim()?.takeUnless {
         it.isBlank() || it.equals("<unknown>", true)
     }
+    fun artistText(s: String?): String? = text(s)?.takeUnless { it.equals("Unknown Artist", true) }
     fun key(s: String?) = text(s)?.let(LocalTrackCredits::displayKey).orEmpty()
     data class Key(val identity: String, val artist: String = "", val album: String = "")
-    data class Release(val artist: String, val artistKey: String, val album: String, val date: String?, val songs: List<Song>, val id: String) {
+    data class Release(val artist: String?, val artistKey: String, val album: String, val date: String?, val songs: List<Song>, val id: String) {
         val dateKey = LocalReleaseDates.sortKey(date)
     }
     val groups = LinkedHashMap<Key, MutableList<Song>>()
-    fun primary(song:Song):String = text(song.localAlbumArtist)
-        ?: text(song.artists.firstOrNull()?.name)
-        ?: text(LocalTrackCredits.lead(song.localFileArtist ?: song.artist))
-        ?: song.artist
+    // Prefer the actual on-disk credit. The display byline can contain
+    // contributors inferred from a title; those must not determine the sort.
+    fun leadCredit(value: String?, song: Song): String? {
+        val credit = artistText(value) ?: return null
+        if (credit.none { it == ',' || it == ';' || it == '\u0000' || it == '&' } &&
+            !credit.contains(" feat", true) && !credit.contains(" ft", true) &&
+            !credit.contains(" featuring", true) && !credit.contains(" x ", true) &&
+            !credit.contains(" with ", true) && !credit.contains(" and ", true)) return credit
+        return LocalTrackCredits.displayNames("", credit,
+            albumArtist = song.localAlbumArtist,
+            structured = song.artists.map { it.name })
+            .firstNotNullOfOrNull(::artistText)
+    }
+    fun trackArtist(song: Song): String? =
+        leadCredit(song.localFileArtist, song) ?: leadCredit(song.artist, song)
+            ?: song.artists.firstNotNullOfOrNull { artistText(it.name) }
+    fun primary(song: Song): String? =
+        leadCredit(song.localAlbumArtist, song) ?: trackArtist(song)
     fun kind(song: Song): LocalReleaseKind? = LocalReleaseKind.authoritative(song)
         ?: LocalReleaseKind.fromTrackCount(song.title, song.albumName, song.localReleaseTotalTracks,
             song.trackNumber, song.discNumber, song.localReleaseTotalDiscs, song.durationText)
@@ -94,6 +109,42 @@ internal fun List<Song>.sortedByDiscography(locale: Locale = Locale.getDefault()
     fun date(raw: String?): String? = raw?.let { normalizedDates.getOrPut(it) { LocalReleaseDates.normalize(it) } }
     fun datesCompatible(a:String,b:String):Boolean =
         a==b || (a.length<b.length && b.startsWith("$a-")) || (b.length<a.length && a.startsWith("$b-"))
+    // Android IDs alone are not proof of common ownership. In particular
+    // eponymous singles from different artists can share the same album ID.
+    // Preserve complete albums (including guests) when ownership is clear.
+    fun ownerPartitions(rows: MutableList<Song>): List<Pair<String, MutableList<Song>>> {
+        if (rows.size < 2) return listOf("" to rows)
+        val declaredRows = rows.filter { artistText(it.localAlbumArtist) != null }
+            .distinctBy { key(it.localAlbumArtist) }
+        val declared = declaredRows.mapNotNull { artistText(it.localAlbumArtist) }
+        if (declared.size == 1 && rows.none {
+            artistText(it.localAlbumArtist) == null && kind(it) == LocalReleaseKind.SINGLE &&
+                trackArtist(it)?.let { name -> key(name) != key(leadCredit(declared.single(), it)) } == true
+        }) return listOf("" to rows)
+        val leads = if (declared.isEmpty()) rows.mapNotNull(::trackArtist).distinctBy(::key) else emptyList()
+        if (declared.isEmpty() && leads.size < 2) return listOf("" to rows)
+        if (declared.isEmpty() && rows.none { kind(it) == LocalReleaseKind.SINGLE }) {
+            // A consistent main artist may have guest-only tracks on an album.
+            // Distinct track positions without conflicting owner tags support
+            // that interpretation; duplicate positions do not.
+            val positions = rows.mapNotNull { row -> row.trackNumber?.let { (row.discNumber ?: 1) to it } }
+            val majority = LocalAlbumCredit.resolve(rows)
+            if (majority != null && positions.size == rows.size && positions.distinct().size == rows.size)
+                return listOf("" to rows)
+        }
+        val ownersByLead = declaredRows.groupBy { key(leadCredit(it.localAlbumArtist, it)) }
+        val byOwner = LinkedHashMap<String, MutableList<Song>>()
+        for (song in rows) {
+            val tag = artistText(song.localAlbumArtist)
+            val lead = if (tag == null) trackArtist(song) else null
+            val compatible = ownersByLead[key(lead)]?.singleOrNull()?.localAlbumArtist
+            val owner = tag ?: compatible ?: lead
+            val id = key(owner)
+            byOwner.getOrPut(id) { ArrayList() }.add(song)
+        }
+        return byOwner.map { (owner, tracks) -> owner to tracks }
+    }
+
     // A single Android album ID can cover an eponymous single, EP, and
     // album. Keep every declared type distinct; a row with no type can join
     // only an unambiguous release by its date (or the only known type).
@@ -159,16 +210,20 @@ internal fun List<Song>.sortedByDiscography(locale: Locale = Locale.getDefault()
     }
     val releases=ArrayList<Release>(groups.size)
     for((id,rows) in groups){
-        for((partition,ordered) in partitions(rows)){
-            if(ordered.size>1)ordered.sortWith(trackOrder)
-            val lead=ordered.first()
-            val artist=if (ordered.size == 1) primary(lead) else LocalAlbumCredit.resolve(ordered)?.display ?: primary(lead)
-            releases.add(Release(artist,key(artist),text(lead.albumName)?:lead.title,
-                LocalReleaseDates.forRelease(ordered.mapNotNull{date(it.localReleaseDate)}),ordered,"$id:$partition"))
+        for ((owner, ownedRows) in ownerPartitions(rows)) {
+            for((partition,ordered) in partitions(ownedRows)){
+                if(ordered.size>1)ordered.sortWith(trackOrder)
+                val lead=ordered.first()
+                val credit=if (ordered.size == 1) null else LocalAlbumCredit.resolve(ordered)?.display
+                val artist=leadCredit(credit,lead) ?: primary(lead)
+                releases.add(Release(artist,key(artist),text(lead.albumName)?:lead.title,
+                    LocalReleaseDates.forRelease(ordered.mapNotNull{date(it.localReleaseDate)}),ordered,"$id:$owner:$partition"))
+            }
         }
     }
     return releases.sortedWith(Comparator { a, b ->
-        alphabet.compare(a.artist, b.artist).takeIf { it != 0 }
+        compareValues(a.artist == null, b.artist == null).takeIf { it != 0 }
+            ?: alphabet.compare(a.artist.orEmpty(), b.artist.orEmpty()).takeIf { it != 0 }
             // Equivalent collation spellings (case, composed Unicode,
             // accent variants) must not put later singles before early
             // releases. Keep artist identity as a deterministic tie-breaker,
