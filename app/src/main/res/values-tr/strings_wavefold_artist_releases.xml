@@ -3,4 +3,5 @@
     <string name="wavefold_artist_singles">Tekliler</string>
     <string name="wavefold_artist_eps">EP’ler</string>
     <string name="wavefold_artist_appears_on">Yer aldığı yayınlar</string>
+    <string name="wavefold_release_ep">EP</string>
 </resources>

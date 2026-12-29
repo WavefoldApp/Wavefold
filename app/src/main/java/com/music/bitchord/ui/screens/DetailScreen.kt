@@ -1161,8 +1161,20 @@ private fun ReleaseHeader(
     /** The Cached songs folder's: saves every track on it to Downloads. Null hides it. */
     onDownloadAll: (() -> Unit)? = null,
 ) {
-    val (headerCredit, meta) = page.headerLines(songs.size, songs.playtime(page.browseId))
-    val localRelease = page.type == BrowseType.ALBUM && (LocalGroups.isLocalAlbum(page.browseId) || songs.any { it.localUri != null })
+    // The browse type is a navigation category shared by albums, EPs and
+    // singles. Use the entire loaded edition, not the navigation category,
+    // card subtitle, search results or a user-selected sort order.
+    val releaseTracks = (page.songs as? UiState.Success)?.data.orEmpty()
+    val localRelease = page.type == BrowseType.ALBUM &&
+        (LocalGroups.isLocalAlbum(page.browseId) || releaseTracks.any { it.localUri != null })
+    val releaseKind = if (localRelease && releaseTracks.isNotEmpty()) {
+        if (releaseTracks.size < 128) remember(releaseTracks) {
+            LocalReleaseKind.classifyRelease(releaseTracks)
+        } else localBackgroundValueRetained(page.browseId, LocalSnapshotIdentity(releaseTracks)) {
+            LocalReleaseKind.classifyRelease(releaseTracks)
+        }
+    } else null
+    val (headerCredit, meta) = page.headerLines(songs.size, songs.playtime(page.browseId), localRelease, releaseKind)
     val credit = if (localRelease && songs.isNotEmpty()) {
         // Do not accidentally credit an album to a featured artist because
         // the first visible track happened to be a collaboration.
@@ -2768,7 +2780,12 @@ private fun ArtistShelfGridPage(
  * and a home card frequently knows neither.
  */
 @Composable
-private fun DetailPage.headerLines(trackCount: Int, playtime: String? = null): Pair<String, String> {
+private fun DetailPage.headerLines(
+    trackCount: Int,
+    playtime: String? = null,
+    localRelease: Boolean = false,
+    releaseKind: LocalReleaseKind? = null,
+): Pair<String, String> {
     val parts = subtitle.split("•", "·").map { it.trim() }.filter { it.isNotEmpty() }
     val year = parts.lastOrNull { it.length == 4 && it.all(Char::isDigit) }
     val kind = parts.firstOrNull { it.lowercase(Locale.ROOT) in KIND_WORDS }
@@ -2783,8 +2800,18 @@ private fun DetailPage.headerLines(trackCount: Int, playtime: String? = null): P
         LocalGroups.isDirectory(browseId) -> stringResource(R.string.folder)
         else -> null
     }
+    val kindLabel = if (localRelease) {
+        // Do not flash "Album" while a local release is loading. Once the
+        // edition arrives, the shared classifier supplies its localized type.
+        when (releaseKind) {
+            LocalReleaseKind.ALBUM -> stringResource(R.string.album)
+            LocalReleaseKind.EP -> stringResource(R.string.wavefold_release_ep)
+            LocalReleaseKind.SINGLE -> stringResource(R.string.shelf_single)
+            null -> null
+        }
+    } else kind ?: localKind ?: type.localizedLabel()
     val meta = listOfNotNull(
-        (kind ?: localKind ?: type.localizedLabel())?.capitalizeWords(),
+        kindLabel?.capitalizeWords(),
         year,
         trackCount.takeIf { it > 0 }?.let {
             pluralStringResource(R.plurals.track_count_plural, it, it).capitalizeWords()

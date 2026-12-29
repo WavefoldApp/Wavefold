@@ -26,7 +26,7 @@ Release publication is blocked if any required suite fails:
 - **Repository and release policies:** tracked-file hygiene, absence of credentials, tag policy, signing and simulated packages.
 - **Static regressions:** independent library, interface and privacy checks of current source wiring.
 - **SQLite catalog:** synthetic catalogs of 10,000 and 100,000 tracks in standard CI; one million for main pull requests, tags or the manual `full_catalog` run.
-- **Synthetic audio codecs and conversion:** generated AAC/ALAC fixtures, lossless PCM comparison, and MP3/FLAC conversion with embedded cover and metadata checks.
+- **Synthetic audio codecs:** generated AAC/ALAC fixtures and lossless PCM comparison.
 - **Validate Android:** shared and shared UI JVM tests, Android unit tests, sorting, mixes, annual Recap and memory budgets, followed by a development APK build and production vital lint in one Gradle task graph.
 - **Production packaging parity (dev/main pushes and pull requests):** independent, parallel job builds all production APKs with a disposable key and performs the same packaging checks.
 

@@ -3,4 +3,5 @@
     <string name="wavefold_artist_singles">Singles</string>
     <string name="wavefold_artist_eps">EPs</string>
     <string name="wavefold_artist_appears_on">Mitgewirkt auf</string>
+    <string name="wavefold_release_ep">EP</string>
 </resources>

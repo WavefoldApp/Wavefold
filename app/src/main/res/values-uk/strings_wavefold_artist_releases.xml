@@ -3,4 +3,6 @@
     <string name="wavefold_artist_singles">Сингли</string>
     <string name="wavefold_artist_eps">EP</string>
     <string name="wavefold_artist_appears_on">Бере участь у</string>
+    <string name="wavefold_release_ep">EP</string>
+    <string name="shelf_single">Сингл</string>
 </resources>

@@ -3,4 +3,5 @@
     <string name="wavefold_artist_singles">싱글</string>
     <string name="wavefold_artist_eps">EP</string>
     <string name="wavefold_artist_appears_on">참여 앨범</string>
+    <string name="wavefold_release_ep">EP</string>
 </resources>

@@ -24,6 +24,14 @@ internal object LocalReleaseDates {
         }
     }
 
+    /** Unknown month/day goes after known dates in the same year/month,
+     * rather than pretending a year-only tag means January 1. */
+    fun sortKey(date: String?): String? = when (date?.length) {
+        4 -> "$date-99-99"
+        7 -> "$date-99"
+        else -> date
+    }
+
     /** Prefer precision in the same year, then the earliest declared date. */
     fun forRelease(dates: List<String>): String? {
         val earliest = dates.minOfOrNull { it.take(4) } ?: return null
@@ -44,15 +52,19 @@ internal fun List<Song>.sortedByDiscography(locale: Locale = Locale.getDefault()
     fun text(s: String?): String? = s?.trim()?.takeUnless {
         it.isBlank() || it.equals("<unknown>", true)
     }
-    fun key(s: String?) = text(s)?.lowercase(Locale.ROOT).orEmpty()
+    fun key(s: String?) = text(s)?.let(LocalTrackCredits::displayKey).orEmpty()
     data class Key(val identity: String, val artist: String = "", val album: String = "")
-    data class Release(val artist: String, val artistKey: String, val album: String, val date: String?, val songs: List<Song>, val id: String)
+    data class Release(val artist: String, val artistKey: String, val album: String, val date: String?, val songs: List<Song>, val id: String) {
+        val dateKey = LocalReleaseDates.sortKey(date)
+    }
     val groups = LinkedHashMap<Key, MutableList<Song>>()
     fun primary(song:Song):String = text(song.localAlbumArtist)
         ?: text(song.artists.firstOrNull()?.name)
         ?: text(LocalTrackCredits.lead(song.localFileArtist ?: song.artist))
         ?: song.artist
-    fun kind(song:Song):LocalReleaseKind? = LocalReleaseKind.effective(song)
+    fun kind(song: Song): LocalReleaseKind? = LocalReleaseKind.authoritative(song)
+        ?: LocalReleaseKind.fromTrackCount(song.title, song.albumName, song.localReleaseTotalTracks,
+            song.trackNumber, song.discNumber, song.localReleaseTotalDiscs, song.durationText)
     for (song in this) {
         val identity = text(song.localAlbumPageId) ?: text(song.albumId)
         val album = text(song.albumName)
@@ -90,7 +102,7 @@ internal fun List<Song>.sortedByDiscography(locale: Locale = Locale.getDefault()
     fun partitions(rows:MutableList<Song>):List<Pair<String,MutableList<Song>>> {
         if(rows.size<2)return listOf("" to rows)
         val kinds=rows.mapNotNull(::kind).distinct()
-        val kindGroups=if(kinds.size<2) listOf((kinds.firstOrNull()?.name.orEmpty()) to rows) else {
+        val kindGroups=if(kinds.size<2) listOf(LocalReleaseKind.classifyRelease(rows).name to rows) else {
             val byType=LinkedHashMap<LocalReleaseKind,MutableList<Song>>()
             val unknown=ArrayList<Song>()
             rows.forEach{song->kind(song)?.let{byType.getOrPut(it){ArrayList()}.add(song)}?:unknown.add(song)}
@@ -110,6 +122,14 @@ internal fun List<Song>.sortedByDiscography(locale: Locale = Locale.getDefault()
             // when unique. A multitrack single with one declared date stays
             // intact and plays in its own disc/track order.
             if(type!=LocalReleaseKind.SINGLE.name || items.size<2) return@flatMap listOf(type to items)
+            // Different track release dates do not split a complete,
+            // position-tagged multi-track single (e.g. an advance track).
+            val totals = items.mapNotNull { it.localReleaseTotalTracks }.distinct()
+            val total = totals.singleOrNull()
+            if (total != null && total > 1 && items.size == total &&
+                items.all { (it.discNumber ?: 1) == 1 } &&
+                items.mapNotNull { it.trackNumber }.toSet() == (1..total).toSet())
+                return@flatMap listOf(type to items)
             val available=items.mapNotNull{date(it.localReleaseDate)}.toSet()
             val prefixes=HashSet<String>()
             fun parents(d:String):List<String> = when(d.length){
@@ -142,17 +162,21 @@ internal fun List<Song>.sortedByDiscography(locale: Locale = Locale.getDefault()
         for((partition,ordered) in partitions(rows)){
             if(ordered.size>1)ordered.sortWith(trackOrder)
             val lead=ordered.first()
-            val artist=if(ordered.size==1)primary(lead) else LocalAlbumCredit.resolve(ordered)?.display ?: primary(lead)
+            val artist=if (ordered.size == 1) primary(lead) else LocalAlbumCredit.resolve(ordered)?.display ?: primary(lead)
             releases.add(Release(artist,key(artist),text(lead.albumName)?:lead.title,
                 LocalReleaseDates.forRelease(ordered.mapNotNull{date(it.localReleaseDate)}),ordered,"$id:$partition"))
         }
     }
     return releases.sortedWith(Comparator { a, b ->
         alphabet.compare(a.artist, b.artist).takeIf { it != 0 }
-            ?: a.artistKey.compareTo(b.artistKey).takeIf { it != 0 }
+            // Equivalent collation spellings (case, composed Unicode,
+            // accent variants) must not put later singles before early
+            // releases. Keep artist identity as a deterministic tie-breaker,
+            // not a separate chronological run; do not merge their records.
             ?: compareValues(a.date == null, b.date == null).takeIf { it != 0 }
-            ?: compareValues(a.date, b.date).takeIf { it != 0 }
+            ?: compareValues(a.dateKey, b.dateKey).takeIf { it != 0 }
             ?: alphabet.compare(a.album, b.album).takeIf { it != 0 }
+            ?: a.artistKey.compareTo(b.artistKey).takeIf { it != 0 }
             ?: a.id.compareTo(b.id)
     }).flatMapTo(ArrayList(size)) { it.songs }
 }

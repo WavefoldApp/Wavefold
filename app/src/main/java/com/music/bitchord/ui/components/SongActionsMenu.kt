@@ -198,7 +198,6 @@ fun SongActionsMenu(
     fromQueue: Boolean = false,
     onEditMetadata: (() -> Unit)? = null,
     onEditBatchMetadata: (() -> Unit)? = null,
-    onConvertAudio: (() -> Unit)? = null,
     onSongInfo: () -> Unit,
 ) {
     var pickingSleepTimer by remember { mutableStateOf(false) }
@@ -401,9 +400,6 @@ fun SongActionsMenu(
         }
         onEditBatchMetadata?.let {
             ActionRow(SfIcons.Pencil, stringResource(R.string.metadata_batch_title), accent = palette.accent, onClick = it)
-        }
-        onConvertAudio?.let {
-            ActionRow(SfIcons.Cached, stringResource(R.string.wavefold_convert_audio), accent = palette.accent, onClick = it)
         }
         ActionRow(SfIcons.Info, stringResource(R.string.song_info), accent = palette.accent) {
             onSongInfo()
