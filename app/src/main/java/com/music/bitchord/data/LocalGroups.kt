@@ -309,10 +309,10 @@ object LocalGroups {
      * The Artists tab, by name. No cover of their own: a track's sleeve is not
      * a picture of whoever made it, so the page opens on a placeholder.
      */
-    fun artistsOf(folderId: String, songs: List<Song>): List<LocalGroup> {
+    fun artistsOf(folderId: String, songs: List<Song>, rememberEvidence: Boolean = folderId == "local:all", knownEvidence: Set<String>? = null): List<LocalGroup> {
         val alphabet = Collator.getInstance().apply { strength = Collator.PRIMARY }
         val grouped = LinkedHashMap<String, Pair<String, MutableList<Song>>>()
-        val known = knownArtists(songs, rememberLibrary=folderId=="local:all")
+        val known = knownEvidence ?: knownArtists(songs, rememberLibrary=rememberEvidence)
         for (song in songs) {
             for (name in artistNames(song,known)) {
                 grouped.getOrPut(LocalTrackCredits.displayKey(name)) { name to mutableListOf() }.second.add(song)

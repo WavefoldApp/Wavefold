@@ -2444,13 +2444,8 @@ fun NowPlayingScreen(
                             onScrub = onScrub,
                             onScrubFinished = onScrubFinished,
                         ) {
-                            PlaybackQualityLabel(
-                                song = song,
-                                isLoading = isLoading,
-                                modifier = Modifier
-                                    .align(Alignment.Center)
-                                    .padding(horizontal = 8.dp),
-                            )
+
+                            // Technical format remains in Audio Pipeline and track information.
                         }
                     },
                     transport = {
@@ -2872,13 +2867,8 @@ fun NowPlayingScreen(
                                     onScrub = onScrub,
                                     onScrubFinished = onScrubFinished,
                                 ) {
-                                    PlaybackQualityLabel(
-                                        song = song,
-                                        isLoading = isLoading,
-                                        modifier = Modifier
-                                            .align(Alignment.Center)
-                                            .padding(horizontal = 8.dp),
-                                    )
+
+                            // Technical format remains in Audio Pipeline and track information.
                                 }
                             },
                             transport = {
@@ -3945,7 +3935,7 @@ fun NowPlayingScreen(
                         // it docks.
                         fun sleeveShown(): Float = bannerShown() * dockT()
                         fun sleeveCorner(): Dp {
-                            val corner = 8.dp * (1f - sleeveShown())
+                            val corner = 24.dp * (1f - sleeveShown())
                             val t = dockT()
                             return if (dock == null || t >= 1f) corner else lerp(dock.miniArtCorner(), corner, t)
                         }
@@ -4931,13 +4921,8 @@ fun NowPlayingScreen(
                         onScrub = onScrub,
                         onScrubFinished = onScrubFinished,
                     ) {
-                        PlaybackQualityLabel(
-                            song = song,
-                            isLoading = isLoading,
-                            modifier = Modifier
-                                .align(Alignment.Center)
-                                .padding(horizontal = 8.dp),
-                        )
+
+                            // Technical format remains in Audio Pipeline and track information.
                     }
 
                     val transport: @Composable () -> Unit = {

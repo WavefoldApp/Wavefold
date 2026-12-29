@@ -54,6 +54,7 @@ internal data class LocalPlaylistEditTarget(
     val description: String,
     val coverFileName: String?,
     val fallbackArtwork: String?,
+    val coverOnly: Boolean = false,
 )
 
 @Composable
@@ -84,7 +85,7 @@ internal fun LocalPlaylistEditor(
 
     WavefoldOptionsDialog(
         onDismissRequest = { if (!busy) onDismiss() },
-        title = { Text(stringResource(R.string.local_playlist_editor_title)) },
+        title = { Text(stringResource(if (target.coverOnly) R.string.local_playlist_editor_cover else R.string.local_playlist_editor_title)) },
         text = {
             Column(
                 modifier = Modifier.fillMaxWidth().heightIn(max = 420.dp).verticalScroll(rememberScrollState()),
@@ -126,6 +127,7 @@ internal fun LocalPlaylistEditor(
                         error = false
                     }) { Text(stringResource(R.string.local_playlist_editor_reset_cover)) }
                 }
+                if (!target.coverOnly) {
                 WavefoldFormField(
                     value = title, onValueChange = { title = it.take(120) },
                     label = stringResource(R.string.local_playlist_editor_name),
@@ -136,6 +138,7 @@ internal fun LocalPlaylistEditor(
                     label = stringResource(R.string.local_playlist_editor_description),
                     modifier = Modifier.fillMaxWidth(), minLines = 2, maxLines = 5, enabled = !busy,
                 )
+                }
                 if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
                 if (error) Text(
                     stringResource(R.string.local_playlist_editor_error),
@@ -144,7 +147,7 @@ internal fun LocalPlaylistEditor(
             }
         },
         confirmButton = {
-            TextButton(enabled = !busy && title.isNotBlank(), onClick = {
+            TextButton(enabled = !busy && (target.coverOnly || title.isNotBlank()), onClick = {
                 val picked = selection
                 busy = true
                 error = false

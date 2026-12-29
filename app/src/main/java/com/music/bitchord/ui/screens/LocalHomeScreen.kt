@@ -13,6 +13,11 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -53,6 +58,7 @@ import coil3.compose.AsyncImage
 import com.music.bitchord.R
 import com.music.bitchord.data.LocalMediaRepository
 import com.music.bitchord.data.model.Song
+import com.music.bitchord.data.model.ShelfItem
 import com.music.bitchord.data.model.UiState
 import com.music.bitchord.data.stats.ListeningStats
 import com.music.bitchord.data.stats.LocalHomeKind
@@ -87,6 +93,8 @@ internal fun LocalHomeScreen(
     recapAnnouncement: ReplayYearBadge?,
     onPlay: (List<Song>, Int, String) -> Unit,
     onSongLongPress: (Song) -> Unit,
+    mixCards: List<ShelfItem> = emptyList(),
+    onOpenMix: (ShelfItem) -> Unit = {},
 ) {
     val context = LocalContext.current
     val library by librarySongs.collectAsStateWithLifecycle()
@@ -145,11 +153,41 @@ internal fun LocalHomeScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item(key = "local:heading") {
-                HomeBrandHeader(replayYear)
+                HomeBrandHeader(replayYear, title = stringResource(R.string.home))
             }
             recapAnnouncement?.let { badge ->
                 item(key = "local:recap-announcement:${badge.year}") {
                     RecapAnnouncementBanner(badge)
+                }
+            }
+            val featured = visible.firstOrNull { it.first == LocalHomeKind.RECENT } ?: visible.firstOrNull()
+            featured?.let { (kind, songs) ->
+                val song = songs.firstOrNull()
+                if (song != null) item(key = "local:aurora-feature") {
+                    val section = stringResource(when (kind) {
+                        LocalHomeKind.RECENT -> R.string.local_home_recent
+                        LocalHomeKind.TOP -> R.string.local_home_top
+                        LocalHomeKind.ON_REPEAT -> R.string.local_home_on_repeat
+                    })
+                    AuroraFeaturedTrack(song, section,
+                        onClick = { onPlay(songs, 0, section) }, onLongClick = { onSongLongPress(song) })
+                }
+            }
+            if (mixCards.isNotEmpty()) item(key = "local:aurora-mixes") {
+                Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(stringResource(R.string.wavefold_auto_mixes), style = MaterialTheme.typography.titleLarge, color = colors.onBackground)
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        mixCards.take(2).forEach { mix ->
+                            Box(Modifier.weight(1f).height(116.dp).clip(RoundedCornerShape(20.dp))
+                                .background(colors.surfaceVariant).clickable { onOpenMix(mix) }) {
+                                AsyncImage(mix.thumbnailUrl, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                                Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = .78f)))))
+                                Text(mix.title, Modifier.align(Alignment.BottomStart).padding(12.dp), color = Color.White,
+                                    style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            }
+                        }
+                        if (mixCards.size == 1) Spacer(Modifier.weight(1f))
+                    }
                 }
             }
             item(key = "local:statistics") {
@@ -245,7 +283,7 @@ private fun LocalHomeTrack(
     onLongClick: () -> Unit,
 ) {
     Column(
-        Modifier.width(108.dp)
+        Modifier.width(116.dp)
             // Round the artwork, not the whole card: the lower corner was
             // cutting through the first letter of the artist's name.
             .combinedClickable(role = Role.Button, onClick = onClick, onLongClick = onLongClick)
@@ -256,7 +294,7 @@ private fun LocalHomeTrack(
             it.startsWith("content://") || it.startsWith("file://")
         }
         Box(
-            Modifier.size(108.dp).clip(RoundedCornerShape(14.dp))
+            Modifier.size(116.dp).clip(RoundedCornerShape(16.dp))
                 .background(MaterialTheme.colorScheme.surfaceVariant),
             contentAlignment = Alignment.Center,
         ) {
@@ -305,6 +343,28 @@ private fun RecapAnnouncementBanner(badge:ReplayYearBadge) {
             contentAlignment=Alignment.Center) {
             Icon(Icons.Rounded.PlayArrow,contentDescription=null,tint=Color.White,
                 modifier=Modifier.size(29.dp))
+        }
+    }
+}
+
+/** A real listening-history pick, not a simulated recommendation or online feed. */
+@Composable
+private fun AuroraFeaturedTrack(song: Song, label: String, onClick: () -> Unit, onLongClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp).clip(RoundedCornerShape(24.dp))
+        .background(colors.surface).combinedClickable(role = Role.Button, onClick = onClick, onLongClick = onLongClick)
+        .padding(10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Box(Modifier.weight(1.08f).aspectRatio(1f).clip(RoundedCornerShape(18.dp)).background(colors.surfaceVariant),
+            contentAlignment = Alignment.Center) {
+            val url = song.thumbnailUrl?.takeIf { it.startsWith("content://") || it.startsWith("file://") }
+            if (url == null) Icon(BitChordIcons.MusicNote, null, tint = colors.onSurfaceVariant)
+            else AsyncImage(url, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+        }
+        Column(Modifier.weight(1f).padding(vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(label, color = colors.primary, style = MaterialTheme.typography.labelMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(song.title, color = colors.onSurface, style = MaterialTheme.typography.headlineMedium, maxLines = 3, overflow = TextOverflow.Ellipsis)
+            Text(song.artist, color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            IconButton(onClick = onClick) { Icon(Icons.Rounded.PlayArrow, stringResource(R.string.play), tint = colors.primary) }
         }
     }
 }

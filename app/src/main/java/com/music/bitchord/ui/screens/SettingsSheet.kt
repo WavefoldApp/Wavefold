@@ -256,7 +256,6 @@ fun SettingsScreen(
     // which caches the codec-list walk for the life of the process.
     val dolbyAtmosSupported = DeviceCodecs.playsDolbyAtmos
     val spatialAudio by AppSettings.spatialAudio.collectAsStateWithLifecycle()
-    val nerdStats by AppSettings.showNerdStats.collectAsStateWithLifecycle()
     val bestPart by AppSettings.showBestPart.collectAsStateWithLifecycle()
     val keepScreenOn by AppSettings.keepScreenOn.collectAsStateWithLifecycle()
     val reduceAnimation by AppSettings.reduceAnimation.collectAsStateWithLifecycle()
@@ -2163,21 +2162,7 @@ fun SettingsScreen(
                     onClick = { AppSettings.setShowBestPart(!bestPart) },
                 )
             }
-            val showNerdStatsTitle = stringResource(R.string.show_nerd_stats)
-            row(showNerdStatsTitle, "debug", "bitrate", "codec", settingId = R.string.show_nerd_stats) {
-                SettingsRow(
-                    icon = SfIcons.BarChart,
-                    title = showNerdStatsTitle,
-                    subtitle = stringResource(R.string.show_nerd_stats_subtitle),
-                    trailing = {
-                        IosSwitch(
-                            checked = nerdStats,
-                            onCheckedChange = AppSettings::setShowNerdStats,
-                        )
-                    },
-                    onClick = { AppSettings.setShowNerdStats(!nerdStats) },
-                )
-            }
+
 
         }
 
@@ -3336,7 +3321,7 @@ private val groupedSettingsBlocks = listOf(
         R.string.player_theme, R.string.full_screen_cover_art, R.string.portrait_cover_art, R.string.animated_cover_art, R.string.animated_cover_cellular,
     )),
     SettingsBlock(SettingsCategory.PLAYER, R.string.settings_block_player_controls, listOf(
-        R.string.player_swipe_skips_tracks, R.string.hide_volume_bar, R.string.hide_player_handle, R.string.show_total_duration, R.string.show_queue_history, R.string.hide_song_status, R.string.show_best_part, R.string.show_nerd_stats,
+        R.string.player_swipe_skips_tracks, R.string.hide_volume_bar, R.string.hide_player_handle, R.string.show_total_duration, R.string.show_queue_history, R.string.hide_song_status, R.string.show_best_part,
     )),
     SettingsBlock(SettingsCategory.PLAYER, R.string.settings_block_player_display, listOf(
         R.string.hide_status_bar_in_player, R.string.keep_screen_on,

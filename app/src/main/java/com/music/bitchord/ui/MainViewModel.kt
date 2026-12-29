@@ -2612,7 +2612,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
      */
     fun submitSearch() {
         val q = _query.value.trim()
-        if (q.isEmpty() || _searchSource.value == SearchSource.LIBRARY) return
+        if (q.isEmpty()) return
+        if (_searchSource.value == SearchSource.LIBRARY) {
+            SearchHistory.recordLocalQuery(q)
+            return
+        }
         searchSubmitted = true
         _suggestions.value = emptyList()
         _typeaheadResults.value = emptyList()

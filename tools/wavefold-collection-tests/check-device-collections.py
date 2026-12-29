@@ -19,7 +19,18 @@ assert 'pluralStringResource(R.plurals.song_count_plural, it, it)' in lib
 assert 'val downloadedMusicCount by produceState<Int?>' in main and 'uniqueDownloadCount(savedDownloads)' in main and 'withContext(Dispatchers.Default)' in main
 assert 'val automaticLocalCover = page.browseId == "local:all"' in detail and 'val automaticDownloadsCover = page.browseId == "local:downloads"' in detail
 assert 'LocalMusicCollectionCover(Modifier.matchParentSize())' in detail and 'DownloadsCollectionCover(Modifier.matchParentSize())' in detail
-assert '"local:all" -> LocalMusicCollectionCover' in home and '"local:downloads" -> DownloadsCollectionCover' in home
+assert '"local:all", "local:offline:liked" -> {' in home
+assert 'if (custom != null)' in home
+assert 'else if (item.browseId == "local:all") LocalMusicCollectionCover' in home
+assert 'else LikedMusicCollectionCover' in home and '"local:downloads" -> DownloadsCollectionCover' in home
+assert 'val customCover = com.music.bitchord.data.LocalPlaylistCovers.url' in detail
+assert 'if (customCover != null)' in detail
+assert 'BuiltinCollectionArtwork.set(context, id, cover)' in main
+store=(base/'data/BuiltinCollectionArtwork.kt').read_text()
+assert 'private val allowed = setOf(LOCAL, LIKED)' in store and 'if (!supports(id)) return false' in store
+assert 'LocalPlaylistCovers.url(context, SCOPE, filename) == null' in store
+assert 'if (filename == null) remove(id)' in store
+assert 'coverOnly = true' in main
 assert 'trackKey = "local:downloads"' in covers and 'BitChordIcons.Download' in covers and 'continuous = false' in covers
 assert 'thumbnailUrl = thumbnailUrl.takeUnless { deviceSubtitle != null }' in vm and 'subtitle = deviceSubtitle ?: subtitle' in vm
 assert 'isDevice -> LocalFolderTab.DEVICE' in main and 'selectable = isDownloads || isCache' in main

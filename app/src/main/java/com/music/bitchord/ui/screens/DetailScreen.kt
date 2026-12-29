@@ -1194,6 +1194,9 @@ private fun ReleaseHeader(
     var artFailed by remember(page.thumbnailUrl) { mutableStateOf(false) }
     // A placeholder is a sleeve or it is nothing, as on the player: blown out
     // to the page's width it would only tint the top of the screen.
+    val customCovers by com.music.bitchord.data.BuiltinCollectionArtwork.covers.collectAsStateWithLifecycle()
+    val customCover = com.music.bitchord.data.LocalPlaylistCovers.url(androidx.compose.ui.platform.LocalContext.current,
+        com.music.bitchord.data.BuiltinCollectionArtwork.SCOPE, customCovers[page.browseId])
     val likedCover = OfflinePlaylists.isLikedPage(page.browseId)
     val automaticLocalCover = page.browseId == "local:all"
     val automaticDownloadsCover = page.browseId == "local:downloads"
@@ -1279,7 +1282,9 @@ private fun ReleaseHeader(
             // placeholder sleeve rather than an empty square. Not shown while a
             // real one is still on its way, so a loading cover doesn't flash
             // a glyph first.
-            if (automaticLocalCover) {
+            if (customCover != null) {
+                AsyncImage(customCover, null, Modifier.matchParentSize(), contentScale = ContentScale.Crop)
+            } else if (automaticLocalCover) {
                 LocalMusicCollectionCover(Modifier.matchParentSize())
             } else if (automaticDownloadsCover) {
                 DownloadsCollectionCover(Modifier.matchParentSize())
