@@ -239,4 +239,5 @@
         <item quantity="many">%1$d elementów</item>
         <item quantity="other">%1$d elementu</item>
     </plurals>
+    <string name="listen_now">Posłuchaj teraz</string>
 </resources>

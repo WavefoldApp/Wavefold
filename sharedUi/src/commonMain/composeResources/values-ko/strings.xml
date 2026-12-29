@@ -319,4 +319,5 @@
     <plurals name="library_item_count">
         <item quantity="other">%1$d개 항목</item>
     </plurals>
+    <string name="listen_now">지금 듣기</string>
 </resources>
