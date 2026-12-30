@@ -52,7 +52,11 @@ class PackagePolicy(unittest.TestCase):
         stable = package_release.release_notes("2.0.0")
         self.assertIn("Development beta. Local music player for Android.", beta)
         self.assertIn("Stable release. Local music player for Android.", stable)
-        for notes in (beta, stable):
+        redesign = package_release.release_notes("2.0.0-redesign.1")
+        self.assertIn("Experimental Aurora Editorial redesign", redesign)
+        self.assertIn("Grouped offline search", redesign)
+        self.assertIn("Real-device validation is still in progress", redesign)
+        for notes in (beta, stable, redesign):
             self.assertIn("Signature and integrity verified", notes)
             self.assertNotIn("![", notes)
             self.assertNotIn("BitChord", notes)

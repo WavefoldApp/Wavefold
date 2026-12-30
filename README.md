@@ -2,20 +2,20 @@
 
 <img src="docs/assets/wavefold-logo.svg" width="96" alt="Wavefold icon">
 
-# Wavefold · Development
+# Wavefold · Experimental redesign
 
 **Your local library, audio and personal listening experience.**
 
 **English** · [Português (Brasil)](docs/pt-BR/README.md)
 
-[Main](https://github.com/WavefoldApp/Wavefold/tree/main) · [GitHub Actions](https://github.com/WavefoldApp/Wavefold/actions/workflows/pipeline.yml?query=branch%3Adev) · [Issues](https://github.com/WavefoldApp/Wavefold/issues) · [GPL-3.0](LICENSE)
+[Main](https://github.com/WavefoldApp/Wavefold/tree/main) · [GitHub Actions](https://github.com/WavefoldApp/Wavefold/actions/workflows/pipeline.yml?query=branch%3Are-design) · [Issues](https://github.com/WavefoldApp/Wavefold/issues) · [GPL-3.0](LICENSE)
 
-[![Pipeline dev](https://github.com/WavefoldApp/Wavefold/actions/workflows/pipeline.yml/badge.svg?branch=dev)](https://github.com/WavefoldApp/Wavefold/actions/workflows/pipeline.yml?query=branch%3Adev)
+[![Pipeline re-design](https://github.com/WavefoldApp/Wavefold/actions/workflows/pipeline.yml/badge.svg?branch=re-design)](https://github.com/WavefoldApp/Wavefold/actions/workflows/pipeline.yml?query=branch%3Are-design)
 
 </div>
 
 > [!IMPORTANT]
-> This is the Wavefold v2.0.0 development branch. Changes may be incomplete; a successful build is not a substitute for testing on real devices. Stable versions are integrated into `main` through pull requests.
+> This is the experimental Aurora Editorial redesign branch. Its first prerelease is `v2.0.0-redesign.1`; it is independent of normal Beta and Stable updates. A successful build does not replace real-device testing. Back up your library settings before switching between channels.
 
 ## Current scope
 
@@ -71,7 +71,7 @@ The normal open-source build works without the proprietary Discord SDK. For an a
 The Gradle configuration and [pipeline](.github/workflows/pipeline.yml) are the source of truth for dependency versions.
 
 ```bash
-git clone --branch dev https://github.com/WavefoldApp/Wavefold.git
+git clone --branch re-design https://github.com/WavefoldApp/Wavefold.git
 cd Wavefold
 ```
 
@@ -125,6 +125,7 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md) before co
 
 ## Publishing
 
+- `re-design`: experimental builds and redesign tags, such as `v2.0.0-redesign.1`.
 - `dev`: development builds, tests and beta tags, such as `v2.0.0-beta`, `v2.0.0-beta.1`.
 - `main`: stable releases, such as `v2.0.0`.
 
