@@ -3,6 +3,7 @@ package app.wavefold.player.ui.screens
 import app.wavefold.player.data.settings.AppSettings
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -63,6 +64,7 @@ import app.wavefold.player.data.OfflinePlaylist
 import app.wavefold.player.data.stats.ByWavefoldMix
 import app.wavefold.player.data.stats.WavefoldDayPart
 import app.wavefold.player.ui.theme.rememberWavefoldDay
+import app.wavefold.player.ui.theme.recentCardPalette
 import app.wavefold.player.data.model.Song
 import app.wavefold.player.data.model.ShelfItem
 import app.wavefold.player.data.model.UiState
@@ -337,14 +339,21 @@ private fun RecentListeningCard(
     showPlaying: Boolean = false,
 ) {
     val colors = MaterialTheme.colorScheme
+    val palette = recentCardPalette(colors.background, colors.surface, colors.surfaceContainerHighest, colors.onSurface)
+    val shape = RoundedCornerShape(24.dp)
     val fontScale = LocalDensity.current.fontScale
     // Pager pages receive the same width; their height must depend on that
     // width and accessibility settings, never title length or artwork shape.
     BoxWithConstraints(modifier) {
         val coverSize = ((maxWidth - 32.dp) * .49f).coerceIn(0.dp, 208.dp)
         val cardHeight = maxOf(194.dp, coverSize + 20.dp) + 100.dp * (fontScale - 1f).coerceIn(0f, 1.5f)
-        Row(Modifier.fillMaxWidth().height(cardHeight).clip(RoundedCornerShape(24.dp))
-            .background(colors.surface).combinedClickable(role = Role.Button, onClick = onClick, onLongClick = onLongClick)
+        // The square artwork is vertically centered in the padded row.
+        // Start the text at that same top edge, not at the card's top padding.
+        val coverTopInset = ((cardHeight - 20.dp - coverSize) / 2).coerceAtLeast(0.dp)
+        Row(Modifier.fillMaxWidth().height(cardHeight).clip(shape)
+            .background(palette.fill)
+            .then(palette.outline?.let { Modifier.border(1.dp, it, shape) } ?: Modifier)
+            .combinedClickable(role = Role.Button, onClick = onClick, onLongClick = onLongClick)
             .padding(10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Box(Modifier.size(coverSize).clip(RoundedCornerShape(18.dp)).background(colors.surfaceVariant),
                 contentAlignment = Alignment.Center) {
@@ -353,7 +362,7 @@ private fun RecentListeningCard(
                 else AsyncImage(url, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                 if (showPlaying) SearchPlayingBars(Modifier.align(Alignment.Center))
             }
-            Column(Modifier.weight(1f).fillMaxHeight().padding(vertical = 4.dp)) {
+            Column(Modifier.weight(1f).fillMaxHeight().padding(top = coverTopInset, bottom = 4.dp)) {
                 Text(label, color = colors.primary, style = MaterialTheme.typography.labelMedium,
                     maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Spacer(Modifier.height(5.dp))

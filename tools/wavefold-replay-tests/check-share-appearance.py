@@ -1,8 +1,10 @@
 from pathlib import Path
 p=Path("app/src/main/java/app/wavefold/player/ui/replay")
 formats=(p/"ReplayImageFormats.kt").read_text()
-assert "colors.primary else colors.surfaceVariant" in formats
-assert "colors.onPrimary else colors.onSurface" in formats
+assert "if (chosen) colors.primary else colors.surface" in formats
+assert "if (chosen) colors.onPrimary else colors.onSurface" in formats
+assert ".clickable(enabled = enabled, role = Role.RadioButton)" in formats
+assert "DropdownMenu(" in formats
 assert "primaryContainer" not in formats
 assert "if (ready && year.canShare(slide))" in (p/"year/ReplayYearStories.kt").read_text()
 assert "if (!summary.canShareReplayPage(page)) Spacer" in (p/"ReplayStories.kt").read_text()

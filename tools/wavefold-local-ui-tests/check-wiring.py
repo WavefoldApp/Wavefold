@@ -35,6 +35,12 @@ assert 'key = { songs[it].videoId }' in carousel and 'userScrollEnabled = songs.
 feature = home.split('private fun RecentListeningCard(', 1)[1]
 assert 'modifier = Modifier.align(Alignment.End)' in feature and 'height(cardHeight)' in feature
 assert 'size(coverSize)' in feature and 'Spacer(Modifier.weight(1f))' in feature and 'fontScale' in feature
+assert 'val coverTopInset = ((cardHeight - 20.dp - coverSize) / 2)' in feature
+assert '.padding(top = coverTopInset, bottom = 4.dp)' in feature
+assert 'recentCardPalette(colors.background, colors.surface, colors.surfaceContainerHighest, colors.onSurface)' in feature
+assert '.background(palette.fill)' in feature and 'Modifier.border(1.dp, it, shape)' in feature
+palette = (app / 'ui/theme/RecentCardPalette.kt').read_text()
+assert 'background.luminance() >= 0.5f' in palette and 'RecentCardPalette(surface, null)' in palette
 assert 'onClick = { onPlay(index) }' in carousel and 'onPlay = { index -> onPlay(recentTracks, index, section) }' in home
 
 glyph = transport.split('} else if (playPauseMotion != null) {', 1)[1].split('} else {', 1)[0]

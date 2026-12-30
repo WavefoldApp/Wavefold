@@ -18,7 +18,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.pluralStringResource
 import app.wavefold.player.data.stats.RecapEditionArtwork
@@ -78,7 +77,7 @@ internal fun ReplayRecapPlaylistPage(
                     Spacer(Modifier.height(18.dp))
                     val coverModifier = Modifier.size(coverSize).clip(RoundedCornerShape(20.dp))
                     if (artwork != null) Image(artwork, title, coverModifier)
-                    else Image(painterResource(R.drawable.wavefold_recap_cover), title, coverModifier)
+                    else RecapEditionIdentityCard(year, coverModifier)
                     Spacer(Modifier.height(24.dp))
                     Text(title, color = Color.White, style = MaterialTheme.typography.headlineLarge,
                         fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
@@ -131,9 +130,13 @@ internal fun ReplayRecapPlaylistPage(
 
 /** No listening before the cutoff: one calm welcome, with no fake story or soundtrack. */
 @Composable
-internal fun ReplayEmptyPage(nextYear: Int, firstRecap: Boolean, onClose: () -> Unit) {
-    Box(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
-        RecapEditionBackdrop(nextYear, Modifier.matchParentSize())
+internal fun ReplayEmptyPage(editionYear: Int, nextYear: Int, firstRecap: Boolean, onClose: () -> Unit) {
+    // The banner opens the offered edition, not next year's edition. The
+    // message still tells the listener when their first eligible Recap arrives.
+    val edition = remember(editionYear) { RecapEditionArtwork.forYear(editionYear) }
+    val ink = Color(0xFFFFF4FA)
+    Box(Modifier.fillMaxSize().background(Color(edition.dark)).statusBarsPadding().navigationBarsPadding()) {
+        RecapEditionBackdrop(editionYear, Modifier.matchParentSize())
         Column(
             Modifier.fillMaxSize(),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -153,15 +156,11 @@ internal fun ReplayEmptyPage(nextYear: Int, firstRecap: Boolean, onClose: () -> 
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                 ) {
-                    Image(
-                        painter = painterResource(R.drawable.wavefold_recap_cover_centered),
-                        contentDescription = null,
-                        modifier = Modifier.size(coverSize).clip(RoundedCornerShape(28.dp)),
-                    )
+                    RecapEditionIdentityCard(editionYear, Modifier.size(coverSize))
                     Spacer(Modifier.height(28.dp))
                     Text(
                         stringResource(if (firstRecap) R.string.wavefold_recap_first_next_year else R.string.wavefold_recap_next_year, nextYear),
-                        color = Color.White,
+                        color = ink,
                         style = MaterialTheme.typography.headlineLarge,
                         fontWeight = FontWeight.ExtraBold,
                         textAlign = TextAlign.Center,
@@ -169,7 +168,7 @@ internal fun ReplayEmptyPage(nextYear: Int, firstRecap: Boolean, onClose: () -> 
                     Spacer(Modifier.height(12.dp))
                     Text(
                         stringResource(R.string.wavefold_recap_empty_explanation),
-                        color = Color(0xFFE4D6D8),
+                        color = ink.copy(alpha = .88f),
                         style = MaterialTheme.typography.bodyLarge,
                         textAlign = TextAlign.Center,
                     )
@@ -177,7 +176,7 @@ internal fun ReplayEmptyPage(nextYear: Int, firstRecap: Boolean, onClose: () -> 
                     Button(
                         onClick = onClose, modifier = Modifier.widthIn(max = 360.dp).fillMaxWidth().heightIn(min = 52.dp),
                         shape = RoundedCornerShape(28.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color(0xFF251A1E)),
+                        colors = ButtonDefaults.buttonColors(containerColor = ink, contentColor = Color(edition.dark)),
                     ) {
                         Text(stringResource(R.string.wavefold_recap_keep_listening), style = MaterialTheme.typography.titleMedium)
                     }

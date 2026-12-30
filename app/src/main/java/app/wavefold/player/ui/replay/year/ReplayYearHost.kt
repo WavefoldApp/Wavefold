@@ -6,8 +6,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -51,6 +49,7 @@ internal fun ReplayYearHost(replay: ReplayYearAvailability, open: Boolean, onClo
                 val saved by OfflinePlaylists.playlists.collectAsStateWithLifecycle()
                 BackHandler(onBack = onClose)
                 ReplayEmptyPage(
+                    editionYear = replay.offeredYear,
                     nextYear = replay.offeredYear + 1,
                     firstRecap = saved.none { it.isRecap },
                     onClose = onClose,
@@ -123,15 +122,8 @@ internal fun ReplayYearHost(replay: ReplayYearAvailability, open: Boolean, onClo
             },
         )
     }
-    // Its own sheet: a card of the year story is shared as that card, as it
-    // stood when it finished, not as one of the ordinary Replay's posters.
+    // The share gallery owns its full-window dialog and closes before the story.
     sharing?.takeIf(year::canShare)?.let { slide ->
-        ModalBottomSheet(
-            onDismissRequest = { sharing = null },
-            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-            containerColor = MaterialTheme.colorScheme.background,
-        ) {
-            ReplayYearShareSheet(year = year, slide = slide, onDismiss = { sharing = null })
-        }
+        ReplayYearShareSheet(year = year, slide = slide, onDismiss = { sharing = null })
     }
 }

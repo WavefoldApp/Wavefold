@@ -36,8 +36,19 @@ private data class PosterGroup(val title: String, val rows: List<PosterRow>)
 private data class PosterContent(
     val heading: String, val hero: String, val groups: List<PosterGroup>, val cover: String?, val hue: Float = 0f,
     val recapEdition: RecapEditionArtwork? = null,
+    val overview: PosterOverview? = null,
+    val membership: String? = null,
 )
 
+private data class PosterOverview(val minutes: String, val label: String, val details: String, val covers: List<String>)
+private fun Context.overview(s: ReplaySummary) = PosterOverview(
+    formatMinutes(s.totalMs), getString(R.string.replay_year_summary_minutes),
+    listOf(resources.getQuantityString(R.plurals.replay_year_songs_word, s.distinctSongs),
+        resources.getQuantityString(R.plurals.replay_year_artists_word, s.distinctArtists)).let {
+        "${s.distinctSongs} ${it[0]} · ${s.distinctArtists} ${it[1]}"
+    },
+    s.songs.mapNotNull { it.song.thumbnailUrl }.distinct().take(2),
+)
 private fun Context.chart(title: Int, rows: List<ReplayRow>) = PosterGroup(getString(title), rows.map {
     PosterRow("${it.rank}. ${it.title}", listOfNotNull(it.subtitle, formatListening(this, it.ms)).joinToString(" · "), it.artworkUrl,
         showArtwork = title != R.string.replay_year_genres_start, circular = title == R.string.wavefold_top_artists)
@@ -57,7 +68,7 @@ private fun Context.groups(s: ReplaySummary) = listOf(
 
 /** Ordinary Replay: compose the selected data directly into the target size. */
 internal suspend fun renderAdaptiveReplayPoster(
-    context: Context, s: ReplaySummary, holder: String, page: ReplayStoryPage?, aspect: ReplayImageAspect,
+    context: Context, s: ReplaySummary, holder: String, page: ReplayStoryPage?, aspect: ReplayImageAspect, previewOnly: Boolean = false, memberSince: String? = null,
 ): Bitmap {
     val c = context
     val groups = when(page) {
@@ -72,12 +83,13 @@ internal suspend fun renderAdaptiveReplayPoster(
     val heading = if (holder.isBlank()) "Replay · ${s.period.localizedChip(c)}" else "Replay · ${s.period.localizedChip(c)} · $holder"
     val hero = page?.let { s.storyHeadline(c,it).joinToString("") { run -> run.text } } ?: formatListening(c,s.totalMs)
     return adaptivePoster(c, PosterContent(heading, hero, groups, s.songs.firstOrNull()?.song?.thumbnailUrl,
-        page?.let(::storyHue) ?: 0f), aspect)
+        page?.let(::storyHue) ?: 0f, overview = if (page == null || page == ReplayStoryPage.MINUTES) c.overview(s) else null,
+        membership = memberSince?.let { c.getString(R.string.member_since_value, it) }), aspect, previewOnly)
 }
 
 /** Annual Recap: each shareable slide carries its own facts in a native layout. */
 internal suspend fun renderAdaptiveYearPoster(
-    context: Context, year: ReplayYear, slide: YearSlide, aspect: ReplayImageAspect,
+    context: Context, year: ReplayYear, slide: YearSlide, aspect: ReplayImageAspect, previewOnly: Boolean = false,
 ): Bitmap {
     val c = context
     val s = year.data.summary
@@ -135,24 +147,36 @@ internal suspend fun renderAdaptiveYearPoster(
         }
     }
     return adaptivePoster(c, PosterContent(title, hero, groups, year.clips[slide]?.thumbnailUrl ?: song?.thumbnailUrl,
-        recapEdition = RecapEditionArtwork.forYear(year.year)), aspect)
+        recapEdition = RecapEditionArtwork.forYear(year.year), overview = if (slide == YearSlide.MINUTES) c.overview(s) else null), aspect, previewOnly)
 }
 
-private suspend fun adaptivePoster(context: Context, content: PosterContent, aspect: ReplayImageAspect): Bitmap = coroutineScope {
+private suspend fun adaptivePoster(context: Context, content: PosterContent, aspect: ReplayImageAspect, previewOnly: Boolean): Bitmap = coroutineScope {
     val groups = content.groups.filter { it.rows.isNotEmpty() }
-    val urls = (groups.flatMap { it.rows }.mapNotNull { it.artwork } + listOfNotNull(content.cover)).distinct()
+    val overview = content.overview?.takeIf { aspect == ReplayImageAspect.STORY }
+    val urls = (if (overview != null) overview.covers else groups.flatMap { it.rows }.mapNotNull { it.artwork })
+        .plus(listOfNotNull(content.cover)).distinct()
     val covers = urls.associateWith { url -> async(Dispatchers.IO) { loadBitmap(context,url) } }.mapValues { it.value.await() }
     withContext(Dispatchers.Default) {
-        val result = Bitmap.createBitmap(aspect.width,aspect.height,Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(result)
+        val scale = if (previewOnly) ReplayShareGalleryPolicy.previewScale(aspect.width, aspect.height) else 1f
+        val result = Bitmap.createBitmap((aspect.width * scale).toInt().coerceAtLeast(1),
+            (aspect.height * scale).toInt().coerceAtLeast(1), Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(result).apply { this.scale(scale, scale) }
         val type = Fonts(context)
         val short = minOf(aspect.width,aspect.height).toFloat()
         val margin = short * .055f
         val edition = content.recapEdition
         if (edition != null) drawRecapEditionPosterBackdrop(canvas, edition, aspect.width.toFloat(), aspect.height.toFloat())
         else drawBackdrop(canvas,covers[content.cover],content.hue,aspect.height.toFloat(),aspect.width.toFloat())
+        if (overview != null && edition == null) {
+            // A lightweight contour motif belongs to the share art, not to the library theme.
+            drawOverviewContours(canvas, aspect.width.toFloat(), aspect.height.toFloat())
+        }
         val white=Color.WHITE
         val muted=0xD8FFFFFF.toInt()
+        if (overview != null) {
+            drawOverviewPoster(canvas, context, type, content, overview, covers, aspect)
+            return@withContext result
+        }
         drawTextBlock(canvas,content.heading,type.body(short*.034f,muted,true),margin,margin,
             aspect.width-2*margin,short*.06f,1)
         drawTextBlock(canvas,content.hero,type.heading(short*.072f,white),margin,short*.102f,
@@ -202,6 +226,62 @@ private suspend fun adaptivePoster(context: Context, content: PosterContent, asp
         result
     }
 }
+/** The large 9:16 editorial art has one focal point and real local cover images.
+ * The ranked designs retain their reflowed, measured layouts at every ratio.
+ */
+private fun drawOverviewPoster(
+    canvas: Canvas, context: Context, type: Fonts, content: PosterContent,
+    overview: PosterOverview, covers: Map<String, Bitmap?>, aspect: ReplayImageAspect,
+) {
+    val w = aspect.width.toFloat()
+    val h = aspect.height.toFloat()
+    val margin = w * .085f
+    val available = w - 2 * margin
+    val white = Color.WHITE
+    val muted = 0xE5FFFFFF.toInt()
+    drawLogo(canvas, context, margin + 66f, margin + 44f)
+    drawTextBlock(canvas, "Wavefold", type.body(w * .042f, white, true),
+        margin + 88f, margin, available - 88f, w * .075f, 1)
+    drawTextBlock(canvas, content.heading, type.body(w * .045f, muted, true),
+        margin, h * .20f, available, h * .09f, 2)
+    val artwork = if (content.recapEdition == null) overview.covers.mapNotNull { covers[it] } else emptyList()
+    if (artwork.isNotEmpty()) {
+        val size = if (artwork.size == 1) w * .52f else w * .43f
+        artwork.take(2).forEachIndexed { i, bitmap ->
+            val side = if (i == 0) size else size * .80f
+            drawArtwork(canvas, bitmap, "", margin + i * (size + w * .045f),
+                h * .33f, side, false)
+        }
+    }
+    val minuteTop = if (artwork.isEmpty()) h * .46f else h * .62f
+    drawTextBlock(canvas, overview.minutes, type.heading(w * .22f, white),
+        margin, minuteTop, available, h * .15f, 1)
+    drawTextBlock(canvas, overview.label, type.body(w * .052f, muted, true),
+        margin, minuteTop + h * .135f, available, h * .08f, 2)
+    drawTextBlock(canvas, overview.details, type.body(w * .039f, white, true),
+        margin, h * .89f, available, h * .05f, 1)
+    content.membership?.let {
+        drawTextBlock(canvas, it, type.body(w * .027f, muted), margin, h * .94f, available, h * .035f, 1)
+    }
+}
+
+private fun drawOverviewContours(canvas: Canvas, width: Float, height: Float) {
+    val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = 0x22FFFFFF
+        strokeWidth = width * .002f
+        style = Paint.Style.STROKE
+    }
+    repeat(11) { band ->
+        val y = height * (.40f + band * .028f)
+        val line = Path().apply {
+            moveTo(-width * .2f, y)
+            cubicTo(width * .16f, y - height * .20f, width * .43f, y + height * .21f, width * .73f, y - height * .065f)
+            cubicTo(width * .90f, y - height * .18f, width * 1.12f, y - height * .14f, width * 1.2f, y)
+        }
+        canvas.drawPath(line, paint)
+    }
+}
+
 /** Fit type to actual panel, with wrapping before ellipsis at a safe margin. */
 private fun fitTextBlock(value: String, paint: Paint, width: Float, height: Float, lines: Int): StaticLayout? {
     if (value.isBlank() || width < 2 || height < 2) return null

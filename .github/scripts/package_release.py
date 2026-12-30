@@ -42,7 +42,15 @@ def release_notes(version):
             "- Use the same annual Recap palette in exported posters; fix malformed localized XML and validate every resource file.\n"
             "- Updated translations for 25 languages and expanded regression coverage.\n"
             "- Experimental release only; back up your settings before switching channels. Real-device validation is still in progress.\n"
-        ) if version == "2.0.0-redesign.3" else ""
+        ) if version == "2.0.0-redesign.3" else (
+            "- Immersive Replay and Recap sharing studio with a swipeable poster gallery, four aspect ratios and compact PNG/JPEG controls.\n"
+            "- Save the selected artwork or share it using Android's native chooser; use smaller adjacent previews and protect export while rendering.\n"
+            "- Match annual Recap stories to the Home announcement artwork, including the previous edition when appropriate.\n"
+            "- Improve recently played card contrast in dark mode without changing light mode, and align song text with the artwork.\n"
+            "- Use the same default profile icon as artist pages, and move the active queue action into the exact audio-route control position.\n"
+            "- Expand regression coverage for poster selection, dark-mode contrast, annual edition identity and queue placement.\n"
+            "- Experimental release only; back up your settings before switching channels. Real-device validation is still in progress.\n"
+        ) if version == "2.0.0-redesign.4" else ""
     )
     return (
         f"# Wavefold {version}\n\n{label}. Local music player for Android.\n\n"

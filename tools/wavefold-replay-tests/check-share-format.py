@@ -5,18 +5,26 @@ j=root/'app/src/main/java/app/wavefold/player'
 share=(j/'ui/replay/ReplayShareSheet.kt').read_text()
 year=(j/'ui/replay/year/ReplayYearShareSheet.kt').read_text()
 formats=(j/'ui/replay/ReplayImageFormats.kt').read_text()
+studio=(j/'ui/replay/ReplayShareStudio.kt').read_text()
 for s in [share,year]:
-    assert 'ReplayShareFormatControls(' in s
+    assert 'ReplayShareStudio(' in s
+    assert 'ReplayShareGalleryPolicy.pages' in s
     assert 'renderAdaptive' in s
-    assert '.aspectRatio(aspect.ratio)' in s
-    assert 'sendIntent(uri, chosenType)' in s
-    assert 'fileType = chosenType' in s
-    assert 'enabled = ready && !writing' in s
+    assert 'previewOnly' in s
+assert 'HorizontalPager(' in studio and 'Dialog(' in studio and 'usePlatformDefaultWidth = false' in studio
+assert 'contentPadding = PaddingValues(horizontal = peek)' in studio
+assert 'pager.settledPage' in studio and 'ReplayShareGalleryPolicy.canExport' in studio
+assert 'renderPage(selected, aspect, false)' in studio and 'renderPage(index, aspect, true)' in studio
+assert 'userScrollEnabled = !writing' in studio
+assert 'ReplayShareFormatControls(aspect' in studio
+assert 'sendIntent(uri, chosenType)' in studio and 'fileType = chosenType' in studio
+assert 'aspect.width' in formats and 'aspect.height' in formats and 'fileType.name' in formats
+assert 'wavefold_recap_edition_share' in year
 for dim in ('1080, 1920','1080, 1350','1080, 1080','1920, 1080'):
     assert dim in formats
-assert 'renderAdaptiveReplayPoster(context, summary, holder, page, aspect)' in share
-assert 'renderAdaptiveYearPoster(context, year, slide, aspect)' in year
-assert 'renderReplayPoster(context, summary, holder, memberSince, page)' in share
+adaptive=(j/'ui/replay/ReplayAdaptivePoster.kt').read_text()
+assert 'ReplayShareGalleryPolicy.previewScale' in adaptive and 'drawOverviewPoster' in adaptive
+assert 'recapEdition = RecapEditionArtwork.forYear(year.year)' in adaptive
 assert '"png", "image/png", Bitmap.CompressFormat.PNG' in formats
 assert '"jpg", "image/jpeg", Bitmap.CompressFormat.JPEG' in formats
 assert '.setType(fileType.mime)' in share

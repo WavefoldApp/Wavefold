@@ -14,43 +14,27 @@ import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Download
-import androidx.compose.material.icons.rounded.IosShare
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -60,30 +44,17 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import app.wavefold.player.data.stats.ReplaySummary
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileOutputStream
 import java.util.Locale
 
-/**
- * The picture, and the apps that can take it.
- *
- * Deliberately not the system chooser on its own. A chooser is a modal list of
- * app names with no sight of what is about to be sent, and what is about to be
- * sent here is the entire point — nobody shares a Replay they have not looked
- * at. So the image is the sheet, full size, and the apps sit under it as a row
- * of icons the way every story-sharing surface does.
- *
- * "More" still opens the chooser, because the row is only ever the handful that
- * fit and the right app is sometimes the twelfth one.
- */
+/** The gallery starts at the requested highlight; only real listening data is offered. */
 @Composable
 fun ReplayShareSheet(
     summary: ReplaySummary,
     holder: String,
     memberSince: String?,
-    /** The card being sent, or null for the whole Replay. */
     page: ReplayStoryPage?,
     onDismiss: () -> Unit,
 ) {
@@ -92,148 +63,24 @@ fun ReplayShareSheet(
         return
     }
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    var aspect by remember { mutableStateOf(ReplayImageAspect.STORY) }
-    var poster by remember(summary, page, aspect) { mutableStateOf<Bitmap?>(null) }
-    var failed by remember(summary, page, aspect) { mutableStateOf(false) }
-    var fileType by remember { mutableStateOf(ReplayImageFileType.PNG) }
-    var saved by remember(aspect, fileType) { mutableStateOf(false) }
-    var writing by remember { mutableStateOf(false) }
-    var exportFailed by remember(aspect, fileType) { mutableStateOf(false) }
-    val formatted = poster
-
-    LaunchedEffect(summary, page, aspect) {
-        poster = runCatching {
-            if (aspect == ReplayImageAspect.STORY) renderReplayPoster(context, summary, holder, memberSince, page)
-            else renderAdaptiveReplayPoster(context, summary, holder, page, aspect)
-        }
-            .onFailure { failed = true }
-            .getOrNull()
-    }
-
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .navigationBarsPadding()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp)
-            .padding(bottom = 20.dp),
-    ) {
-        Text(
-            text = stringResource(R.string.share_my_replay),
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.W800,
-            color = MaterialTheme.colorScheme.onBackground,
-            modifier = Modifier.padding(bottom = 4.dp),
-        )
-        Text(
-            text = if (page == null) {
-                stringResource(R.string.replay_share_summary_description)
-            } else {
-                stringResource(R.string.replay_share_card_description)
-            },
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Spacer(Modifier.height(16.dp))
-
-        // Small enough that the row of apps under it is on screen with it. A
-        // preview that pushes the share targets below the fold is a preview
-        // nobody scrolls past, and the targets are the point of the sheet.
-        Box(
-            Modifier
-                .fillMaxWidth(if (aspect == ReplayImageAspect.STORY) 0.38f else 0.62f)
-                .align(Alignment.CenterHorizontally)
-                .aspectRatio(aspect.ratio)
-                .clip(RoundedCornerShape(18.dp))
-                .background(MaterialTheme.colorScheme.surfaceVariant),
-            contentAlignment = Alignment.Center,
-        ) {
-            val image = formatted
-            when {
-                image != null -> Image(
-                    bitmap = image.asImageBitmap(),
-                    contentDescription = stringResource(R.string.your_replay),
-                    contentScale = ContentScale.Fit,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                failed -> Text(
-                    text = stringResource(R.string.couldnt_draw_picture),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                )
-                else -> CircularProgressIndicator()
-            }
-        }
-
-        Spacer(Modifier.height(14.dp))
-        ReplayShareFormatControls(aspect, { if (!writing) aspect = it }, fileType, { if (!writing) fileType = it })
-        if (exportFailed) Text(stringResource(R.string.replay_export_failed), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-        Spacer(Modifier.height(16.dp))
-
-        // Two buttons, not a row of app icons.
-        //
-        // Resolving the apps that accept an image and drawing their launcher
-        // icons was the first version. It looked like a share sheet because it
-        // was imitating one — and the system already has a share sheet, kept up
-        // to date, ordered by what this user actually shares to, and reachable
-        // in one tap. Reimplementing it meant asking the package manager for
-        // every app on the device, loading five icons out of other APKs, and
-        // still showing a worse list than the one Android would have shown.
-        //
-        // Disabled rather than hidden while the poster renders: buttons that
-        // appear a second after the sheet does are buttons that get tapped at
-        // exactly the moment they move.
-        val ready = formatted != null
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            ShareAction(
-                label = if (saved) stringResource(R.string.saved) else stringResource(R.string.save),
-                icon = Icons.Rounded.Download,
-                accent = false,
-                enabled = ready && !saved && !writing,
-                modifier = Modifier.weight(1f),
-            ) {
-                val image = formatted ?: return@ShareAction
-                val chosenType = fileType
-                val chosenAspect = aspect
-                writing = true
-                scope.launch {
-                    try {
-                        saved = saveToGallery(context, image, "${summary.label}-${chosenAspect.slug}", fileType = chosenType)
-                        exportFailed = !saved
-                    } finally { writing = false }
-                }
-            }
-            ShareAction(
-                label = stringResource(R.string.share),
-                icon = Icons.Rounded.IosShare,
-                accent = true,
-                enabled = ready && !writing,
-                modifier = Modifier.weight(1f),
-            ) {
-                val image = formatted ?: return@ShareAction
-                val chosenType = fileType
-                val chosenAspect = aspect
-                writing = true
-                scope.launch {
-                    try {
-                        val uri = cacheForSharing(context, image, "replay-${chosenAspect.slug}.${chosenType.extension}", chosenType)
-                        if (uri == null) {
-                            exportFailed = true
-                            return@launch
-                        }
-                        context.startActivity(
-                            Intent.createChooser(sendIntent(uri, chosenType), context.getString(R.string.share_your_replay)),
-                        )
-                        onDismiss()
-                    } catch (_: android.content.ActivityNotFoundException) {
-                        exportFailed = true
-                    } finally { writing = false }
-                }
-            }
+    val snapshot = remember { summary }
+    val pages = remember(snapshot) {
+        ReplayShareGalleryPolicy.pages<ReplayStoryPage?>(null, ReplayStoryPage.ordered) {
+            snapshot.canShareReplayPage(it)
         }
     }
+    val initial = pages.indexOf(page).coerceAtLeast(0)
+    ReplayShareStudio(
+        title = stringResource(R.string.share_my_replay),
+        pageCount = pages.size,
+        cachePrefix = "replay",
+        initialPage = initial,
+        onDismiss = onDismiss,
+        fileLabel = { index -> "${snapshot.label}-${pages[index]?.name?.lowercase(Locale.ROOT) ?: "overview"}" },
+        render = { index, aspect, previewOnly ->
+            renderAdaptiveReplayPoster(context, snapshot, holder, pages[index], aspect, previewOnly, memberSince)
+        },
+    )
 }
 
 @Composable
@@ -262,6 +109,7 @@ internal fun ShareAction(
     busy: Boolean = false,
     busyLabel: String? = null,
     progress: Int? = null,
+    studioStyle: Boolean = false,
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
@@ -277,7 +125,7 @@ internal fun ShareAction(
     }
     Row(
         modifier = modifier
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(if (studioStyle) 22.dp else 14.dp))
             .background(
                 if (plainFill != null && !accent) {
                     background.copy(alpha = background.alpha * if (enabled) 1f else 0.4f)
@@ -289,7 +137,7 @@ internal fun ShareAction(
             // The sides carried nothing but the label's own advance, so the
             // words sat against the pill's edges; the vertical rhythm is the
             // one the Replay's buttons use.
-            .padding(horizontal = 18.dp, vertical = 15.dp),
+            .padding(horizontal = if (studioStyle) 12.dp else 18.dp, vertical = 15.dp),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -339,7 +187,8 @@ internal fun ShareAction(
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.W700,
                     color = foreground,
-                    maxLines = 1,
+                    maxLines = if (studioStyle) 2 else 1,
+                    textAlign = TextAlign.Center,
                     overflow = TextOverflow.Ellipsis,
                 )
                 if (now == ActionState.BUSY && progress != null && progress > 0) {

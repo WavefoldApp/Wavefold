@@ -9,12 +9,22 @@ import android.graphics.RectF
 import android.graphics.Shader
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -103,40 +113,62 @@ internal fun ReplayShareFormatControls(
     onAspect: (ReplayImageAspect) -> Unit,
     fileType: ReplayImageFileType,
     onFileType: (ReplayImageFileType) -> Unit,
+    enabled: Boolean = true,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
-        Text(stringResource(R.string.replay_export_aspect), color = MaterialTheme.colorScheme.onBackground,
-            style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
-        ReplayImageAspect.entries.chunked(2).forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                row.forEach { option ->
-                    ExportChoice(stringResource(option.label), aspect == option, Modifier.weight(1f)) { onAspect(option) }
+    val colors = MaterialTheme.colorScheme
+    var choosingFile by remember { mutableStateOf(false) }
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(stringResource(R.string.replay_export_aspect), color = colors.onSurfaceVariant,
+                style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+            Box {
+                val typeLabel = stringResource(R.string.replay_export_file_type)
+                Text("${aspect.width} × ${aspect.height} · ${fileType.name} ⌄",
+                    Modifier.clip(RoundedCornerShape(10.dp))
+                        .clickable(enabled = enabled) { choosingFile = true }
+                        .semantics { contentDescription = "$typeLabel: ${fileType.name}" }
+                        .padding(vertical = 8.dp, horizontal = 4.dp),
+                    style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
+                DropdownMenu(expanded = choosingFile && enabled, onDismissRequest = { choosingFile = false }) {
+                    ReplayImageFileType.entries.forEach { type ->
+                        DropdownMenuItem(text = { Text(type.name) }, onClick = {
+                            choosingFile = false
+                            onFileType(type)
+                        })
+                    }
                 }
             }
         }
-        Text(stringResource(R.string.replay_export_file_type), color = MaterialTheme.colorScheme.onBackground,
-            style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            ReplayImageFileType.entries.forEach { option ->
-                ExportChoice(option.name, fileType == option, Modifier.weight(1f)) { onFileType(option) }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            ReplayImageAspect.entries.forEach { option ->
+                val ratio = when (option) {
+                    ReplayImageAspect.STORY -> "9:16"
+                    ReplayImageAspect.FEED -> "4:5"
+                    ReplayImageAspect.SQUARE -> "1:1"
+                    ReplayImageAspect.LANDSCAPE -> "16:9"
+                }
+                val chosen = aspect == option
+                val foreground = if (chosen) colors.onPrimary else colors.onSurface
+                val label = stringResource(option.label)
+                Row(
+                    Modifier.weight(1f).heightIn(min = 48.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(if (chosen) colors.primary else colors.surface)
+                        .semantics { selected = chosen; contentDescription = label }
+                        .clickable(enabled = enabled, role = Role.RadioButton) { onAspect(option) }
+                        .padding(horizontal = 4.dp, vertical = 12.dp),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    val iconWidth = minOf(17.dp, 17.dp * option.ratio)
+                    Box(Modifier.width(iconWidth).aspectRatio(option.ratio)
+                        .border(1.5.dp, foreground, RoundedCornerShape(2.dp)))
+                    Text(ratio, Modifier.padding(start = 4.dp), color = foreground,
+                        fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelMedium,
+                        maxLines = 1)
+                }
             }
         }
     }
-}
-
-@Composable
-private fun ExportChoice(label: String, chosen: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    val colors = MaterialTheme.colorScheme
-    Text(
-        text = label,
-        modifier = modifier.clip(RoundedCornerShape(16.dp))
-            .background(if (chosen) colors.primary else colors.surfaceVariant)
-            .semantics { selected = chosen }
-            .clickable(role = Role.RadioButton, onClick = onClick)
-            .padding(horizontal = 10.dp, vertical = 9.dp),
-        color = if (chosen) colors.onPrimary else colors.onSurface,
-        textAlign = TextAlign.Center,
-        fontWeight = if (chosen) FontWeight.Bold else FontWeight.Medium,
-        style = MaterialTheme.typography.labelMedium,
-    )
 }

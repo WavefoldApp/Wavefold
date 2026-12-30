@@ -32,7 +32,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.CornerBasedShape
 import app.wavefold.player.ui.icons.SfIcons
-import app.wavefold.player.ui.icons.WavefoldIcons
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -568,7 +569,7 @@ fun TopBarAccountButton(
             )
         } else {
             Icon(
-                WavefoldIcons.Profile,
+                Icons.Rounded.Person,
                 contentDescription = label,
                 tint = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.size(26.dp),

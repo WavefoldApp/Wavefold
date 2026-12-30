@@ -33,12 +33,12 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.wavefold.player.R
 import app.wavefold.player.data.stats.RecapEditionArtwork
 import app.wavefold.player.ui.icons.WavefoldIcons
+import app.wavefold.player.ui.replay.year.RecapEditionYearStamp
 
 /** The Home announcement shares the story and playlist cover's annual edition.
  *  Its artwork is static, cached by layout size and year, with no decoding or blur.
@@ -74,16 +74,11 @@ internal fun RecapAnnouncementBanner(badge: ReplayYearBadge) {
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 RecapAnnouncementCopy(ink, accent, Color(edition.dark), Modifier.weight(1f))
-                Column(
+                RecapEditionYearStamp(
+                    year = badge.year, fontSize = 54.sp, lineHeight = 52.sp,
                     modifier = Modifier.width(90.dp).clearAndSetSemantics { contentDescription = yearDescription },
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    val year = badge.year.toString()
-                    Text(year.take(2), color = ink, fontSize = 54.sp, lineHeight = 52.sp,
-                        letterSpacing = (-3).sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
-                    Text(year.drop(2), color = accent, fontSize = 54.sp, lineHeight = 52.sp,
-                        letterSpacing = (-3).sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
-                }
+                    letterSpacing = (-3).sp,
+                )
             }
         }
     }
@@ -143,13 +138,7 @@ internal fun RecapRevisitCard(badge: ReplayYearBadge) {
             Box(Modifier.size(58.dp).clip(RoundedCornerShape(12.dp))
                 .background(Color(edition.dark).copy(alpha = .55f)).clearAndSetSemantics {},
                 contentAlignment = Alignment.Center) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    val year = badge.year.toString()
-                    Text(year.take(2), color = ink, fontSize = 23.sp, lineHeight = 22.sp,
-                        fontWeight = FontWeight.ExtraBold)
-                    Text(year.drop(2), color = accent, fontSize = 23.sp, lineHeight = 22.sp,
-                        fontWeight = FontWeight.ExtraBold)
-                }
+                RecapEditionYearStamp(badge.year, fontSize = 23.sp, lineHeight = 22.sp)
             }
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {

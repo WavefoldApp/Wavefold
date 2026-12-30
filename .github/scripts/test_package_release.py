@@ -63,7 +63,10 @@ class PackagePolicy(unittest.TestCase):
         redesign3 = package_release.release_notes("2.0.0-redesign.3")
         for marker in ("By Wavefold", "Recap Aurora", "compact card above Statistics", "Experimental channel", "three-step welcome", "exported posters", "Real-device validation is still in progress"):
             self.assertIn(marker, redesign3)
-        for notes in (beta, stable, redesign, redesign2, redesign3):
+        redesign4 = package_release.release_notes("2.0.0-redesign.4")
+        for marker in ("Immersive Replay and Recap", "four aspect ratios", "dark mode", "audio-route control position", "Real-device validation is still in progress"):
+            self.assertIn(marker, redesign4)
+        for notes in (beta, stable, redesign, redesign2, redesign3, redesign4):
             self.assertIn("Signature and integrity verified", notes)
             self.assertNotIn("![", notes)
             self.assertNotIn("BitChord", notes)

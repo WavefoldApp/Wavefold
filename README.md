@@ -15,7 +15,7 @@
 </div>
 
 > [!IMPORTANT]
-> This is the experimental Aurora Editorial redesign branch. Its current prerelease is `v2.0.0-redesign.3`; it is independent of normal Beta and Stable updates. A successful build does not replace real-device testing. Back up your library settings before switching between channels.
+> This is the experimental Aurora Editorial redesign branch. Its current prerelease is `v2.0.0-redesign.4`; it is independent of normal Beta and Stable updates. A successful build does not replace real-device testing. Back up your library settings before switching between channels.
 
 ## Current scope
 
@@ -126,7 +126,7 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md) before co
 
 ## Publishing
 
-- `re-design`: experimental builds and redesign tags, such as `v2.0.0-redesign.3`.
+- `re-design`: experimental builds and redesign tags, such as `v2.0.0-redesign.4`.
 - `dev`: development builds, tests and beta tags, such as `v2.0.0-beta`, `v2.0.0-beta.1`.
 - `main`: stable releases, such as `v2.0.0`.
 

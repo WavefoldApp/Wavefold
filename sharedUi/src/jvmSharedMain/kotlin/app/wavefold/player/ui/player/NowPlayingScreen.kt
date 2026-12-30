@@ -15,8 +15,6 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
@@ -2010,28 +2008,28 @@ fun NowPlayingScreen(
             centerQueue = centerQueue,
             queueProgress = { if (reduceAnimation && !queueDragging) (if (queueOpen) 1f else 0f) else queueSlide.floatValue },
         )
-        // Keep the current output caption visible in every state, except on
-        // a phone on its side: its left column is only a phone's width tall,
-        // and the sleeve needs that room more than the caption does. A
-        // tablet's landscape has room for both.
+        // The action deck is anchored at the bottom of the player. Keep the
+        // output caption's slot at its original height even while the portrait
+        // queue hides it: shrinking that slot moves the whole action row down
+        // by 38dp, so the queue glyph misses the output glyph's original position.
+        // Fade only the caption inside the fixed slot; the queue travels purely
+        // horizontally. The landscape phone still has no caption slot.
         if (!(sideways && !fullscreenInPlace)) {
-            AnimatedVisibility(
-                visible = !centerQueue || !queueOpen,
-                enter = fadeIn(tween(160)) + expandVertically(tween(220)),
-                exit = fadeOut(tween(120)) + shrinkVertically(tween(220)),
+            Spacer(Modifier.height(18.dp))
+            Box(
+                modifier = Modifier.fillMaxWidth().height(20.dp),
+                contentAlignment = Alignment.TopCenter,
             ) {
-                Column {
-                    Spacer(Modifier.height(18.dp))
-                    Box(
-                        modifier = Modifier.fillMaxWidth().height(20.dp),
-                        contentAlignment = Alignment.TopCenter,
-                    ) {
-                        OutputCaption(
-                            accountName = accountName,
-                            onOpenOutput = { if (!centerQueue || !queueOpen) openAudioOutput() },
-                            onOpenMembers = { if (!centerQueue || !queueOpen) openListenTogetherMembers() },
-                        )
-                    }
+                AnimatedVisibility(
+                    visible = !centerQueue || !queueOpen,
+                    enter = fadeIn(tween(160)),
+                    exit = fadeOut(tween(120)),
+                ) {
+                    OutputCaption(
+                        accountName = accountName,
+                        onOpenOutput = { if (!centerQueue || !queueOpen) openAudioOutput() },
+                        onOpenMembers = { if (!centerQueue || !queueOpen) openListenTogetherMembers() },
+                    )
                 }
             }
         }
