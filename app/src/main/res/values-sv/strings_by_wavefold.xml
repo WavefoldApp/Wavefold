@@ -21,4 +21,11 @@
     <string name="wavefold_home_greeting_description">Ersätter startsidan med en personlig hälsning.</string>
     <string name="wavefold_day_atmosphere">Dagens atmosfär</string>
     <string name="wavefold_day_atmosphere_description">Mjuka färgövergångar ändras med tiden på dagen.</string>
+    <string name="by_wavefold_spring">Vår</string>
+    <string name="by_wavefold_summer">Sommar</string>
+    <string name="by_wavefold_autumn">Höst</string>
+    <string name="by_wavefold_winter">Vinter</string>
+    <string name="by_wavefold_quarter">Senaste 3 månaderna</string>
+    <string name="by_wavefold_season_description">Ett urval inspirerat av vad du lyssnar på under årstiden.</string>
+    <string name="by_wavefold_quarter_description">Låtar du lyssnat på de senaste tre månaderna.</string>
 </resources>

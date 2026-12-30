@@ -7,6 +7,8 @@ internal data class LocalHomeScore(
     val recentPlays: Long,
     val monthPlays: Long = recentPlays,
     val dayPartPlays: List<Long> = emptyList(),
+    val quarterPlays: Long = 0L,
+    val seasonPlays: List<Long> = emptyList(),
 )
 
 internal enum class LocalHomeKind { ON_REPEAT, RECENT, TOP }

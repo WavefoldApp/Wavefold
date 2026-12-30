@@ -21,4 +21,11 @@
     <string name="wavefold_home_greeting_description">Заменяет заголовок главной страницы приветствием.</string>
     <string name="wavefold_day_atmosphere">Атмосфера дня</string>
     <string name="wavefold_day_atmosphere_description">Мягкие градиенты меняются со временем суток.</string>
+    <string name="by_wavefold_spring">Весна</string>
+    <string name="by_wavefold_summer">Лето</string>
+    <string name="by_wavefold_autumn">Осень</string>
+    <string name="by_wavefold_winter">Зима</string>
+    <string name="by_wavefold_quarter">Последние 3 месяца</string>
+    <string name="by_wavefold_season_description">Подборка на основе ваших прослушиваний в это время года.</string>
+    <string name="by_wavefold_quarter_description">Треки, которые вы слушали за последние три месяца.</string>
 </resources>

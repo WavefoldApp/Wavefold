@@ -133,6 +133,7 @@ object ListeningStats {
     private data class LocalHomeHistory(
         val ids: Set<String>,
         val day: LocalDate,
+        val zone: ZoneId,
         val stamps: List<LocalHomeMonthStamp>,
         val scores: Map<String, LocalHomeScore>,
     )
@@ -142,10 +143,14 @@ object ListeningStats {
     /** Stats for playable files only, with no peer sync or remote artwork. */
     internal suspend fun localHomeScores(ids: Set<String>): List<LocalHomeScore> = withContext(Dispatchers.IO) {
         if (!ready || ids.isEmpty()) return@withContext emptyList()
-        val today = LocalDate.now()
+        val zone = ZoneId.systemDefault()
+        val today = LocalDate.now(zone)
+        val seasonCalendar = SeasonCalendar(zone)
+        val daySeasons = mutableMapOf<String, WavefoldSeason?>()
         val cutoff = today.minusDays(13).toString()
         val todayKey = today.toString()
         val monthCutoff = today.minusDays(29).toString()
+        val quarterCutoff = today.minusMonths(3).toString()
         val sums = mutableMapOf<String, LocalHomeScore>()
 
         fun add(score: LocalHomeScore) {
@@ -157,22 +162,37 @@ object ListeningStats {
                 recentPlays = old.recentPlays + score.recentPlays,
                 monthPlays = old.monthPlays + score.monthPlays,
                 dayPartPlays = mergeDayPartCounts(old.dayPartPlays, score.dayPartPlays),
+                quarterPlays = old.quarterPlays + score.quarterPlays,
+                seasonPlays = mergeSeasonCounts(old.seasonPlays, score.seasonPlays),
             )
         }
         fun accumulate(entry: TrackEntry) {
             if (entry.id !in ids || entry.podcast) return
+            var recent = 0L
+            var month = 0L
+            var quarter = 0L
+            val seasons = LongArray(WavefoldSeason.entries.size)
+            for ((key, stats) in entry.days) {
+                val plays = stats.plays.toLong().coerceAtLeast(0L)
+                if (plays == 0L || key > todayKey) continue
+                val season = daySeasons.getOrPut(key) {
+                    runCatching { seasonCalendar.northernSeason(LocalDate.parse(key)) }.getOrNull()
+                } ?: continue
+                if (key >= cutoff) recent += plays
+                if (key >= monthCutoff) month += plays
+                if (key >= quarterCutoff) quarter += plays
+                seasons[season.ordinal] += plays
+            }
             add(
                 LocalHomeScore(
                     id = entry.id,
                     last = entry.last,
                     totalPlays = entry.plays.toLong(),
-                    recentPlays = entry.days.entries.sumOf {
-                        if (it.key in cutoff..todayKey) it.value.plays.toLong() else 0L
-                    },
-                    monthPlays = entry.days.entries.sumOf {
-                        if (it.key in monthCutoff..todayKey) it.value.plays.toLong() else 0L
-                    },
+                    recentPlays = recent,
+                    monthPlays = month,
                     dayPartPlays = entry.dayPartPlays,
+                    quarterPlays = quarter,
+                    seasonPlays = seasons.toList(),
                 ),
             )
         }
@@ -193,7 +213,7 @@ object ListeningStats {
                 LocalHomeMonthStamp(key, file.lastModified(), file.length())
             }.toList()
         val cachedHistory = localHomeHistory?.takeIf {
-            it.day == today && it.ids == ids && it.stamps == stamps
+            it.day == today && it.zone == zone && it.ids == ids && it.stamps == stamps
         }
         if (cachedHistory != null) {
             sums.putAll(cachedHistory.scores)
@@ -206,7 +226,7 @@ object ListeningStats {
             if (complete) {
                 // Copy so neither merging the live month nor a later read can
                 // mutate the archived-only snapshot.
-                localHomeHistory = LocalHomeHistory(ids, today, stamps, sums.toMap())
+                localHomeHistory = LocalHomeHistory(ids, today, zone, stamps, sums.toMap())
             }
         }
         live.forEach(::add)

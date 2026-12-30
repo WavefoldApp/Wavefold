@@ -21,4 +21,11 @@
     <string name="wavefold_home_greeting_description">Замінює головний заголовок особистим вітанням.</string>
     <string name="wavefold_day_atmosphere">Атмосфера дня</string>
     <string name="wavefold_day_atmosphere_description">М’які градієнти змінюються залежно від часу доби.</string>
+    <string name="by_wavefold_spring">Весна</string>
+    <string name="by_wavefold_summer">Літо</string>
+    <string name="by_wavefold_autumn">Осінь</string>
+    <string name="by_wavefold_winter">Зима</string>
+    <string name="by_wavefold_quarter">Останні 3 місяці</string>
+    <string name="by_wavefold_season_description">Добірка на основі ваших прослуховувань у цю пору року.</string>
+    <string name="by_wavefold_quarter_description">Треки, які ви слухали протягом останніх трьох місяців.</string>
 </resources>

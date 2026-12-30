@@ -21,4 +21,11 @@
     <string name="wavefold_home_greeting_description">Ana ekran başlığını kişisel bir selamlamayla değiştirir.</string>
     <string name="wavefold_day_atmosphere">Günün atmosferi</string>
     <string name="wavefold_day_atmosphere_description">Yumuşak renk geçişleri günün saatine göre değişir.</string>
+    <string name="by_wavefold_spring">İlkbahar</string>
+    <string name="by_wavefold_summer">Yaz</string>
+    <string name="by_wavefold_autumn">Sonbahar</string>
+    <string name="by_wavefold_winter">Kış</string>
+    <string name="by_wavefold_quarter">Son 3 ay</string>
+    <string name="by_wavefold_season_description">Bu mevsimde dinlediklerinden ilham alan bir seçki.</string>
+    <string name="by_wavefold_quarter_description">Son üç ayda dinlediğin parçalar.</string>
 </resources>

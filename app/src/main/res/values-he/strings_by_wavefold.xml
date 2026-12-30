@@ -21,4 +21,11 @@
     <string name="wavefold_home_greeting_description">החלפת כותרת הבית בברכה אישית.</string>
     <string name="wavefold_day_atmosphere">אווירת היום</string>
     <string name="wavefold_day_atmosphere_description">מעברי צבע רכים משתנים לפי השעה.</string>
+    <string name="by_wavefold_spring">אביב</string>
+    <string name="by_wavefold_summer">קיץ</string>
+    <string name="by_wavefold_autumn">סתיו</string>
+    <string name="by_wavefold_winter">חורף</string>
+    <string name="by_wavefold_quarter">3 החודשים האחרונים</string>
+    <string name="by_wavefold_season_description">מבחר בהשראת ההאזנות שלך בעונה זו.</string>
+    <string name="by_wavefold_quarter_description">שירים שהאזנת להם בשלושת החודשים האחרונים.</string>
 </resources>

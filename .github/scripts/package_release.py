@@ -50,7 +50,15 @@ def release_notes(version):
             "- Use the same default profile icon as artist pages, and move the active queue action into the exact audio-route control position.\n"
             "- Expand regression coverage for poster selection, dark-mode contrast, annual edition identity and queue placement.\n"
             "- Experimental release only; back up your settings before switching channels. Real-device validation is still in progress.\n"
-        ) if version == "2.0.0-redesign.4" else ""
+        ) if version == "2.0.0-redesign.4" else (
+            "- Align recently played cards with Statistics, provide more space for titles, and keep equal side previews.\n"
+            "- Use responsive Home shelves with complete square rounded playlist and mix cards, without cropped edges.\n"
+            "- Refine the seven original By Wavefold covers and add four seasonal covers and a centered three-month mix cover.\n"
+            "- Add offline seasonal mixes based on the estimated local hemisphere and season, and a rolling three-month mix ranked by recorded plays.\n"
+            "- Align square artwork and player credits, keep artwork at full size when paused, and tap the cover for a floating preview with a blurred backdrop.\n"
+            "- Extend localized resources and ranking, layout and release-policy regression coverage.\n"
+            "- Experimental release only; back up your settings before switching channels. Real-device validation is still in progress.\n"
+        ) if version == "2.0.0-redesign.5" else ""
     )
     return (
         f"# Wavefold {version}\n\n{label}. Local music player for Android.\n\n"

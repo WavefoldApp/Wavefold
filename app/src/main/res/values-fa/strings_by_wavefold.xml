@@ -21,4 +21,11 @@
     <string name="wavefold_home_greeting_description">عنوان خانه را با خوشامدگویی شخصی جایگزین می‌کند.</string>
     <string name="wavefold_day_atmosphere">حال‌وهوای روز</string>
     <string name="wavefold_day_atmosphere_description">گرادیان‌های ملایم با زمان روز تغییر می‌کنند.</string>
+    <string name="by_wavefold_spring">بهار</string>
+    <string name="by_wavefold_summer">تابستان</string>
+    <string name="by_wavefold_autumn">پاییز</string>
+    <string name="by_wavefold_winter">زمستان</string>
+    <string name="by_wavefold_quarter">۳ ماه گذشته</string>
+    <string name="by_wavefold_season_description">گزیده‌ای بر اساس شنیده‌های شما در این فصل.</string>
+    <string name="by_wavefold_quarter_description">آهنگ‌هایی که در سه ماه گذشته شنیده‌اید.</string>
 </resources>

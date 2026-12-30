@@ -21,4 +21,11 @@
     <string name="wavefold_home_greeting_description">使用个性化问候代替首页标题。</string>
     <string name="wavefold_day_atmosphere">一天的氛围</string>
     <string name="wavefold_day_atmosphere_description">柔和的渐变随时间变化。</string>
+    <string name="by_wavefold_spring">春季</string>
+    <string name="by_wavefold_summer">夏季</string>
+    <string name="by_wavefold_autumn">秋季</string>
+    <string name="by_wavefold_winter">冬季</string>
+    <string name="by_wavefold_quarter">最近3个月</string>
+    <string name="by_wavefold_season_description">根据您在这个季节的收听习惯精选。</string>
+    <string name="by_wavefold_quarter_description">您最近三个月听过的歌曲。</string>
 </resources>

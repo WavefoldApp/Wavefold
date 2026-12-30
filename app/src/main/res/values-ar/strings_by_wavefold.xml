@@ -21,4 +21,11 @@
     <string name="wavefold_home_greeting_description">استبدال عنوان الرئيسية بتحية شخصية.</string>
     <string name="wavefold_day_atmosphere">أجواء اليوم</string>
     <string name="wavefold_day_atmosphere_description">تدرجات ناعمة تتغير حسب وقت اليوم.</string>
+    <string name="by_wavefold_spring">الربيع</string>
+    <string name="by_wavefold_summer">الصيف</string>
+    <string name="by_wavefold_autumn">الخريف</string>
+    <string name="by_wavefold_winter">الشتاء</string>
+    <string name="by_wavefold_quarter">آخر ٣ أشهر</string>
+    <string name="by_wavefold_season_description">مجموعة مستوحاة من استماعك في هذا الفصل.</string>
+    <string name="by_wavefold_quarter_description">المقاطع التي استمعت إليها خلال الأشهر الثلاثة الماضية.</string>
 </resources>

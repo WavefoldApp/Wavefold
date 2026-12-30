@@ -21,4 +21,11 @@
     <string name="wavefold_home_greeting_description">Ganti judul beranda dengan sapaan pribadi.</string>
     <string name="wavefold_day_atmosphere">Suasana harian</string>
     <string name="wavefold_day_atmosphere_description">Gradien lembut berubah sesuai waktu.</string>
+    <string name="by_wavefold_spring">Musim semi</string>
+    <string name="by_wavefold_summer">Musim panas</string>
+    <string name="by_wavefold_autumn">Musim gugur</string>
+    <string name="by_wavefold_winter">Musim dingin</string>
+    <string name="by_wavefold_quarter">3 bulan terakhir</string>
+    <string name="by_wavefold_season_description">Pilihan berdasarkan musik yang Anda dengarkan pada musim ini.</string>
+    <string name="by_wavefold_quarter_description">Lagu yang Anda dengarkan dalam tiga bulan terakhir.</string>
 </resources>

@@ -1,0 +1,32 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="512dp" android:height="512dp"
+    android:viewportWidth="128" android:viewportHeight="128">
+    <path android:pathData="M0,0H128V128H0Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:startX="0" android:startY="0" android:endX="128" android:endY="128"
+                android:startColor="#FF8B3240" android:centerColor="#FFD46D3C" android:endColor="#FFF6CA74" android:type="linear"/>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M77,17 A35,35 0 1,1 77,87 A35,35 0 1,1 77,17Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:startX="42" android:startY="17" android:endX="105" android:endY="87"
+                android:startColor="#FFFFEDC0" android:centerColor="#FFFFD06F" android:endColor="#FFF5984D" android:type="linear"/>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M-8,98 C26,50 65,53 89,83 C110,108 125,93 136,71 L136,128 H-8Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:startX="0" android:startY="110" android:endX="136" android:endY="82"
+                android:startColor="#FF3F728B" android:centerColor="#FF38B6B4" android:endColor="#FF9EE1D0" android:type="linear"/>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M-8,118 C28,76 55,71 83,96 C107,117 125,107 136,95 L136,128 H-8Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:startX="8" android:startY="125" android:endX="127" android:endY="94"
+                android:startColor="#FF1A536F" android:centerColor="#FF72C6C3" android:endColor="#FFB9E3CE" android:type="linear"/>
+        </aapt:attr>
+    </path>
+    <group android:scaleX="0.36" android:scaleY="0.36" android:translateX="0.28" android:translateY="0.2">
+        <path android:fillColor="#FFFFFFFF" android:pathData="M27 42c0-7 5-12 12-12h31.4c5.6 0 9.4 3.2 10.7 8l.9 3.6q.3 1.4-1.1 1.4H68c-4.1 0-7.7 1.5-11 4L44 57.8c-2.4 1.8-4.6 2.2-7 2.2h-2c-5 0-8-3-8-8Zm58 15v9c0 7-5 12-12 12H41c-5 0-9-3-10-8l-.7-2.8q-.4-1.4 1-.9c5.7 2.1 10.9 1.4 16.7-2.3L62 52c2.5-2 5.2-3 8-3h7c5 0 8 3 8 8Z"/>
+    </group>
+</vector>

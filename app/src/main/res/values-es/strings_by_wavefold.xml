@@ -21,4 +21,11 @@
     <string name="wavefold_home_greeting_description">Sustituye Inicio por un saludo personal.</string>
     <string name="wavefold_day_atmosphere">Ambiente del día</string>
     <string name="wavefold_day_atmosphere_description">Los degradados suaves cambian según la hora.</string>
+    <string name="by_wavefold_spring">Primavera</string>
+    <string name="by_wavefold_summer">Verano</string>
+    <string name="by_wavefold_autumn">Otoño</string>
+    <string name="by_wavefold_winter">Invierno</string>
+    <string name="by_wavefold_quarter">Últimos 3 meses</string>
+    <string name="by_wavefold_season_description">Una selección inspirada en tus escuchas de esta estación.</string>
+    <string name="by_wavefold_quarter_description">Canciones que escuchaste en los últimos tres meses.</string>
 </resources>

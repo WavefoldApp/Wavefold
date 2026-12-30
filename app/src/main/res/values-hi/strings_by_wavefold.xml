@@ -21,4 +21,11 @@
     <string name="wavefold_home_greeting_description">होम शीर्षक की जगह व्यक्तिगत अभिवादन दिखाएँ।</string>
     <string name="wavefold_day_atmosphere">दिन का माहौल</string>
     <string name="wavefold_day_atmosphere_description">दिन के समय के साथ हल्के रंग बदलते हैं।</string>
+    <string name="by_wavefold_spring">वसंत</string>
+    <string name="by_wavefold_summer">गर्मी</string>
+    <string name="by_wavefold_autumn">पतझड़</string>
+    <string name="by_wavefold_winter">सर्दी</string>
+    <string name="by_wavefold_quarter">पिछले 3 महीने</string>
+    <string name="by_wavefold_season_description">इस मौसम में आपकी सुनने की आदतों से प्रेरित चयन।</string>
+    <string name="by_wavefold_quarter_description">वे गाने जो आपने पिछले तीन महीनों में सुने।</string>
 </resources>

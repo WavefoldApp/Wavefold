@@ -21,4 +21,11 @@
     <string name="wavefold_home_greeting_description">Vervangt Home door een persoonlijke begroeting.</string>
     <string name="wavefold_day_atmosphere">Dagsfeer</string>
     <string name="wavefold_day_atmosphere_description">Zachte kleurverlopen veranderen met het tijdstip.</string>
+    <string name="by_wavefold_spring">Lente</string>
+    <string name="by_wavefold_summer">Zomer</string>
+    <string name="by_wavefold_autumn">Herfst</string>
+    <string name="by_wavefold_winter">Winter</string>
+    <string name="by_wavefold_quarter">Laatste 3 maanden</string>
+    <string name="by_wavefold_season_description">Een selectie geïnspireerd op je luistergedrag in dit seizoen.</string>
+    <string name="by_wavefold_quarter_description">Nummers die je de afgelopen drie maanden hebt beluisterd.</string>
 </resources>

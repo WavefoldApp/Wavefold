@@ -4,14 +4,23 @@
     android:viewportWidth="128" android:viewportHeight="128">
     <path android:pathData="M0,0H128V128H0Z">
         <aapt:attr name="android:fillColor">
-            <gradient android:startX="7" android:startY="0" android:endX="120" android:endY="128"
-                android:startColor="#FF24213F" android:centerColor="#FF514C83" android:endColor="#FFAC8CAA" android:type="linear"/>
+            <gradient android:startX="0" android:startY="0" android:endX="128" android:endY="128"
+                android:startColor="#FF1B153A" android:centerColor="#FF483372" android:endColor="#FF875B9A" android:type="linear"/>
         </aapt:attr>
     </path>
-    <path android:fillColor="#FFF6CDE7" android:fillAlpha="0.65" android:pathData="M0,65Q36,27 70,57T128,38L128,50Q95,84 60,70T0,94Z"/>
-    <path android:fillColor="#59000000" android:pathData="M0,106Q55,77 90,99T128,89V128H0Z"/>
-    <path android:fillColor="#20FFFFFF" android:pathData="M0,116C38,85 84,123 128,82L128,128H0Z"/>
-    <group android:scaleX="0.42" android:scaleY="0.42" android:translateX="-2.34" android:translateY="-3.6">
+    <path android:pathData="M-6,110 C15,57 44,26 77,50 C109,76 113,48 134,9 L134,48 C112,94 83,111 55,80 C29,51 12,89 -6,125Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:startX="4" android:startY="113" android:endX="126" android:endY="22"
+                android:startColor="#FF422C8B" android:centerColor="#FFD6B0FD" android:endColor="#FF8F92FF" android:type="linear"/>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M-4,76 C31,20 61,7 88,37 C104,56 116,51 134,29 L134,57 C113,82 93,81 67,59 C42,37 20,62 -4,100Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:startX="10" android:startY="62" android:endX="114" android:endY="26"
+                android:startColor="#FF333185" android:centerColor="#FFB86DBA" android:endColor="#FFFFC5E1" android:type="linear"/>
+        </aapt:attr>
+    </path>
+    <group android:scaleX="0.36" android:scaleY="0.36" android:translateX="0.28" android:translateY="0.2">
         <path android:fillColor="#FFFFFFFF" android:pathData="M27 42c0-7 5-12 12-12h31.4c5.6 0 9.4 3.2 10.7 8l.9 3.6q.3 1.4-1.1 1.4H68c-4.1 0-7.7 1.5-11 4L44 57.8c-2.4 1.8-4.6 2.2-7 2.2h-2c-5 0-8-3-8-8Zm58 15v9c0 7-5 12-12 12H41c-5 0-9-3-10-8l-.7-2.8q-.4-1.4 1-.9c5.7 2.1 10.9 1.4 16.7-2.3L62 52c2.5-2 5.2-3 8-3h7c5 0 8 3 8 8Z"/>
     </group>
 </vector>

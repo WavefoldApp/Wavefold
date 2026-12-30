@@ -6,11 +6,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalConfiguration
 import app.wavefold.player.data.settings.AppSettings
 import app.wavefold.player.data.stats.ByWavefoldTrack
+import app.wavefold.player.data.stats.SeasonCalendar
+import app.wavefold.player.data.stats.southernHemisphere
+import androidx.compose.runtime.remember
 import app.wavefold.player.data.stats.byWavefoldRanking
 import app.wavefold.player.data.titleResource
 import app.wavefold.player.data.descriptionResource
 import app.wavefold.player.ui.theme.rememberWavefoldDay
-import java.time.ZoneId
 import java.util.Locale
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -40,12 +42,20 @@ internal fun AutomaticMixesEffect(
     val context = LocalContext.current
     val state by library.collectAsStateWithLifecycle()
     val indexed = (state as? UiState.Success)?.data
-    val day = rememberWavefoldDay().date
+    val moment = rememberWavefoldDay()
+    val day = moment.date
+    val zone = moment.zone
+    val region = android.content.res.Resources.getSystem().configuration.locales[0].country
+    val season = remember(day, zone, region) {
+        val canonical = android.icu.util.TimeZone.getCanonicalID(zone.id) ?: zone.id
+        SeasonCalendar(zone).selection(day,
+            southernHemisphere(zone.id, region) || southernHemisphere(canonical, region))
+    }
     val liked by OfflinePlaylists.liked.collectAsStateWithLifecycle()
     val hideExplicit by AppSettings.hideExplicitContent.collectAsStateWithLifecycle()
     val locale = LocalConfiguration.current.locales.get(0)?.toLanguageTag()
     LaunchedEffect(active) { if (active) onLoad() }
-    LaunchedEffect(active, indexed, day, liked, hideExplicit, locale) {
+    LaunchedEffect(active, indexed, day, zone, season, liked, hideExplicit, locale) {
         if (!active) return@LaunchedEffect
         if (indexed == null) {
             OfflinePlaylists.publishMixes(emptyList())
@@ -76,7 +86,7 @@ internal fun AutomaticMixesEffect(
                             (song.localAlbumArtist?.takeIf { it.isNotBlank() } ?: song.artist).trim().lowercase(Locale.ROOT),
                             song.localUri?.let { it in liked } == true)
                     },
-                    scores = scores, day = day, zone = ZoneId.systemDefault(), cancelCheck = { work.ensureActive() },
+                    scores = scores, day = day, zone = zone, season = season, cancelCheck = { work.ensureActive() },
                 ).map { (kind, ids) ->
                     OfflinePlaylist(
                         id = OfflinePlaylists.BY_WAVEFOLD_PREFIX + kind.key,

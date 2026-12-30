@@ -21,4 +21,11 @@
     <string name="wavefold_home_greeting_description">แทนชื่อหน้าแรกด้วยคำทักทายส่วนตัว</string>
     <string name="wavefold_day_atmosphere">บรรยากาศตามเวลา</string>
     <string name="wavefold_day_atmosphere_description">ไล่สีอย่างนุ่มนวลตามช่วงเวลา</string>
+    <string name="by_wavefold_spring">ฤดูใบไม้ผลิ</string>
+    <string name="by_wavefold_summer">ฤดูร้อน</string>
+    <string name="by_wavefold_autumn">ฤดูใบไม้ร่วง</string>
+    <string name="by_wavefold_winter">ฤดูหนาว</string>
+    <string name="by_wavefold_quarter">3 เดือนที่ผ่านมา</string>
+    <string name="by_wavefold_season_description">เพลงที่คัดสรรจากการฟังของคุณในฤดูกาลนี้</string>
+    <string name="by_wavefold_quarter_description">เพลงที่คุณฟังในช่วงสามเดือนที่ผ่านมา</string>
 </resources>

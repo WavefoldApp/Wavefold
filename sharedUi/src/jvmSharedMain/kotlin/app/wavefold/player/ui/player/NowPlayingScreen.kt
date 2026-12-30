@@ -1075,6 +1075,7 @@ fun NowPlayingScreen(
     var showAudioPipeline by remember { mutableStateOf(false) }
     var showCast by remember { mutableStateOf(false) }
     var showAudioOutput by remember { mutableStateOf(false) }
+    var showArtworkPreview by remember(song.videoId, song.queueEntryId) { mutableStateOf(false) }
     var showVideoQuality by remember { mutableStateOf(false) }
     var showLyricsProviders by remember { mutableStateOf(false) }
     // Gated on the Bluetooth permission the first time — see [rememberOutputPicker].
@@ -1368,10 +1369,11 @@ fun NowPlayingScreen(
     // re-ran this whole screen on the frame it starts to animate in.
     val currentMenuOpen by rememberUpdatedState(menuOpen)
     val currentLyricsOffsetOpen by rememberUpdatedState(lyricsOffsetOpen)
+    val currentArtworkPreview by rememberUpdatedState(showArtworkPreview)
     val overlayOpen = remember {
         derivedStateOf {
             currentMenuOpen() || showAudioPipeline || showCast || showAudioOutput || showVideoQuality ||
-                showLyricsProviders || showListenTogetherMembers || lyricsShare != null || currentLyricsOffsetOpen
+                showLyricsProviders || showListenTogetherMembers || lyricsShare != null || currentLyricsOffsetOpen || currentArtworkPreview
         }
     }
     val lyricsShareEnabled = lyricsShareAvailable
@@ -1454,6 +1456,7 @@ fun NowPlayingScreen(
     // back has to close it first rather than taking the drawer out from
     // under it.
     PlayerBackHandler(enabled = showAudioOutput) { showAudioOutput = false }
+    PlayerBackHandler(enabled = showArtworkPreview) { showArtworkPreview = false }
 
     PlayerBackHandler(enabled = showVideoQuality) { showVideoQuality = false }
 
@@ -1540,9 +1543,9 @@ fun NowPlayingScreen(
     }
     val setSwipeOffset: (Float) -> Unit = { swipeTargets.trySend(it) }
 
-    // Signature Apple Music touch: the sleeve shrinks back while paused.
+    // A square local cover retains its width while paused, matching the credits.
     val artScale by animateFloatAsState(
-        targetValue = if (isPlaying) 1f else 0.86f,
+        targetValue = if (isPlaying || !fullBleedArt) 1f else 0.86f,
         animationSpec = spring(
             dampingRatio = Spring.DampingRatioLowBouncy,
             stiffness = Spring.StiffnessLow,
@@ -2039,6 +2042,14 @@ fun NowPlayingScreen(
     // whichever layout is on screen, by [FrostedPlayerFrame] — they are
     // overlays over the player, not part of any shape of it.
     val playerOverlays: @Composable () -> Unit = {
+        if (showArtworkPreview && !heroMode && !videoMode) {
+            PlayerArtworkPreview(
+                request = art.request,
+                title = song.title,
+                hazeState = playerHaze,
+                onDismiss = { showArtworkPreview = false },
+            )
+        }
         if (showVideoQuality) {
             VideoQualitySheet(
                 hazeState = playerHaze,
@@ -3743,7 +3754,9 @@ fun NowPlayingScreen(
                         // the header's height, as every list shows one — see
                         // [trackArtSize] — and the credits start past it.
                         val thumbWidth = THUMB_SIZE
-                        fun titleStart(): Dp = lerp(0.dp, thumbWidth + 12.dp, p())
+                        val squareCreditInset = if (!heroMode && !videoMode) (maxWidth - fullArt) / 2 else 0.dp
+                        fun titleStart(): Dp = lerp(squareCreditInset, thumbWidth + 12.dp, p())
+                        fun titleEnd(): Dp = lerp(squareCreditInset, 0.dp, p())
 
                         // How far down the *screen* the sleeve's bottom edge sits, which
                         // is where the full-bleed banner has to stop for the credits
@@ -4298,6 +4311,10 @@ fun NowPlayingScreen(
                                             queueOpen = false
                                             closeLyrics()
                                         }
+                                    } else if (!heroMode && !videoMode && art.loaded) {
+                                        Modifier.clickable(onClickLabel = stringResource(Res.string.view_artwork)) {
+                                            showArtworkPreview = true
+                                        }
                                     } else {
                                         Modifier
                                     },
@@ -4402,9 +4419,10 @@ fun NowPlayingScreen(
                                 // measure time instead of composition.
                                 .layout { measurable, constraints ->
                                     val start = titleStart().roundToPx()
-                                    val placeable = measurable.measure(constraints.offset(horizontal = -start))
+                                    val end = titleEnd().roundToPx()
+                                    val placeable = measurable.measure(constraints.offset(horizontal = -start - end))
                                     layout(
-                                        constraints.constrainWidth(placeable.width + start),
+                                        constraints.constrainWidth(placeable.width + start + end),
                                         constraints.constrainHeight(placeable.height),
                                     ) { placeable.placeRelative(start, 0) }
                                 }
@@ -4925,7 +4943,10 @@ fun NowPlayingScreen(
                         // The scrubber draws its times 9dp above their slot, which
                         // leaves that much more visible room above; half of it moves
                         // from the top gap to the bottom one.
-                        val run = 8.dp + 12.dp + 6.dp + controlSpread + VOLUME_ROW_HEIGHT
+                        // In square-art mode, reclaim the hidden slider's height
+                        // for the album cover instead of leaving empty space.
+                        val run = 8.dp + 12.dp + 6.dp + controlSpread +
+                            if (fullBleedArt) VOLUME_ROW_HEIGHT else 0.dp
                         val lift = SCRUBBER_LABEL_LIFT / 2
                         Spacer(Modifier.height(run / 2 - lift))
                         transport()

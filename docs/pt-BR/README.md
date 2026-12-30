@@ -15,7 +15,7 @@
 </div>
 
 > [!IMPORTANT]
-> Esta é a branch experimental Aurora Editorial. Sua pré-release atual é `v2.0.0-redesign.4`, independente dos canais Beta e Estável. Um build aprovado não substitui testes em aparelhos reais. Faça backup das configurações da biblioteca antes de alternar canais.
+> Esta é a branch experimental Aurora Editorial. Sua próxima versão experimental é `v2.0.0-redesign.5`, independente dos canais Beta e Estável. Um build aprovado não substitui testes em aparelhos reais. Faça backup das configurações da biblioteca antes de alternar canais.
 
 ## Escopo atual
 
@@ -26,14 +26,14 @@ Wavefold é um player Android focado em arquivos locais. A reprodução não req
 - **Primeira abertura:** configuração local em três etapas, com foto, banner e seleção da pasta opcionais.
 - **Offline:** importe músicas de suas pastas e reproduza-as sem conexão com a internet.
 - **Formatos:** MP3, FLAC, WAV, AAC e ALAC, entre outros, de acordo com os decodificadores e a saída compatível com o dispositivo.
-- **Controles:** reprodução em segundo plano, fila, continuidade da última sessão, controles de mídia do Android e saídas suportadas, como Bluetooth e USB DAC.
+- **Controles:** toque na capa quadrada para ampliá-la em uma visualização flutuante; reprodução em segundo plano, fila, continuidade da última sessão, controles de mídia do Android e saídas suportadas, como Bluetooth e USB DAC.
 - **Qualidade:** informações do áudio, ReplayGain, transições e opções de reprodução conforme a compatibilidade do aparelho e da configuração.
 
 ### Biblioteca e descoberta
 
 - **Seu acervo:** organize faixas, artistas, álbuns, EPs, singles, playlists e pastas personalizadas.
 - **Organização:** fixe ou arquive playlists, alterne entre grade e lista e reorganize coleções.
-- **By Wavefold:** mixes editoriais automáticos com capas próprias, baseados na biblioteca local, no horário e no histórico de escuta.
+- **By Wavefold:** mixes editoriais automáticos com capas próprias, baseados na biblioteca local, no horário e no histórico de escuta. Mixes sazonais seguem a estação local estimada, e o mix dos últimos três meses usa as reproduções registradas nesse período.
 - **Metadados:** edite informações de uma música ou de várias faixas, com revisão antes de gravar.
 
 - **Reprodução local:** as músicas permanecem no dispositivo. A conversão de arquivos fica no aplicativo separado Wavefold Converter.
@@ -127,7 +127,7 @@ Leia [CONTRIBUTING.md](../../CONTRIBUTING.md) e [SECURITY.md](../../SECURITY.md)
 
 ## Publicação
 
-- `re-design`: builds experimentais e tags de redesign, como `v2.0.0-redesign.4`.
+- `re-design`: builds experimentais e tags de redesign, como `v2.0.0-redesign.5`.
 - `dev`: testes de desenvolvimento e tags beta, como `v2.0.0-beta`, `v2.0.0-beta.1`.
 - `main`: releases estáveis, como `v2.0.0`.
 

@@ -21,4 +21,11 @@
     <string name="wavefold_home_greeting_description">ホームの見出しを個人向けのあいさつに変更。</string>
     <string name="wavefold_day_atmosphere">一日の雰囲気</string>
     <string name="wavefold_day_atmosphere_description">時間帯に合わせて柔らかなグラデーションが変化します。</string>
+    <string name="by_wavefold_spring">春</string>
+    <string name="by_wavefold_summer">夏</string>
+    <string name="by_wavefold_autumn">秋</string>
+    <string name="by_wavefold_winter">冬</string>
+    <string name="by_wavefold_quarter">過去3か月</string>
+    <string name="by_wavefold_season_description">この季節に聴いた音楽から選んだミックス。</string>
+    <string name="by_wavefold_quarter_description">過去3か月に聴いた曲。</string>
 </resources>

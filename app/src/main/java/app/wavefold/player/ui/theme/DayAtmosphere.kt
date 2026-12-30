@@ -22,11 +22,12 @@ import app.wavefold.player.data.stats.WavefoldDayPart
 import kotlinx.coroutines.delay
 import java.time.LocalDate
 import java.time.ZonedDateTime
+import java.time.ZoneId
 
-internal data class WavefoldDay(val date: LocalDate, val part: WavefoldDayPart)
+internal data class WavefoldDay(val date: LocalDate, val part: WavefoldDayPart, val zone: ZoneId)
 
 private fun currentDay(): WavefoldDay = ZonedDateTime.now().let {
-    WavefoldDay(it.toLocalDate(), WavefoldDayPart.atHour(it.hour))
+    WavefoldDay(it.toLocalDate(), WavefoldDayPart.atHour(it.hour), it.zone)
 }
 
 /** No background polling: refresh at resume and minute boundaries while visible. */

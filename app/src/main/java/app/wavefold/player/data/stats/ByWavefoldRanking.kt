@@ -14,7 +14,11 @@ internal enum class WavefoldDayPart {
     }
 }
 
-internal enum class ByWavefoldMix(val key: String, val part: WavefoldDayPart? = null) {
+internal enum class ByWavefoldMix(
+    val key: String,
+    val part: WavefoldDayPart? = null,
+    val season: WavefoldSeason? = null,
+) {
     MORNING("morning", WavefoldDayPart.MORNING),
     AFTERNOON("afternoon", WavefoldDayPart.AFTERNOON),
     NIGHT("night", WavefoldDayPart.NIGHT),
@@ -22,6 +26,11 @@ internal enum class ByWavefoldMix(val key: String, val part: WavefoldDayPart? = 
     FOR_YOU("for-you"),
     REDISCOVER("rediscover"),
     DISCOVERY("discovery"),
+    SPRING("spring", season = WavefoldSeason.SPRING),
+    SUMMER("summer", season = WavefoldSeason.SUMMER),
+    AUTUMN("autumn", season = WavefoldSeason.AUTUMN),
+    WINTER("winter", season = WavefoldSeason.WINTER),
+    QUARTER("quarter"),
 }
 
 internal data class ByWavefoldTrack(val id: String, val artistKey: String, val liked: Boolean)
@@ -47,6 +56,7 @@ internal fun byWavefoldRanking(
     day: LocalDate,
     zone: ZoneId,
     limit: Int = 30,
+    season: SeasonalMixSelection? = null,
     cancelCheck: () -> Unit = {},
 ): Map<ByWavefoldMix, List<String>> {
     val max = limit.coerceIn(0, 50)
@@ -64,7 +74,8 @@ internal fun byWavefoldRanking(
     }
     data class Candidate(val id: String, val artist: String, val rank: Double)
     val worstFirst = compareBy<Candidate> { it.rank }.thenByDescending { it.id }
-    val heaps = ByWavefoldMix.entries.associateWith { PriorityQueue(worstFirst) }
+    val kinds = ByWavefoldMix.entries.filter { it.season == null || it.season == season?.season }
+    val heaps = kinds.associateWith { PriorityQueue(worstFirst) }
     val cap = max * 4
     val now = day.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
     fun jitter(id: String, kind: ByWavefoldMix): Double {
@@ -84,7 +95,7 @@ internal fun byWavefoldRanking(
         val daysAgo = if (last > 0) ((now - last).coerceAtLeast(0) / 86_400_000L) else Long.MAX_VALUE
         val artistAffinity = ln(1.0 + (affinity[track.artistKey] ?: 0.0))
         val taste = 1.5 * ln(1.0 + month) + 0.6 * ln(1.0 + total) + artistAffinity + if (track.liked) 2.0 else 0.0
-        for (kind in ByWavefoldMix.entries) {
+        for (kind in kinds) {
             val noise = jitter(track.id, kind)
             val rank = when {
                 kind.part != null -> {
@@ -94,6 +105,17 @@ internal fun byWavefoldRanking(
                     val oldHint = if (score?.dayPartPlays.isNullOrEmpty() && last > 0 &&
                         WavefoldDayPart.atHour(Instant.ofEpochMilli(last).atZone(zone).hour) == kind.part) 1.0 else 0.0
                     3.0 * ln(1.0 + observed.coerceAtLeast(0)) + oldHint + 0.8 * taste + 2.7 * noise
+                }
+                kind.season != null -> {
+                    val observed = season?.northernSeason?.ordinal?.let { score?.seasonPlays?.getOrNull(it) } ?: 0L
+                    // Actual listening in the same time of year plus personal
+                    // affinity; cold start uses local catalogue only.
+                    4.0 * ln(1.0 + observed.coerceAtLeast(0L)) + taste + 1.8 * noise
+                }
+                kind == ByWavefoldMix.QUARTER -> {
+                    val plays = score?.quarterPlays ?: 0L
+                    if (plays <= 0L) continue
+                    5.0 * ln(1.0 + plays) + .3 * ln(1.0 + month) + .25 * noise
                 }
                 kind == ByWavefoldMix.FOR_YOU -> taste + 2.5 * noise
                 kind == ByWavefoldMix.REDISCOVER -> {

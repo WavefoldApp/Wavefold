@@ -20,9 +20,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.pager.HorizontalPager
@@ -161,7 +158,12 @@ internal fun LocalHomeScreen(
         automatic.filter { OfflinePlaylists.isByWavefoldPage(it.browseId) }
             .sortedBy { playlist ->
                 val kind = ByWavefoldMix.entries.firstOrNull { playlist.id == OfflinePlaylists.BY_WAVEFOLD_PREFIX + it.key }
-                if (kind?.part == day.part) -1 else kind?.ordinal ?: Int.MAX_VALUE
+                when {
+                    kind?.part == day.part -> -3
+                    kind?.season != null -> -2
+                    kind == ByWavefoldMix.QUARTER -> -1
+                    else -> kind?.ordinal ?: Int.MAX_VALUE
+                }
             }
     }
     val colors = MaterialTheme.colorScheme
@@ -186,7 +188,7 @@ internal fun LocalHomeScreen(
             }
             item(key = "local:statistics") {
                 Row(
-                    Modifier.fillMaxWidth().padding(horizontal = 24.dp)
+                    Modifier.fillMaxWidth().padding(horizontal = HomeCardInset)
                         .clip(RoundedCornerShape(18.dp))
                         .background(colors.surfaceVariant)
                         .clickable(role = Role.Button, onClick = onOpenStatistics)
@@ -220,19 +222,17 @@ internal fun LocalHomeScreen(
                 ByWavefoldShelf(editorial, onOpenMix)
             }
             if (hasAudio && mixCards.isNotEmpty()) item(key = "local:mixes") {
-                Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(stringResource(R.string.wavefold_auto_mixes), style = MaterialTheme.typography.titleLarge, color = colors.onBackground)
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        mixCards.take(2).forEach { mix ->
-                            Box(Modifier.weight(1f).height(116.dp).clip(RoundedCornerShape(20.dp))
-                                .background(colors.surfaceVariant).clickable { onOpenMix(mix) }) {
-                                AsyncImage(mix.thumbnailUrl, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-                                Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = .78f)))))
-                                Text(mix.title, Modifier.align(Alignment.BottomStart).padding(12.dp), color = Color.White,
-                                    style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                            }
-                        }
-                        if (mixCards.size == 1) Spacer(Modifier.weight(1f))
+                HomePlaylistShelf(
+                    title = stringResource(R.string.wavefold_auto_mixes),
+                    entries = mixCards,
+                    itemKey = { it.browseId ?: it.videoId ?: it.title },
+                ) { mix, modifier ->
+                    Box(modifier.aspectRatio(1f).clip(RoundedCornerShape(16.dp))
+                        .background(colors.surfaceVariant).clickable { onOpenMix(mix) }) {
+                        AsyncImage(mix.thumbnailUrl, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = .78f)))))
+                        Text(mix.title, Modifier.align(Alignment.BottomStart).padding(12.dp), color = Color.White,
+                            style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }
@@ -268,40 +268,35 @@ internal fun LocalHomeScreen(
 @Composable
 private fun ByWavefoldShelf(playlists: List<OfflinePlaylist>, onOpen: (ShelfItem) -> Unit) {
     val colors = MaterialTheme.colorScheme
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(stringResource(R.string.by_wavefold), Modifier.padding(horizontal = 20.dp),
-            style = MaterialTheme.typography.titleLarge, color = colors.onBackground)
-        LazyRow(
-            contentPadding = PaddingValues(horizontal = 20.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+    HomePlaylistShelf(
+        title = stringResource(R.string.by_wavefold),
+        entries = playlists,
+        itemKey = { it.id },
+    ) { playlist, modifier ->
+        val count = androidx.compose.ui.res.pluralStringResource(
+            R.plurals.song_count_plural, playlist.songs.size, playlist.songs.size,
+        )
+        val item = ShelfItem(title = playlist.title, subtitle = count,
+            thumbnailUrl = OfflinePlaylists.artwork(playlist), browseId = playlist.browseId, videoId = null)
+        Column(
+            modifier.clip(RoundedCornerShape(16.dp))
+                .clickable(role = Role.Button) { onOpen(item) },
+            verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            items(playlists, key = { it.id }) { playlist ->
-                val count = androidx.compose.ui.res.pluralStringResource(
-                    R.plurals.song_count_plural, playlist.songs.size, playlist.songs.size,
-                )
-                val item = ShelfItem(title = playlist.title, subtitle = count,
-                    thumbnailUrl = OfflinePlaylists.artwork(playlist), browseId = playlist.browseId, videoId = null)
-                Column(
-                    Modifier.width(148.dp).clip(RoundedCornerShape(16.dp))
-                        .clickable(role = Role.Button) { onOpen(item) },
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    AsyncImage(item.thumbnailUrl, null,
-                        Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(16.dp))
-                            .background(colors.surfaceVariant),
-                        contentScale = ContentScale.Crop)
-                    Text(item.title, style = MaterialTheme.typography.titleMedium, color = colors.onBackground,
-                        maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    Text(count, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
-                }
-            }
+            AsyncImage(item.thumbnailUrl, null,
+                Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(16.dp))
+                    .background(colors.surfaceVariant),
+                contentScale = ContentScale.Crop)
+            Text(item.title, style = MaterialTheme.typography.titleMedium, color = colors.onBackground,
+                maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(count, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
         }
     }
 }
 
 /** Play the selected historical track in its original recency queue.
- * Equal visible 36dp peeks on both sides signal the horizontal swipe.
- * With only one track, use the normal full-width margins. */
+ * Match the statistics card width in every position. The 12dp gap leaves
+ * a symmetric 12dp peek of adjacent cards where they exist. */
 @Composable
 private fun RecentListeningCarousel(
     songs: List<Song>,
@@ -315,7 +310,7 @@ private fun RecentListeningCarousel(
     HorizontalPager(
         state = pagerState,
         modifier = Modifier.fillMaxWidth(),
-        contentPadding = PaddingValues(horizontal = if (songs.size > 1) 48.dp else 20.dp),
+        contentPadding = PaddingValues(horizontal = HomeCardInset),
         pageSpacing = 12.dp,
         key = { songs[it].videoId },
         userScrollEnabled = songs.size > 1,
@@ -345,16 +340,16 @@ private fun RecentListeningCard(
     // Pager pages receive the same width; their height must depend on that
     // width and accessibility settings, never title length or artwork shape.
     BoxWithConstraints(modifier) {
-        val coverSize = ((maxWidth - 32.dp) * .49f).coerceIn(0.dp, 208.dp)
-        val cardHeight = maxOf(194.dp, coverSize + 20.dp) + 100.dp * (fontScale - 1f).coerceIn(0f, 1.5f)
-        // The square artwork is vertically centered in the padded row.
-        // Start the text at that same top edge, not at the card's top padding.
-        val coverTopInset = ((cardHeight - 20.dp - coverSize) / 2).coerceAtLeast(0.dp)
+        // Reserve more horizontal space for names, especially unbroken titles.
+        // Both the square artwork and text start at the same inset.
+        val coverSize = ((maxWidth - 36.dp) * .42f).coerceIn(0.dp, 164.dp)
+        val cardHeight = maxOf(220.dp, coverSize + 24.dp) +
+            148.dp * (fontScale - 1f).coerceAtLeast(0f)
         Row(Modifier.fillMaxWidth().height(cardHeight).clip(shape)
             .background(palette.fill)
             .then(palette.outline?.let { Modifier.border(1.dp, it, shape) } ?: Modifier)
             .combinedClickable(role = Role.Button, onClick = onClick, onLongClick = onLongClick)
-            .padding(10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            .padding(12.dp), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Box(Modifier.size(coverSize).clip(RoundedCornerShape(18.dp)).background(colors.surfaceVariant),
                 contentAlignment = Alignment.Center) {
                 val url = song.thumbnailUrl?.takeIf { it.startsWith("content://") || it.startsWith("file://") }
@@ -362,12 +357,12 @@ private fun RecentListeningCard(
                 else AsyncImage(url, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                 if (showPlaying) SearchPlayingBars(Modifier.align(Alignment.Center))
             }
-            Column(Modifier.weight(1f).fillMaxHeight().padding(top = coverTopInset, bottom = 4.dp)) {
+            Column(Modifier.weight(1f).fillMaxHeight()) {
                 Text(label, color = colors.primary, style = MaterialTheme.typography.labelMedium,
                     maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Spacer(Modifier.height(5.dp))
-                Text(song.title, color = colors.onSurface, style = MaterialTheme.typography.headlineSmall,
-                    maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(song.title, color = colors.onSurface, style = MaterialTheme.typography.titleLarge,
+                    maxLines = 3, overflow = TextOverflow.Ellipsis)
                 Spacer(Modifier.height(4.dp))
                 Text(song.artist, color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium,
                     maxLines = 1, overflow = TextOverflow.Ellipsis)

@@ -30,13 +30,68 @@ assert 'LocalHomeKind.RECENT.layoutKey()' in editor and 'LocalHomeKind.ON_REPEAT
 carousel = home.split('private fun RecentListeningCarousel(', 1)[1].split('private fun RecentListeningCard(', 1)[0]
 assert 'rememberPagerState(pageCount = { songs.size })' in carousel
 assert 'HorizontalPager(' in carousel and 'pageSpacing = 12.dp' in carousel
-assert 'PaddingValues(horizontal = if (songs.size > 1) 48.dp else 20.dp)' in carousel
+shelf = (app / 'ui/screens/HomePlaylistShelf.kt').read_text()
+assert 'internal val HomeCardInset = 24.dp' in shelf
+assert 'PaddingValues(horizontal = HomeCardInset)' in carousel
+statistics = home.split('item(key = "local:statistics")', 1)[1].split('if (showRecent', 1)[0]
+assert '.padding(horizontal = HomeCardInset)' in statistics
+# For any screen width, statistics and every page share the same two margins.
+# Adjacent pages maintain equally sized peeks, and the cover never consumes
+# more than 42% of the width available to artwork and text.
+for screen_dp in (280, 320, 360, 384, 393, 411, 600, 840):
+    page = screen_dp - 2 * 24
+    left = 24
+    right = left + page
+    left_neighbor_end = left - 12
+    right_neighbor_start = right + 12
+    assert left == screen_dp - right
+    assert left_neighbor_end == screen_dp - right_neighbor_start == 12
+    cover = min(164, (page - 36) * .42)
+    text = page - 36 - cover
+    assert text >= cover and text + 1e-6 >= (page - 36) * .58
+# All future playlist sections can use the shared, bounded whole-card pager.
+assert home.count('HomePlaylistShelf(') == 2
+assert 'entries = playlists' in home and 'entries = mixCards' in home
+mix_shelf = home.split('item(key = "local:mixes")', 1)[1].split('when {', 1)[0]
+assert 'Box(modifier.aspectRatio(1f).clip(RoundedCornerShape(16.dp))' in mix_shelf
+assert 'height(116.dp)' not in mix_shelf and 'onOpenMix(mix)' in mix_shelf
+assert 'LazyRow(' not in home and 'mixCards.take(2)' not in home
+assert 'Modifier.fillMaxWidth().padding(horizontal = HomeCardInset)' in shelf
+assert '((maxWidth + gap) / (124.dp + gap)).toInt().coerceIn(1, 4)' in shelf
+assert 'val gap = 12.dp' in shelf
+assert 'val pageCount = (entries.size + columns - 1) / columns' in shelf
+assert 'modifier = Modifier.fillMaxWidth().clipToBounds()' in shelf
+assert 'userScrollEnabled = pageCount > 1' in shelf
+assert 'entries.getOrNull(page * columns + slot)' in shelf
+assert 'card(entry, Modifier.weight(1f))' in shelf
+assert 'Spacer(Modifier.weight(1f))' in shelf
+for width in (280, 320, 360, 384, 411, 600, 840):
+    available = width - 48
+    columns = max(1, min(4, int((available + 12) / 136)))
+    card_width = (available - (columns - 1) * 12) / columns
+    assert card_width >= 124
+    for count in range(1, 33):
+        pages = (count + columns - 1) // columns
+        seen = []
+        for page in range(pages):
+            for slot in range(columns):
+                left = 24 + slot * (card_width + 12)
+                right = left + card_width
+                assert left >= 24 and right <= width - 24 + 1e-6
+                index = page * columns + slot
+                if index < count:
+                    seen.append(index)
+        assert seen == list(range(count))
 assert 'key = { songs[it].videoId }' in carousel and 'userScrollEnabled = songs.size > 1' in carousel
 feature = home.split('private fun RecentListeningCard(', 1)[1]
 assert 'modifier = Modifier.align(Alignment.End)' in feature and 'height(cardHeight)' in feature
 assert 'size(coverSize)' in feature and 'Spacer(Modifier.weight(1f))' in feature and 'fontScale' in feature
-assert 'val coverTopInset = ((cardHeight - 20.dp - coverSize) / 2)' in feature
-assert '.padding(top = coverTopInset, bottom = 4.dp)' in feature
+assert 'val coverSize = ((maxWidth - 36.dp) * .42f).coerceIn(0.dp, 164.dp)' in feature
+assert '.padding(12.dp), verticalAlignment = Alignment.Top' in feature
+assert 'Column(Modifier.weight(1f).fillMaxHeight())' in feature
+assert 'maxOf(220.dp, coverSize + 24.dp)' in feature
+assert '148.dp * (fontScale - 1f).coerceAtLeast(0f)' in feature
+assert 'style = MaterialTheme.typography.titleLarge,\n                    maxLines = 3, overflow = TextOverflow.Ellipsis' in feature
 assert 'recentCardPalette(colors.background, colors.surface, colors.surfaceContainerHighest, colors.onSurface)' in feature
 assert '.background(palette.fill)' in feature and 'Modifier.border(1.dp, it, shape)' in feature
 palette = (app / 'ui/theme/RecentCardPalette.kt').read_text()
@@ -149,7 +204,33 @@ expected = {x.get('name') for x in ET.parse(root/'app/src/main/res/values/string
 for path in localized:
     assert {x.get('name') for x in ET.parse(path).getroot()} == expected, path
 covers = sorted((root/'app/src/main/res/drawable').glob('by_wavefold_cover_*.xml'))
-assert len(covers) == 7 and len({x.read_text() for x in covers}) == 7
+assert len(covers) == 12 and len({x.read_text() for x in covers}) == 12
+assert {f.stem.removeprefix('by_wavefold_cover_') for f in covers} == {
+    'morning','afternoon','night','dawn','for_you','discovery','rediscover',
+    'spring','summer','autumn','winter','quarter',
+}
+assert {'by_wavefold_spring','by_wavefold_summer','by_wavefold_autumn','by_wavefold_winter',
+        'by_wavefold_quarter','by_wavefold_season_description','by_wavefold_quarter_description'} <= expected
+assert 'season = season' in editorial and 'southernHemisphere' in editorial
+assert 'it.season == null || it.season == season?.season' in ranking
+assert 'if (plays <= 0L) continue' in ranking
+stats = (app/'data/stats/ListeningStats.kt').read_text()
+assert 'today.minusMonths(3).toString()' in stats and 'quarterPlays = quarter' in stats
+assert 'seasonPlays = seasons.toList()' in stats and 'it.zone == zone' in stats
+assert 'targetValue = if (isPlaying || !fullBleedArt) 1f else 0.86f' in player
+assert 'val squareCreditInset = if (!heroMode && !videoMode) (maxWidth - fullArt) / 2 else 0.dp' in player
+assert 'val end = titleEnd().roundToPx()' in player
+assert 'if (fullBleedArt) VOLUME_ROW_HEIGHT else 0.dp' in player
+preview = (shared/'player/PlayerArtworkPreview.kt').read_text()
+assert 'Modifier.fillMaxSize()' in preview and '.playerMenuSurface(RectangleShape, hazeState' in preview
+assert 'contentScale = ContentScale.Fit' in preview and 'onClick = onDismiss' in preview
+assert 'showArtworkPreview = true' in player and 'PlayerBackHandler(enabled = showArtworkPreview)' in player
+assert 'currentLyricsOffsetOpen || currentArtworkPreview' in player
+# Compose locales must use the existing language/region folders.
+shared_resources = root/'sharedUi/src/commonMain/composeResources'
+artwork_locales = {p.parent.name for p in shared_resources.glob('values*/strings_artwork_preview.xml')}
+assert artwork_locales == {p.parent.name for p in shared_resources.glob('values*/strings.xml')}
+assert all('b+' not in locale for locale in artwork_locales)
 
 # The four real statistics charts share the rounded row without changing launch indexes or counts.
 replay = (app/'ui/replay/ReplayScreen.kt').read_text()
