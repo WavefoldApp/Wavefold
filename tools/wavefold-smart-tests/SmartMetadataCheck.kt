@@ -1,4 +1,4 @@
-package com.music.bitchord.data
+package app.wavefold.player.data
 fun main() {
     check(SmartMetadataFacts.year("2026-12-24") == 2026)
     check(SmartMetadataFacts.year("1999") == 1999)

@@ -43,7 +43,7 @@ A watch build only finds a phone build of the same flavor **and** signing certif
 ./gradlew :wearos:assembleDevDebug :wearos:assembleProdRelease
 ```
 
-APKs land in `wearos/build/outputs/apk/<flavor>/<type>/`. The legacy Gradle archive basename remains `BitChordWear` internally; it is not the public app identity.
+APKs land in `wearos/build/outputs/apk/<flavor>/<type>/`. The legacy Gradle archive basename remains `WavefoldWear` internally; it is not the public app identity.
 To install on a Galaxy Watch, turn on Developer options → ADB debugging and
 Wireless debugging on the watch, then:
 
@@ -57,4 +57,4 @@ The phone needs a Wavefold build that includes `WearBridge`, using the same flav
 
 Debug builds are shrunk and non-debuggable, because an un-R8'd, debuggable
 Compose app is noticeably slower on a watch CPU. To get a debugger back, pass
-`-Pbitchord.wearDebuggable=true`.
+`-Pwavefold.wearDebuggable=true`.

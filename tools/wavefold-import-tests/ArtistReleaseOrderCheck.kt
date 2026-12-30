@@ -1,6 +1,6 @@
-package com.music.bitchord.data
+package app.wavefold.player.data
 
-import com.music.bitchord.data.model.ShelfItem
+import app.wavefold.player.data.model.ShelfItem
 
 fun main() {
     fun card(name:String,subtitle:String,id:String="MPRE-$name")=ShelfItem(name,subtitle,null,null,id)

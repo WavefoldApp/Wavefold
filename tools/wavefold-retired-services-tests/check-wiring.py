@@ -1,9 +1,9 @@
 from pathlib import Path
 import xml.etree.ElementTree as ET
 root = Path(__file__).resolve().parents[2]
-app = root/'app/src/main/java/com/music/bitchord'
-shared = root/'shared/src/jvmSharedMain/kotlin/com/music/bitchord/data'
-ui = root/'sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui'
+app = root/'app/src/main/java/app/wavefold/player'
+shared = root/'shared/src/jvmSharedMain/kotlin/app/wavefold/player/data'
+ui = root/'sharedUi/src/jvmSharedMain/kotlin/app/wavefold/player/ui'
 read = lambda p:p.read_text()
 http=read(shared/'Http.kt')
 assert 'const val youtubeMusicEnabled = RetiredMusicServices.youtubeAvailable' in http
@@ -19,7 +19,7 @@ settings=read(app/'data/settings/AppSettings.kt')
 assert 'spotifySpdcToken.value = ""' in settings
 assert 'disableSpotifyCanvas.value = true' in settings
 assert 'prioritizeSpotifyCanvas.value = false' in settings
-startup=read(app/'BitChordApplication.kt')
+startup=read(app/'WavefoldApplication.kt')
 assert 'SpotifyToken.init' not in startup and 'SpotifyLibrary.auth' not in startup
 assert 'AndroidStreamHooks.initInnerTubeX' not in startup
 assert 'Innertube.cookie = null' in startup and 'Innertube.cookie = restoredSession' not in startup

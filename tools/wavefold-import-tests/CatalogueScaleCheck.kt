@@ -1,6 +1,6 @@
-package com.music.bitchord.data
+package app.wavefold.player.data
 
-import com.music.bitchord.data.model.Song
+import app.wavefold.player.data.model.Song
 import java.lang.management.ManagementFactory
 import java.util.Locale
 import kotlin.system.measureTimeMillis

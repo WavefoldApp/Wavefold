@@ -1,8 +1,8 @@
-package com.music.bitchord.data.stats
-import com.music.bitchord.data.model.HomeLayout
-import com.music.bitchord.data.model.HomeSectionPref
-import com.music.bitchord.data.model.arrange
-import com.music.bitchord.data.model.editableSections
+package app.wavefold.player.data.stats
+import app.wavefold.player.data.model.HomeLayout
+import app.wavefold.player.data.model.HomeSectionPref
+import app.wavefold.player.data.model.arrange
+import app.wavefold.player.data.model.editableSections
 
 fun main(){
     val natural=LocalHomeKind.entries.map{HomeSectionPref(it.layoutKey(),it.name)}

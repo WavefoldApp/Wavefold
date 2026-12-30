@@ -1,6 +1,6 @@
 from pathlib import Path
 from xml.etree import ElementTree as E
-a=Path('app/src/main/java/com/music/bitchord')
+a=Path('app/src/main/java/app/wavefold/player')
 s=(a/'data/DiscographyOrder.kt').read_text()
 g=(a/'data/LocalGroups.kt').read_text()
 d=(a/'ui/screens/DetailScreen.kt').read_text()

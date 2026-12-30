@@ -1,5 +1,5 @@
 import java.util.*;
-import com.music.bitchord.ui.replay.*;
+import app.wavefold.player.ui.replay.*;
 public final class PosterLayoutCheck {
   static int n;
   static void check(boolean ok,String msg){n++;if(!ok)throw new AssertionError(msg);}

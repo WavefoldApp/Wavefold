@@ -22,7 +22,7 @@ std::string text(JNIEnv* env, jbyteArray bytes) {
 }
 
 extern "C" JNIEXPORT jboolean JNICALL
-Java_com_music_bitchord_data_discord_WavefoldDiscordNative_start(JNIEnv*, jobject) {
+Java_app_wavefold_player_data_discord_WavefoldDiscordNative_start(JNIEnv*, jobject) {
     if (client) return JNI_TRUE;
     try {
         client = std::make_unique<discordpp::Client>();
@@ -37,7 +37,7 @@ Java_com_music_bitchord_data_discord_WavefoldDiscordNative_start(JNIEnv*, jobjec
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_com_music_bitchord_data_discord_WavefoldDiscordNative_publish(
+Java_app_wavefold_player_data_discord_WavefoldDiscordNative_publish(
     JNIEnv* env, jobject, jbyteArray title, jbyteArray artist, jbyteArray quality,
     jlong start, jlong end, jboolean leadDetails, jboolean projectLink) {
     if (!client) return;
@@ -77,20 +77,20 @@ Java_com_music_bitchord_data_discord_WavefoldDiscordNative_publish(
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_com_music_bitchord_data_discord_WavefoldDiscordNative_clear(JNIEnv*, jobject) {
+Java_app_wavefold_player_data_discord_WavefoldDiscordNative_clear(JNIEnv*, jobject) {
     ++generation;
     if (client) client->ClearRichPresence();
     result = 0;
 }
 
 extern "C" JNIEXPORT jint JNICALL
-Java_com_music_bitchord_data_discord_WavefoldDiscordNative_pump(JNIEnv*, jobject) {
+Java_app_wavefold_player_data_discord_WavefoldDiscordNative_pump(JNIEnv*, jobject) {
     if (client) discordpp::RunCallbacks();
     return result.load();
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_com_music_bitchord_data_discord_WavefoldDiscordNative_stop(JNIEnv*, jobject) {
+Java_app_wavefold_player_data_discord_WavefoldDiscordNative_stop(JNIEnv*, jobject) {
     ++generation;
     client.reset();
     result = 0;

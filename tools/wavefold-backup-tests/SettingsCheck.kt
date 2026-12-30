@@ -1,6 +1,6 @@
-package com.music.bitchord.data.backup
+package app.wavefold.player.data.backup
 
-import com.music.bitchord.data.stats.Backup.PrefValue
+import app.wavefold.player.data.stats.Backup.PrefValue
 
 fun main() {
     val sample = mapOf("theme_mode" to "DARK", "crossfade_seconds" to 3, "proxy_password" to "secret", "local_music_folder_uri" to "private", "hide_explicit" to true, "lock_screen" to true, "listen_together_server" to "private")

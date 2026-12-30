@@ -8,8 +8,8 @@
  * No "v" in the name — the in-app updater reads it as a number; the "v" is the
  * release tag's alone.
  */
-extra["bitchordVersionCode"] = 171
-extra["bitchordVersionName"] = "2.0.0"
+extra["wavefoldVersionCode"] = 171
+extra["wavefoldVersionName"] = "2.0.0"
 
 /*
  * Development builds carry the current prerelease suffix by default. Tagged
@@ -17,8 +17,8 @@ extra["bitchordVersionName"] = "2.0.0"
  * an explicitly empty value is reserved for a stable release.
  * Phone and Wear OS use the same version name and code.
  */
-extra["bitchordBetaSuffix"] = providers.gradleProperty("wavefold.versionSuffix").orElse("beta.1").get().also { suffix ->
-    require(suffix.isEmpty() || Regex("beta(?:\\.[1-9][0-9]*)?").matches(suffix)) { "Invalid Wavefold release suffix" }
+extra["wavefoldReleaseSuffix"] = providers.gradleProperty("wavefold.versionSuffix").orElse("beta.1").get().also { suffix ->
+    require(suffix.isEmpty() || Regex("(?:beta(?:\\.[1-9][0-9]*)?|redesign\\.[1-9][0-9]*)").matches(suffix)) { "Invalid Wavefold release suffix" }
 }
 
 plugins {

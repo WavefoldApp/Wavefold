@@ -1,4 +1,4 @@
-package com.music.bitchord.data
+package app.wavefold.player.data
 
 fun main() {
     val root="/storage/emulated/0/Music/Artist/"

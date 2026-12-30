@@ -11,7 +11,7 @@ O build normal de código aberto não inclui o SDK licenciado separadamente e in
 Use as versões do Android SDK e NDK descritas no [README de desenvolvimento](README.md). Para um build de teste local autorizado:
 
 ```bash
-./gradlew :app:assembleDevDebug -Pbitchord.bundleWear=false \
+./gradlew :app:assembleDevDebug -Pwavefold.bundleWear=false \
   -Pwavefold.discordSdkPath=/absolute/path/to/discord_partner_sdk.aar
 ```
 

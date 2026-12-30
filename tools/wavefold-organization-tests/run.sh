@@ -10,7 +10,7 @@ out="$(mktemp -d)"; trap 'rm -rf "$out"' EXIT
 "$jdk/java" -cp "$out:$cp" OrganizationCheck
 python - <<'PY'
 from pathlib import Path
-p=Path("app/src/main/java/com/music/bitchord")
+p=Path("app/src/main/java/app/wavefold/player")
 o=(p/"ui/screens/LibraryOrganizer.kt").read_text()
 m=(p/"MainActivity.kt").read_text()
 menu=o[o.index("fun FolderMenu("):o.index("fun openCard(")]
@@ -28,9 +28,9 @@ assert "if (LibraryOrganizationStore.folderId(id) != null)" in m
 assert "openBrowseMenu(BrowseTarget(browseId = id" in m and "browseMenuOrigin = LongPressOrigin.consume()" in m
 assert "organizer.page(id)?.let { navigator.push(AppRoute.LibraryShowAll(it)) }" in m
 assert "ConfirmationAlert(" in o and o.count("SheetTopBar(")==2
-screen=Path("sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/screens/LibraryScreen.kt").read_text()
-drag=Path("sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/screens/LibraryReorder.kt").read_text()
-gesture=Path("sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/components/LongPressOrigin.kt").read_text()
+screen=Path("sharedUi/src/jvmSharedMain/kotlin/app/wavefold/player/ui/screens/LibraryScreen.kt").read_text()
+drag=Path("sharedUi/src/jvmSharedMain/kotlin/app/wavefold/player/ui/screens/LibraryReorder.kt").read_text()
+gesture=Path("sharedUi/src/jvmSharedMain/kotlin/app/wavefold/player/ui/components/LongPressOrigin.kt").read_text()
 assert screen.count("ReorderableLibraryCard(") == 3
 assert "DragAxis.Horizontal" in screen and "DragAxis.Vertical" in screen and "DragAxis.Grid" in screen
 assert "drop && id != destination" in drag

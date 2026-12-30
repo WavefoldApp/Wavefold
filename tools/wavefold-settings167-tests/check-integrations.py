@@ -6,7 +6,7 @@ import xml.etree.ElementTree as ET
 root = Path(__file__).resolve().parents[2]
 app = root / "app/src/main"
 res = app / "res"
-source = app / "java/com/music/bitchord"
+source = app / "java/app/wavefold/player"
 labels = {
     "values": "Integrations", "values-ar": "عمليات التكامل", "values-b+zh+Hant": "整合",
     "values-de": "Integrationen", "values-es": "Integraciones", "values-fa": "یکپارچه‌سازی‌ها",

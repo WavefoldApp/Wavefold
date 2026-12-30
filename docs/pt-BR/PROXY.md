@@ -6,7 +6,7 @@ O Wavefold pode encaminhar tráfego HTTP e HTTPS opcional por proxy HTTP ou SOCK
 
 ## Tráfego encaminhado
 
-Arquivos locais são reproduzidos sem proxy ou internet. Recursos opcionais de rede usam o cliente OkHttp compartilhado, [`Http.client`](../../shared/src/jvmSharedMain/kotlin/com/music/bitchord/data/Http.kt), para requisições compatíveis, incluindo:
+Arquivos locais são reproduzidos sem proxy ou internet. Recursos opcionais de rede usam o cliente OkHttp compartilhado, [`Http.client`](../../shared/src/jvmSharedMain/kotlin/app/wavefold/player/data/Http.kt), para requisições compatíveis, incluindo:
 
 - manifesto, pesquisa, metadados e streams de complementos;
 - índice e downloads JS de módulos, além de APIs e CDNs acessados pelos módulos em sua área isolada;
@@ -63,7 +63,7 @@ A senha global é armazenada no repositório criptografado de credenciais do app
 
 ## Testes
 
-O modelo de proxy, tabela de roteamento e verificador possuem testes JVM em `shared/src/jvmTest/kotlin/com/music/bitchord/data/proxy/`:
+O modelo de proxy, tabela de roteamento e verificador possuem testes JVM em `shared/src/jvmTest/kotlin/app/wavefold/player/data/proxy/`:
 
 - validação de host e porta, incluindo IPv4 e IPv6;
 - rotas global, herdada, direta e personalizada;

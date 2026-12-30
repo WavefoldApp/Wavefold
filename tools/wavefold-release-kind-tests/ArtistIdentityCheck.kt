@@ -1,7 +1,7 @@
-package com.music.bitchord.data
+package app.wavefold.player.data
 
-import com.music.bitchord.data.model.Song
-import com.music.bitchord.data.model.ArtistRef
+import app.wavefold.player.data.model.Song
+import app.wavefold.player.data.model.ArtistRef
 
 fun main(){
     fun song(id:String,artist:String,albumArtist:String?=artist,structured:List<String> = emptyList())=

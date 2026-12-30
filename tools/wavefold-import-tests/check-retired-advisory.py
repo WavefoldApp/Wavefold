@@ -3,8 +3,8 @@ This is a static wiring regression, not a physical-device UI test.
 """
 from pathlib import Path
 from xml.etree.ElementTree import parse
-a=Path("app/src/main/java/com/music/bitchord")
-u=Path("sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord")
+a=Path("app/src/main/java/app/wavefold/player")
+u=Path("sharedUi/src/jvmSharedMain/kotlin/app/wavefold/player")
 settings=(a/"data/settings/AppSettings.kt").read_text()
 screen=(a/"ui/screens/SettingsSheet.kt").read_text()
 vm=(a/"ui/MainViewModel.kt").read_text()

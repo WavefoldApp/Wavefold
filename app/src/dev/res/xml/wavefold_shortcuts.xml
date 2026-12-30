@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
     <shortcut android:shortcutId="wavefold_search" android:enabled="true" android:icon="@drawable/ic_wavefold_shortcut_search" android:shortcutShortLabel="@string/search">
-        <intent android:action="app.wavefold.player.shortcut.SEARCH" android:targetPackage="app.wavefold.player.dev" android:targetClass="com.music.bitchord.MainActivity" />
+        <intent android:action="app.wavefold.player.shortcut.SEARCH" android:targetPackage="app.wavefold.player.dev" android:targetClass="app.wavefold.player.MainActivity" />
     </shortcut>
     <shortcut android:shortcutId="wavefold_library" android:enabled="true" android:icon="@drawable/ic_wavefold_shortcut_library" android:shortcutShortLabel="@string/library">
-        <intent android:action="app.wavefold.player.shortcut.LIBRARY" android:targetPackage="app.wavefold.player.dev" android:targetClass="com.music.bitchord.MainActivity" />
+        <intent android:action="app.wavefold.player.shortcut.LIBRARY" android:targetPackage="app.wavefold.player.dev" android:targetClass="app.wavefold.player.MainActivity" />
     </shortcut>
     <shortcut android:shortcutId="wavefold_liked" android:enabled="true" android:icon="@drawable/ic_wavefold_shortcut_liked" android:shortcutShortLabel="@string/auto_liked">
-        <intent android:action="app.wavefold.player.shortcut.LIKED" android:targetPackage="app.wavefold.player.dev" android:targetClass="com.music.bitchord.MainActivity" />
+        <intent android:action="app.wavefold.player.shortcut.LIKED" android:targetPackage="app.wavefold.player.dev" android:targetClass="app.wavefold.player.MainActivity" />
     </shortcut>
     <shortcut android:shortcutId="wavefold_history" android:enabled="true" android:icon="@drawable/ic_wavefold_shortcut_history" android:shortcutShortLabel="@string/history">
-        <intent android:action="app.wavefold.player.shortcut.HISTORY" android:targetPackage="app.wavefold.player.dev" android:targetClass="com.music.bitchord.MainActivity" />
+        <intent android:action="app.wavefold.player.shortcut.HISTORY" android:targetPackage="app.wavefold.player.dev" android:targetClass="app.wavefold.player.MainActivity" />
     </shortcut>
 </shortcuts>

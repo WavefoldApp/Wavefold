@@ -19,7 +19,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "BitChord"
+rootProject.name = "Wavefold"
 include(":shared")
 include(":sharedUi")
 

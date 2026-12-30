@@ -38,7 +38,7 @@ for base in [r,shared]:
 print(f'{len(keys)} rótulos revisados em {counts[0]} variantes de idioma Android; português sem chaves ausentes nos dois módulos.')
 manifest=E.parse(p/'app/src/main/AndroidManifest.xml').getroot()
 alias={x.get(a+'name')[1:]: x for x in manifest.findall('./application/activity-alias')}
-code=(p/'app/src/main/java/com/music/bitchord/AppIcon.kt').read_text()
+code=(p/'app/src/main/java/app/wavefold/player/AppIcon.kt').read_text()
 opts=re.findall(r'\("([^"]+)", R.mipmap.(ic_palette_\w+), R.string.(app_icon_palette_\w+)',code)
 assert len(opts)==15 and len({x[0] for x in opts})==len(opts)
 for name,icon,label in opts:
@@ -59,7 +59,7 @@ for name,icon,label in opts:
  else:
   assert E.parse(r/f'drawable/{icon}_background.xml').getroot().tag=='vector'
 print(f'{len(opts)} paletas mapeadas; as nove novas começam desativadas e usam o mesmo símbolo.')
-src=(p/'app/src/main/java/com/music/bitchord/ui/screens/LocalUserProfileScreen.kt').read_text()
+src=(p/'app/src/main/java/app/wavefold/player/ui/screens/LocalUserProfileScreen.kt').read_text()
 assert src.index('Modifier.align(Alignment.TopStart).size(82.dp).clip(CircleShape)')<src.index('Modifier.align(Alignment.BottomEnd).size(26.dp)')
 assert 'Modifier.align(Alignment.BottomStart).padding(start = 16.dp).size(88.dp)\n                    .clickable' in src
 old_distance=math.hypot(66-41,66-41)

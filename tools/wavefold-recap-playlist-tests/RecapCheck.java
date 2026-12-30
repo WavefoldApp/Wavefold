@@ -1,8 +1,8 @@
 import java.util.*;
-import com.music.bitchord.data.stats.*;
-import com.music.bitchord.data.model.Song;
-import com.music.bitchord.data.OfflinePlaylists;
-import com.music.bitchord.data.OfflinePlaylist;
+import app.wavefold.player.data.stats.*;
+import app.wavefold.player.data.model.Song;
+import app.wavefold.player.data.OfflinePlaylists;
+import app.wavefold.player.data.OfflinePlaylist;
 public class RecapCheck {
   static int n;
   static void check(boolean ok, String key) { n++; if(!ok) throw new AssertionError(key); }

@@ -1,8 +1,8 @@
-package com.music.bitchord
+package app.wavefold.player
 
-import com.music.bitchord.data.profile.SeasonalCelebration
+import app.wavefold.player.data.profile.SeasonalCelebration
 import java.time.LocalDate
-import com.music.bitchord.data.EmbeddedCoverCache
+import app.wavefold.player.data.EmbeddedCoverCache
 import java.io.File
 import kotlin.concurrent.thread
 

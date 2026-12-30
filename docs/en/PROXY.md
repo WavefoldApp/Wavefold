@@ -8,7 +8,7 @@ available from each user-added addon's row on **Settings → Sources**.
 
 ## What is routed
 
-Local files play without a proxy or internet connection. Optional network features use the shared OkHttp client, [`Http.client`](../../shared/src/jvmSharedMain/kotlin/com/music/bitchord/data/Http.kt),
+Local files play without a proxy or internet connection. Optional network features use the shared OkHttp client, [`Http.client`](../../shared/src/jvmSharedMain/kotlin/app/wavefold/player/data/Http.kt),
 for supported requests including:
 
 - addon manifest, search, metadata and stream requests;
@@ -99,7 +99,7 @@ redact credentials from `toString()` so an accidental log line cannot leak them.
 ## Testing
 
 The proxy model, routing table and tester have JVM tests under
-`shared/src/jvmTest/kotlin/com/music/bitchord/data/proxy/`. They cover:
+`shared/src/jvmTest/kotlin/app/wavefold/player/data/proxy/`. They cover:
 
 - hostname and port validation, including IPv4 and IPv6 literals;
 - global, inherit, direct and custom routing;

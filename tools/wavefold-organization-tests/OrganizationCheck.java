@@ -1,5 +1,5 @@
 import java.util.*;
-import com.music.bitchord.data.*;
+import app.wavefold.player.data.*;
 import kotlinx.serialization.json.Json;
 public final class OrganizationCheck {
   static int n;
@@ -60,7 +60,7 @@ public final class OrganizationCheck {
           for(boolean lowCost: new boolean[]{false,true})
             for(boolean progressive: new boolean[]{false,true})
               for(boolean compact: new boolean[]{false,true}) {
-                var glass=new com.music.bitchord.ui.components.GlassChromePolicy(active,lightweight,reduced,lowCost,progressive,compact);
+                var glass=new app.wavefold.player.ui.components.GlassChromePolicy(active,lightweight,reduced,lowCost,progressive,compact);
                 boolean capture=active&&!lightweight&&!reduced;
                 check(glass.getCapturePage()==capture && glass.getStaticChrome()==(lowCost&&!capture) &&
                     glass.getProgressiveEdge()==(capture&&progressive) && glass.getFoldOnScroll()==compact &&
@@ -100,11 +100,11 @@ public final class OrganizationCheck {
       List<Integer> expected=new ArrayList<>(); for(int i=0;i<count;i++) expected.add(i);
       expected.add(to,expected.remove(from));
       for(int index=0;index<count;index++) {
-        int slot=com.music.bitchord.ui.screens.LibraryDragSlots.INSTANCE.destination(index,from,to);
+        int slot=app.wavefold.player.ui.screens.LibraryDragSlots.INSTANCE.destination(index,from,to);
         check(slot==expected.indexOf(index),"animated insertion matches final committed slot");
       }
     }
-    var dragSlots=com.music.bitchord.ui.screens.LibraryDragSlots.INSTANCE;
+    var dragSlots=app.wavefold.player.ui.screens.LibraryDragSlots.INSTANCE;
     // A 10% hysteresis band is symmetric for either direction. Slow jitter
     // cannot keep changing the destination; a decisive crossing does.
     for(float span:new float[]{28,56,100,184,350,800}) {

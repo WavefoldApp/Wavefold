@@ -1,8 +1,8 @@
 from pathlib import Path
 from xml.etree import ElementTree as ET
 root = Path(__file__).resolve().parents[2]
-app = root / 'app/src/main/java/com/music/bitchord'
-shared = root / 'sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui'
+app = root / 'app/src/main/java/app/wavefold/player'
+shared = root / 'sharedUi/src/jvmSharedMain/kotlin/app/wavefold/player/ui'
 main = (app / 'MainActivity.kt').read_text()
 search = (app / 'ui/screens/AuroraSearchScreen.kt').read_text()
 catalog = (app / 'data/AuroraSearchCatalog.kt').read_text()

@@ -1,4 +1,4 @@
-package com.music.bitchord.ui.screens
+package app.wavefold.player.ui.screens
 
 import java.time.YearMonth
 import java.util.Locale

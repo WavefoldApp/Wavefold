@@ -1,6 +1,6 @@
 from pathlib import Path
 import re, sqlite3, tempfile, time, resource, os
-base=Path("app/src/main/java/com/music/bitchord/data")
+base=Path("app/src/main/java/app/wavefold/player/data")
 dbsource=(base/"LocalMetadataDatabase.kt").read_text()
 schema=re.findall(r'db\.execSQL\("([^"]+)"\)',dbsource)
 track_schema=re.search(r'db\.execSQL\("""(CREATE TABLE tracks .*?)"""\.trimIndent\(\)\)',dbsource,re.S).group(1)
@@ -57,7 +57,7 @@ with tempfile.TemporaryDirectory(prefix="wavefold-index-") as tmp:
 idx=(base/"LocalMediaDiskIndex.kt").read_text()
 repo=(base/"LocalMediaRepository.kt").read_text()
 cat=(base/"LocalCatalogueAdvisory.kt").read_text()
-vm=Path("app/src/main/java/com/music/bitchord/ui/MainViewModel.kt").read_text()
+vm=Path("app/src/main/java/app/wavefold/player/ui/MainViewModel.kt").read_text()
 assert 'const val PAGE_SIZE = 256' in idx and 'pos>?' in idx and 'generation<>?' in idx
 assert 'LocalMediaDiskIndex.generation(context,token)' in repo and 'index.commit(token?.takeIf { it == latest })' in repo
 assert 'suspend fun searchLocalIndex' in repo and 'invokeOnCancellation { signal.cancel() }' in repo

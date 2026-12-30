@@ -49,7 +49,7 @@ val lastfmSecret: String = (
 val listenTogetherServer: String = (
     localProps.getProperty("LISTEN_TOGETHER_SERVER")
         ?: System.getenv("LISTEN_TOGETHER_SERVER")
-        ?: "https://bitchord-listen-together.onrender.com"
+        ?: ""
     ).trim().trimEnd('/')
 
 /*
@@ -68,7 +68,7 @@ if (addonAuthServer.isEmpty()) {
 }
 
 // See the root build.gradle.kts: one version for the phone and its watch app.
-val betaSuffix = rootProject.extra["bitchordBetaSuffix"] as String
+val releaseSuffix = rootProject.extra["wavefoldReleaseSuffix"] as String
 val privatePreview = providers.gradleProperty("wavefold.privatePreview").orNull == "true"
 // Listen Together retired from the shipped app. 165 preserves the separate prototype.
 val privateRoomExperimental = false
@@ -98,7 +98,7 @@ if (discordSdkIncluded) {
 }
 
 android {
-    namespace = "com.music.bitchord"
+    namespace = "app.wavefold.player"
     // InnerTubeX's AAR requires compiling against 37; targetSdk (runtime behaviour) stays 36.
     compileSdk { version = release(37) { minorApiLevel = 0 } }
 
@@ -116,12 +116,14 @@ android {
         buildConfigField("boolean", "WAVEFOLD_DISCORD_SDK", discordSdkIncluded.toString())
         externalNativeBuild { cmake { arguments += "-DWAVEFOLD_DISCORD_SDK=${if (discordSdkIncluded) "ON" else "OFF"}" } }
         manifestPlaceholders["wavefoldLauncherLabel"] = "@string/app_name"
+        // Android retains these component IDs for existing pinned widgets / launcher icons.
+        manifestPlaceholders["legacyWavefoldComponentPrefix"] = "com.music.bitchord"
         // 26 keeps reach wide; real-time blur (RenderEffect) kicks in on API 31+,
         // Haze falls back to a translucent scrim below that.
         minSdk = 26
         targetSdk = 36
-        versionCode = rootProject.extra["bitchordVersionCode"] as Int
-        versionName = rootProject.extra["bitchordVersionName"] as String
+        versionCode = rootProject.extra["wavefoldVersionCode"] as Int
+        versionName = rootProject.extra["wavefoldVersionName"] as String
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -205,13 +207,13 @@ android {
 
     buildTypes {
         debug {
-            if (betaSuffix.isNotEmpty()) versionNameSuffix = "-$betaSuffix"
+            if (releaseSuffix.isNotEmpty()) versionNameSuffix = "-$releaseSuffix"
         }
         release {
-            // Carried here too — see [betaSuffix]. A sideloaded beta is a
+            // Carried here too — see [releaseSuffix]. A sideloaded beta is a
             // release build, and it is the one that most needs the marker.
             if (privatePreview) versionNameSuffix = "-preview"
-            else if (betaSuffix.isNotEmpty()) versionNameSuffix = "-$betaSuffix"
+            else if (releaseSuffix.isNotEmpty()) versionNameSuffix = "-$releaseSuffix"
             /*
              * On for what it does to speed, not size. Compose is written to be
              * run through R8 — without it every composable keeps the debug-era
@@ -395,7 +397,7 @@ dependencies {
     // a camera scanner and an Activity with it, and nothing here reads a code —
     // a party is joined by tapping somebody else's link or typing six
     // characters. This produces the bit matrix; the drawing is ours, in
-    // [com.music.bitchord.ui.components.QrCode], so the result is styled like
+    // [app.wavefold.player.ui.components.QrCode], so the result is styled like
     // the rest of the app rather than a stock black-and-white bitmap.
     implementation("com.google.zxing:core:3.5.3")
     implementation("androidx.camera:camera-camera2:1.4.2")
@@ -449,17 +451,17 @@ dependencies {
     // The framework and the router only. media3-cast is left out on purpose:
     // its CastPlayer hands the receiver whatever URI a MediaItem carries, and
     // ours are `bitchord://` addresses that only the service's resolver can
-    // turn into a real stream — see [com.music.bitchord.playback.cast.CastPlayback].
+    // turn into a real stream — see [app.wavefold.player.playback.cast.CastPlayback].
     implementation("com.google.android.gms:play-services-cast-framework:22.2.0")
     implementation("androidx.mediarouter:mediarouter:1.8.1")
 
     // ---- The watch app (wearos/): Data Layer state out, commands in ----
-    // See com.music.bitchord.wear.WearBridge. Rides on the Play services base
+    // See app.wavefold.player.wear.WearBridge. Rides on the Play services base
     // the Cast framework already brings, so it adds very little.
     implementation("com.google.android.gms:play-services-wearable:20.0.1")
 
     // ---- Google Drive backup: the device's own Google sign-in ----
-    // See com.music.bitchord.data.backup.DriveAuth. Only the authorization
+    // See app.wavefold.player.data.backup.DriveAuth. Only the authorization
     // client: Drive itself is three REST calls over OkHttp, which is far
     // lighter than the google-api-services-drive client and its HTTP stack.
     implementation("com.google.android.gms:play-services-auth:21.3.0")
@@ -533,7 +535,7 @@ tasks.matching { it.name == "installDevDebug" }.configureEach { finalizedBy(veri
  * all. A SHA-256 travels with it, so the phone can tell the watch's build from
  * the one it carries even when the version numbers match.
  *
- * Costs a watch build per phone build; -Pbitchord.bundleWear=false skips it
+ * Costs a watch build per phone build; -Pwavefold.bundleWear=false skips it
  * for a quick local iteration (Settings then offers no install).
  */
 abstract class BundleWearApk : DefaultTask() {
@@ -550,7 +552,7 @@ abstract class BundleWearApk : DefaultTask() {
         out.mkdirs()
         val apk = apks.asFileTree.matching { include("*.apk") }.files.singleOrNull()
             ?: throw GradleException("Expected exactly one watch APK in ${apks.files}")
-        val target = out.resolve("BitChordWear.apk")
+        val target = out.resolve("WavefoldWear.apk")
         apk.copyTo(target, overwrite = true)
         val digest = MessageDigest.getInstance("SHA-256")
         target.inputStream().use { input ->
@@ -561,11 +563,11 @@ abstract class BundleWearApk : DefaultTask() {
                 digest.update(buffer, 0, read)
             }
         }
-        out.resolve("BitChordWear.sha256").writeText(digest.digest().joinToString("") { "%02x".format(it) })
+        out.resolve("WavefoldWear.sha256").writeText(digest.digest().joinToString("") { "%02x".format(it) })
     }
 }
 
-if (providers.gradleProperty("bitchord.bundleWear").orNull != "false" && findProject(":wearos") != null) {
+if (providers.gradleProperty("wavefold.bundleWear").orNull != "false" && findProject(":wearos") != null) {
     androidComponents.onVariants { variant ->
         val flavor = variant.productFlavors.firstOrNull { it.first == "env" }?.second ?: return@onVariants
         val type = variant.buildType ?: return@onVariants

@@ -1,6 +1,6 @@
 import java.util.*;
-import com.music.bitchord.data.LocalArtistProfile;
-import com.music.bitchord.data.model.*;
+import app.wavefold.player.data.LocalArtistProfile;
+import app.wavefold.player.data.model.*;
 public class LocalArtistProfileCheck {
     static int count;
     static void check(boolean value, String label) {

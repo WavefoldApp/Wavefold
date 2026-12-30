@@ -1,7 +1,7 @@
 from pathlib import Path
 
-app=Path("app/src/main/java/com/music/bitchord")
-shared=Path("sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player")
+app=Path("app/src/main/java/app/wavefold/player")
+shared=Path("sharedUi/src/jvmSharedMain/kotlin/app/wavefold/player/ui/player")
 theme=(app/"ui/theme/AppArtworkTheme.kt").read_text()
 activity=(app/"MainActivity.kt").read_text()
 mesh=(shared/"ArtworkMeshBackdrop.kt").read_text()

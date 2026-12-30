@@ -27,10 +27,10 @@ val signing = Properties().apply {
     if (file.exists()) file.inputStream().use { load(it) }
 }
 
-val betaSuffix = rootProject.extra["bitchordBetaSuffix"] as String
+val releaseSuffix = rootProject.extra["wavefoldReleaseSuffix"] as String
 
 android {
-    namespace = "com.music.bitchord.wear"
+    namespace = "app.wavefold.player.wear"
     compileSdk = 36
 
     defaultConfig {
@@ -39,8 +39,8 @@ android {
         minSdk = 30
         targetSdk = 36
         // The phone's version — see the root build.gradle.kts.
-        versionCode = rootProject.extra["bitchordVersionCode"] as Int
-        versionName = rootProject.extra["bitchordVersionName"] as String
+        versionCode = rootProject.extra["wavefoldVersionCode"] as Int
+        versionName = rootProject.extra["wavefoldVersionName"] as String
     }
 
     sourceSets {
@@ -80,11 +80,11 @@ android {
          * signs with the debug key — that is the part pairing depends on — but a
          * debuggable, un-R8'd Compose app is the slow kind, and on a watch CPU
          * that is the difference between a smooth crown and a stuttering one.
-         * Pass -Pbitchord.wearDebuggable=true to get a debugger back.
+         * Pass -Pwavefold.wearDebuggable=true to get a debugger back.
          */
         debug {
-            if (betaSuffix.isNotEmpty()) versionNameSuffix = "-$betaSuffix"
-            val debuggable = providers.gradleProperty("bitchord.wearDebuggable").orNull == "true"
+            if (releaseSuffix.isNotEmpty()) versionNameSuffix = "-$releaseSuffix"
+            val debuggable = providers.gradleProperty("wavefold.wearDebuggable").orNull == "true"
             isDebuggable = debuggable
             isMinifyEnabled = !debuggable
             isShrinkResources = !debuggable
@@ -94,7 +94,7 @@ android {
             )
         }
         release {
-            if (betaSuffix.isNotEmpty()) versionNameSuffix = "-$betaSuffix"
+            if (releaseSuffix.isNotEmpty()) versionNameSuffix = "-$releaseSuffix"
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
@@ -138,7 +138,7 @@ kotlin {
 // Named after the phone APKs (BitChord-v1.8.apk) but with their own prefix, so
 // the phone's updater — which only takes assets starting "BitChord-" — can never
 // pick a watch APK by mistake.
-base.archivesName.set("BitChordWear")
+base.archivesName.set("WavefoldWear")
 
 dependencies {
     implementation("androidx.wear.compose:compose-material3:1.6.2")

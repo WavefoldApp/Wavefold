@@ -11,7 +11,7 @@ out="$(mktemp -d)"; trap 'rm -rf "$out"' EXIT
 
 python - <<'CHECK'
 from pathlib import Path
-p=Path('app/src/main/java/com/music/bitchord/ui')
+p=Path('app/src/main/java/app/wavefold/player/ui')
 s=(p/'replay/ReplayAdaptivePoster.kt').read_text()
 assert 'AdaptivePosterLayout.placeRow(y,rowH,artSize,titleHeight,subtitleHeight,rowGap)' in s
 assert 'placement.artTop,artSize,row.circular' in s
@@ -20,7 +20,7 @@ assert 'circular = title == R.string.wavefold_top_artists' in s
 assert 'canvas.clipRect(left,y,panel.right-pad,y+rowH)' in s
 assert 'if (name.isNotBlank()) Text(' in (p/'screens/LocalUserProfileScreen.kt').read_text()
 assert 'holder.takeIf { it.isNotBlank() }' in (p/'replay/ReplayPoster.kt').read_text()
-assert 'if (holder.isNotBlank()) Embossed(' in Path('sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/replay/ReplayCard.kt').read_text()
+assert 'if (holder.isNotBlank()) Embossed(' in Path('sharedUi/src/jvmSharedMain/kotlin/app/wavefold/player/ui/replay/ReplayCard.kt').read_text()
 for base in [Path('app/src/main/res'),Path('sharedUi/src/commonMain/composeResources')]:
     assert not any('name="default_replay_holder"' in p.read_text() for p in base.glob('values*/strings.xml'))
 print("Replay/Recap art, measured text and optional profile label verified")

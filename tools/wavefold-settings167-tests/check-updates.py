@@ -3,7 +3,7 @@ import xml.etree.ElementTree as E
 
 root=Path(__file__).resolve().parents[2]
 app=root/'app/src/main'
-src=app/'java/com/music/bitchord'
+src=app/'java/app/wavefold/player'
 checker=(src/'data/AppUpdateChecker.kt').read_text()
 assert 'https://api.github.com/repos/WavefoldApp/Wavefold/releases?per_page=30' in checker
 assert 'TeamBitChord/BitChord' not in checker and 'kushagrasinghx/BitChord' not in checker
@@ -11,7 +11,7 @@ assert 'verifyInstalledIdentity(context, target)' in checker
 assert 'digest != null && Regex("sha256:' in checker and 'url == "$RELEASES_URL/download/$tag/$name"' in checker
 assert 'BuildConfig.APPLICATION_ID == PHONE_PACKAGE' in checker
 assert 'AppUpdateChecker.check()' in (src/'ui/MainViewModel.kt').read_text()
-assert 'AppUpdateChecker.init(this)' in (src/'BitChordApplication.kt').read_text()
+assert 'AppUpdateChecker.init(this)' in (src/'WavefoldApplication.kt').read_text()
 assert '.getString(CHANNEL_KEY, null)' in checker and '.putString(CHANNEL_KEY, channel.name)' in checker
 assert 'channel == UpdateChannel.BETA' in checker
 assert 'Build.SUPPORTED_ABIS.toList(), _channel.value' in checker

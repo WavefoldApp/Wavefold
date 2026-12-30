@@ -2,7 +2,7 @@
 from pathlib import Path
 root = Path(__file__).resolve().parents[2]
 app = root / "app"
-src = app / "src/main/java/com/music/bitchord"
+src = app / "src/main/java/app/wavefold/player"
 for path in src.rglob("*.kt"):
     content = path.read_text()
     assert not any(token in content for token in ("AppRoute.AudioConverter", "LocalAudioConverter",

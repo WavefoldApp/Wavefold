@@ -1,5 +1,5 @@
 from pathlib import Path
-p=Path('app/src/main/java/com/music/bitchord')
+p=Path('app/src/main/java/app/wavefold/player')
 detail=(p/'ui/screens/DetailScreen.kt').read_text()
 groups=(p/'data/LocalGroups.kt').read_text()
 assert 'it.owned && it.kind == kind' in detail

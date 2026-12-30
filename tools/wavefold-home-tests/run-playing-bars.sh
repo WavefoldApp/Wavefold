@@ -10,7 +10,7 @@ out="$(mktemp -d)"; trap 'rm -rf "$out"' EXIT
 "$jdk/java" -cp "$out:$cp" LocalHomePlaybackCheck
 python3 - <<'PY'
 from pathlib import Path
-p=Path("app/src/main/java/com/music/bitchord")
+p=Path("app/src/main/java/app/wavefold/player")
 home=(p/"ui/screens/LocalHomeScreen.kt").read_text()
 main=(p/"MainActivity.kt").read_text()
 assert "currentTrackId = player.song?.videoId" in main

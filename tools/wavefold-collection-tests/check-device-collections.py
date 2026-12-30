@@ -1,12 +1,12 @@
 from pathlib import Path
 from xml.etree import ElementTree as ET
 root=Path(__file__).resolve().parents[2]
-base=root/'app/src/main/java/com/music/bitchord'
+base=root/'app/src/main/java/app/wavefold/player'
 main=(base/'MainActivity.kt').read_text()
 lib=(base/'ui/screens/LibraryPhoneParts.kt').read_text()
 vm=(base/'ui/MainViewModel.kt').read_text()
 detail=(base/'ui/screens/DetailScreen.kt').read_text()
-shared=root/'sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui'
+shared=root/'sharedUi/src/jvmSharedMain/kotlin/app/wavefold/player/ui'
 home=(shared/'screens/HomeScreen.kt').read_text()
 covers=(shared/'components/BuiltInPlaylistCovers.kt').read_text()
 assert 'val automaticLocalMusicCards = listOf(' in main and 'automaticLocalMusicCards + ownPlaylistCards + smartCards + localPlaylistItems' in main
@@ -23,7 +23,7 @@ assert '"local:all", "local:offline:liked" -> {' in home
 assert 'if (custom != null)' in home
 assert 'else if (item.browseId == "local:all") LocalMusicCollectionCover' in home
 assert 'else LikedMusicCollectionCover' in home and '"local:downloads" -> DownloadsCollectionCover' in home
-assert 'val customCover = com.music.bitchord.data.LocalPlaylistCovers.url' in detail
+assert 'val customCover = app.wavefold.player.data.LocalPlaylistCovers.url' in detail
 assert 'if (customCover != null)' in detail
 assert 'BuiltinCollectionArtwork.set(context, id, cover)' in main
 store=(base/'data/BuiltinCollectionArtwork.kt').read_text()
@@ -31,7 +31,7 @@ assert 'private val allowed = setOf(LOCAL, LIKED)' in store and 'if (!supports(i
 assert 'LocalPlaylistCovers.url(context, SCOPE, filename) == null' in store
 assert 'if (filename == null) remove(id)' in store
 assert 'coverOnly = true' in main
-assert 'trackKey = "local:downloads"' in covers and 'BitChordIcons.Download' in covers and 'continuous = false' in covers
+assert 'trackKey = "local:downloads"' in covers and 'WavefoldIcons.Download' in covers and 'continuous = false' in covers
 assert 'thumbnailUrl = thumbnailUrl.takeUnless { deviceSubtitle != null }' in vm and 'subtitle = deviceSubtitle ?: subtitle' in vm
 assert 'isDevice -> LocalFolderTab.DEVICE' in main and 'selectable = isDownloads || isCache' in main
 assert 'Downloads.getDownloadedSongs(context)' in vm and 'LocalMediaRepository.getLocalMusic(context)' in vm

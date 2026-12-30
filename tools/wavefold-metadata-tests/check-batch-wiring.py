@@ -2,7 +2,7 @@ from pathlib import Path
 import xml.etree.ElementTree as ET
 from collections import Counter
 import re
-root=Path('app/src/main/java/com/music/bitchord')
+root=Path('app/src/main/java/app/wavefold/player')
 main=(root/'MainActivity.kt').read_text(); route=(root/'ui/navigation/AppNavigator.kt').read_text()
 vm=(root/'ui/MainViewModel.kt').read_text(); menu=(root/'ui/components/BrowseActionsMenu.kt').read_text()
 screen=(root/'ui/screens/MetadataEditorScreen.kt').read_text(); writer=(root/'data/LocalArtistTagWriter.kt').read_text()

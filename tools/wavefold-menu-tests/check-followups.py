@@ -1,6 +1,6 @@
 from pathlib import Path
 root = Path(__file__).resolve().parents[2]
-app = root / 'app/src/main/java/com/music/bitchord'
+app = root / 'app/src/main/java/app/wavefold/player'
 act = (app / 'MainActivity.kt').read_text()
 actions = (app / 'ui/components/SongActionsMenu.kt').read_text()
 info = (app / 'ui/components/SongInfoDialog.kt').read_text()

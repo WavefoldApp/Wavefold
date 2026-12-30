@@ -20,7 +20,7 @@ export EXPECTED_CERT
 tag="$(python3 - <<'PY'
 from pathlib import Path
 import re
-version = re.search(r'extra\["bitchordVersionName"\]\s*=\s*"([0-9]+\.[0-9]+\.[0-9]+)"', Path("build.gradle.kts").read_text())
+version = re.search(r'extra\["wavefoldVersionName"\]\s*=\s*"([0-9]+\.[0-9]+\.[0-9]+)"', Path("build.gradle.kts").read_text())
 if version is None:
     raise ValueError("Expected project release version")
 print("v" + version.group(1) + "-beta")

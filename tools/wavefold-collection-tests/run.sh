@@ -12,7 +12,7 @@ out="$(mktemp -d)"; trap 'rm -rf "$out"' EXIT
 python3 - <<'PY'
 from pathlib import Path
 from xml.etree import ElementTree as ET
-p=Path('app/src/main/java/com/music/bitchord')
+p=Path('app/src/main/java/app/wavefold/player')
 main=(p/'MainActivity.kt').read_text()
 lib=(p/'ui/screens/LibraryPhoneParts.kt').read_text()
 liked=(p/'data/OfflinePlaylists.kt').read_text()
@@ -27,7 +27,7 @@ assert 'val isDevice = page.browseId == "local:all"' in main
 assert 'isDevice -> LocalFolderTab.DEVICE' in main
 assert 'id == "local:all" ||' in main
 assert 'OfflinePlaylists.isOfflinePlaylist(id) ||' in main
-assert 'android.resource://${appContext.packageName}/${com.music.bitchord.R.drawable.wavefold_liked_cover}' in liked
+assert 'android.resource://${appContext.packageName}/${app.wavefold.player.R.drawable.wavefold_liked_cover}' in liked
 assert 'thumbnailUrl = OfflinePlaylists.artwork(playlist),' in picker
 assert 'thumbnailUrl = OfflinePlaylists.artwork(playlist),' in main
 assert 'page.thumbnailUrl.takeUnless { OfflinePlaylists.isLikedPage(page.browseId) }' in detail

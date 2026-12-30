@@ -1,4 +1,4 @@
-import com.music.bitchord.ui.replay.ReplayImageAspect;
+import app.wavefold.player.ui.replay.ReplayImageAspect;
 class ReplayFitCheck {
   public static void main(String... args) {
     int cases = 0;

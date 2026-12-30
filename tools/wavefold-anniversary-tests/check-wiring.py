@@ -5,7 +5,7 @@ import xml.etree.ElementTree as ET
 
 root=Path(".")
 res=root/"app/src/main/res"
-source=root/"app/src/main/java/com/music/bitchord"
+source=root/"app/src/main/java/app/wavefold/player"
 manifest=ET.parse(root/"app/src/main/AndroidManifest.xml").getroot()
 ns="{http://schemas.android.com/apk/res/android}"
 aliases=[a for a in manifest.findall("./application/activity-alias") if "LauncherAnniversary" in a.get(ns+"name","")]
@@ -70,7 +70,7 @@ print("PASS: all four seasonal in-app painters use direct raster assets; Recap a
 
 # The old component remains accessible after upgrading while Recap is selected,
 # but it has the standard icon and cannot be chosen or become a seasonal mark.
-legacy = next(a for a in manifest.findall("./application/activity-alias") if a.get(ns+"name") == ".LauncherSeasonRecap")
+legacy = next(a for a in manifest.findall("./application/activity-alias") if a.get(ns+"name") == "${legacyWavefoldComponentPrefix}.LauncherSeasonRecap")
 assert legacy.get(ns+"enabled") == "false"
 assert legacy.get(ns+"icon") == "@mipmap/ic_launcher" and legacy.get(ns+"roundIcon") == "@mipmap/ic_launcher"
 assert "SeasonalCelebration.RECAP" not in store and "AppIcon.SeasonRecap" not in store
@@ -80,7 +80,7 @@ assert 'restoreNormalIcon(context)' in store and '&& !it.isSeasonal' in store
 print("PASS: Recap launcher art retired; legacy migration alias kept, local Recap availability unchanged.")
 
 # Badge is an interactive, localized duration popup; keep the visual mark unadorned.
-mark = (root/'app/src/main/java/com/music/bitchord/ui/screens/MembershipBadgeMark.kt').read_text()
+mark = (root/'app/src/main/java/app/wavefold/player/ui/screens/MembershipBadgeMark.kt').read_text()
 assert 'formatMeasures' in mark and 'PlayerDrawer(' in mark and 'badge.progress' in mark and 'badge.unlocked' in mark
 assert 'badge.age.days' in mark and 'membership_locked' in mark
 profile=(source/'ui/screens/LocalUserProfileScreen.kt').read_text()
@@ -88,7 +88,7 @@ assert 'onClick = onOpenMembershipBadges' in profile and 'MembershipBadgeDrawer(
 assert 'showMembershipBadges = true' in activity and 'MembershipBadgeDrawer(it, hazeState' in activity
 assert activity.index('MembershipBadgeDrawer(it, hazeState') > activity.index('AdaptiveNavBar(')
 assert 'keepHeaderVisible=true' in mark
-drawer=(root/'sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/PlayerDrawer.kt').read_text()
+drawer=(root/'sharedUi/src/jvmSharedMain/kotlin/app/wavefold/player/ui/player/PlayerDrawer.kt').read_text()
 assert 'if (keepHeaderVisible)' in drawer and '.weight(1f, fill = false).verticalScroll' in drawer
 membership_files=list(res.glob('values*/strings_wavefold_membership.xml'))
 assert len(membership_files)==25

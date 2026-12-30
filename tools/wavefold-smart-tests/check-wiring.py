@@ -2,13 +2,13 @@
 from pathlib import Path
 from xml.etree import ElementTree as ET
 root = Path(__file__).resolve().parents[2]
-app = root / 'app/src/main/java/com/music/bitchord'
+app = root / 'app/src/main/java/app/wavefold/player'
 store = (app / 'data/SmartPlaylists.kt').read_text()
 local = (app / 'data/OfflinePlaylists.kt').read_text()
 main = (app / 'MainActivity.kt').read_text()
 vm = (app / 'ui/MainViewModel.kt').read_text()
 editor = (app / 'ui/screens/SmartPlaylistScreen.kt').read_text()
-library = (root / 'sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/screens/LibraryScreen.kt').read_text()
+library = (root / 'sharedUi/src/jvmSharedMain/kotlin/app/wavefold/player/ui/screens/LibraryScreen.kt').read_text()
 for snippet in ['exportBackupJson', 'validateBackupJson', 'restoreBackupJson',
                 'forEachMetadata', 'SmartSelection', 'ensureActive', 'evaluationGeneration']:
     assert snippet in store, snippet

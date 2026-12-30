@@ -1,7 +1,7 @@
 from pathlib import Path
 import xml.etree.ElementTree as ET
 root = Path(__file__).resolve().parents[2]
-java = root/'app/src/main/java/com/music/bitchord'
+java = root/'app/src/main/java/app/wavefold/player'
 logo = root/'app/src/main/res/drawable/ic_logo.xml'
 shared = root/'sharedUi/src/commonMain/composeResources/drawable/ic_logo.xml'
 assert logo.read_bytes() == shared.read_bytes()

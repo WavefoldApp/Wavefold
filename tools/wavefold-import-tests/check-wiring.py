@@ -1,5 +1,5 @@
 from pathlib import Path
-base=Path('app/src/main/java/com/music/bitchord')
+base=Path('app/src/main/java/app/wavefold/player')
 repo=(base/'data/LocalMediaRepository.kt').read_text()
 cat=(base/'data/LocalCatalogueAdvisory.kt').read_text()
 vm=(base/'ui/MainViewModel.kt').read_text()

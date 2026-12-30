@@ -30,38 +30,38 @@ class RepositoryPolicy(unittest.TestCase):
         self.assertIn('include(":app")',settings)
         self.assertIn('include(":wearos")',settings)
         for path, removed in (
-            ("app/src/main/java/com/music/bitchord/data/AppUpdateChecker.kt","findTvUpdate"),
-            ("app/src/main/java/com/music/bitchord/data/LocalMediaRepository.kt","extraLocalMusic"),
-            ("app/src/main/java/com/music/bitchord/ui/player/CanvasArtworkPlayer.kt","CanvasPlaybackLimits"),
+            ("app/src/main/java/app/wavefold/player/data/AppUpdateChecker.kt","findTvUpdate"),
+            ("app/src/main/java/app/wavefold/player/data/LocalMediaRepository.kt","extraLocalMusic"),
+            ("app/src/main/java/app/wavefold/player/ui/player/CanvasArtworkPlayer.kt","CanvasPlaybackLimits"),
         ):
             self.assertNotIn(removed,(ROOT/path).read_text())
-        self.assertFalse((ROOT/"sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/SyncedLyricsPanel.kt").exists())
+        self.assertFalse((ROOT/"sharedUi/src/jvmSharedMain/kotlin/app/wavefold/player/ui/player/SyncedLyricsPanel.kt").exists())
         self.assertIn("Wavefold-", (ROOT/"app/build.gradle.kts").read_text())
         self.assertTrue((ROOT/"wearos/build.gradle.kts").is_file())
     def test_wavefold_public_identity(self):
         self.assertFalse((ROOT/".github/FUNDING.yml").exists())
-        settings=(ROOT/"app/src/main/java/com/music/bitchord/ui/screens/SettingsSheet.kt").read_text()
+        settings=(ROOT/"app/src/main/java/app/wavefold/player/ui/screens/SettingsSheet.kt").read_text()
         self.assertNotIn("discord.gg/pDdKfrdHY6",settings)
         self.assertNotIn("bitchord.kushagrasingh.in",settings)
         self.assertIn("https://github.com/WavefoldApp",settings)
         self.assertIn("https://github.com/TeamBitChord/BitChord",settings) # attribution
         for path in (
-            "app/src/main/java/com/music/bitchord/BitChordApplication.kt",
-            "app/src/main/java/com/music/bitchord/data/MusicBrainzMetadataClient.kt",
-            "app/src/main/java/com/music/bitchord/data/scrobbling/LastFM.kt",
-            "app/src/main/java/com/music/bitchord/data/stats/ArtistFacts.kt",
-            "shared/src/jvmSharedMain/kotlin/com/music/bitchord/data/lyrics/LrcLib.kt",
-            "shared/src/jvmSharedMain/kotlin/com/music/bitchord/data/lyrics/LyricsHttp.kt",
+            "app/src/main/java/app/wavefold/player/WavefoldApplication.kt",
+            "app/src/main/java/app/wavefold/player/data/MusicBrainzMetadataClient.kt",
+            "app/src/main/java/app/wavefold/player/data/scrobbling/LastFM.kt",
+            "app/src/main/java/app/wavefold/player/data/stats/ArtistFacts.kt",
+            "shared/src/jvmSharedMain/kotlin/app/wavefold/player/data/lyrics/LrcLib.kt",
+            "shared/src/jvmSharedMain/kotlin/app/wavefold/player/data/lyrics/LyricsHttp.kt",
         ):
             text=(ROOT/path).read_text()
             self.assertIn("https://github.com/WavefoldApp/Wavefold",text)
             self.assertNotIn("https://github.com/kushagrasinghx/BitChord",text)
-        self.assertFalse((ROOT/"app/src/main/java/com/music/bitchord/data/presence/AndroidPresence.kt").exists())
-        self.assertNotIn("api.bitchord.kushagrasingh.in", (ROOT/"shared/src/jvmSharedMain/kotlin/com/music/bitchord/data/presence/Presence.kt").read_text())
-        store=(ROOT/"app/src/main/java/com/music/bitchord/download/DownloadStore.kt").read_text()
+        self.assertFalse((ROOT/"app/src/main/java/app/wavefold/player/data/presence/AndroidPresence.kt").exists())
+        self.assertNotIn("api.bitchord.kushagrasingh.in", (ROOT/"shared/src/jvmSharedMain/kotlin/app/wavefold/player/data/presence/Presence.kt").read_text())
+        store=(ROOT/"app/src/main/java/app/wavefold/player/download/DownloadStore.kt").read_text()
         self.assertIn('const val FOLDER = "Wavefold"',store)
         self.assertIn('const val LEGACY_FOLDER = "BitChord"',store)
-        self.assertIn("DownloadStore.LEGACY_FOLDER",(ROOT/"app/src/main/java/com/music/bitchord/data/LocalMediaRepository.kt").read_text())
+        self.assertIn("DownloadStore.LEGACY_FOLDER",(ROOT/"app/src/main/java/app/wavefold/player/data/LocalMediaRepository.kt").read_text())
         self.assertIn("Kushagra Singh",(ROOT/"MAINTAINERS.md").read_text())
     def test_no_legacy_preview_markdown(self):
         for p in list(ROOT.glob("WAVEFOLD-*.md"))+list((ROOT/"docs").glob("WAVEFOLD-*.md")):

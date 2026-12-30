@@ -1,4 +1,4 @@
-package com.music.bitchord.data.profile
+package app.wavefold.player.data.profile
 
 import java.time.LocalDate
 import java.time.YearMonth

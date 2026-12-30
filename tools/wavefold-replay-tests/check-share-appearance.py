@@ -1,5 +1,5 @@
 from pathlib import Path
-p=Path("app/src/main/java/com/music/bitchord/ui/replay")
+p=Path("app/src/main/java/app/wavefold/player/ui/replay")
 formats=(p/"ReplayImageFormats.kt").read_text()
 assert "colors.primary else colors.surfaceVariant" in formats
 assert "colors.onPrimary else colors.onSurface" in formats

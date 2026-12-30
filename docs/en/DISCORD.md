@@ -11,7 +11,7 @@ The normal open-source build omits the separately licensed Discord SDK and repor
 Use Android SDK and NDK versions from the [development README](../../README.md). For an authorized local test build:
 
 ```bash
-./gradlew :app:assembleDevDebug -Pbitchord.bundleWear=false \
+./gradlew :app:assembleDevDebug -Pwavefold.bundleWear=false \
   -Pwavefold.discordSdkPath=/absolute/path/to/discord_partner_sdk.aar
 ```
 

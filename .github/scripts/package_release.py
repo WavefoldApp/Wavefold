@@ -10,7 +10,7 @@ import tempfile
 import zipfile
 
 def release_notes(version):
-    label = "Development beta" if "-beta" in version else "Stable release"
+    label = "Experimental Aurora Editorial redesign" if "-redesign." in version else "Development beta" if "-beta" in version else "Stable release"
     return (
         f"# Wavefold {version}\n\n{label}. Local music player for Android.\n\n"
         "- Universal APK and architecture-specific variants.\n"
@@ -25,7 +25,7 @@ def main():
     cert = os.environ["EXPECTED_CERT"].replace(":", "").strip().lower()
     if not re.fullmatch(r"[0-9a-f]{64}", cert):
         raise ValueError("Expected release certificate SHA-256 is invalid")
-    expected_code = re.search(r'extra\["bitchordVersionCode"\]\s*=\s*(\d+)', Path("build.gradle.kts").read_text()).group(1)
+    expected_code = re.search(r'extra\["wavefoldVersionCode"\]\s*=\s*(\d+)', Path("build.gradle.kts").read_text()).group(1)
     source = Path("app/build/outputs/apk/prod/release")
     out = Path("release-output")
     out.mkdir(exist_ok=False)
@@ -61,7 +61,7 @@ def main():
             suffix=""
             # The phone embeds its Wear companion; verify its app ID, version and signer too.
             with zipfile.ZipFile(apk) as archive, tempfile.TemporaryDirectory() as tmp:
-                embedded = "assets/wear/BitChordWear.apk"
+                embedded = "assets/wear/WavefoldWear.apk"
                 if embedded not in archive.namelist():
                     raise ValueError("Universal APK is missing its Wear companion")
                 companion = Path(tmp)/"wear.apk"

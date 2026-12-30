@@ -1,5 +1,5 @@
-package com.music.bitchord.data
-import com.music.bitchord.data.model.Song
+package app.wavefold.player.data
+import app.wavefold.player.data.model.Song
 
 fun main(){
     fun song(id:String,album:String,date:String?,type:String?=null,track:Int=1)=Song(
