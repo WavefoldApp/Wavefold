@@ -10,14 +10,14 @@ out="$(mktemp -d)"; trap 'rm -rf "$out"' EXIT
 "$jdk/java" -cp "$out:$cp" RecapCheck
 python - <<'PY'
 from pathlib import Path
-p=Path('app/src/main/java/com/music/bitchord')
+p=Path('app/src/main/java/app/wavefold/player')
 main=(p/'MainActivity.kt').read_text()
 store=(p/'data/OfflinePlaylists.kt').read_text()
 host=(p/'ui/replay/year/ReplayYearHost.kt').read_text()
 story=(p/'ui/replay/year/ReplayYearStories.kt').read_text()
 stats=(p/'data/stats/ListeningStats.kt').read_text()
 detail=(p/'ui/screens/DetailScreen.kt').read_text()
-library=Path('sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/screens/LibraryScreen.kt').read_text()
+library=Path('sharedUi/src/jvmSharedMain/kotlin/app/wavefold/player/ui/screens/LibraryScreen.kt').read_text()
 assert 'offlinePlaylists.filter { it.isRecap }' in main
 assert 'if (it.size == 1) R.string.wavefold_recap else R.string.wavefold_recaps' in main
 assert 'recapCards.takeIf { it.isNotEmpty() }' in main
@@ -103,7 +103,7 @@ assert 'R.drawable.wavefold_loop_mix_cover' in store and 'R.drawable.wavefold_re
 for name in ('wavefold_loop_mix_cover','wavefold_replay_mix_cover'):
     import xml.etree.ElementTree as ET
     ET.parse('app/src/main/res/drawable/'+name+'.xml')
-liked=(Path('sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/components/BuiltInPlaylistCovers.kt')).read_text()
+liked=(Path('sharedUi/src/jvmSharedMain/kotlin/app/wavefold/player/ui/components/BuiltInPlaylistCovers.kt')).read_text()
 liked_xml=Path('app/src/main/res/drawable/wavefold_liked_cover.xml').read_text()
 for color in ['FF526FA0','FF8BD1F0','FFF6C7D9','FF8EA2D2']:
     assert color in liked and color in liked_xml

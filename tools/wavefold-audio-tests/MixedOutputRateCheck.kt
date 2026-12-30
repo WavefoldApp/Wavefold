@@ -1,4 +1,4 @@
-package com.music.bitchord.playback.audio
+package app.wavefold.player.playback.audio
 
 import androidx.media3.common.C
 import androidx.media3.common.audio.AudioProcessor

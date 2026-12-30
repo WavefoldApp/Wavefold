@@ -1,7 +1,7 @@
 import java.util.*;
-import com.music.bitchord.data.LocalCollectionEntry;
-import com.music.bitchord.data.LocalCollectionFacts;
-import com.music.bitchord.data.model.ArtistRef;
+import app.wavefold.player.data.LocalCollectionEntry;
+import app.wavefold.player.data.LocalCollectionFacts;
+import app.wavefold.player.data.model.ArtistRef;
 
 public class LocalCollectionFactsCheck {
     static int checks;

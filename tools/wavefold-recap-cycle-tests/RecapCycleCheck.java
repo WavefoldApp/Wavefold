@@ -1,5 +1,5 @@
-import com.music.bitchord.data.stats.*;
-import com.music.bitchord.data.model.Song;
+import app.wavefold.player.data.stats.*;
+import app.wavefold.player.data.model.Song;
 import java.time.*;
 import java.util.*;
 import kotlinx.serialization.json.Json;

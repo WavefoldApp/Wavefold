@@ -1,7 +1,7 @@
-import com.music.bitchord.data.model.*;
-import com.music.bitchord.data.stats.*;
-import com.music.bitchord.ui.replay.*;
-import com.music.bitchord.ui.replay.year.*;
+import app.wavefold.player.data.model.*;
+import app.wavefold.player.data.stats.*;
+import app.wavefold.player.ui.replay.*;
+import app.wavefold.player.ui.replay.year.*;
 import java.time.YearMonth;
 import java.util.*;
 

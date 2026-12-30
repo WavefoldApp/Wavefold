@@ -1,6 +1,6 @@
 from pathlib import Path
 r=Path(__file__).resolve().parents[2]
-d=r/'app/src/main/java/com/music/bitchord'
+d=r/'app/src/main/java/app/wavefold/player'
 store=(d/'data/LocalArtistArtwork.kt').read_text()
 ui=(d/'ui/components/LocalArtistPhoto.kt').read_text()
 detail=(d/'ui/screens/DetailScreen.kt').read_text()

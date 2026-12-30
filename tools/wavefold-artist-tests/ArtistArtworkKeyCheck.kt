@@ -1,4 +1,4 @@
-package com.music.bitchord.data
+package app.wavefold.player.data
 fun main() {
  val id=LocalGroups.artistPageId("local:all","Artist: A")
  val same=LocalGroups.artistPageId("local:downloads","ARTIST: A")

@@ -5,7 +5,7 @@ import re
 import xml.etree.ElementTree as ET
 
 root = pathlib.Path(__file__).resolve().parents[2]
-source = (root / "app/src/main/java/com/music/bitchord/ui/screens/SettingsSheet.kt").read_text()
+source = (root / "app/src/main/java/app/wavefold/player/ui/screens/SettingsSheet.kt").read_text()
 routed = re.findall(r"settingId\s*=\s*R\.string\.(\w+)", source)
 block = source[source.index("private val groupedSettingsBlocks"):source.index("private val groupedSettingsById")]
 cards = re.findall(r"SettingsBlock\(SettingsCategory.(\w+), R.string.(\w+), listOf\((.*?)\n    \)", block, re.S)
@@ -35,10 +35,10 @@ for category,row in (("AUDIO_QUALITY","equalizer"),("PLAYER","hide_player_handle
 assert "it.ordinal < SettingsCategory.AUDIO_QUALITY.ordinal" not in source
 assert "layout?.Render(bitPerfectReady)" in source
 print(f"PASS: {len(routed)} routed settings; {len(cards)} cards, {len(categories)} categories; no missing registration; fallback protects grouped navigation.")
-main=(root/"app/src/main/java/com/music/bitchord/MainActivity.kt").read_text()
-appsettings=(root/"app/src/main/java/com/music/bitchord/data/settings/AppSettings.kt").read_text()
-lib=(root/"sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/screens/LibraryScreen.kt").read_text()
-cover=(root/"sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/screens/HomeScreen.kt").read_text()
+main=(root/"app/src/main/java/app/wavefold/player/MainActivity.kt").read_text()
+appsettings=(root/"app/src/main/java/app/wavefold/player/data/settings/AppSettings.kt").read_text()
+lib=(root/"sharedUi/src/jvmSharedMain/kotlin/app/wavefold/player/ui/screens/LibraryScreen.kt").read_text()
+cover=(root/"sharedUi/src/jvmSharedMain/kotlin/app/wavefold/player/ui/screens/HomeScreen.kt").read_text()
 assert 'setLibraryCollectionViewType(if (grid) LibraryViewType.LIST else LibraryViewType.GRID)' in main
 assert main.count('listLayout = libraryCollectionView == LibraryViewType.LIST')==2
 assert 'readLibraryViewType(KEY_LIBRARY_COLLECTION_VIEW_TYPE, LibraryViewType.GRID)' in appsettings
@@ -53,15 +53,15 @@ assert 'val lowCostScrollChrome = glassChrome.staticChrome' in main
 print('PASS: saved library view, reused cover renderer, full-glass routing, and dedicated credits page.')
 
 
-theme=(root/"app/src/main/java/com/music/bitchord/ui/theme/Theme.kt").read_text()
-assert 'else -> BitChordTypography' in theme and 'artwork_app_theme' not in source and 'anniversary_theme' not in source
+theme=(root/"app/src/main/java/app/wavefold/player/ui/theme/Theme.kt").read_text()
+assert 'else -> WavefoldTypography' in theme and 'artwork_app_theme' not in source and 'anniversary_theme' not in source
 assert 'val layout = if (section != null || searching) GroupedSettingsLayout(context, search, section) else null' in source
 assert 'if (layout != null || section == SettingsCategory.AUDIO_QUALITY || searching)' in source
 assert 'groupedSettingsCategories.forEach' in source
 assert 'if (!grouped)' not in source
 assert 'SettingsCategory.MISCELLANEOUS' not in source
 for content in (source, appsettings, theme, cover):
-    for retired in ('groupedSettingsPreview','wavefoldDesignPreview','LocalWavefoldDesign','WavefoldCollectionSignature','WavefoldTypography','grouped_settings_preview','wavefold_design_preview','WAVEFOLD_SETTINGS_PREVIEW'):
+    for retired in ('groupedSettingsPreview','wavefoldDesignPreview','LocalWavefoldDesign','WavefoldCollectionSignature','grouped_settings_preview','wavefold_design_preview','WAVEFOLD_SETTINGS_PREVIEW'):
         assert retired not in content, retired
 assert all(x not in ids for x in ('wavefold_design_preview','settings_grouped_preview'))
 assert not (root/'app/src/main/assets/fonts/manrope-OFL.txt').is_file()

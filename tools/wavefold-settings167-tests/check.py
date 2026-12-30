@@ -1,14 +1,14 @@
 from pathlib import Path
 import re
 root=Path(__file__).resolve().parents[2]
-d=root/'app/src/main/java/com/music/bitchord'
+d=root/'app/src/main/java/app/wavefold/player'
 main=(d/'MainActivity.kt').read_text()
 settings=(d/'ui/screens/SettingsSheet.kt').read_text()
 sources=(d/'ui/screens/SourcesScreen.kt').read_text()
 home=(d/'ui/screens/LocalHomeScreen.kt').read_text()
 player=(d/'ui/player/AndroidPlayerHost.kt').read_text()
 service=(d/'playback/PlaybackService.kt').read_text()
-app=(d/'BitChordApplication.kt').read_text()
+app=(d/'WavefoldApplication.kt').read_text()
 assert 'LanConnect' not in app+main+service+player
 assert 'Speakers(listOf(castPlayback, watchSpeaker))' in service
 assert 'CastController' in player and 'WearBridge' in player and 'DacVolume' in player

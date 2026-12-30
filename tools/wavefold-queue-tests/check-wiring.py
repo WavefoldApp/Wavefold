@@ -1,7 +1,7 @@
 """Static guards for Android entry points and user settings; on-device UI is separate."""
 from pathlib import Path
 root = Path(__file__).resolve().parents[2]
-src = root / "app/src/main/java/com/music/bitchord"
+src = root / "app/src/main/java/app/wavefold/player"
 settings = (src / "data/settings/AppSettings.kt").read_text()
 service = (src / "playback/PlaybackService.kt").read_text()
 sheet = (src / "ui/screens/SettingsSheet.kt").read_text()

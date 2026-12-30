@@ -39,7 +39,7 @@ plugins {
 
 kotlin {
     android {
-        namespace = "com.music.bitchord.sharedui"
+        namespace = "app.wavefold.player.sharedui"
         compileSdk = 36
         minSdk = 26
         androidResources.enable = true
@@ -109,6 +109,6 @@ kotlin {
 
 compose.resources {
     publicResClass = true
-    packageOfResClass = "com.music.bitchord.sharedui.resources"
+    packageOfResClass = "app.wavefold.player.sharedui.resources"
     generateResClass = always
 }

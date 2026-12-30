@@ -1,7 +1,7 @@
-package com.music.bitchord.playback
+package app.wavefold.player.playback
 
-import com.music.bitchord.data.ExplicitAudioTags
-import com.music.bitchord.data.ReplayGainTags
+import app.wavefold.player.data.ExplicitAudioTags
+import app.wavefold.player.data.ReplayGainTags
 import java.io.ByteArrayOutputStream
 import java.nio.ByteBuffer
 import java.nio.ByteOrder

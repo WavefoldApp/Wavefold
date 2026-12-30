@@ -2,7 +2,7 @@ from pathlib import Path
 import xml.etree.ElementTree as ET
 r=Path(__file__).resolve().parents[2]
 app=r/'app/src/main'
-src=app/'java/com/music/bitchord'
+src=app/'java/app/wavefold/player'
 service=(src/'playback/PlaybackService.kt').read_text()
 settings=(src/'data/settings/AppSettings.kt').read_text()
 screen=(src/'ui/screens/DiscordScreen.kt').read_text().split('fun DiscordScreen(',1)[1].split('/** Who this posts as.',1)[0]

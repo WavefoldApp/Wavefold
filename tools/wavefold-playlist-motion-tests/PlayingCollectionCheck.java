@@ -1,5 +1,5 @@
-import com.music.bitchord.ui.components.CollectionPlaybackIdentityKt;
-import com.music.bitchord.data.model.PlaybackSourceType;
+import app.wavefold.player.ui.components.CollectionPlaybackIdentityKt;
+import app.wavefold.player.data.model.PlaybackSourceType;
 public class PlayingCollectionCheck {
     static int n;
     static void check(boolean value,String label) {

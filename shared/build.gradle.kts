@@ -8,7 +8,7 @@ plugins {
 
 kotlin {
     android {
-        namespace = "com.music.bitchord.shared"
+        namespace = "app.wavefold.player.shared"
         compileSdk = 36
         minSdk = 26
         compilerOptions {

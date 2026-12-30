@@ -2,7 +2,7 @@
 The normal player, local library and Connect to PC are intentionally retained."""
 from pathlib import Path
 root=Path(__file__).resolve().parents[2]
-java=root/'app/src/main/java/com/music/bitchord'
+java=root/'app/src/main/java/app/wavefold/player'
 settings=(java/'ui/screens/SettingsSheet.kt').read_text()
 main=(java/'MainActivity.kt').read_text()
 manifest=(root/'app/src/main/AndroidManifest.xml').read_text()

@@ -1,5 +1,5 @@
-package com.music.bitchord.data.stats
-import com.music.bitchord.data.profile.SeasonalCelebration
+package app.wavefold.player.data.stats
+import app.wavefold.player.data.profile.SeasonalCelebration
 import java.time.LocalDate
 
 fun main() {

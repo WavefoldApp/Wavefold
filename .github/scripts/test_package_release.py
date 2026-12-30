@@ -14,7 +14,7 @@ class PackagePolicy(unittest.TestCase):
         with tempfile.TemporaryDirectory() as t:
             os.chdir(t)
             try:
-                Path("build.gradle.kts").write_text('extra["bitchordVersionCode"] = 167')
+                Path("build.gradle.kts").write_text('extra["wavefoldVersionCode"] = 167')
                 src=Path("app/build/outputs/apk/prod/release")
                 src.mkdir(parents=True)
                 arches={"universal":"arm64-v8a armeabi-v7a x86_64","arm64-v8a":"arm64-v8a","armeabi-v7a":"armeabi-v7a","x86_64":"x86_64"}
@@ -27,7 +27,7 @@ class PackagePolicy(unittest.TestCase):
                             if not (bad=="payload_mismatch" and name=="universal" and abi=="x86_64"):
                                 z.writestr(f"lib/{abi}/libfixture.so",b"fixture")
                         if name=="universal" and bad!="wear":
-                            z.writestr("assets/wear/BitChordWear.apk",b"synthetic fixture only")
+                            z.writestr("assets/wear/WavefoldWear.apk",b"synthetic fixture only")
                 def fake(cmd,text=True):
                     name=Path(cmd[-1]).stem
                     pkg="wrong" if bad=="package" else "app.wavefold.player"

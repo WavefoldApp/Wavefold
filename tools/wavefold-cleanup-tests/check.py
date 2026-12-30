@@ -7,11 +7,11 @@ for path in ('app/build.gradle.kts','shared/build.gradle.kts'):
   assert obsolete not in s,(path,obsolete)
 assert 'quickjs-kt-android' in (root/'app/build.gradle.kts').read_text()
 assert 'onnxruntime-android-1.28.0-automix.aar' in (root/'app/build.gradle.kts').read_text()
-s=(root/'shared/src/jvmSharedMain/kotlin/com/music/bitchord/data/innertube/StreamResolver.kt').read_text()
+s=(root/'shared/src/jvmSharedMain/kotlin/app/wavefold/player/data/innertube/StreamResolver.kt').read_text()
 assert 'throw PermanentlyUnplayableException(RETIRED)' in s and 'mediaHeadersFor(url:String):Map<String,String> = emptyMap()' in s
 assert 'okhttp' not in s and 'newCall' not in s
-assert not (root/'shared/src/jvmSharedMain/kotlin/com/music/bitchord/data/innertube/InnerTubeXResolver.kt').exists()
-assert not (root/'app/src/main/java/com/music/bitchord/data/innertube/potoken/PoTokenWebView.kt').exists()
+assert not (root/'shared/src/jvmSharedMain/kotlin/app/wavefold/player/data/innertube/InnerTubeXResolver.kt').exists()
+assert not (root/'app/src/main/java/app/wavefold/player/data/innertube/potoken/PoTokenWebView.kt').exists()
 if len(sys.argv)>1:
  with zipfile.ZipFile(sys.argv[1]) as z:
   dex=b''.join(z.read(n) for n in z.namelist() if n.startswith('classes') and n.endswith('.dex'))

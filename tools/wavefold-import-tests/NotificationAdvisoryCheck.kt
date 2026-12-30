@@ -1,4 +1,4 @@
-package com.music.bitchord.playback
+package app.wavefold.player.playback
 fun main() {
     for (rating in listOf(null, false, true)) {
         for (title in listOf(null, "", "Track", "[E] Track", "🄴 Track")) {

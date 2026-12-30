@@ -1,4 +1,4 @@
-package com.music.bitchord.data.model
+package app.wavefold.player.data.model
 
 fun main() {
  val explicit = Song(videoId="tagged", title="Tag", artist="Fixture", thumbnailUrl=null, fromAutoplay=false, isExplicit=true)

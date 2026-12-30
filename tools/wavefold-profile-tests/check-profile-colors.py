@@ -1,6 +1,6 @@
 """Regression guard: text rendered outside a Material Surface must not inherit black."""
 import pathlib,re
-s=(pathlib.Path(__file__).resolve().parents[2]/"app/src/main/java/com/music/bitchord/ui/screens/LocalUserProfileScreen.kt").read_text()
+s=(pathlib.Path(__file__).resolve().parents[2]/"app/src/main/java/app/wavefold/player/ui/screens/LocalUserProfileScreen.kt").read_text()
 for label in ("wavefold_recent","wavefold_top_tracks","wavefold_top_artists","wavefold_top_albums"):
     assert re.search(r"Text\(stringResource\(R.string."+label+r"\),\s*color\s*=\s*colors.onBackground",s),label
 for text in ("entry.title",):

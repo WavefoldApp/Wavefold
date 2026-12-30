@@ -11,9 +11,9 @@ out="$(mktemp -d)"; trap 'rm -rf "$out"' EXIT
 "$jdk/java" -cp "$out:$cp" PlayingCollectionCheck
 python3 - <<'PY'
 from pathlib import Path
-p=Path('app/src/main/java/com/music/bitchord')
+p=Path('app/src/main/java/app/wavefold/player')
 main=(p/'MainActivity.kt').read_text()
-ui=Path('sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/screens')
+ui=Path('sharedUi/src/jvmSharedMain/kotlin/app/wavefold/player/ui/screens')
 library=(ui/'LibraryScreen.kt').read_text()
 home=(ui/'HomeScreen.kt').read_text()
 folder=(p/'ui/screens/LocalFolder.kt').read_text()
@@ -28,7 +28,7 @@ assert folder.count('collectionIsPlaying(group.browseId, LocalPlayingCollectionI
 header=detail[detail.index('private fun ReleaseHeader('):detail.index('private fun ReleaseHeader(')+detail[detail.index('private fun ReleaseHeader('):].index('@Composable',1)]
 assert 'SearchPlayingBars' not in header and 'showPlaying' not in header
 assert detail.count('if (isCurrent && isPlaying) SearchPlayingBars(Modifier.align(Alignment.Center))')==2
-covers=Path('sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/components/BuiltInPlaylistCovers.kt').read_text()
+covers=Path('sharedUi/src/jvmSharedMain/kotlin/app/wavefold/player/ui/components/BuiltInPlaylistCovers.kt').read_text()
 vm=(p/'ui/MainViewModel.kt').read_text()
 repo=(p/'data/LocalMediaRepository.kt').read_text()
 picker=(p/'ui/components/PlaylistPickerSheet.kt').read_text()

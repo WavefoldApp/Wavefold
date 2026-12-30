@@ -1,4 +1,4 @@
-package com.music.bitchord.playback.audio
+package app.wavefold.player.playback.audio
 import java.util.Locale
 fun main() {
     check(OutputRateReadout.select(192000,48000,96000,48000,48000).label(Locale.US)=="192 kHz")

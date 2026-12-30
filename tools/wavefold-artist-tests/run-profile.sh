@@ -11,7 +11,7 @@ out="$(mktemp -d)"; trap 'rm -rf "$out"' EXIT
 "$jdk/java" -cp "$out:$cp" LocalArtistProfileCheck
 python3 - <<'PY'
 from pathlib import Path
-s=Path("app/src/main/java/com/music/bitchord/ui/screens/DetailScreen.kt").read_text()
+s=Path("app/src/main/java/app/wavefold/player/ui/screens/DetailScreen.kt").read_text()
 assert "localArtist && sourceConfigs.any" in s
 assert "it.kind == SourceKind.YOUTUBE && it.enabled" in s
 assert "if (!enrichLocalArtist || !SourceRegistry.youtubeEnabled) return@LaunchedEffect" in s

@@ -2,7 +2,7 @@ from pathlib import Path
 import re
 import xml.etree.ElementTree as ET
 root=Path(__file__).resolve().parents[2]
-s=(root/'app/src/main/java/com/music/bitchord/ui/replay/ReplayScreen.kt').read_text()
+s=(root/'app/src/main/java/app/wavefold/player/ui/replay/ReplayScreen.kt').read_text()
 assert s.count('item("open")')==1 and s.count('item("share")')==1
 assert s.index('item("habits")') < s.index('item("open")') < s.index('item("share")')
 between=s[s.index('item("open")'):s.index('item("share")')]

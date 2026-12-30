@@ -30,27 +30,27 @@ Run Gradle commands from the repository root.
 
 Build:
 ```bash
-./gradlew :app:assembleDevDebug -Pbitchord.bundleWear=false
+./gradlew :app:assembleDevDebug -Pwavefold.bundleWear=false
 ```
 
 Windows:
 ```powershell
-.\gradlew.bat :app:assembleDevDebug -Pbitchord.bundleWear=false
+.\gradlew.bat :app:assembleDevDebug -Pwavefold.bundleWear=false
 ```
 
 Tests:
 ```bash
-./gradlew :app:testDevDebugUnitTest -Pbitchord.bundleWear=false
+./gradlew :app:testDevDebugUnitTest -Pwavefold.bundleWear=false
 ```
 
 Windows:
 ```powershell
-.\gradlew.bat :app:testDevDebugUnitTest -Pbitchord.bundleWear=false
+.\gradlew.bat :app:testDevDebugUnitTest -Pwavefold.bundleWear=false
 ```
 
 Run a specific test:
 ```bash
-./gradlew :app:testDevDebugUnitTest -Pbitchord.bundleWear=false --tests "com.music.bitchord.playback.audio.DirectAudioStreamingRegressionTest"
+./gradlew :app:testDevDebugUnitTest -Pwavefold.bundleWear=false --tests "app.wavefold.player.playback.audio.DirectAudioStreamingRegressionTest"
 ```
 
 The inherited Gradle property and Kotlin namespace remain internal compatibility identifiers. Use the Wavefold application IDs and release names in public documentation.

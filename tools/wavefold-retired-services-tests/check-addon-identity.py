@@ -3,7 +3,7 @@ from pathlib import Path
 import xml.etree.ElementTree as ET
 
 root = Path(__file__).resolve().parents[2]
-src = root / "app/src/main/java/com/music/bitchord/data/sources"
+src = root / "app/src/main/java/app/wavefold/player/data/sources"
 addon = src / "addon"
 auth = (addon / "AddonAuth.kt").read_text()
 client = (addon / "AddonClient.kt").read_text()
@@ -24,7 +24,7 @@ assert 'followRedirects(false).followSslRedirects(false)' in auth
 assert 'parsed.isHttps' in auth
 assert 'Wavefold/v' in formats and 'Wavefold/v' in client
 assert 'BitChord/v' not in formats and 'BitChord/v' not in client
-assert 'requiresLegacyBitChordAuth' in manifest and 'requiresWavefoldAuth' in manifest
+assert 'requiresLegacyProviderAuth' in manifest and 'requiresWavefoldAuth' in manifest
 assert 'scheme.equals("BitChord", ignoreCase = true)' in client
 assert 'LEGACY_AUTH_REFUSAL' in client
 assert 'wavefold-addon' in codec and 'bitchord-addon' in codec

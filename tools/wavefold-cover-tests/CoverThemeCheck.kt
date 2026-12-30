@@ -1,6 +1,6 @@
-package com.music.bitchord.ui.player
+package app.wavefold.player.ui.player
 
-import com.music.bitchord.ui.graphics.ColorUtils
+import app.wavefold.player.ui.graphics.ColorUtils
 import kotlin.math.abs
 
 private fun rgb(v: Long): Int = v.toInt()

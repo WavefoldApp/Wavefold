@@ -1,4 +1,4 @@
-package com.music.bitchord.data
+package app.wavefold.player.data
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 private fun be(n:Int)=ByteBuffer.allocate(4).putInt(n).array()

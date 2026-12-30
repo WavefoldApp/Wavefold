@@ -1,6 +1,6 @@
 import java.util.*;
-import com.music.bitchord.data.model.*;
-import com.music.bitchord.ui.screens.LibraryPinOrderingKt;
+import app.wavefold.player.data.model.*;
+import app.wavefold.player.ui.screens.LibraryPinOrderingKt;
 public final class PinCheck {
   static int n;
   static ShelfItem card(String id,String name) {return new ShelfItem(name,"",null,null,id,false);}

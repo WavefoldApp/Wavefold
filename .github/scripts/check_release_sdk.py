@@ -34,7 +34,7 @@ def main():
                                       "-keystore", str(key), "-storepass", pw])
         env["EXPECTED_CERT"] = hashlib.sha256(der).hexdigest()
         env["ANDROID_HOME"] = str(SDK)
-        (root / "build.gradle.kts").write_text('extra["bitchordVersionCode"] = 168')
+        (root / "build.gradle.kts").write_text('extra["wavefoldVersionCode"] = 168')
         manifest = root / "AndroidManifest.xml"
         manifest.write_text(
             '<manifest xmlns:android="http://schemas.android.com/apk/res/android" '
@@ -53,7 +53,7 @@ def main():
                 for abi in abis:
                     z.writestr(f"lib/{abi}/libfixture.so", b"ABI marker only; never installed")
                 if wear is not None:
-                    z.write(wear, "assets/wear/BitChordWear.apk")
+                    z.write(wear, "assets/wear/WavefoldWear.apk")
             run(TOOLS / "apksigner", "sign", "--ks", key, "--ks-key-alias", "fixture",
                 "--ks-pass", f"pass:{pw}", "--v2-signing-enabled", "true",
                 "--v3-signing-enabled", str(v3).lower(), "--v1-signing-enabled", "false", "--out", dest, unsigned)

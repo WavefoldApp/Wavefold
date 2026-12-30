@@ -2,7 +2,7 @@
 from pathlib import Path
 import xml.etree.ElementTree as ET
 root = Path(__file__).resolve().parents[2]
-java = root / "app/src/main/java/com/music/bitchord"
+java = root / "app/src/main/java/app/wavefold/player"
 activity = (java / "MainActivity.kt").read_text()
 nav = (java / "ui/navigation/AppNavigator.kt").read_text()
 history = (java / "ui/screens/HistoryScreen.kt").read_text()

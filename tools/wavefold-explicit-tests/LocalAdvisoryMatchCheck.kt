@@ -1,4 +1,4 @@
-package com.music.bitchord.data
+package app.wavefold.player.data
 fun main() {
     val id = LocalAdvisoryMatch.identity("A Track", "An Artist", "Album", "3:10")!!
     fun c(title:String="A Track",artist:String="An Artist",album:String="Album - EP",time:String="3:11",track:Boolean?=true,release:Boolean?=true)=

@@ -1,6 +1,6 @@
-package com.music.bitchord.data
+package app.wavefold.player.data
 
-import com.music.bitchord.data.model.Song
+import app.wavefold.player.data.model.Song
 import kotlinx.coroutines.*
 import java.io.ByteArrayInputStream
 import java.io.InputStream

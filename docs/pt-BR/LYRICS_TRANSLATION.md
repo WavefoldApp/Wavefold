@@ -83,8 +83,8 @@ Uma faixa típica em cache ocupa poucos quilobytes. Limpar o cache do app remove
 
 ## Arquivos
 
-- `shared/src/jvmSharedMain/kotlin/com/music/bitchord/data/lyrics/LyricsTranslation.kt`: agrupamento, detecção da origem, reconstrução de tempos e cache limitado.
-- `sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/PlayerLyrics.kt`: alternância, gerenciamento de estado e resposta visual.
+- `shared/src/jvmSharedMain/kotlin/app/wavefold/player/data/lyrics/LyricsTranslation.kt`: agrupamento, detecção da origem, reconstrução de tempos e cache limitado.
+- `sharedUi/src/jvmSharedMain/kotlin/app/wavefold/player/ui/player/PlayerLyrics.kt`: alternância, gerenciamento de estado e resposta visual.
 - Recursos Android e da interface compartilhada localizam controles e mensagens.
 
 ## Checklist de verificação manual

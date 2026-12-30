@@ -2,7 +2,7 @@
 from pathlib import Path
 import xml.etree.ElementTree as ET
 root=Path(__file__).resolve().parents[2]
-src=(root/'app/src/main/java/com/music/bitchord/ui/screens/LocalUserProfileScreen.kt').read_text()
+src=(root/'app/src/main/java/app/wavefold/player/ui/screens/LocalUserProfileScreen.kt').read_text()
 assert src.count('if (banner == null) R.string.local_profile_add_banner else R.string.local_profile_change_banner')==2
 assert 'if (banner == null) chooseBanner() else bannerMenuOpen = true' in src
 assert 'if (bannerMenuOpen && banner != null)' in src

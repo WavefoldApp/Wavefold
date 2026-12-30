@@ -1,4 +1,4 @@
-package com.music.bitchord.data
+package app.wavefold.player.data
 
 import java.nio.ByteBuffer
 import java.nio.ByteOrder

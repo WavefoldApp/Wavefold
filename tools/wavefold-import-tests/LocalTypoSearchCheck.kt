@@ -1,5 +1,5 @@
-package com.music.bitchord.data
-import com.music.bitchord.data.model.Song
+package app.wavefold.player.data
+import app.wavefold.player.data.model.Song
 import kotlinx.coroutines.*
 import kotlin.system.measureTimeMillis
 

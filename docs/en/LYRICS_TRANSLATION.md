@@ -116,9 +116,9 @@ settings.
 
 ## Files
 
-- `shared/src/jvmSharedMain/kotlin/com/music/bitchord/data/lyrics/LyricsTranslation.kt`
+- `shared/src/jvmSharedMain/kotlin/app/wavefold/player/data/lyrics/LyricsTranslation.kt`
   contains batching, source detection, timing reconstruction and bounded caching.
-- `sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/PlayerLyrics.kt`
+- `sharedUi/src/jvmSharedMain/kotlin/app/wavefold/player/ui/player/PlayerLyrics.kt`
   contains the toggle, state handling and motion response.
 - Android and shared UI resources localize the controls and status messages.
 

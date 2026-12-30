@@ -1,9 +1,9 @@
-package com.music.bitchord.playback
+package app.wavefold.player.playback
 
 import android.content.SharedPreferences
-import com.music.bitchord.data.model.ArtistRef
-import com.music.bitchord.data.model.PlaybackSourceType
-import com.music.bitchord.data.model.Song
+import app.wavefold.player.data.model.ArtistRef
+import app.wavefold.player.data.model.PlaybackSourceType
+import app.wavefold.player.data.model.Song
 
 fun main() {
     val prefs = FakeSharedPreferences()

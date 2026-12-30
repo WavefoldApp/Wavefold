@@ -1,7 +1,7 @@
-package com.music.bitchord.data
+package app.wavefold.player.data
 
-import com.music.bitchord.data.model.Song
-import com.music.bitchord.data.model.ArtistRef
+import app.wavefold.player.data.model.Song
+import app.wavefold.player.data.model.ArtistRef
 
 fun main() {
     val album=(1..14).map { LocalAdvisoryMatch.identity("Track $it","Artist A","Album 1","3:12")!! }

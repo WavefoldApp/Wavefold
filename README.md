@@ -79,7 +79,7 @@ Open the project in Android Studio or configure `ANDROID_HOME` (or `sdk.dir` in 
 
 ```bash
 android --no-metrics --sdk="$ANDROID_HOME" sdk install platforms/android-36 platforms/android-37.0 build-tools/35.0.0 build-tools/37.0.0 ndk/27.0.12077973 cmake/3.22.1
-./gradlew :app:assembleDevDebug -Pbitchord.bundleWear=false
+./gradlew :app:assembleDevDebug -Pwavefold.bundleWear=false
 ```
 
 The test APK is located in `app/build/outputs/apk/dev/debug/`. The development application ID is `app.wavefold.player.dev`; the production application ID is `app.wavefold.player`. On Windows, use `gradlew.bat` instead of `./gradlew`. A production signing key is not needed to test the app.
@@ -106,8 +106,8 @@ python3 .github/scripts/run_wiring_tests.py library
 python3 .github/scripts/run_wiring_tests.py interface
 python3 .github/scripts/run_wiring_tests.py privacy
 ./gradlew :shared:jvmTest :sharedUi:jvmTest --no-daemon
-./gradlew :app:testDevDebugUnitTest -Pbitchord.bundleWear=false --no-daemon
-./gradlew :app:lintVitalProdRelease -Pbitchord.bundleWear=false --no-daemon
+./gradlew :app:testDevDebugUnitTest -Pwavefold.bundleWear=false --no-daemon
+./gradlew :app:lintVitalProdRelease -Pwavefold.bundleWear=false --no-daemon
 ```
 
 GitHub Actions also runs SQLite catalog tests with 10,000 and 100,000 synthetic tracks, AAC/ALAC tests with generated signals, and the debug build. One-million-track validation is reserved for pull requests to main, tags, or manual runs with `full_catalog`. Test reports and development builds are stored as workflow artifacts. See [Pipeline Wavefold](docs/en/PIPELINE.md) for details.

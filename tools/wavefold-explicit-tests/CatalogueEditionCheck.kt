@@ -1,4 +1,4 @@
-package com.music.bitchord.data
+package app.wavefold.player.data
 
 /** Regression fixture from public iTunes metadata (no audio or lyrics).
  * GNX lookup 1781270319 / 1781316864; PIXELATED KISSES 1838036375 /

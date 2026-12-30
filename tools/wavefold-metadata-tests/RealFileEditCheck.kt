@@ -1,4 +1,4 @@
-package com.music.bitchord.data
+package app.wavefold.player.data
 import java.io.File
 fun main(args:Array<String>){
     require(args.size==2)

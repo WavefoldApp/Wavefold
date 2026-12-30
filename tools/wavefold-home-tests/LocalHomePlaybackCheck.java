@@ -1,4 +1,4 @@
-import com.music.bitchord.ui.screens.LocalHomePlaybackKt;
+import app.wavefold.player.ui.screens.LocalHomePlaybackKt;
 
 public final class LocalHomePlaybackCheck {
     static int checks;
