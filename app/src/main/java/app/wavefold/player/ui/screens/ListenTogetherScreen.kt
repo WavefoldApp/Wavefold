@@ -50,7 +50,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import app.wavefold.player.ui.components.IosSwitch
+import app.wavefold.player.ui.components.WavefoldSwitch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -882,13 +882,13 @@ private fun InAParty(
                 .fillMaxWidth()
                 .padding(top = 18.dp, bottom = 14.dp),
         )
-        RowDivider()
+        SettingsRowGap()
         SettingsRow(
             icon = SfIcons.ContentCopy,
             title = stringResource(R.string.copy_code),
             onClick = onCopy,
         )
-        RowDivider()
+        SettingsRowGap()
         SettingsRow(
             icon = SfIcons.Share,
             title = stringResource(R.string.share),
@@ -923,23 +923,23 @@ private fun InAParty(
                 Text("${state.maxMembers}", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.width(28.dp), textAlign = TextAlign.Center)
                 TextButton(onClick = { onSetCapacity(state.maxMembers + 1) }, enabled = state.maxMembers < 10) { Text("+", color = MaterialTheme.colorScheme.onSurface) }
             }
-            RowDivider()
+            SettingsRowGap()
             SettingsRow(
                 icon = SfIcons.Lock,
                 title = stringResource(R.string.listen_together_host_only),
                 subtitle = stringResource(R.string.listen_together_host_only_subtitle),
                 trailing = {
-                    IosSwitch(
+                    WavefoldSwitch(
                         checked = state.hostOnlyControl,
                         onCheckedChange = onSetHostOnlyControl,
                     )
                 },
                 onClick = { onSetHostOnlyControl(!state.hostOnlyControl) },
             )
-            RowDivider()
+            SettingsRowGap()
         }
         state.members.forEachIndexed { index, member ->
-            if (index > 0) RowDivider()
+            if (index > 0) SettingsRowGap()
             MemberRow(member = member, isYou = member.memberId == state.you?.memberId, canKick = state.you?.isHost == true && !member.isHost, onKick = { onKick(member.memberId) })
         }
     }

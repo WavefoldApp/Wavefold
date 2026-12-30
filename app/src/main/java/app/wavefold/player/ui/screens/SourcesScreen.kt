@@ -42,7 +42,7 @@ import androidx.compose.material.icons.rounded.PlayCircle
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import app.wavefold.player.ui.components.IosSwitch
+import app.wavefold.player.ui.components.WavefoldSwitch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -237,7 +237,7 @@ fun SourcesScreen(
             // under a second heading would break the one thing this screen is
             // for.
             SettingsRow(icon=SfIcons.Apps,title=stringResource(R.string.wavefold_enable_addons),
-                trailing={IosSwitch(checked=addonsEnabled,onCheckedChange=SourceRegistry::setAddonsEnabled)})
+                trailing={WavefoldSwitch(checked=addonsEnabled,onCheckedChange=SourceRegistry::setAddonsEnabled)})
             val addons = configs.filter { it.kind.isUserAdded && addonsEnabled }
             val fixed = configs.filterNot { it.kind.isUserAdded }
                 .sortedBy { it.kind.rank }
@@ -284,7 +284,7 @@ fun SourcesScreen(
             // ends with one, which is what makes them all the same height for
             // the drag to measure against.
             fixed.forEachIndexed { index, config ->
-                if (index > 0) RowDivider()
+                if (index > 0) SettingsRowGap()
                 row(addons.size + index + 1, config, null)
             }
 
@@ -294,7 +294,7 @@ fun SourcesScreen(
             // here, where the reason for asking is on screen.
             val waiting = configs.any { it.enabled && it.awaitsLosslessOutput }
             if (waiting && losslessOutput.bluetoothCodecUnknown) {
-                RowDivider()
+                SettingsRowGap()
                 BluetoothCodecPermissionRow()
             }
             // Headphones that offer a codec that would pass but are using
@@ -303,11 +303,11 @@ fun SourcesScreen(
             val better = losslessOutput.betterBluetoothCodec
             val current = losslessOutput.bluetoothCodec
             if (waiting && better != null && current != null) {
-                RowDivider()
+                SettingsRowGap()
                 BluetoothCodecUpgradeRow(current = current, better = better)
             }
 
-            RowDivider()
+            SettingsRowGap()
             if(addonsEnabled) AddSourceRow(
                 onClick = { onEditSource(SourceConfig(kind = SourceKind.ADDON)) },
             )
@@ -424,7 +424,7 @@ private fun RemoteLibrarySection(
     SettingsGroup(header = title, footer = description) {
         SettingsRow(icon = icon, title = title, subtitle = subtitle, onClick = onEdit)
         if (configured) {
-            RowDivider()
+            SettingsRowGap()
             SettingsRow(
                 icon = SfIcons.Dns,
                 title = if (testing) {
@@ -453,7 +453,7 @@ private fun RemoteLibrarySection(
                     }
                 },
             )
-            RowDivider()
+            SettingsRowGap()
             SettingsRow(
                 icon = SfIcons.DeleteSweep,
                 title = disconnectTitle,
@@ -498,7 +498,7 @@ private fun ReorderableAddons(
         row(1, addons.first(), null)
         // The same trailing rule the reorderable rows below emit, so the row
         // that follows this block is separated whichever branch drew it.
-        RowDivider()
+        SettingsRowGap()
         return
     }
 
@@ -631,7 +631,7 @@ private fun ReorderableAddons(
                 // row plus one hairline — the height the drag measures it by.
                 // With the divider leading, the first wrapper was short by a
                 // rule.
-                RowDivider()
+                SettingsRowGap()
             }
         }
     }
@@ -1069,7 +1069,7 @@ private fun SourceRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         } else {
-            IosSwitch(
+            WavefoldSwitch(
                 checked = config.enabled,
                 onCheckedChange = onToggle,
             )

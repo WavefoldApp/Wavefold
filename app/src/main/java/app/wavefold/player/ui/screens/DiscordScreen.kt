@@ -29,7 +29,7 @@ import androidx.compose.material.icons.rounded.SmartButton
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import app.wavefold.player.ui.components.IosSwitch
+import app.wavefold.player.ui.components.WavefoldSwitch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -188,7 +188,7 @@ fun DiscordScreen(
                 },
                 enabled = WavefoldDiscordPresence.included,
                 trailing = {
-                    IosSwitch(checked = enabled && WavefoldDiscordPresence.included,
+                    WavefoldSwitch(checked = enabled && WavefoldDiscordPresence.included,
                         onCheckedChange = { value ->
                             AppSettings.setDiscordOfficialPresenceEnabled(value)
                             if (value) WavefoldDiscordPresence.enable() else WavefoldDiscordPresence.clear()
@@ -201,7 +201,7 @@ fun DiscordScreen(
                 }
             )
             if (enabled && (status == WavefoldDiscordPresence.Status.AwaitingDiscord || status == WavefoldDiscordPresence.Status.Failed)) {
-                RowDivider()
+                SettingsRowGap()
                 SettingsRow(icon = SfIcons.Cached, title = stringResource(R.string.try_again),
                     onClick = { WavefoldDiscordPresence.retry() })
             }
@@ -209,16 +209,16 @@ fun DiscordScreen(
         SettingsGroup(header = stringResource(R.string.rich_presence)) {
             SettingsRow(icon = SfIcons.Label, title = stringResource(R.string.lead_with_song),
                 subtitle = stringResource(R.string.lead_with_song_subtitle), enabled = enabled,
-                trailing = { IosSwitch(checked = lead, onCheckedChange = AppSettings::setDiscordUseDetails, enabled = enabled) },
+                trailing = { WavefoldSwitch(checked = lead, onCheckedChange = AppSettings::setDiscordUseDetails, enabled = enabled) },
                 onClick = { AppSettings.setDiscordUseDetails(!lead) })
-            RowDivider()
+            SettingsRowGap()
             SettingsRow(icon = SfIcons.GraphicEq, title = stringResource(R.string.discord_show_audio_quality),
                 subtitle = stringResource(R.string.discord_show_audio_quality_subtitle), enabled = enabled,
-                trailing = { IosSwitch(checked = quality, onCheckedChange = AppSettings::setDiscordShowAudioQuality, enabled = enabled) },
+                trailing = { WavefoldSwitch(checked = quality, onCheckedChange = AppSettings::setDiscordShowAudioQuality, enabled = enabled) },
                 onClick = { AppSettings.setDiscordShowAudioQuality(!quality) })
-            RowDivider()
+            SettingsRowGap()
             SettingsRow(icon = SfIcons.SmartButton, title = "Wavefold · GitHub", enabled = enabled,
-                trailing = { IosSwitch(checked = projectButton, onCheckedChange = AppSettings::setDiscordButton2Visible, enabled = enabled) },
+                trailing = { WavefoldSwitch(checked = projectButton, onCheckedChange = AppSettings::setDiscordButton2Visible, enabled = enabled) },
                 onClick = { AppSettings.setDiscordButton2Visible(!projectButton) })
         }
         SettingsGroup(header = stringResource(R.string.preview),

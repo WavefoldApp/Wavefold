@@ -1,6 +1,5 @@
 package app.wavefold.player.ui.player
 
-import app.wavefold.player.ui.components.trackArtSize
 import androidx.compose.ui.layout.ContentScale
 import app.wavefold.player.sharedui.resources.*
 import app.wavefold.player.ui.components.ExplicitSongTitle
@@ -187,6 +186,9 @@ private fun queueDeckScrollInset(listState: LazyListState, visibleInset: Dp): Dp
     }
     return maxOf(visibleInset, retainedInset)
 }
+
+internal val QueueTrackCardShape = RoundedCornerShape(14.dp)
+internal val QueueTrackCardGap = 3.dp
 
 private val PLAYER_LIST_EDGE_FADE = 28.dp
 private val QUEUE_PRIMARY_HEADING_TOP_PADDING = 2.dp
@@ -416,10 +418,6 @@ internal fun InlineQueue(
     onDragActiveChange: (Boolean) -> Unit = {},
     /** Space occupied by the phone deck over the stable, full-height viewport. */
     playerDeckInset: Dp = 0.dp,
-    /** Phone only: let queue scrolling dismiss/restore the lower half player. */
-    collapsePlayerOnScroll: Boolean = false,
-    onRevealPlayer: () -> Unit = {},
-    onHidePlayer: () -> Unit = {},
     modifier: Modifier = Modifier,
     /** Android player only; standalone queues keep their current header. */
     playbackControls: (@Composable () -> Unit)? = null,
@@ -442,17 +440,14 @@ internal fun InlineQueue(
     }
     val density = LocalDensity.current
     var footerHeight by remember { mutableStateOf(0.dp) }
-    val scrollDeckInset = if (collapsePlayerOnScroll) queueDeckScrollInset(listState, playerDeckInset) else playerDeckInset
+    // The portrait deck recedes on entry only; retain its temporary reserve
+    // while that transition settles. No queue scroll can bring it back.
+    val scrollDeckInset = queueDeckScrollInset(listState, playerDeckInset)
     val reduceDynamicBlur by PlayerSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
     LaunchedEffect(listState) {
         snapshotFlow { listState.isScrollInProgress }.collect(onScrollingChange)
     }
     val keepScroll = remember(listState) { keepScrollInList(listState) }
-    val controlsOnScroll = rememberPlayerControlsOnScroll(
-        enabled = collapsePlayerOnScroll,
-        onReveal = onRevealPlayer,
-        onHide = onHidePlayer,
-    )
     val reduceAnimation by PlayerSettings.reduceAnimation.collectAsStateWithLifecycle()
     val swipeToPlayNext by AppUi.host.swipeToPlayNext.collectAsStateWithLifecycle()
     // A host that hands in no selection gets no Select button; this one just stays inactive.
@@ -687,7 +682,7 @@ internal fun InlineQueue(
                 state = listState,
                 // Keep queue content at its scroll bounds without a separate elastic translation.
                 overscrollEffect = null,
-                modifier = (if (collapsePlayerOnScroll) Modifier.fillMaxSize() else Modifier.fillMaxWidth())
+                modifier = (if (useSourceHeaders) Modifier.fillMaxSize() else Modifier.fillMaxWidth())
                     .fadingEdges(
                         bottomInset = playerDeckInset,
                         topFadePx = {
@@ -712,8 +707,7 @@ internal fun InlineQueue(
                     )
                     // Without this the sheet treats the list's leftover scroll as a
                     // drag on itself and slides the whole player away.
-                    .nestedScroll(keepScroll)
-                    .then(if (collapsePlayerOnScroll) Modifier.nestedScroll(controlsOnScroll) else Modifier),
+                    .nestedScroll(keepScroll),
                 contentPadding = PaddingValues(start = PLAYER_GUTTER, end = PLAYER_GUTTER, bottom = footerHeight + scrollDeckInset),
             ) {
                 queueHeadingItem(
@@ -950,6 +944,7 @@ private fun SwipeableQueueRow(
             locked = locked,
             interactive = ready,
             controlsVisible = interactive,
+            spaced = false,
             draggable = draggable,
             onDragStart = {
                 handleDragging = currentInteractive
@@ -1482,6 +1477,7 @@ private fun InlineQueueRow(
     onLongPress: (() -> Unit)? = null,
     selectionChecked: Boolean? = null,
     preview: Boolean = false,
+    spaced: Boolean = true,
     modifier: Modifier = Modifier,
     /** @see InlineQueue */
     locked: Boolean = false,
@@ -1530,8 +1526,13 @@ private fun InlineQueueRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
-            .background(if (lifted || selectionChecked == true) Color.White.copy(alpha = 0.06f) else Color.Transparent)
+            .then(if (spaced && !preview) Modifier.padding(vertical = QueueTrackCardGap) else Modifier)
+            .clip(if (preview) RoundedCornerShape(8.dp) else QueueTrackCardShape)
+            .background(when {
+                preview -> Color.Transparent
+                lifted || selectionChecked == true -> Color.White.copy(alpha = 0.20f)
+                else -> Color.White.copy(alpha = 0.10f)
+            })
             // Disabled rather than ignored: a tap that ripples and then does
             // nothing reads as the app having missed it.
             .then(
@@ -1539,7 +1540,7 @@ private fun InlineQueueRow(
                 else if (selectionChecked != null) Modifier.clickable(enabled = !locked, onClick = onClick)
                 else Modifier.longPressMenuClickable(enabled = !locked, onClick = onClick, onLongClick = onLongPress),
             )
-            .padding(vertical = 6.dp),
+            .padding(horizontal = if (preview) 0.dp else 10.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (selectionChecked != null) {
@@ -1557,7 +1558,7 @@ private fun InlineQueueRow(
             contentDescription = null,
             contentScale = ContentScale.Fit,
             modifier = Modifier
-                .trackArtSize(44.dp, song.isVideo)
+                .size(44.dp)
                 .clip(RoundedCornerShape(6.dp))
                 .thumbnailBorder(RoundedCornerShape(6.dp))
                 .background(Color.White.copy(alpha = 0.08f)),

@@ -12,6 +12,15 @@ internal enum class LocalHomeKind { ON_REPEAT, RECENT, TOP }
 
 internal data class LocalHomeSelection(val kind: LocalHomeKind, val ids: List<String>)
 
+/** The editorial card uses only recency; do not rank retired Home shelves. */
+internal fun localRecentRanking(scores: List<LocalHomeScore>, limit: Int = 20): List<String> =
+    scores.asSequence()
+        .filter { it.last > 0 }
+        .sortedWith(compareByDescending<LocalHomeScore> { it.last }.thenBy { it.id })
+        .take(limit.coerceAtLeast(0))
+        .map { it.id }
+        .toList()
+
 internal fun localHomeRanking(scores: List<LocalHomeScore>, limit: Int = 20): List<LocalHomeSelection> {
     val repeat = scores.filter { it.recentPlays >= 2 }
         .sortedWith(compareByDescending<LocalHomeScore> { it.recentPlays }.thenByDescending { it.last }.thenBy { it.id })

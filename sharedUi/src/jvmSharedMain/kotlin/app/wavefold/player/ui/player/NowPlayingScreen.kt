@@ -1298,17 +1298,12 @@ fun NowPlayingScreen(
     val karaokeFeature by PlayerSettings.karaokeFeature.collectAsStateWithLifecycle()
     // Each tap or slide on Karaoke's controls, which restarts the wait before they hide.
     var lyricsControlsTouches by remember { mutableIntStateOf(0) }
-    var queueControlsOpen by remember { mutableStateOf(true) }
     var queuePaneMounted by remember { mutableStateOf(false) }
-    LaunchedEffect(queueSelection.active) {
-        // Leave it hidden on exit; the normal scroll-up reveal resumes then.
-        if (queueSelection.active) queueControlsOpen = false
-    }
     // Shared with Spotify's title placement below. The deck and credits must
     // read one clock: the weighted region changes size as this value moves, so
     // independently animating the title towards that moving target makes it
     // trail behind and overlap the deck on the way back in.
-    val playerDeckReveal = remember { Animatable(1f) }
+    val playerDeckReveal = remember { Animatable(if (queueOpen) 0f else 1f) }
     val playerDeckSettledOpen by remember(playerDeckReveal) {
         derivedStateOf { playerDeckReveal.value >= 0.999f }
     }
@@ -1320,9 +1315,6 @@ fun NowPlayingScreen(
                 else -> LastPlayerScreen.MAIN
             },
         )
-        // A fresh visit always starts with the half player present. Scrolling
-        // the queue can then dismiss it without this effect firing again.
-        if (queueOpen) queueControlsOpen = true
     }
     // Change the panel and its controls in the same snapshot. Driving the
     // controls from a LaunchedEffect left one composed frame where lyrics were
@@ -1346,10 +1338,7 @@ fun NowPlayingScreen(
         // With the queue rather than after it, for the reason [openLyrics]
         // gives: left to the effect above, it was a second recomposition of
         // the whole player on the sleeve's first frame of moving.
-        if (opening) {
-            queueVisit++
-            queueControlsOpen = true
-        }
+        if (opening) queueVisit++
         queueOpen = opening
         if (opening) closeLyrics()
     }
@@ -1997,11 +1986,7 @@ fun NowPlayingScreen(
 
     val queuePlaybackControls: @Composable () -> Unit = {
         QueuePlaybackControls(
-            shuffleEnabled = shuffleEnabled,
-            repeatMode = repeatMode,
             autoplayEnabled = autoplayEnabled,
-            onToggleShuffle = onToggleShuffle,
-            onCycleRepeat = onCycleRepeat,
             onToggleAutoplay = onToggleAutoplay,
             autoMixControl = queueAutoMixControl,
         )
@@ -2010,16 +1995,12 @@ fun NowPlayingScreen(
     // Lyrics, output and queue, with the output name under them — the row both
     // layouts end on, and the only thing in the landscape player's left column
     // besides the sleeve.
-    val queueRepeatBadgePresence = rememberQueueRepeatBadgePresence(queueOpen, repeatMode, shuffleEnabled)
     val queueAutoplayBadgePresence = rememberQueueAutoplayBadgePresence(queueOpen, autoplayEnabled)
     val playerActions: @Composable () -> Unit = {
         PlayerActionRow(
             lyricsOpen = lyricsOpen,
             queueOpen = queueOpen,
-            repeatMode = repeatMode,
-            shuffleEnabled = shuffleEnabled,
             autoplayEnabled = autoplayEnabled,
-            queueRepeatBadgePresence = queueRepeatBadgePresence,
             queueAutoplayBadgePresence = queueAutoplayBadgePresence,
             onToggleLyrics = toggleLyrics,
             onToggleQueue = toggleQueue,
@@ -2457,6 +2438,11 @@ fun NowPlayingScreen(
                             onPrevious = onPrevious,
                             onPlayPause = onPlayPause,
                             onNext = onNext,
+                            shuffleEnabled = shuffleEnabled,
+                            repeatMode = repeatMode,
+                            onToggleShuffle = onToggleShuffle,
+                            onCycleRepeat = onCycleRepeat,
+                            modesEnabled = !controlsLocked,
                             compact = true,
                         )
                     },
@@ -2881,6 +2867,11 @@ fun NowPlayingScreen(
                                     onPrevious = onPrevious,
                                     onPlayPause = onPlayPause,
                                     onNext = onNext,
+                                    shuffleEnabled = shuffleEnabled,
+                                    repeatMode = repeatMode,
+                                    onToggleShuffle = onToggleShuffle,
+                                    onCycleRepeat = onCycleRepeat,
+                                    modesEnabled = !controlsLocked,
                                     compact = compact,
                                     animationsActive = !panelOpen,
                                 )
@@ -3568,7 +3559,6 @@ fun NowPlayingScreen(
                                                         haptics.play(
                                                             if (open) Haptic.Expand else Haptic.Tap,
                                                         )
-                                                        if (open) queueControlsOpen = true
                                                         queueOpen = open
                                                     }
                                                     queueReleased++
@@ -3761,7 +3751,7 @@ fun NowPlayingScreen(
                         // Collapsed, the thumbnail is a music video's own shape at
                         // the header's height, as every list shows one — see
                         // [trackArtSize] — and the credits start past it.
-                        val thumbWidth = if (videoMode && !squareVideo) THUMB_SIZE * (16f / 9f) else THUMB_SIZE
+                        val thumbWidth = THUMB_SIZE
                         fun titleStart(): Dp = lerp(0.dp, thumbWidth + 12.dp, p())
 
                         // How far down the *screen* the sleeve's bottom edge sits, which
@@ -3935,7 +3925,7 @@ fun NowPlayingScreen(
                         // it docks.
                         fun sleeveShown(): Float = bannerShown() * dockT()
                         fun sleeveCorner(): Dp {
-                            val corner = 24.dp * (1f - sleeveShown())
+                            val corner = lerp(24.dp * (1f - sleeveShown()), 10.dp, p())
                             val t = dockT()
                             return if (dock == null || t >= 1f) corner else lerp(dock.miniArtCorner(), corner, t)
                         }
@@ -4313,7 +4303,7 @@ fun NowPlayingScreen(
                                 // thumbnail puts the queue or the lyrics away again.
                                 .then(
                                     if (queueOpen || lyricsOpen) {
-                                        Modifier.clickable {
+                                        Modifier.clickable(onClickLabel = stringResource(Res.string.now_playing)) {
                                             queueOpen = false
                                             closeLyrics()
                                         }
@@ -4789,9 +4779,6 @@ fun NowPlayingScreen(
                                     onDragActiveChange = onQueueDragActiveChange,
                                     onAddAllToPlaylist = onQueueAddAllToPlaylist,
                                     playerDeckInset = queueDeckInset,
-                                    collapsePlayerOnScroll = true,
-                                    onRevealPlayer = { if (!queueSelection.active) queueControlsOpen = true },
-                                    onHidePlayer = { queueControlsOpen = false },
                                     modifier = Modifier.weight(1f),
                                     playbackControls = queuePlaybackControls,
                                     repeatMode = queueRepeatMode,
@@ -4808,13 +4795,15 @@ fun NowPlayingScreen(
                     // which is what keeps this row of controls in the same place on
                     // every screen instead of being shoved off the bottom of a tall one.
                     SlidingPlayerDeck(
+                        // Queue owns the entire portrait surface: the bottom deck
+                        // stays closed until returning to the player, even on scroll.
                         // A pick owns the screen: the transport is hidden for as long
                         // as it is on, and a scroll that would reveal it is refused
                         // (see [LyricsPanel]'s bottom-half tap), so nothing brings the
                         // player back under somebody choosing lines.
                         visible = !lyricPicker.picking &&
                             (!lyricsOpen || lyricsControlsOpen) &&
-                            (!queueOpen || (queueControlsOpen && !queueSelection.active)) &&
+                            !queueOpen &&
                             (!spotifyCanvasPresentation || spotifyCanvasControlsOpen || mixing),
                         reveal = playerDeckReveal,
                         // Back to the main player from lyrics or the queue with the
@@ -4935,9 +4924,14 @@ fun NowPlayingScreen(
                             onPrevious = onPrevious,
                             onPlayPause = onPlayPause,
                             onNext = onNext,
+                            shuffleEnabled = shuffleEnabled,
+                            repeatMode = repeatMode,
+                            onToggleShuffle = onToggleShuffle,
+                            onCycleRepeat = onCycleRepeat,
+                            modesEnabled = !controlsLocked,
                             animationsActive = !lyricPicker.picking &&
                                 (!lyricsOpen || lyricsControlsOpen) &&
-                                (!queueOpen || queueControlsOpen) &&
+                                !queueOpen &&
                                 (!spotifyCanvasPresentation || spotifyCanvasControlsOpen || mixing),
                         )
                     }

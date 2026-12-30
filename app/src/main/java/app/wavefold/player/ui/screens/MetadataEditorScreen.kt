@@ -31,7 +31,7 @@ import app.wavefold.player.data.LocalArtistTagWriter
 import app.wavefold.player.data.LocalMetadataEdit
 import app.wavefold.player.data.model.Song
 import app.wavefold.player.ui.components.WavefoldFormField
-import app.wavefold.player.ui.components.IosSwitch
+import app.wavefold.player.ui.components.WavefoldSwitch
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.ensureActive
 import kotlin.coroutines.coroutineContext
@@ -293,7 +293,7 @@ internal fun BatchMetadataEditorScreen(songs:List<Song>,scopeTitle:String,conten
                 val enabled=f in selected
                 Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
                     Text(stringResource(label(f)),color=colors.onSurface,modifier=Modifier.weight(1f))
-                    IosSwitch(enabled,{checked->
+                    WavefoldSwitch(enabled,{checked->
                         selected=if(checked)selected+f else selected-f
                         clearPlan()
                     },enabled=editable)

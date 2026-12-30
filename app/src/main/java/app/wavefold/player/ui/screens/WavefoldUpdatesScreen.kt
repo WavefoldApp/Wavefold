@@ -61,12 +61,12 @@ fun WavefoldUpdatesScreen(contentPadding: PaddingValues, onOpenUpdate: () -> Uni
                 Text(status, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
             }
             if (update != null) {
-                RowDivider()
+                SettingsRowGap()
                 SettingsRow(icon = SfIcons.Download, title = stringResource(R.string.software_update),
                     subtitle = "Wavefold ${update?.version}", onClick = onOpenUpdate)
             }
             if (AppUpdateChecker.supported) {
-                RowDivider()
+                SettingsRowGap()
                 SettingsRow(icon = SfIcons.Cached, title = stringResource(R.string.wavefold_update_check),
                     enabled = state != AppUpdateChecker.CheckState.Checking &&
                         download !is AppUpdateChecker.DownloadState.Downloading &&
@@ -95,7 +95,7 @@ fun WavefoldUpdatesScreen(contentPadding: PaddingValues, onOpenUpdate: () -> Uni
         SettingsGroup(header = "GitHub") {
             SettingsRow(icon = SfIcons.Info, title = stringResource(R.string.wavefold_update_repository),
                 subtitle = "WavefoldApp/Wavefold", onClick = { uri.openUri(AppUpdateChecker.REPOSITORY_URL) })
-            RowDivider()
+            SettingsRowGap()
             SettingsRow(icon = SfIcons.Download, title = stringResource(R.string.open_releases_page),
                 onClick = { uri.openUri(AppUpdateChecker.RELEASES_URL) })
         }

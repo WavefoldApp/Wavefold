@@ -3900,14 +3900,6 @@ private fun WavefoldApp(
                                     } else {
                                         null
                                     },
-                                    // Same rule for the artist page's subscribe circle:
-                                    // a channel subscription is the account's, so a
-                                    // guest is never shown the button.
-                                    onToggleSubscription = if (signedIn && !localArtistPage) {
-                                        { viewModel.toggleSubscription(page.browseId) }
-                                    } else {
-                                        null
-                                    },
                                     releaseLibrary = releaseLibrary,
                                     onLoadReleaseLibrary = if (localArtistPage) null else viewModel::loadReleaseLibrary,
                                     onToggleReleaseLibrary = if (signedIn && !localArtistPage) {
@@ -4802,10 +4794,9 @@ private fun WavefoldApp(
                                         LocalArtistPhotoButton(detail.browseId)
                                     }
                                 }
-                                // Not on a release page, whose pill already carries
-                                // three of its own controls — Apple Music leaves the
-                                // profile off its album pages too.
-                                if (!isReleaseDetail) TopBarAccountButton(
+                                // The artist's photo-edit action remains, but
+                                // artist, release and Local Music pages hide the personal avatar.
+                                if (!isReleaseDetail && detail?.type != BrowseType.ARTIST && detail?.browseId != "local:all") TopBarAccountButton(
                                     account = account.takeIf { youtubeEnabled },
                                     localPhoto = localProfilePhoto,
                                     profileDescription = stringResource(R.string.open_local_user_profile),
@@ -7613,13 +7604,11 @@ private fun collectAddonCeiling() = AppSettings.ceilingFor(
     override = AppSettings.streamCeilingOverride.collectAsStateWithLifecycle().value,
 )
 
-/** Local rankings use one editor instead of the retired online feed controls. */
+/** Only the recent editorial carousel remains customizable on local Home. */
 @Composable
 private fun LocalHomeLayoutEditorHost(hazeState:HazeState,onDismiss:()->Unit) {
     val sections=listOf(
-        HomeSectionPref(LocalHomeKind.ON_REPEAT.layoutKey(),stringResource(R.string.local_home_on_repeat)),
         HomeSectionPref(LocalHomeKind.RECENT.layoutKey(),stringResource(R.string.local_home_recent)),
-        HomeSectionPref(LocalHomeKind.TOP.layoutKey(),stringResource(R.string.local_home_top)),
     )
     BackHandler(onBack=onDismiss)
     HomeLayoutDialog(sections=sections,hazeState=hazeState,onDismiss=onDismiss)

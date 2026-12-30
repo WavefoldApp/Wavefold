@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.PlaylistAdd
 import androidx.compose.material.icons.rounded.Delete
@@ -204,7 +203,8 @@ internal fun QueueSwipeRow(
             .fillMaxWidth()
             // Clip outside the measuring modifier: its reported (collapsing)
             // height, not the child's unchanged natural height, is the viewport.
-            .clip(RoundedCornerShape(8.dp))
+            .padding(vertical = QueueTrackCardGap)
+            .clip(QueueTrackCardShape)
             .layout { measurable, constraints ->
                 val placeable = measurable.measure(constraints)
                 // One invisible pixel keeps a collapsed first-visible lazy item

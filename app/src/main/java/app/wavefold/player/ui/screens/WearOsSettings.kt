@@ -125,7 +125,7 @@ fun WearOsScreen(contentPadding: PaddingValues, modifier: Modifier = Modifier) {
                     subtitle = stringResource(R.string.wear_os_no_watch_subtitle),
                 )
                 else -> list.forEachIndexed { index, watch ->
-                    if (index > 0) RowDivider()
+                    if (index > 0) SettingsRowGap()
                     WatchRow(
                         watch = watch,
                         update = update,
