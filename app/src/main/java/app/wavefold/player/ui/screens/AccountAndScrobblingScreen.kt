@@ -2,7 +2,6 @@ package app.wavefold.player.ui.screens
 
 import app.wavefold.player.ui.icons.SfIcons
 import androidx.compose.foundation.layout.Column
-import androidx.compose.material3.HorizontalDivider
 import app.wavefold.player.sharedui.resources.Res
 import org.jetbrains.compose.resources.painterResource
 import androidx.compose.foundation.layout.PaddingValues
@@ -18,7 +17,7 @@ import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.SwitchAccount
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.MaterialTheme
-import app.wavefold.player.ui.components.IosSwitch
+import app.wavefold.player.ui.components.WavefoldSwitch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -105,7 +104,7 @@ fun AccountAndScrobblingScreen(
                         stringResource(R.string.enter_token_to_enable)
                     },
                     trailing = {
-                        IosSwitch(
+                        WavefoldSwitch(
                             checked = listenBrainzEnabled,
                             onCheckedChange = { checked ->
                                 if (checked && listenBrainzToken.isBlank()) {
@@ -119,13 +118,13 @@ fun AccountAndScrobblingScreen(
                     onClick = onOpenListenBrainzLogin,
                 )
                 if (listenBrainzEnabled && listenBrainzToken.isNotBlank()) {
-                    RowDivider()
+                    SettingsRowGap()
                     SettingsRow(
                         icon = SfIcons.GraphicEq,
                         title = stringResource(R.string.scrobble_primary_artist_only),
                         subtitle = stringResource(R.string.scrobble_primary_artist_only_subtitle),
                         trailing = {
-                            IosSwitch(
+                            WavefoldSwitch(
                                 checked = listenBrainzPrimaryArtistOnly,
                                 onCheckedChange = AppSettings::setListenBrainzPrimaryArtistOnly,
                             )
@@ -133,7 +132,7 @@ fun AccountAndScrobblingScreen(
                         onClick = { AppSettings.setListenBrainzPrimaryArtistOnly(!listenBrainzPrimaryArtistOnly) },
                     )
                 }
-                RowDivider()
+                SettingsRowGap()
                 SettingsRow(
                     icon = SfIcons.History,
                     title = "Last.fm",
@@ -143,7 +142,7 @@ fun AccountAndScrobblingScreen(
                         stringResource(R.string.tap_to_sign_in)
                     },
                     trailing = {
-                        IosSwitch(
+                        WavefoldSwitch(
                             checked = lastfmEnabled,
                             onCheckedChange = { checked ->
                                 if (checked && lastfmSessionKey.isBlank()) {
@@ -167,39 +166,39 @@ fun AccountAndScrobblingScreen(
                     },
                 )
                 if (lastfmEnabled && lastfmSessionKey.isNotBlank()) {
-                    RowDivider()
+                    SettingsRowGap()
                     SettingsRow(
                         icon = SfIcons.GraphicEq,
                         title = stringResource(R.string.scrobble_tracks),
                         subtitle = stringResource(R.string.scrobble_tracks_subtitle),
                         trailing = {
-                            IosSwitch(
+                            WavefoldSwitch(
                                 checked = lastfmScrobbleEnabled,
                                 onCheckedChange = AppSettings::setLastfmScrobbleEnabled,
                             )
                         },
                         onClick = { AppSettings.setLastfmScrobbleEnabled(!lastfmScrobbleEnabled) },
                     )
-                    RowDivider()
+                    SettingsRowGap()
                     SettingsRow(
                         icon = SfIcons.GraphicEq,
                         title = stringResource(R.string.scrobble_primary_artist_only),
                         subtitle = stringResource(R.string.scrobble_primary_artist_only_subtitle),
                         trailing = {
-                            IosSwitch(
+                            WavefoldSwitch(
                                 checked = lastfmPrimaryArtistOnly,
                                 onCheckedChange = AppSettings::setLastfmPrimaryArtistOnly,
                             )
                         },
                         onClick = { AppSettings.setLastfmPrimaryArtistOnly(!lastfmPrimaryArtistOnly) },
                     )
-                    RowDivider()
+                    SettingsRowGap()
                     SettingsRow(
                         icon = SfIcons.GraphicEq,
                         title = stringResource(R.string.now_playing),
                         subtitle = stringResource(R.string.lastfm_now_playing_subtitle),
                         trailing = {
-                            IosSwitch(
+                            WavefoldSwitch(
                                 checked = lastfmNowPlayingEnabled,
                                 onCheckedChange = AppSettings::setLastfmNowPlaying,
                             )
@@ -207,7 +206,7 @@ fun AccountAndScrobblingScreen(
                         onClick = { AppSettings.setLastfmNowPlaying(!lastfmNowPlayingEnabled) },
                     )
                 }
-                RowDivider()
+                SettingsRowGap()
                 SettingsRow(
                     icon = SfIcons.Cloud,
                     title = stringResource(R.string.resonance),
@@ -217,7 +216,7 @@ fun AccountAndScrobblingScreen(
                         stringResource(R.string.resonance_enter_details)
                     },
                     trailing = {
-                        IosSwitch(
+                        WavefoldSwitch(
                             checked = resonanceEnabled,
                             onCheckedChange = { checked ->
                                 if (checked && !resonanceConfigured) {
@@ -237,20 +236,20 @@ fun AccountAndScrobblingScreen(
                     },
                 )
                 if (resonanceEnabled && resonanceConfigured) {
-                    RowDivider()
+                    SettingsRowGap()
                     SettingsRow(
                         icon = SfIcons.GraphicEq,
                         title = stringResource(R.string.scrobble_primary_artist_only),
                         subtitle = stringResource(R.string.scrobble_primary_artist_only_subtitle),
                         trailing = {
-                            IosSwitch(
+                            WavefoldSwitch(
                                 checked = resonancePrimaryArtistOnly,
                                 onCheckedChange = AppSettings::setResonancePrimaryArtistOnly,
                             )
                         },
                         onClick = { AppSettings.setResonancePrimaryArtistOnly(!resonancePrimaryArtistOnly) },
                     )
-                    RowDivider()
+                    SettingsRowGap()
                     SliderRow(
                         icon = SfIcons.Tune,
                         title = stringResource(R.string.resonance_threshold),
@@ -276,7 +275,7 @@ fun AccountAndScrobblingScreen(
                         valueRange = 15f..120f,
                         steps = 20,
                     )
-                    RowDivider()
+                    SettingsRowGap()
                     SliderRow(
                         icon = SfIcons.Tune,
                         title = stringResource(R.string.scrobble_delay),
@@ -287,7 +286,7 @@ fun AccountAndScrobblingScreen(
                         valueRange = 0.1f..1.0f,
                         steps = 8,
                     )
-                    RowDivider()
+                    SettingsRowGap()
                     SliderRow(
                         icon = SfIcons.Tune,
                         title = stringResource(R.string.max_delay),
@@ -314,14 +313,14 @@ fun AccountAndScrobblingScreen(
                     subtitle = stringResource(R.string.back_in_future_version),
                     enabled = false,
                 )
-                RowDivider()
+                SettingsRowGap()
                 SettingsRow(
                     icon = SfIcons.History,
                     title = "Last.fm",
                     subtitle = stringResource(R.string.back_in_future_version),
                     enabled = false,
                 )
-                RowDivider()
+                SettingsRowGap()
                 SettingsRow(
                     icon = SfIcons.Cloud,
                     title = stringResource(R.string.resonance),
@@ -333,10 +332,4 @@ fun AccountAndScrobblingScreen(
 
         Spacer(Modifier.height(24.dp))
     }
-}
-
-/** A hairline across the whole card, for setting a destructive row apart from the rows above it. */
-@Composable
-private fun FullWidthDivider() {
-    HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outline)
 }

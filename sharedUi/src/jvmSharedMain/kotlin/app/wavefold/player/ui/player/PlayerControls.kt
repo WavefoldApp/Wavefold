@@ -642,7 +642,7 @@ private const val GLASS_SLAB_ALPHA = 0.38f
 private const val GLASS_FLAT_ALPHA = 0.72f
 
 /**
- * Previous, play/pause, next.
+ * Shuffle, previous, play/pause, next, repeat.
  *
  * [compact] is the landscape player on a phone, where the portrait player's
  * 100dp play target is a third of the window's height on its own.
@@ -662,10 +662,15 @@ internal fun TransportRow(
     onPrevious: () -> Unit,
     onPlayPause: () -> Unit,
     onNext: () -> Unit,
+    shuffleEnabled: Boolean,
+    repeatMode: Int,
+    onToggleShuffle: () -> Unit,
+    onCycleRepeat: () -> Unit,
+    modesEnabled: Boolean,
     compact: Boolean = false,
     animationsActive: Boolean = true,
 ) {
-    val playSize = if (compact) 34.dp else 42.dp
+    val playSize = if (compact) 58.dp else 74.dp
     val playTouch = if (compact) 76.dp else 92.dp
     val skipSize = if (compact) 44.dp else PLAYER_SKIP_ICON_SIZE
     val reduceAnimation by PlayerSettings.reduceAnimation.collectAsStateWithLifecycle()
@@ -678,56 +683,132 @@ internal fun TransportRow(
         active = animationsActive && !isLoading && playVector.root.size > 0 && pauseVector.root.size > 0,
         reduceMotion = reduceAnimation,
     )
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        // SpaceAround, not SpaceEvenly: the outer margins take half a gap, so
-        // the three buttons spread a little further apart from each other.
-        horizontalArrangement = Arrangement.SpaceAround,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        TransportGlyph(
-            icon = Res.drawable.ic_player_previous,
-            contentDescription = stringResource(Res.string.widget_previous),
-            size = skipSize,
-            touchSize = PLAYER_SKIP_TOUCH_SIZE,
-            heightScale = PLAYER_SKIP_HEIGHT_SCALE,
-            onClick = onPrevious,
-            enabled = previousEnabled,
-            haptic = Haptic.SkipPrevious,
-            skipMotion = previousMotion,
-            skipPrevious = true,
-        )
-        if (isLoading) {
-            // Same footprint as the play/pause target — a smaller box here
-            // would shunt everything below it on every load.
-            Box(Modifier.size(playTouch), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(
-                    color = Color.White,
-                    strokeWidth = 3.dp,
-                    modifier = Modifier.size(if (compact) 30.dp else 38.dp),
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val modeTouch = 48.dp
+        val skipTouch = if (compact) 44.dp else PLAYER_SKIP_TOUCH_SIZE
+        val fit = (maxWidth / (playTouch + skipTouch * 2 + modeTouch * 2)).coerceIn(0f, 1f)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            // SpaceAround, not SpaceEvenly: the outer margins take half a gap, so
+            // all five buttons remain symmetric around the play target.
+            horizontalArrangement = Arrangement.SpaceAround,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            TransportModeGlyph(
+                icon = WavefoldIcons.QueueShuffle,
+                label = stringResource(Res.string.queue_shuffle),
+                state = stringResource(if (shuffleEnabled) Res.string.shuffle_on else Res.string.shuffle_off),
+                active = shuffleEnabled,
+                enabled = modesEnabled,
+                touchSize = modeTouch * fit,
+                haptic = if (shuffleEnabled) Haptic.ToggleOff else Haptic.ToggleOn,
+                tapWindowMs = SHUFFLE_TAP_WINDOW_MS,
+                onClick = onToggleShuffle,
+            )
+            TransportGlyph(
+                icon = Res.drawable.ic_player_previous,
+                contentDescription = stringResource(Res.string.widget_previous),
+                size = skipSize * fit,
+                touchSize = skipTouch * fit,
+                heightScale = PLAYER_SKIP_HEIGHT_SCALE,
+                onClick = onPrevious,
+                enabled = previousEnabled,
+                haptic = Haptic.SkipPrevious,
+                skipMotion = previousMotion,
+                skipPrevious = true,
+            )
+            if (isLoading) {
+                // Same footprint as the play/pause target — a smaller box here
+                // would shunt everything below it on every load.
+                Box(Modifier.size(playTouch * fit), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator(
+                        color = Color.White,
+                        strokeWidth = 3.dp,
+                        modifier = Modifier.size(if (compact) 30.dp else 38.dp),
+                    )
+                }
+            } else {
+                TransportGlyph(
+                    icon = if (isPlaying) Res.drawable.ic_player_pause else Res.drawable.ic_player_play,
+                    contentDescription = stringResource(if (isPlaying) Res.string.pause else Res.string.play),
+                    size = playSize * fit,
+                    touchSize = playTouch * fit,
+                    onClick = onPlayPause,
+                    haptic = if (isPlaying) Haptic.Pause else Haptic.Resume,
+                    playPauseMotion = playPauseMotion,
                 )
             }
-        } else {
             TransportGlyph(
-                icon = if (isPlaying) Res.drawable.ic_player_pause else Res.drawable.ic_player_play,
-                contentDescription = stringResource(if (isPlaying) Res.string.pause else Res.string.play),
-                size = playSize,
-                touchSize = playTouch,
-                onClick = onPlayPause,
-                haptic = if (isPlaying) Haptic.Pause else Haptic.Resume,
-                playPauseMotion = playPauseMotion,
+                icon = Res.drawable.ic_player_next,
+                contentDescription = stringResource(Res.string.widget_next),
+                size = skipSize * fit,
+                touchSize = skipTouch * fit,
+                heightScale = PLAYER_SKIP_HEIGHT_SCALE,
+                onClick = onNext,
+                enabled = nextEnabled,
+                haptic = Haptic.SkipNext,
+                skipMotion = nextMotion,
+            )
+            TransportModeGlyph(
+                icon = if (repeatMode == RepeatModes.ONE) WavefoldIcons.QueueRepeatOne else WavefoldIcons.QueueRepeat,
+                label = stringResource(Res.string.queue_repeat),
+                state = stringResource(when (repeatMode) {
+                    RepeatModes.ONE -> Res.string.repeat_one
+                    RepeatModes.ALL -> Res.string.repeat_all
+                    else -> Res.string.repeat_off
+                }),
+                active = repeatMode != RepeatModes.OFF,
+                enabled = modesEnabled,
+                touchSize = modeTouch * fit,
+                haptic = when (repeatMode) {
+                    RepeatModes.OFF -> Haptic.ToggleOn
+                    RepeatModes.ONE -> Haptic.ToggleOff
+                    else -> Haptic.Select
+                },
+                onClick = onCycleRepeat,
             )
         }
-        TransportGlyph(
-            icon = Res.drawable.ic_player_next,
-            contentDescription = stringResource(Res.string.widget_next),
-            size = skipSize,
-            touchSize = PLAYER_SKIP_TOUCH_SIZE,
-            heightScale = PLAYER_SKIP_HEIGHT_SCALE,
-            onClick = onNext,
-            enabled = nextEnabled,
-            haptic = Haptic.SkipNext,
-            skipMotion = nextMotion,
+    }
+}
+
+/** Smaller mode glyphs flank the transport; state is also announced to TalkBack. */
+@Composable
+private fun TransportModeGlyph(
+    icon: ImageVector,
+    label: String,
+    state: String,
+    active: Boolean,
+    enabled: Boolean,
+    touchSize: Dp,
+    haptic: Haptic,
+    onClick: () -> Unit,
+    tapWindowMs: Long = 0L,
+) {
+    val haptics = rememberHaptics()
+    val lastTap = remember { mutableLongStateOf(-tapWindowMs) }
+    val ink = Color.White.copy(alpha = if (!enabled) 0.28f else if (active) 1f else 0.55f)
+    Box(
+        modifier = Modifier.size(touchSize)
+            .clip(CircleShape)
+            .clickable(enabled = enabled, role = Role.Button) {
+                val now = uptimeMillis()
+                if (now - lastTap.longValue >= tapWindowMs) {
+                    lastTap.longValue = now
+                    haptics.play(haptic)
+                    onClick()
+                }
+            }
+            .semantics {
+                contentDescription = label
+                stateDescription = state
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(icon, contentDescription = null, tint = ink,
+            modifier = Modifier.size(minOf(24.dp, touchSize * 0.5f)))
+        if (active) Box(
+            Modifier.align(Alignment.BottomCenter).padding(bottom = 3.dp)
+                .size(4.dp).clip(CircleShape).background(ink),
         )
     }
 }
@@ -785,10 +866,7 @@ internal fun VolumeRow(
 internal fun PlayerActionRow(
     lyricsOpen: Boolean,
     queueOpen: Boolean,
-    repeatMode: Int,
-    shuffleEnabled: Boolean,
     autoplayEnabled: Boolean,
-    queueRepeatBadgePresence: State<Float>,
     queueAutoplayBadgePresence: State<Float>,
     onToggleLyrics: () -> Unit,
     onToggleQueue: () -> Unit,
@@ -840,27 +918,15 @@ internal fun PlayerActionRow(
                 onParty = onListenTogether,
                 onOpenMembers = onOpenListenTogetherMembers,
             )
-            val (badgeIcon, badgeStatus) = when {
-                repeatMode == RepeatModes.ONE -> WavefoldIcons.QueueRepeatOne to Res.string.repeat_one
-                shuffleEnabled -> WavefoldIcons.QueueShuffle to Res.string.shuffle_on
-                repeatMode == RepeatModes.ALL -> WavefoldIcons.QueueRepeat to Res.string.repeat_all
-                else -> null to null
-            }
-            // AutoPlay takes the opposite corner, so it shows beside whichever
-            // of shuffle and repeat is up rather than competing for one spot.
-            val anyBadge = badgeIcon != null || autoplayEnabled
-            // Keep the glyphs' shared artwork blend, but lay the press disc
-            // behind that layer so its translucency isn't dodged with the ink.
+            // Shuffle and repeat now have their own transport controls.
+            // Only AutoPlay still needs a badge on the queue icon.
+            val anyBadge = autoplayEnabled
             val blendInParent = anyBadge && LocalPlayerChrome.current
-            val status = listOfNotNull(
-                badgeStatus?.let { stringResource(it) },
-                if (autoplayEnabled) stringResource(Res.string.autoplay_on) else null,
-            ).joinToString(", ").takeIf { it.isNotEmpty() && !queueOpen }
+            val status = if (autoplayEnabled && !queueOpen) stringResource(Res.string.autoplay_on) else null
             Box(
                 Modifier
                     .align(Alignment.CenterEnd)
                     .offset { IntOffset(-(closeIn.toPx() * compactness.value).roundToInt(), 0) }
-                    .then(if (badgeIcon != null) Modifier.queueRepeatDisc(queueRepeatBadgePresence) else Modifier)
                     .then(if (autoplayEnabled) Modifier.queueRepeatDisc(queueAutoplayBadgePresence, bottom = true) else Modifier)
                     .then(
                         when {
@@ -882,11 +948,6 @@ internal fun PlayerActionRow(
                     statusDescription = status,
                     blendInParent = blendInParent,
                 )
-                if (badgeIcon != null) {
-                    // Draw above the selected cut-out, not into it. This overlay
-                    // measures only after the unchanged button fixes the size.
-                    QueueRepeatBadge(badgeIcon, queueRepeatBadgePresence, blendInParent, Modifier.matchParentSize())
-                }
                 if (autoplayEnabled) {
                     QueueRepeatBadge(
                         WavefoldIcons.Infinity,
@@ -899,13 +960,6 @@ internal fun PlayerActionRow(
             }
         }
     }
-}
-
-@Composable
-internal fun rememberQueueRepeatBadgePresence(queueOpen: Boolean, repeatMode: Int, shuffleEnabled: Boolean): State<Float> {
-    val reduceAnimation by PlayerSettings.reduceAnimation.collectAsStateWithLifecycle()
-    val showBadge = !queueOpen && (shuffleEnabled || repeatMode == RepeatModes.ALL || repeatMode == RepeatModes.ONE)
-    return rememberQueueBadgePresence(showBadge, "queueRepeatBadge")
 }
 
 /** The AutoPlay mark in the queue glyph's lower corner, while AutoPlay is on. */
@@ -991,46 +1045,16 @@ private fun Modifier.queueRepeatDisc(
 /** The queue's playback modes; the caller keeps this above the list viewport. */
 @Composable
 internal fun QueuePlaybackControls(
-    shuffleEnabled: Boolean,
-    repeatMode: Int,
     autoplayEnabled: Boolean,
-    onToggleShuffle: () -> Unit,
-    onCycleRepeat: () -> Unit,
     onToggleAutoplay: (() -> Unit)?,
     autoMixControl: (@Composable (Modifier) -> Unit)?,
 ) {
+    if (onToggleAutoplay == null && autoMixControl == null) return
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            QueuePlaybackPill(
-                icon = WavefoldIcons.QueueShuffle,
-                label = stringResource(Res.string.queue_shuffle),
-                state = stringResource(if (shuffleEnabled) Res.string.shuffle_on else Res.string.shuffle_off),
-                active = shuffleEnabled,
-                haptic = if (shuffleEnabled) Haptic.ToggleOff else Haptic.ToggleOn,
-                onClick = onToggleShuffle,
-                modifier = Modifier.weight(1f),
-                tapWindowMs = SHUFFLE_TAP_WINDOW_MS,
-            )
-            QueuePlaybackPill(
-                icon = if (repeatMode == RepeatModes.ONE) WavefoldIcons.QueueRepeatOne else WavefoldIcons.QueueRepeat,
-                label = stringResource(Res.string.queue_repeat),
-                state = when (repeatMode) {
-                    RepeatModes.ONE -> stringResource(Res.string.repeat_one)
-                    RepeatModes.ALL -> stringResource(Res.string.repeat_all)
-                    else -> stringResource(Res.string.repeat_off)
-                },
-                active = repeatMode != RepeatModes.OFF,
-                haptic = when (repeatMode) {
-                    RepeatModes.OFF -> Haptic.ToggleOn
-                    RepeatModes.ONE -> Haptic.ToggleOff
-                    else -> Haptic.Select
-                },
-                onClick = onCycleRepeat,
-                modifier = Modifier.weight(1f),
-            )
             if (onToggleAutoplay != null) QueuePlaybackPill(
                 icon = WavefoldIcons.Infinity,
                 label = stringResource(Res.string.autoplay),
@@ -1385,7 +1409,6 @@ internal fun TransportGlyph(
                 previous = skipPrevious,
             )
         } else if (playPauseMotion != null) {
-            Box(Modifier.size(touchSize * .78f).background(Color(0xFFC91D3B), CircleShape))
             ExpandedPlayPauseGlyph(
                 motion = playPauseMotion,
                 interactionSource = interactionSource,

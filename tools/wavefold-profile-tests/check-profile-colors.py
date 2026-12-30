@@ -2,14 +2,18 @@
 import pathlib,re
 s=(pathlib.Path(__file__).resolve().parents[2]/"app/src/main/java/app/wavefold/player/ui/screens/LocalUserProfileScreen.kt").read_text()
 for label in ("wavefold_recent","wavefold_top_tracks","wavefold_top_artists","wavefold_top_albums"):
-    assert re.search(r"Text\(stringResource\(R.string."+label+r"\),\s*color\s*=\s*colors.onBackground",s),label
-for text in ("entry.title",):
-    assert re.search(r"Text\("+re.escape(text)+r"[^;\n]*color\s*=\s*colors.onBackground",s),text
-for text in ('"${ranked.plays}"','"${entry.plays}"'):
-    assert re.search(r"Text\("+re.escape(text)+r",\s*color\s*=\s*colors.onBackground",s),text
-assert "ExplicitContentTitle(song.title, song.isExplicit == true, MaterialTheme.typography.bodyLarge, colors.onBackground" in s
-assert "ExplicitContentTitle(ranked.song.title,ranked.song.isExplicit==true,MaterialTheme.typography.bodyLarge,colors.onBackground" in s
-assert s.count('Text(entry.title,Modifier.weight(1f),color=colors.onBackground')==2
+    assert "ProfileListeningCard(stringResource(R.string."+label+")" in s,label
+card=s.split("private fun <T> ProfileListeningCard(",1)[1].split("private fun ProfileListeningRow(",1)[0]
+row=s.split("private fun ProfileListeningRow(",1)[1].split("private fun ProfileStatistic(",1)[0]
+assert "color = colors.surfaceContainer" in card and "contentColor = colors.onSurface" in card
+assert "RoundedCornerShape(28.dp)" in card and "shadowElevation = 1.dp" in card
+assert "if (entries.isEmpty()) return" in card and "entries.forEachIndexed" in card
+assert "Text(title, color = colors.onSurface" in card and "Text(title, color = colors.onSurface" in row
+assert "ExplicitContentTitle(title, explicit, MaterialTheme.typography.bodyLarge," in row and "colors.onSurface, badgeColor = colors.onSurfaceVariant" in row
+assert "Text(subtitle, color = colors.onSurfaceVariant" in row and "Text(count, color = colors.onSurfaceVariant" in row
+assert "if (artist) CircleShape else RoundedCornerShape(10.dp)" in row
+assert "count = numbers.format(ranked.plays)" in s and s.count("count = numbers.format(entry.plays)") == 2
+assert "artist = true" in s
 assert re.search(r"Text\(\s*name,\s*color = colors.onSurface",s)
 assert re.search(r"Text\(\s*stringResource\(R.string.listening_statistics\),\s*color = colors.onSurface",s)
 assert "Text(value, color = MaterialTheme.colorScheme.onSurface" in s

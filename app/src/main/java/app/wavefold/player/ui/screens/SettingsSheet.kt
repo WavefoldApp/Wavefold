@@ -89,13 +89,12 @@ import androidx.appcompat.app.AppCompatDelegate
 import app.wavefold.player.data.lyrics.translationLanguageName
 import app.wavefold.player.ui.components.WavefoldOptionsDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import app.wavefold.player.ui.components.WavefoldFormField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
-import app.wavefold.player.ui.components.IosSwitch
+import app.wavefold.player.ui.components.WavefoldSwitch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -597,7 +596,7 @@ fun SettingsScreen(
                             ),
                             enabled = dolbyAtmosSupported,
                             trailing = {
-                                IosSwitch(
+                                WavefoldSwitch(
                                     checked = dolbyAtmos && dolbyAtmosSupported,
                                     onCheckedChange = AppSettings::setDolbyAtmos,
                                     enabled = dolbyAtmosSupported,
@@ -811,7 +810,7 @@ fun SettingsScreen(
                         title = loudnessTitle,
                         subtitle = stringResource(R.string.loudness_normalization_subtitle),
                         trailing = {
-                            IosSwitch(
+                            WavefoldSwitch(
                                 checked = loudnessNormalization,
                                 onCheckedChange = AppSettings::setLoudnessNormalization,
                             )
@@ -878,7 +877,7 @@ fun SettingsScreen(
                             if (smartFade) R.string.automix_enabled_subtitle else R.string.automix_disabled_subtitle,
                         ),
                         trailing = {
-                            IosSwitch(
+                            WavefoldSwitch(
                                 checked = smartFade,
                                 onCheckedChange = AppSettings::setSmartFadeEnabled,
                             )
@@ -965,7 +964,7 @@ fun SettingsScreen(
                     } else {
                         null
                     },
-                    trailing = { IosSwitch(checked = karaokeFeature, onCheckedChange = setKaraoke) },
+                    trailing = { WavefoldSwitch(checked = karaokeFeature, onCheckedChange = setKaraoke) },
                     onClick = { setKaraoke(!karaokeFeature) },
                 )
             }
@@ -1058,7 +1057,7 @@ fun SettingsScreen(
                             stringResource(R.string.skip_silence_subtitle)
                         },
                         trailing = {
-                            IosSwitch(
+                            WavefoldSwitch(
                                 checked = skipSilence,
                                 onCheckedChange = AppSettings::setSkipSilence,
                             )
@@ -1074,7 +1073,7 @@ fun SettingsScreen(
                     title = playerSwipeTitle,
                     subtitle = stringResource(R.string.player_swipe_skips_tracks_subtitle),
                     trailing = {
-                        IosSwitch(
+                        WavefoldSwitch(
                             checked = playerSwipeSkipsTracks,
                             onCheckedChange = AppSettings::setPlayerSwipeSkipsTracks,
                         )
@@ -1089,7 +1088,7 @@ fun SettingsScreen(
                     title = smartTrackBufferingTitle,
                     subtitle = stringResource(R.string.smart_track_buffering_subtitle),
                     trailing = {
-                        IosSwitch(
+                        WavefoldSwitch(
                             checked = smartTrackBuffering,
                             onCheckedChange = AppSettings::setSmartTrackBuffering,
                         )
@@ -1104,7 +1103,7 @@ fun SettingsScreen(
                     title = hapticFeedbackTitle,
                     subtitle = stringResource(R.string.haptic_feedback_subtitle),
                     trailing = {
-                        IosSwitch(
+                        WavefoldSwitch(
                             checked = hapticFeedback,
                             onCheckedChange = AppSettings::setHapticFeedbackEnabled,
                         )
@@ -1119,7 +1118,7 @@ fun SettingsScreen(
                     title = sleepTimerFadeOutTitle,
                     subtitle = stringResource(R.string.sleep_timer_fade_out_subtitle),
                     trailing = {
-                        IosSwitch(
+                        WavefoldSwitch(
                             checked = sleepTimerFadeOut,
                             onCheckedChange = AppSettings::setSleepTimerFadeOut,
                         )
@@ -1134,7 +1133,7 @@ fun SettingsScreen(
                     title = continuePlaybackTitle,
                     subtitle = stringResource(R.string.wavefold_continue_playback_subtitle),
                     trailing = {
-                        IosSwitch(
+                        WavefoldSwitch(
                             checked = continuePlayback,
                             onCheckedChange = AppSettings::setContinuePlayback,
                         )
@@ -1149,7 +1148,7 @@ fun SettingsScreen(
                     title = autoPlayOnBluetoothConnectionTitle,
                     subtitle = stringResource(R.string.auto_play_on_bluetooth_connection_subtitle),
                     trailing = {
-                        IosSwitch(
+                        WavefoldSwitch(
                             checked = autoPlayOnBluetoothConnection,
                             onCheckedChange = AppSettings::setAutoPlayOnBluetoothConnection,
                         )
@@ -1177,7 +1176,7 @@ fun SettingsScreen(
                             stringResource(R.string.spatial_audio_subtitle)
                         },
                         trailing = {
-                            IosSwitch(
+                            WavefoldSwitch(
                                 checked = spatialAudio,
                                 onCheckedChange = AppSettings::setSpatialAudio,
                             )
@@ -1220,7 +1219,7 @@ fun SettingsScreen(
                     title = replaceVideosTitle,
                     subtitle = stringResource(R.string.prefer_music_only_subtitle),
                     trailing = {
-                        IosSwitch(
+                        WavefoldSwitch(
                             checked = preferMusicOnly,
                             onCheckedChange = AppSettings::setPreferMusicOnly,
                         )
@@ -1232,7 +1231,7 @@ fun SettingsScreen(
             row(onlineTrackTitle, "metadata", "artists", "feat", "local", settingId = R.string.online_track_metadata) {
                 SettingsRow(icon = SfIcons.Info, title = onlineTrackTitle,
                     subtitle = stringResource(R.string.online_track_metadata_subtitle),
-                    trailing = { IosSwitch(checked = onlineTrackMetadata, onCheckedChange = AppSettings::setOnlineTrackMetadata) },
+                    trailing = { WavefoldSwitch(checked = onlineTrackMetadata, onCheckedChange = AppSettings::setOnlineTrackMetadata) },
                     onClick = { AppSettings.setOnlineTrackMetadata(!onlineTrackMetadata) })
             }
             val autoWriteTitle = stringResource(R.string.auto_write_track_credits)
@@ -1245,7 +1244,7 @@ fun SettingsScreen(
             row(autoWriteTitle,"metadata","artists","feat","local",settingId=R.string.auto_write_track_credits) {
                 SettingsRow(icon=SfIcons.Info,title=autoWriteTitle,
                     subtitle=stringResource(R.string.auto_write_track_credits_subtitle),
-                    trailing={ IosSwitch(checked=autoWriteTrackCredits,onCheckedChange=::setAutoWriteCredits) },
+                    trailing={ WavefoldSwitch(checked=autoWriteTrackCredits,onCheckedChange=::setAutoWriteCredits) },
                     onClick={setAutoWriteCredits(!autoWriteTrackCredits)})
             }
             val squareVideoThumbnailsTitle = stringResource(R.string.square_video_thumbnails)
@@ -1255,7 +1254,7 @@ fun SettingsScreen(
                     title = squareVideoThumbnailsTitle,
                     subtitle = stringResource(R.string.square_video_thumbnails_subtitle),
                     trailing = {
-                        IosSwitch(
+                        WavefoldSwitch(
                             checked = squareVideoThumbnails,
                             onCheckedChange = AppSettings::setSquareVideoThumbnails,
                         )
@@ -1280,7 +1279,7 @@ fun SettingsScreen(
             val anniversaryTitle = stringResource(R.string.anniversary_celebrations)
             row(anniversaryTitle, settingId = R.string.anniversary_celebrations) {
                 SettingsRow(icon = SfIcons.Apps, title = anniversaryTitle,
-                    trailing = { IosSwitch(checked = anniversary.celebrations, onCheckedChange = {
+                    trailing = { WavefoldSwitch(checked = anniversary.celebrations, onCheckedChange = {
                         app.wavefold.player.data.profile.MembershipAnniversaryStore.setCelebrations(context, it)
                     }) })
             }
@@ -1376,7 +1375,7 @@ fun SettingsScreen(
                     title = reduceAnimationTitle,
                     subtitle = stringResource(R.string.reduce_animation_subtitle),
                     trailing = {
-                        IosSwitch(
+                        WavefoldSwitch(
                             checked = reduceAnimation,
                             onCheckedChange = AppSettings::setReduceAnimation,
                         )
@@ -1391,7 +1390,7 @@ fun SettingsScreen(
                     title = reduceDynamicBlurTitle,
                     subtitle = stringResource(R.string.reduce_dynamic_blur_subtitle),
                     trailing = {
-                        IosSwitch(
+                        WavefoldSwitch(
                             checked = reduceDynamicBlur,
                             onCheckedChange = AppSettings::setReduceDynamicBlur,
                         )
@@ -1406,7 +1405,7 @@ fun SettingsScreen(
                     title = disableBlendEffectsTitle,
                     subtitle = stringResource(R.string.disable_blend_effects_subtitle),
                     trailing = {
-                        IosSwitch(
+                        WavefoldSwitch(
                             checked = disableBlendEffects,
                             onCheckedChange = AppSettings::setDisableBlendEffects,
                         )
@@ -1428,7 +1427,7 @@ fun SettingsScreen(
                     ),
                     enabled = liquidGlassSupported,
                     trailing = {
-                        IosSwitch(
+                        WavefoldSwitch(
                             checked = liquidGlass,
                             onCheckedChange = AppSettings::setLiquidGlass,
                             enabled = liquidGlassSupported,
@@ -1467,7 +1466,7 @@ fun SettingsScreen(
                     title = compactBarTitle,
                     subtitle = stringResource(R.string.compact_bar_on_scroll_subtitle),
                     trailing = {
-                        IosSwitch(
+                        WavefoldSwitch(
                             checked = compactBarOnScroll,
                             onCheckedChange = AppSettings::setCompactBarOnScroll,
                         )
@@ -1487,7 +1486,7 @@ fun SettingsScreen(
                         title = fullScreenCoverArtTitle,
                         subtitle = stringResource(R.string.full_screen_cover_art_subtitle),
                         trailing = {
-                            IosSwitch(
+                            WavefoldSwitch(
                                 checked = fullBleedArtwork,
                                 onCheckedChange = AppSettings::setFullBleedArtwork,
                             )
@@ -1519,7 +1518,7 @@ fun SettingsScreen(
                     title = fullScreenDetailCoverTitle,
                     subtitle = stringResource(R.string.full_screen_detail_cover_subtitle),
                     trailing = {
-                        IosSwitch(
+                        WavefoldSwitch(
                             checked = fullBleedDetailArtwork,
                             onCheckedChange = AppSettings::setFullBleedDetailArtwork,
                         )
@@ -1534,7 +1533,7 @@ fun SettingsScreen(
                     title = showTotalDurationTitle,
                     subtitle = stringResource(R.string.show_total_duration_subtitle),
                     trailing = {
-                        IosSwitch(
+                        WavefoldSwitch(
                             checked = showTotalDuration,
                             onCheckedChange = AppSettings::setShowTotalDuration,
                         )
@@ -1563,7 +1562,7 @@ fun SettingsScreen(
                     title = animatedCoverArtTitle,
                     subtitle = stringResource(R.string.animated_cover_art_subtitle),
                     trailing = {
-                        IosSwitch(
+                        WavefoldSwitch(
                             checked = animatedCanvas,
                             onCheckedChange = AppSettings::setAnimatedCanvas,
                         )
@@ -1578,7 +1577,7 @@ fun SettingsScreen(
                     title = disableArtistVideoTitle,
                     subtitle = stringResource(R.string.disable_artist_video_subtitle),
                     trailing = {
-                        IosSwitch(
+                        WavefoldSwitch(
                             checked = disableArtistVideo,
                             onCheckedChange = AppSettings::setDisableArtistVideo,
                         )
@@ -1608,7 +1607,7 @@ fun SettingsScreen(
                     title = artistSignaturesTitle,
                     subtitle = stringResource(R.string.artist_signatures_subtitle),
                     trailing = {
-                        IosSwitch(
+                        WavefoldSwitch(
                             checked = signatureApiEnabled,
                             onCheckedChange = AppSettings::setSignatureApiEnabled,
                         )
@@ -1657,7 +1656,7 @@ fun SettingsScreen(
                     title = hideLyricsTitle,
                     subtitle = stringResource(R.string.hide_lyrics_preview_subtitle),
                     trailing = {
-                        IosSwitch(
+                        WavefoldSwitch(
                             checked = lyricsHidden,
                             onCheckedChange = setLyricsHidden,
                         )
@@ -1676,7 +1675,7 @@ fun SettingsScreen(
                         title = lyricsBlurTitle,
                         subtitle = stringResource(R.string.blur_unfocused_lyrics_subtitle),
                         trailing = {
-                            IosSwitch(
+                            WavefoldSwitch(
                                 checked = lyricsBlur,
                                 onCheckedChange = AppSettings::setLyricsBlur,
                             )
@@ -1729,7 +1728,7 @@ fun SettingsScreen(
                         stringResource(R.string.high_performance_subtitle)
                     },
                     trailing = {
-                        IosSwitch(
+                        WavefoldSwitch(
                             checked = highPerformanceMode,
                             onCheckedChange = { enabled ->
                                 if (enabled) {
@@ -1811,7 +1810,7 @@ fun SettingsScreen(
                     title = artistAlbumsTitle,
                     subtitle = stringResource(R.string.local_artist_albums_preview_subtitle),
                     trailing = {
-                        IosSwitch(
+                        WavefoldSwitch(
                             checked = localArtistAlbums,
                             onCheckedChange = AppSettings::setLocalArtistAlbums,
                         )
@@ -1826,7 +1825,7 @@ fun SettingsScreen(
                     title = filterNonMusicAudioTitle,
                     subtitle = stringResource(R.string.filter_non_music_audio_subtitle),
                     trailing = {
-                        IosSwitch(
+                        WavefoldSwitch(
                             checked = filterNonMusicAudio,
                             onCheckedChange = AppSettings::setFilterNonMusicAudio,
                         )
@@ -1850,7 +1849,7 @@ fun SettingsScreen(
                     title = showCacheFolderTitle,
                     subtitle = stringResource(R.string.show_cache_folder_subtitle),
                     trailing = {
-                        IosSwitch(
+                        WavefoldSwitch(
                             checked = showCacheFolder,
                             onCheckedChange = AppSettings::setShowCacheFolder,
                         )
@@ -1956,7 +1955,7 @@ fun SettingsScreen(
                         stringResource(R.string.replay_genres_disabled_subtitle)
                     },
                     trailing = {
-                        IosSwitch(
+                        WavefoldSwitch(
                             checked = replayGenres,
                             onCheckedChange = AppSettings::setReplayGenres,
                         )
@@ -2004,7 +2003,7 @@ fun SettingsScreen(
                         stringResource(R.string.swipe_adds_to_queue)
                     },
                     trailing = {
-                        IosSwitch(
+                        WavefoldSwitch(
                             checked = swipeToPlayNext,
                             onCheckedChange = AppSettings::setSwipeToPlayNext,
                         )
@@ -2019,7 +2018,7 @@ fun SettingsScreen(
                     title = dontRepeatSongsTitle,
                     subtitle = stringResource(R.string.dont_repeat_songs_subtitle),
                     trailing = {
-                        IosSwitch(
+                        WavefoldSwitch(
                             checked = dontRepeatSuggestions,
                             onCheckedChange = AppSettings::setDontRepeatSuggestions,
                         )
@@ -2034,7 +2033,7 @@ fun SettingsScreen(
                     title = stopMusicOnCloseTitle,
                     subtitle = stringResource(R.string.stop_music_on_close_subtitle),
                     trailing = {
-                        IosSwitch(
+                        WavefoldSwitch(
                             checked = stopOnTaskRemoved,
                             onCheckedChange = AppSettings::setStopOnTaskRemoved,
                         )
@@ -2049,7 +2048,7 @@ fun SettingsScreen(
                     title = hideVolumeBarTitle,
                     subtitle = stringResource(R.string.hide_volume_bar_subtitle),
                     trailing = {
-                        IosSwitch(
+                        WavefoldSwitch(
                             checked = hideVolumeBar,
                             onCheckedChange = AppSettings::setHideVolumeBar,
                         )
@@ -2064,7 +2063,7 @@ fun SettingsScreen(
                     title = hidePlayerHandleTitle,
                     subtitle = stringResource(R.string.hide_player_handle_subtitle),
                     trailing = {
-                        IosSwitch(
+                        WavefoldSwitch(
                             checked = hidePlayerHandle,
                             onCheckedChange = AppSettings::setHidePlayerHandle,
                         )
@@ -2079,7 +2078,7 @@ fun SettingsScreen(
                     title = keepScreenOnTitle,
                     subtitle = stringResource(R.string.keep_screen_on_subtitle),
                     trailing = {
-                        IosSwitch(
+                        WavefoldSwitch(
                             checked = keepScreenOn,
                             onCheckedChange = AppSettings::setKeepScreenOn,
                         )
@@ -2094,7 +2093,7 @@ fun SettingsScreen(
                     title = hideStatusBarTitle,
                     subtitle = stringResource(R.string.hide_status_bar_in_player_subtitle),
                     trailing = {
-                        IosSwitch(
+                        WavefoldSwitch(
                             checked = hideStatusBarInPlayer,
                             onCheckedChange = AppSettings::setHideStatusBarInPlayer,
                         )
@@ -2109,7 +2108,7 @@ fun SettingsScreen(
                     title = showQueueHistoryTitle,
                     subtitle = stringResource(R.string.show_queue_history_subtitle),
                     trailing = {
-                        IosSwitch(
+                        WavefoldSwitch(
                             checked = showQueueHistory,
                             onCheckedChange = AppSettings::setShowQueueHistory,
                         )
@@ -2124,7 +2123,7 @@ fun SettingsScreen(
                     title = hideSongStatusTitle,
                     subtitle = stringResource(R.string.hide_song_status_subtitle),
                     trailing = {
-                        IosSwitch(
+                        WavefoldSwitch(
                             checked = hideSongStatus,
                             onCheckedChange = AppSettings::setHideSongStatus,
                         )
@@ -2139,7 +2138,7 @@ fun SettingsScreen(
                     title = smartAlignmentTitle,
                     subtitle = stringResource(R.string.smart_version_alignment_subtitle),
                     trailing = {
-                        IosSwitch(
+                        WavefoldSwitch(
                             checked = smartVersionAlignment,
                             onCheckedChange = AppSettings::setSmartVersionAlignment,
                         )
@@ -2154,7 +2153,7 @@ fun SettingsScreen(
                     title = bestPartTitle,
                     subtitle = stringResource(R.string.show_best_part_subtitle),
                     trailing = {
-                        IosSwitch(
+                        WavefoldSwitch(
                             checked = bestPart,
                             onCheckedChange = AppSettings::setShowBestPart,
                         )
@@ -2706,13 +2705,13 @@ private fun bitPerfectSubtitle(mode: BitPerfectMode, status: BitPerfectOutput.St
 
 // ---- Building blocks --------------------------------------------------------
 
-internal val GroupShape = RoundedCornerShape(14.dp)
+internal val GroupShape = RoundedCornerShape(18.dp)
 internal val GROUP_INSET = 16.dp
 internal val ROW_INSET = 16.dp
 internal val ICON_SIZE = 22.dp
 internal val ICON_GAP = 14.dp
 
-/** Where a row's text starts — dividers are inset to match, as on iOS. */
+/** Where the row's text starts, aligned with its related controls. */
 internal val TEXT_INSET = ROW_INSET + ICON_SIZE + ICON_GAP
 
 /**
@@ -2784,9 +2783,8 @@ private class SettingsGroupScope(
 
 /**
  * A [SettingsGroup] whose rows are filtered by the search field, and which
- * takes itself off the screen when none of them are left. Dividers fall
- * between the rows that survived rather than around the gaps left by the ones
- * that didn't, so a filtered card is indistinguishable from a hand-written one.
+ * takes itself off the screen when none of them are left. Spacing applies
+ * only between visible rows; filtered cards retain the same layout.
  *
  * Inline so [content] is not a restartable lambda of its own. It only collects
  * rows into [SettingsGroupScope.entries], and drawing them happens here: as its
@@ -2817,7 +2815,7 @@ private inline fun SearchableSettingsGroup(
     ) {
         scope.entries.forEachIndexed { index, entry ->
             when {
-                index > 0 && entry.divided -> RowDivider()
+                index > 0 && entry.divided -> SettingsRowGap()
                 // An undivided row is drawn tight to the top because something
                 // it belongs to is usually above it. Filtered down to itself it
                 // has nothing to sit under, so it is given that room back.
@@ -2845,8 +2843,8 @@ internal fun SettingsPageTitle(text: String) {
 }
 
 /**
- * One inset card of rows, with an uppercase header above and an optional
- * plain-language [footer] below. Rows are separated by [RowDivider].
+ * One inset card of rows, with an editorial header above and an optional
+ * plain-language [footer] below. Spacing separates options without rules.
  */
 @Composable
 internal fun SettingsGroup(
@@ -2858,8 +2856,8 @@ internal fun SettingsGroup(
 ) {
     if (header != null) {
         Text(
-            text = header.uppercase(Locale.ROOT),
-            style = MaterialTheme.typography.labelSmall,
+            text = header,
+            style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(
                 start = GROUP_INSET + 4.dp,
@@ -2895,12 +2893,8 @@ internal fun SettingsGroup(
 }
 
 @Composable
-internal fun RowDivider() {
-    HorizontalDivider(
-        modifier = Modifier.padding(start = TEXT_INSET),
-        thickness = 0.5.dp,
-        color = MaterialTheme.colorScheme.outline,
-    )
+internal fun SettingsRowGap() {
+    Spacer(Modifier.height(3.dp))
 }
 
 /**
@@ -2982,7 +2976,7 @@ internal fun SettingsRow(
                     text = title,
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onBackground,
-                    maxLines = if (badgeBelowTitle) Int.MAX_VALUE else 1,
+                    maxLines = if (badgeBelowTitle) Int.MAX_VALUE else 2,
                     overflow = TextOverflow.Ellipsis,
                 )
                 if (badge != null && !badgeBelowTitle) {
@@ -3047,7 +3041,7 @@ internal fun SettingsSubRow(
     subtitle: String? = null,
     enabled: Boolean = true,
     indent: Dp = 0.dp,
-    titleMaxLines: Int = 1,
+    titleMaxLines: Int = 2,
     subtitleEndPadding: Dp = 0.dp,
 ) {
     Row(
@@ -3087,7 +3081,7 @@ internal fun SettingsSubRow(
                 )
             }
         }
-        IosSwitch(
+        WavefoldSwitch(
             checked = checked,
             onCheckedChange = onCheckedChange,
             enabled = enabled,
@@ -3441,7 +3435,7 @@ private class GroupedSettingsLayout(
                         rows.forEachIndexed { index, (id, entry) ->
                             androidx.compose.runtime.key(id) {
                                 when {
-                                    index > 0 && entry.divided -> RowDivider()
+                                    index > 0 && entry.divided -> SettingsRowGap()
                                     index == 0 && !entry.divided -> Spacer(Modifier.height(10.dp))
                                 }
                                 CompositionLocalProvider(LocalSubRowStandalone provides entry.divided) {
@@ -3459,7 +3453,7 @@ private class GroupedSettingsLayout(
                 SettingsGroup(header=stringResource(category.title)) {
                     extraRows.entries.forEachIndexed { index, (id, entry) ->
                         androidx.compose.runtime.key(id) {
-                            if (index > 0 && entry.divided) RowDivider()
+                            if (index > 0 && entry.divided) SettingsRowGap()
                             else if (index == 0 && !entry.divided) Spacer(Modifier.height(10.dp))
                             CompositionLocalProvider(LocalSubRowStandalone provides entry.divided) {
                                 entry.content()
@@ -3488,11 +3482,11 @@ private fun SettingsCategoryList(downloadsEnabled:Boolean, watchAvailable:Boolea
         val visible=categories.filter { downloadsEnabled || it!=SettingsCategory.DOWNLOADS }
         SettingsGroup(header=stringResource(header)) {
             visible.forEachIndexed { index,category ->
-                if(index>0)RowDivider()
+                if(index>0)SettingsRowGap()
                 SettingsRow(icon=category.icon,title=stringResource(category.title),onClick={onOpen(category)})
             }
             if(header==R.string.settings_group_general && watchAvailable) {
-                if(visible.isNotEmpty())RowDivider()
+                if(visible.isNotEmpty())SettingsRowGap()
                 WearOsSettingsRow(onClick=onWearOs)
             }
         }
@@ -3641,13 +3635,7 @@ internal fun <T> ChoiceGroup(
     // [SettingsPageTitle], whose own bottom padding is all the room it needs.
     SettingsGroup(header = header, footer = footer, topSpacing = 0.dp) {
         options.forEachIndexed { index, option ->
-            if (index > 0) {
-                HorizontalDivider(
-                    modifier = Modifier.padding(start = ROW_INSET),
-                    thickness = 0.5.dp,
-                    color = MaterialTheme.colorScheme.outline,
-                )
-            }
+            if (index > 0) SettingsRowGap()
             val available = enabled(option)
             Row(
                 modifier = Modifier

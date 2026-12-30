@@ -5,7 +5,7 @@ shared=root/'sharedUi/src/jvmSharedMain/kotlin/app/wavefold/player/ui'
 home=(shared/'screens/HomeScreen.kt').read_text()
 picks=(shared/'screens/TopPicksShelf.kt').read_text()
 songtext=(shared/'components/SongText.kt').read_text()
-assert 'Text(song.title, style = MaterialTheme.typography.titleSmall' in local
+assert 'Text(song.title, color = colors.onSurface, style = MaterialTheme.typography.headlineMedium' in local
 assert 'ExplicitBadge(' not in home+local+picks+songtext
 assert 'notificationAdvisoryTitle(' not in (root/'app/src/main/java/app/wavefold/player/playback/PlaybackService.kt').read_text()
 assert 'isExplicit = null, localReleaseExplicit = null' in (root/'app/src/main/java/app/wavefold/player/data/LocalMediaRepository.kt').read_text()
@@ -17,7 +17,7 @@ photo=(root/'app/src/main/java/app/wavefold/player/ui/components/LocalArtistPhot
 bar=(root/'app/src/main/java/app/wavefold/player/ui/components/FrostedTopBar.kt').read_text()
 assert 'LocalArtistPhotoButton' not in detail
 assert 'LocalGroups.isArtist(detail.browseId) && detailActiveShelf == null' in main
-assert main.index('LocalArtistPhotoButton(detail.browseId)') < main.index('if (!isReleaseDetail) TopBarAccountButton(')
+assert main.index('LocalArtistPhotoButton(detail.browseId)') < main.index('if (!isReleaseDetail && detail?.type != BrowseType.ARTIST && detail?.browseId != "local:all") TopBarAccountButton(')
 assert 'animateContentSize' in bar and 'ArtworkPageActions' in bar
 assert 'background(Color.Black' not in photo and 'val portrait = rememberLocalArtistArtwork(browseId)' in photo
 assert 'LocalArtistArtwork.save(context,browseId,uri)' in photo and 'LocalArtistArtwork.remove(context,browseId)' in photo

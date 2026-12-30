@@ -42,7 +42,7 @@ import app.wavefold.player.data.backup.DriveAuth
 import app.wavefold.player.data.backup.DriveBackup
 import app.wavefold.player.data.backup.RemoteDevice
 import app.wavefold.player.data.backup.ReplaySync
-import app.wavefold.player.ui.components.IosSwitch
+import app.wavefold.player.ui.components.WavefoldSwitch
 import app.wavefold.player.ui.icons.SfIcons
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
@@ -211,7 +211,7 @@ fun DriveBackupScreen(
                 },
             )
             if (running) {
-                RowDivider()
+                SettingsRowGap()
                 ProgressBlock(progress)
             }
         }
@@ -309,7 +309,7 @@ fun DriveBackupScreen(
                 subtitle = stringResource(R.string.drive_over_cellular_subtitle),
                 enabled = ready,
                 trailing = {
-                    IosSwitch(
+                    WavefoldSwitch(
                         checked = settings.overCellular,
                         onCheckedChange = DriveBackup::setOverCellular,
                         enabled = ready,
@@ -340,7 +340,7 @@ fun DriveBackupScreen(
                         SettingsRow(icon = SfIcons.Cloud, title = stringResource(R.string.drive_devices_none))
                     } else {
                         d.list.forEachIndexed { index, device ->
-                            if (index > 0) RowDivider()
+                            if (index > 0) SettingsRowGap()
                             val mine = device.deviceId == settings.identity.deviceId
                             SettingsRow(
                                 icon = SfIcons.Phone,

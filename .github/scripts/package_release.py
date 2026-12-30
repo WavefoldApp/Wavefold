@@ -18,7 +18,16 @@ def release_notes(version):
         "- Internal Wavefold namespaces and native identifiers; compatibility migration for existing data.\n"
         "- Experimental release only; back up your settings before switching channels.\n"
         "- Real-device validation is still in progress.\n"
-        if version == "2.0.0-redesign.1" else ""
+        if version == "2.0.0-redesign.1" else (
+            "- Home statistics take priority, with a swipeable recently played feature and streamlined shelves.\n"
+            "- Preserve the original profile layout with rounded listening history and ranking cards.\n"
+            "- Retain the original artist and collection headers, reuse release playback buttons, and add spaced rounded track rows to releases, playlists and mixes.\n"
+            "- White play/pause controls; compact shuffle and repeat controls flank previous and next.\n"
+            "- Full-height portrait queue with rounded cards and square rounded artwork in the queue and lyrics.\n"
+            "- Settings retain their categories, remove internal dividers and use compact theme-aware switches.\n"
+            "- Existing mini player and navigation are unchanged.\n"
+            "- Experimental release only; back up your settings before switching channels. Real-device validation is still in progress.\n"
+        ) if version == "2.0.0-redesign.2" else ""
     )
     return (
         f"# Wavefold {version}\n\n{label}. Local music player for Android.\n\n"

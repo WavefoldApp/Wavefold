@@ -15,7 +15,7 @@
 </div>
 
 > [!IMPORTANT]
-> Esta é a branch experimental Aurora Editorial. Sua primeira pré-release é `v2.0.0-redesign.1`, independente dos canais Beta e Estável. Um build aprovado não substitui testes em aparelhos reais. Faça backup das configurações da biblioteca antes de alternar canais.
+> Esta é a branch experimental Aurora Editorial. Sua pré-release atual é `v2.0.0-redesign.2`, independente dos canais Beta e Estável. Um build aprovado não substitui testes em aparelhos reais. Faça backup das configurações da biblioteca antes de alternar canais.
 
 ## Escopo atual
 
@@ -126,7 +126,7 @@ Leia [CONTRIBUTING.md](../../CONTRIBUTING.md) e [SECURITY.md](../../SECURITY.md)
 
 ## Publicação
 
-- `re-design`: builds experimentais e tags de redesign, como `v2.0.0-redesign.1`.
+- `re-design`: builds experimentais e tags de redesign, como `v2.0.0-redesign.2`.
 - `dev`: testes de desenvolvimento e tags beta, como `v2.0.0-beta`, `v2.0.0-beta.1`.
 - `main`: releases estáveis, como `v2.0.0`.
 

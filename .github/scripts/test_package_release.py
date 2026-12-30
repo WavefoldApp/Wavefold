@@ -56,7 +56,11 @@ class PackagePolicy(unittest.TestCase):
         self.assertIn("Experimental Aurora Editorial redesign", redesign)
         self.assertIn("Grouped offline search", redesign)
         self.assertIn("Real-device validation is still in progress", redesign)
-        for notes in (beta, stable, redesign):
+        redesign2 = package_release.release_notes("2.0.0-redesign.2")
+        self.assertIn("Full-height portrait queue", redesign2)
+        self.assertIn("compact theme-aware switches", redesign2)
+        self.assertIn("Real-device validation is still in progress", redesign2)
+        for notes in (beta, stable, redesign, redesign2):
             self.assertIn("Signature and integrity verified", notes)
             self.assertNotIn("![", notes)
             self.assertNotIn("BitChord", notes)

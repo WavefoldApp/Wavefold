@@ -96,7 +96,7 @@ fun DriveDevicesScreen(
                         SettingsRow(icon = SfIcons.Cloud, title = stringResource(R.string.drive_devices_none_other))
                     } else {
                         others.forEachIndexed { index, device ->
-                            if (index > 0) RowDivider()
+                            if (index > 0) SettingsRowGap()
                             SettingsRow(
                                 icon = SfIcons.Phone,
                                 title = device.name,

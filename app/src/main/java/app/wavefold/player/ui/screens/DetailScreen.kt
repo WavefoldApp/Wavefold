@@ -33,6 +33,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -64,8 +65,6 @@ import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Folder
-import androidx.compose.material.icons.rounded.Star
-import androidx.compose.material.icons.rounded.StarBorder
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -90,9 +89,6 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.focus.FocusRequester
@@ -172,7 +168,6 @@ import app.wavefold.player.data.model.HomeShelf
 import app.wavefold.player.data.model.ShelfItem
 import app.wavefold.player.data.settings.SongSort
 import app.wavefold.player.data.model.Song
-import app.wavefold.player.data.model.SubscriptionState
 import app.wavefold.player.data.model.UiState
 import app.wavefold.player.data.model.artworkAt
 import app.wavefold.player.data.model.durationMillis
@@ -282,13 +277,7 @@ private val HEADER_DROP = 44.dp
 /** How far the artist name/logo and everything under it sit above the usual [HEADER_DROP]. */
 private val ARTIST_HEADER_LIFT = 64.dp
 
-/** The artist action row: a large Play flanked by two smaller glass circles. */
-private val ARTIST_PLAY_BUTTON = 70.dp
-
-/** A larger share of a smaller circle than the release headers' 0.44. */
-private const val ARTIST_PLAY_ICON_SCALE = 0.56f
-private val ARTIST_SIDE_BUTTON = 52.dp
-private val ARTIST_ACTION_GAP = 24.dp
+/** Larger, paired artist controls with no third placeholder action. */
 
 /** The title logo's widest share of the page, and tallest share of the photo. */
 private const val ARTIST_LOGO_WIDTH = 0.82f
@@ -371,7 +360,6 @@ fun DetailScreen(
      * to [onToggleLibrary], and null in the same circumstances: a guest, or a
      * page whose header never offered the button.
      */
-    onToggleSubscription: (() -> Unit)? = null,
     /** Library state of releases shown as cards on this page, by browse id. */
     releaseLibrary: Map<String, LibraryState> = emptyMap(),
     onLoadReleaseLibrary: ((String) -> Unit)? = null,
@@ -779,10 +767,8 @@ fun DetailScreen(
                     ActionRow(
                         onPlay = { onPlay(songs) },
                         onShuffle = { onShuffle(songs) },
-                        subscription = page.subscription?.takeIf { onToggleSubscription != null },
-                        onToggleSubscription = onToggleSubscription,
+                        showShuffle = songs.size >= 2,
                         bottomSpace = 22.dp,
-                        playColor = appleArt?.keyColor?.let { Color(it) },
                     )
                 }
             }
@@ -1002,6 +988,11 @@ fun DetailScreen(
                     // already the largest thing on the page — Apple Music
                     // numbers those rows instead, and so does this.
                     val numbered = page.type == BrowseType.ALBUM
+                    // Albums, EPs and singles share ALBUM; saved Recaps and
+                    // automatic mixes share PLAYLIST. Keep artist search and
+                    // device-folder rows in their existing layout.
+                    val roundedTracks = !isArtist && (numbered || page.type == BrowseType.PLAYLIST)
+                    val rowShape = RoundedCornerShape(14.dp)
                     val isCurrentRow = playingRowMatcher(queue, currentSong)
                     if (matches.isEmpty() && state.data.isNotEmpty()) {
                         item(key = "no-matches") {
@@ -1025,7 +1016,15 @@ fun DetailScreen(
                             },
                             onLongPress = { onSongLongPress(song) },
                             onSwipeToQueue = { onSongSwipe(song) },
-                            rowBackground = Color.Transparent,
+                            modifier = if (roundedTracks) Modifier.fillMaxWidth()
+                                .padding(horizontal = 12.dp, vertical = 3.dp)
+                                .clip(rowShape) else Modifier,
+                            // Paint the rounded card on the swiping foreground
+                            // so revealing the queue action does not leave a band.
+                            rowBackground = if (roundedTracks) {
+                                if (isCurrent) palette.elevated
+                                else androidx.compose.ui.graphics.lerp(palette.background, palette.elevated, .70f)
+                            } else Color.Transparent,
                             // The track's place on the release, not its place in
                             // what the filter — or a sort — left standing.
                             trackNumber = originalTrackNumbers[song.videoId].takeIf { numbered },
@@ -1035,8 +1034,9 @@ fun DetailScreen(
                             isPlaying = isCurrent && isPlaying,
                             activeTint = palette.accent,
                             searchPlayingStyle = true,
+                            lowCostScrolling = roundedTracks && song.localUri != null,
                         )
-                        if (position < matches.lastIndex) {
+                        if (!roundedTracks && position < matches.lastIndex) {
                             HorizontalDivider(
                                 modifier = Modifier.padding(
                                     start = if (numbered) NUMBERED_ROW_DIVIDER_INSET else ROW_DIVIDER_INSET,
@@ -1913,63 +1913,36 @@ private val SOFT_FOOT_MASK = Brush.verticalGradient(
  */
 private val SOFT_FOOT_BLUR = 48.dp
 
-/**
- * Shuffle • Play • Star — the artist page's action row, as Apple Music lays
- * it out: a large Play circle with a small glass circle either side.
- *
- * The star is the page's existing subscribe toggle. Where the page offers none
- * (a guest) it stays, greyed out and untappable, so Play keeps the middle.
- */
+/** Reuse the local release's transport controls in the original artist layout. */
 @Composable
 private fun ActionRow(
     onPlay: () -> Unit,
     onShuffle: () -> Unit,
+    showShuffle: Boolean,
     bottomSpace: Dp = 22.dp,
-    /** The artist header's subscribe state, or null where it isn't offered. */
-    subscription: SubscriptionState? = null,
-    onToggleSubscription: (() -> Unit)? = null,
-    /** Apple's fill for the Play circle; null leaves it white. */
-    playColor: Color? = null,
 ) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = HEADER_GUTTER),
-        horizontalArrangement = Arrangement.spacedBy(ARTIST_ACTION_GAP, Alignment.CenterHorizontally),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        CircleIconButton(
-            icon = WavefoldIcons.Shuffle,
-            contentDescription = stringResource(R.string.shuffle),
-            onClick = onShuffle,
-            haptic = Haptic.Resume,
-            size = ARTIST_SIDE_BUTTON,
-        )
-
-        PlayCircle(
-            onClick = onPlay,
-            size = ARTIST_PLAY_BUTTON,
-            iconScale = ARTIST_PLAY_ICON_SCALE,
-            containerColor = playColor ?: Color.White,
-        )
-
-        if (subscription != null) {
-            CircleIconButton(
-                icon = if (subscription.subscribed) Icons.Rounded.Star else Icons.Rounded.StarBorder,
-                contentDescription = stringResource(
-                    if (subscription.subscribed) R.string.unsubscribe else R.string.subscribe,
-                ),
-                onClick = { onToggleSubscription?.invoke() },
-                haptic = if (subscription.subscribed) Haptic.ToggleOff else Haptic.ToggleOn,
-                size = ARTIST_SIDE_BUTTON,
+    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        Row(
+            modifier = Modifier.widthIn(max = RELEASE_ACTIONS_MAX_WIDTH).fillMaxWidth()
+                .padding(horizontal = HEADER_GUTTER),
+            horizontalArrangement = Arrangement.spacedBy(RELEASE_ACTION_GAP),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            ActionPill(
+                icon = WavefoldIcons.Play,
+                label = stringResource(R.string.play),
+                onClick = onPlay,
+                filled = true,
+                size = RELEASE_SIDE_BUTTON,
+                modifier = Modifier.weight(1f),
             )
-        } else {
-            CircleIconButton(
-                icon = Icons.Rounded.StarBorder,
-                contentDescription = stringResource(R.string.subscribe),
-                onClick = {},
-                size = ARTIST_SIDE_BUTTON,
-                enabled = false,
+            if (showShuffle) ActionPill(
+                icon = WavefoldIcons.Shuffle,
+                label = stringResource(R.string.shuffle),
+                onClick = onShuffle,
+                filled = false,
+                size = RELEASE_SIDE_BUTTON,
+                modifier = Modifier.weight(1f),
             )
         }
     }
@@ -2031,58 +2004,6 @@ private fun ActionPill(
             maxLines = 1,
         )
     }
-}
-
-/**
- * The artist page's Play: a filled circle with the triangle punched out of it,
- * so the page shows through, as Apple's does.
- */
-@Composable
-private fun PlayCircle(
-    onClick: () -> Unit,
-    size: Dp,
-    iconScale: Float,
-    containerColor: Color,
-) {
-    val haptics = rememberHaptics()
-    val description = stringResource(R.string.play)
-    Box(
-        modifier = Modifier
-            .size(size)
-            .clip(CircleShape)
-            .clickable {
-                haptics.play(Haptic.Resume)
-                onClick()
-            }
-            // Offscreen so the clear below cuts the circle drawn under it,
-            // not whatever the page has behind.
-            .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-            .drawWithContent {
-                drawCircle(containerColor)
-                val box = this.size.minDimension * iconScale
-                val unit = box / 24f
-                val origin = Offset((this.size.width - box) / 2f, (this.size.height - box) / 2f)
-                val triangle = androidx.compose.ui.graphics.Path().apply {
-                    moveTo(origin.x + 6.8f * unit, origin.y + 4.8f * unit)
-                    lineTo(origin.x + 19.2f * unit, origin.y + 12f * unit)
-                    lineTo(origin.x + 6.8f * unit, origin.y + 19.2f * unit)
-                    close()
-                }
-                drawPath(triangle, Color.Black, blendMode = BlendMode.Clear)
-                // The same round-joined pen the icon is drawn with.
-                drawPath(
-                    triangle,
-                    Color.Black,
-                    style = androidx.compose.ui.graphics.drawscope.Stroke(
-                        width = 2f * unit,
-                        cap = androidx.compose.ui.graphics.StrokeCap.Round,
-                        join = androidx.compose.ui.graphics.StrokeJoin.Round,
-                    ),
-                    blendMode = BlendMode.Clear,
-                )
-            }
-            .semantics { contentDescription = description },
-    )
 }
 
 /**

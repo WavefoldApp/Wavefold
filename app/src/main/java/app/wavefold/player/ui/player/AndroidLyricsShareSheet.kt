@@ -45,7 +45,7 @@ import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.Role
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.wavefold.player.data.settings.AppSettings
-import app.wavefold.player.ui.components.IosSwitch
+import app.wavefold.player.ui.components.WavefoldSwitch
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -312,7 +312,7 @@ internal fun AndroidLyricsShareSheet(
                     modifier = Modifier.weight(1f),
                 )
                 // The row is the toggle; the switch only shows its state.
-                IosSwitch(checked = showLogo, onCheckedChange = null)
+                WavefoldSwitch(checked = showLogo, onCheckedChange = null)
             }
 
             if (failed) {

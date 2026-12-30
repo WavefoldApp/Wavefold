@@ -63,6 +63,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalConfiguration
@@ -528,17 +529,21 @@ internal fun LocalUserProfileScreen(
                     }
                 }
             }
-            if(recents.isNotEmpty()) {
-                Text(stringResource(R.string.wavefold_recent),color=colors.onBackground,style=MaterialTheme.typography.titleLarge)
-                recents.forEach{song->
-                    Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
-                        AsyncImage(song.thumbnailUrl,null,Modifier.size(48.dp).clip(RoundedCornerShape(9.dp)),contentScale=ContentScale.Crop)
-                        Column(Modifier.weight(1f)){ExplicitContentTitle(song.title, song.isExplicit == true, MaterialTheme.typography.bodyLarge, colors.onBackground, badgeColor=colors.onSurfaceVariant);Text(song.artist,color=colors.onSurfaceVariant,maxLines=1)}
-                    }
+            if (recents.isNotEmpty()) {
+                ProfileListeningCard(stringResource(R.string.wavefold_recent), recents) { song ->
+                    ProfileListeningRow(
+                        artworkUrl = song.thumbnailUrl,
+                        title = song.title,
+                        subtitle = song.artist,
+                        explicit = song.isExplicit == true,
+                    )
                 }
             }
             summary?.let { stats ->
-                val visibleTracks = remember(stats.songs, hideExplicit) { stats.songs.filter { !hideExplicit || it.song.isExplicit != true } }
+                val visibleTracks = remember(stats.songs, hideExplicit) {
+                    stats.songs.filter { !hideExplicit || it.song.isExplicit != true }
+                }
+                val numbers = remember(context) { NumberFormat.getIntegerInstance() }
                 if (recents.isEmpty() && visibleTracks.isEmpty() && stats.artists.isEmpty() && stats.albums.isEmpty()) {
                     Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(stringResource(R.string.history_empty), color = colors.onBackground, style = MaterialTheme.typography.titleMedium)
@@ -546,43 +551,113 @@ internal fun LocalUserProfileScreen(
                     }
                 }
                 if (visibleTracks.isNotEmpty()) {
-                    Column(verticalArrangement=Arrangement.spacedBy(12.dp)) {
-                        Text(stringResource(R.string.wavefold_top_tracks),color=colors.onBackground,style=MaterialTheme.typography.titleLarge)
-                        visibleTracks.take(5).forEach{ ranked ->
-                            Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
-                                AsyncImage(ranked.song.thumbnailUrl,null,Modifier.size(48.dp).clip(RoundedCornerShape(9.dp)),contentScale=ContentScale.Crop)
-                                Column(Modifier.weight(1f)){ExplicitContentTitle(ranked.song.title,ranked.song.isExplicit==true,MaterialTheme.typography.bodyLarge,colors.onBackground,badgeColor=colors.onSurfaceVariant);Text(ranked.song.artist,color=colors.onSurfaceVariant,maxLines=1)}
-                                Text("${ranked.plays}",color=colors.onBackground)
-                            }
-                        }
+                    ProfileListeningCard(stringResource(R.string.wavefold_top_tracks), visibleTracks.take(5)) { ranked ->
+                        ProfileListeningRow(
+                            artworkUrl = ranked.song.thumbnailUrl,
+                            title = ranked.song.title,
+                            subtitle = ranked.song.artist,
+                            explicit = ranked.song.isExplicit == true,
+                            count = numbers.format(ranked.plays),
+                        )
                     }
                 }
                 if (stats.artists.isNotEmpty()) {
-                    Column(verticalArrangement=Arrangement.spacedBy(12.dp)) {
-                        Text(stringResource(R.string.wavefold_top_artists),color=colors.onBackground,style=MaterialTheme.typography.titleLarge)
-                        stats.artists.take(5).forEach{entry->
-                            Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){
-                                AsyncImage(entry.artworkUrl,null,Modifier.size(48.dp).clip(CircleShape),contentScale=ContentScale.Crop)
-                                Text(entry.title,Modifier.weight(1f),color=colors.onBackground,maxLines=1,overflow=TextOverflow.Ellipsis);Text("${entry.plays}",color=colors.onBackground)
-                            }
-                        }
+                    ProfileListeningCard(stringResource(R.string.wavefold_top_artists), stats.artists.take(5)) { entry ->
+                        ProfileListeningRow(
+                            artworkUrl = entry.artworkUrl,
+                            title = entry.title,
+                            count = numbers.format(entry.plays),
+                            artist = true,
+                        )
                     }
                 }
                 if (stats.albums.isNotEmpty()) {
-                    Column(verticalArrangement=Arrangement.spacedBy(12.dp)) {
-                        Text(stringResource(R.string.wavefold_top_albums),color=colors.onBackground,style=MaterialTheme.typography.titleLarge)
-                        stats.albums.take(5).forEach{entry->
-                            Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)){
-                                AsyncImage(entry.artworkUrl,null,Modifier.size(48.dp).clip(RoundedCornerShape(9.dp)),contentScale=ContentScale.Crop)
-                                Text(entry.title,Modifier.weight(1f),color=colors.onBackground,maxLines=1,overflow=TextOverflow.Ellipsis);Text("${entry.plays}",color=colors.onBackground)
-                            }
-                        }
+                    ProfileListeningCard(stringResource(R.string.wavefold_top_albums), stats.albums.take(5)) { entry ->
+                        ProfileListeningRow(
+                            artworkUrl = entry.artworkUrl,
+                            title = entry.title,
+                            count = numbers.format(entry.plays),
+                        )
                     }
                 }
             }
             if (onManageAccount != null) {
                 TextButton(onClick = onManageAccount) { Text(stringResource(R.string.local_profile_youtube_account)) }
             }
+        }
+    }
+}
+
+/** Match the existing profile surfaces, without introducing new theme colors
+ * or costly per-row shadows. Each listening category is one floating card. */
+@Composable
+private fun <T> ProfileListeningCard(
+    title: String,
+    entries: List<T>,
+    row: @Composable (T) -> Unit,
+) {
+    if (entries.isEmpty()) return
+    val colors = MaterialTheme.colorScheme
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(28.dp),
+        color = colors.surfaceContainer,
+        contentColor = colors.onSurface,
+        shadowElevation = 1.dp,
+    ) {
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 16.dp)) {
+            Text(title, color = colors.onSurface, style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(bottom = 12.dp))
+            entries.forEachIndexed { index, entry ->
+                if (index > 0) {
+                    Box(Modifier.fillMaxWidth().padding(start = 60.dp, top = 9.dp, bottom = 9.dp)
+                        .height(1.dp).background(colors.outlineVariant.copy(alpha = .45f)))
+                }
+                row(entry)
+            }
+        }
+    }
+}
+
+@Composable
+private fun ProfileListeningRow(
+    artworkUrl: String?,
+    title: String,
+    subtitle: String? = null,
+    count: String? = null,
+    explicit: Boolean = false,
+    artist: Boolean = false,
+) {
+    val colors = MaterialTheme.colorScheme
+    val shape: Shape = if (artist) CircleShape else RoundedCornerShape(10.dp)
+    Row(
+        Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Box(Modifier.size(48.dp).clip(shape).background(colors.surfaceVariant),
+            contentAlignment = Alignment.Center) {
+            if (artworkUrl.isNullOrBlank()) {
+                Icon(if (artist) Icons.Rounded.Person else WavefoldIcons.MusicNote,
+                    contentDescription = null, tint = colors.onSurfaceVariant)
+            } else {
+                AsyncImage(artworkUrl, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            }
+        }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            if (subtitle != null) {
+                ExplicitContentTitle(title, explicit, MaterialTheme.typography.bodyLarge,
+                    colors.onSurface, badgeColor = colors.onSurfaceVariant)
+                Text(subtitle, color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodySmall,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis)
+            } else {
+                Text(title, color = colors.onSurface, style = MaterialTheme.typography.bodyLarge,
+                    maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
+        }
+        if (count != null) {
+            Text(count, color = colors.onSurfaceVariant, style = MaterialTheme.typography.labelLarge,
+                maxLines = 1)
         }
     }
 }

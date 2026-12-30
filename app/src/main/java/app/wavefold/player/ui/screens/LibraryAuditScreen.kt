@@ -123,7 +123,7 @@ internal fun LibraryAuditScreen(contentPadding: PaddingValues) {
             item {
                 SettingsGroup(topSpacing = 0.dp) {
                     LocalLibraryAudit.Kind.entries.forEachIndexed { index, kind ->
-                        if (index > 0) RowDivider()
+                        if (index > 0) SettingsRowGap()
                         SettingsRow(
                             title = stringResource(categoryTitle(kind)),
                             subtitle = stringResource(categoryHint(kind)),
