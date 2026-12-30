@@ -11,8 +11,18 @@ import zipfile
 
 def release_notes(version):
     label = "Experimental Aurora Editorial redesign" if "-redesign." in version else "Development beta" if "-beta" in version else "Stable release"
+    changes = (
+        "- Aurora Editorial Home, Library, Search and playback surfaces.\n"
+        "- Grouped offline search and local search history.\n"
+        "- Custom covers for Local Music and Liked Songs, with original covers retained as defaults.\n"
+        "- Internal Wavefold namespaces and native identifiers; compatibility migration for existing data.\n"
+        "- Experimental release only; back up your settings before switching channels.\n"
+        "- Real-device validation is still in progress.\n"
+        if version == "2.0.0-redesign.1" else ""
+    )
     return (
         f"# Wavefold {version}\n\n{label}. Local music player for Android.\n\n"
+        + changes +
         "- Universal APK and architecture-specific variants.\n"
         "- Signature and integrity verified by the release pipeline.\n"
         "- See the commit history and source code at this tag for details.\n"

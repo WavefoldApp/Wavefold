@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build the actual release variants with an ephemeral identity before moving a beta tag.
+# Build the actual release variants with an ephemeral identity before publishing a tag.
 # Run only in CI's disposable checkout; never use distribution credentials.
 set -euo pipefail
 if [[ -e keystore.properties || -e release-output ]]; then
@@ -23,9 +23,12 @@ import re
 version = re.search(r'extra\["wavefoldVersionName"\]\s*=\s*"([0-9]+\.[0-9]+\.[0-9]+)"', Path("build.gradle.kts").read_text())
 if version is None:
     raise ValueError("Expected project release version")
-print("v" + version.group(1) + "-beta")
+suffix = re.search(r'extra\["wavefoldReleaseSuffix"\].*?\.orElse\("([^"]+)"\)', Path("build.gradle.kts").read_text())
+if suffix is None:
+    raise ValueError("Expected default prerelease suffix")
+print("v" + version.group(1) + "-" + suffix.group(1))
 PY
 )"
-./gradlew :app:assembleProdRelease --no-build-cache --no-daemon --parallel --max-workers="${GRADLE_WORKERS:-3}" -Pwavefold.versionSuffix=beta
+./gradlew :app:assembleProdRelease --no-build-cache --no-daemon --parallel --max-workers="${GRADLE_WORKERS:-3}" -Pwavefold.versionSuffix="${tag#*-}"
 python3 .github/scripts/package_release.py "$tag"
 echo "Actual production APKs and embedded Wear companion verified with an ephemeral key."
