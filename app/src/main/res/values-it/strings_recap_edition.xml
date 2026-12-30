@@ -1,0 +1,9 @@
+<resources>
+    <string name="wavefold_recap_edition_finish_title">Porta il tuo %1$d con te</string>
+    <string name="wavefold_recap_edition_share">Condividi il riepilogo</string>
+    <string name="wavefold_recap_home_new">Nuovo</string>
+    <string name="wavefold_recap_home_headline">Il tuo anno in musica.</string>
+    <string name="wavefold_recap_home_subtitle">Una storia tutta tua.</string>
+    <string name="wavefold_recap_home_open">Vedi il mio Recap</string>
+    <string name="wavefold_recap_home_revisit">Rivivi il tuo anno in musica</string>
+</resources>

@@ -1,6 +1,10 @@
 package app.wavefold.player.ui.screens
 
+import android.text.format.Formatter
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.fillMaxWidth
+import app.wavefold.player.ui.components.UpdateCardAction
+import app.wavefold.player.ui.components.updateChannelLabel
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -39,7 +43,7 @@ fun WavefoldUpdatesScreen(contentPadding: PaddingValues, onOpenUpdate: () -> Uni
     val uri = LocalUriHandler.current
 
     LaunchedEffect(Unit) {
-        if (AppUpdateChecker.checkState.value == AppUpdateChecker.CheckState.Idle) AppUpdateChecker.check()
+        AppUpdateChecker.check()
     }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(contentPadding)) {
@@ -48,7 +52,7 @@ fun WavefoldUpdatesScreen(contentPadding: PaddingValues, onOpenUpdate: () -> Uni
             Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Wavefold ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.titleLarge,
                     color = MaterialTheme.colorScheme.onSurface)
-                Text(stringResource(if (channel == AppUpdateChecker.UpdateChannel.BETA) R.string.wavefold_update_beta else R.string.wavefold_update_stable),
+                Text(stringResource(channel.updateChannelLabel()),
                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 val status = when (state) {
                     AppUpdateChecker.CheckState.Idle -> stringResource(R.string.wavefold_update_check)
@@ -60,11 +64,6 @@ fun WavefoldUpdatesScreen(contentPadding: PaddingValues, onOpenUpdate: () -> Uni
                 }
                 Text(status, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
             }
-            if (update != null) {
-                SettingsRowGap()
-                SettingsRow(icon = SfIcons.Download, title = stringResource(R.string.software_update),
-                    subtitle = "Wavefold ${update?.version}", onClick = onOpenUpdate)
-            }
             if (AppUpdateChecker.supported) {
                 SettingsRowGap()
                 SettingsRow(icon = SfIcons.Cached, title = stringResource(R.string.wavefold_update_check),
@@ -74,20 +73,29 @@ fun WavefoldUpdatesScreen(contentPadding: PaddingValues, onOpenUpdate: () -> Uni
                     onClick = { scope.launch { AppUpdateChecker.check() } })
             }
         }
+        update?.let { available ->
+            SettingsGroup(header = stringResource(R.string.software_update)) {
+                Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("Wavefold ${available.version}", style = MaterialTheme.typography.headlineSmall,
+                        color = MaterialTheme.colorScheme.onSurface)
+                    available.apkSize?.takeIf { it > 0 }?.let {
+                        Text(Formatter.formatShortFileSize(context, it), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    UpdateCardAction(stringResource(if (download is AppUpdateChecker.DownloadState.Ready) R.string.install_now
+                        else if (available.apkUrl != null) R.string.software_update else R.string.open_releases_page),
+                        primary = true, onClick = onOpenUpdate)
+                }
+            }
+        }
         if (AppUpdateChecker.supported) {
             ChoiceGroup(
                 header = stringResource(R.string.wavefold_update_channel),
                 options = AppUpdateChecker.UpdateChannel.entries,
                 selected = channel,
-                label = {
-                    stringResource(
-                        if (it == AppUpdateChecker.UpdateChannel.BETA) R.string.wavefold_update_beta
-                        else R.string.wavefold_update_stable,
-                    )
-                },
+                label = { stringResource(it.updateChannelLabel()) },
                 enabled = { state != AppUpdateChecker.CheckState.Checking &&
                     download !is AppUpdateChecker.DownloadState.Downloading },
-                footer = stringResource(R.string.wavefold_update_channel_help),
+                footer = stringResource(R.string.wavefold_update_channel_help) + " " + stringResource(R.string.wavefold_update_experimental_help),
             ) { selected ->
                 scope.launch { AppUpdateChecker.selectChannel(context.applicationContext, selected) }
             }

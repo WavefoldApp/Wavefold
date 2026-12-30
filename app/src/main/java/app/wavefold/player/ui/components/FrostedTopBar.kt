@@ -31,9 +31,8 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.CornerBasedShape
-import androidx.compose.material.icons.Icons
 import app.wavefold.player.ui.icons.SfIcons
-import androidx.compose.material.icons.rounded.Person
+import app.wavefold.player.ui.icons.WavefoldIcons
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -180,6 +179,8 @@ fun FrostedTopBar(
      * Root tabs have no back button there for it to collide with.
      */
     accessory: (@Composable () -> Unit)? = null,
+    /** Root Home can present its empty profile glyph without an outer badge. */
+    plainActions: Boolean = false,
     actions: @Composable () -> Unit = {},
 ) {
     val reduceDynamicBlur = useSolidScrollChrome()
@@ -335,7 +336,7 @@ fun FrostedTopBar(
                     Spacer(Modifier.width(ACCESSORY_GAP))
                 }
                 if (useFloatingChrome) {
-                    ArtworkPageActions(hazeState = backButtonHazeState, content = actions)
+                    ArtworkPageActions(hazeState = backButtonHazeState, framed = !plainActions, content = actions)
                 } else {
                     actions()
                 }
@@ -384,11 +385,12 @@ internal fun ArtworkPageControlButton(
 private fun ArtworkPageActions(
     hazeState: HazeState?,
     modifier: Modifier = Modifier,
+    framed: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     ActionsRow(
         modifier = modifier
-            .then(artworkPageSurface(shape = CircleShape, hazeState = hazeState))
+            .then(if (framed) artworkPageSurface(shape = CircleShape, hazeState = hazeState) else Modifier)
             // Keep the right edge fixed while a new action opens room to its
             // left. The surface itself therefore grows instead of jumping to
             // its new width in a single frame.
@@ -518,7 +520,7 @@ private fun artworkPageSurface(
 /**
  * The profile button in the floating bar. Prefer the local profile image,
  * retain the account image as an optional fallback, and otherwise use the
- * person glyph in the same circular frame.
+ * standalone Wavefold profile glyph without a surrounding frame.
  */
 @Composable
 fun TopBarAccountButton(
@@ -565,21 +567,12 @@ fun TopBarAccountButton(
                     .thumbnailBorder(CircleShape),
             )
         } else {
-            Box(
-                modifier = Modifier
-                    .size(AVATAR_SIZE)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.surfaceVariant)
-                    .thumbnailBorder(CircleShape),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    Icons.Rounded.Person,
-                    contentDescription = label,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(18.dp),
-                )
-            }
+            Icon(
+                WavefoldIcons.Profile,
+                contentDescription = label,
+                tint = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.size(26.dp),
+            )
         }
     }
 }

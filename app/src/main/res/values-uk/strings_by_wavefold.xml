@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="by_wavefold">By Wavefold</string>
+    <string name="wavefold_greeting_named">%1$s, %2$s</string>
+    <string name="by_wavefold_morning">Ранок</string>
+    <string name="by_wavefold_afternoon">День</string>
+    <string name="by_wavefold_night">Вечір</string>
+    <string name="by_wavefold_dawn">Пізня ніч</string>
+    <string name="by_wavefold_for_you">Для вас</string>
+    <string name="by_wavefold_rediscover">Відкрийте знову</string>
+    <string name="by_wavefold_discovery">Дослідіть бібліотеку</string>
+    <string name="by_wavefold_daypart_description">Щоденна добірка відповідно до місцевих звичок слухання.</string>
+    <string name="by_wavefold_for_you_description">Музика на основі прослуховувань та улюбленого.</string>
+    <string name="by_wavefold_rediscover_description">Музика, яку ви давно не слухали.</string>
+    <string name="by_wavefold_discovery_description">Відкрийте ще не прослухану музику у бібліотеці.</string>
+    <string name="wavefold_greeting_dawn">Доброї ночі</string>
+    <string name="wavefold_greeting_morning">Доброго ранку</string>
+    <string name="wavefold_greeting_afternoon">Добрий день</string>
+    <string name="wavefold_greeting_night">Добрий вечір</string>
+    <string name="wavefold_home_greeting">Вітання на головній</string>
+    <string name="wavefold_home_greeting_description">Замінює головний заголовок особистим вітанням.</string>
+    <string name="wavefold_day_atmosphere">Атмосфера дня</string>
+    <string name="wavefold_day_atmosphere_description">М’які градієнти змінюються залежно від часу доби.</string>
+</resources>

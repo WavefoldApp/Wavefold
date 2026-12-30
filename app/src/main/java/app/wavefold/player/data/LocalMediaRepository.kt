@@ -37,7 +37,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlin.coroutines.resume
 import java.io.File
 import java.util.Locale
-import java.util.concurrent.atomic.AtomicLong
+import kotlinx.coroutines.flow.update
 
 object LocalMediaRepository {
 
@@ -262,23 +262,24 @@ object LocalMediaRepository {
      * the exact old cache key and notify the projection, independent of whether
      * the scanner has already incremented the modified time. */
     internal fun refreshEditedTags(context:Context,song:Song) {
+        synchronized(aliasCache) { aliasCache.keys.removeAll { it.uri == song.localUri } }
         runCatching { localTags(context,song,force=true) }
-        SmartTrackMetadataRepository.invalidateEditedTrack(context,song)
         noteChangedMetadata(listOf(song))
         _declaredAdvisoryUpdates.value++
-        mediaRevision.incrementAndGet()
+        invalidateMedia()
     }
 
     /** Reindex a completed batch without publishing an intermediate list per track. */
     internal fun refreshEditedTagsBatch(context:Context,songs:List<Song>) {
         if(songs.isEmpty())return
+        val editedUris = songs.mapNotNull { it.localUri }.toHashSet()
+        synchronized(aliasCache) { aliasCache.keys.removeAll { it.uri in editedUris } }
         songs.forEach{song->
             runCatching{localTags(context,song,force=true)}
-            SmartTrackMetadataRepository.invalidateEditedTrack(context,song)
         }
         noteChangedMetadata(songs)
         _declaredAdvisoryUpdates.value++
-        mediaRevision.incrementAndGet()
+        invalidateMedia()
     }
 
     private fun localTags(context: Context, song: Song, persist: Boolean = true, force: Boolean = false): ExplicitAudioTags.FileTags? {
@@ -464,6 +465,11 @@ object LocalMediaRepository {
     /** The selected SAF grant is the only extra scope. Never enumerate other
      * providers, other folders or network storage just to find an alias.
      * MediaStore paths deduplicate rows before any file/metadata open. */
+    private data class AliasFingerprint(val uri: String, val modifiedMs: Long, val size: Long)
+    private val aliasCache = object : LinkedHashMap<AliasFingerprint, Song>(128, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<AliasFingerprint, Song>?) = size > 2048
+    }
+
     private fun scanUnindexedAacAlac(
         context:Context, treeUri:String, filter:Boolean, indexed:List<Song>,
         signal:CancellationSignal, accept:(Song)->Unit,
@@ -484,6 +490,7 @@ object LocalMediaRepository {
             DocumentsContract.Document.COLUMN_DISPLAY_NAME,
             DocumentsContract.Document.COLUMN_MIME_TYPE,
             DocumentsContract.Document.COLUMN_LAST_MODIFIED,
+            DocumentsContract.Document.COLUMN_SIZE,
         )
         val resolver=context.contentResolver
         while(pending.isNotEmpty()) {
@@ -512,6 +519,18 @@ object LocalMediaRepository {
                         if(!isInFolder(path,folder) || normalized in known || isWhatsAppDirectory(path,null))continue
                         if(filter && !isEligibleLocalMusic(0,name,path))continue
                         val uri=DocumentsContract.buildDocumentUriUsingTree(tree,id)
+                        val modifiedMs = rows.getLong(3)
+                        val size = rows.getLong(4)
+                        val fingerprint = AliasFingerprint(uri.toString(), modifiedMs, size)
+                        val cached = if (modifiedMs > 0 && size > 0) synchronized(aliasCache) { aliasCache[fingerprint] } else null
+                        if (cached != null) {
+                            val duration = LocalAdvisoryMatch.seconds(cached.durationText)?.toLong()?.times(1000L) ?: 0L
+                            if (!filter || isEligibleLocalMusic(duration,name,path)) {
+                                known.add(normalized)
+                                accept(cached)
+                            }
+                            continue
+                        }
                         // File aliases can be arbitrary bytes, so identify
                         // actual AAC/ALAC before adopting an unscanned row.
                         val codec=runCatching {
@@ -520,10 +539,11 @@ object LocalMediaRepository {
                             }
                         }.getOrNull() ?: continue
                         if(codec!=LocalAacAlacMetadata.AAC && codec!=LocalAacAlacMetadata.ALAC)continue
-                        val modified=rows.getLong(3).takeIf { it>0 }?.div(1000L)
+                        val modified=modifiedMs.takeIf { it>0 }?.div(1000L)
                         val song=buildSongFromUri(context,uri.toString(),name,localPath=path,modifiedSeconds=modified)
                         val duration=LocalAdvisoryMatch.seconds(song.durationText)?.toLong()?.times(1000L) ?: 0L
                         if(filter && !isEligibleLocalMusic(duration,name,path))continue
+                        if (modifiedMs > 0 && size > 0 && song.durationText != null) synchronized(aliasCache) { aliasCache[fingerprint] = song }
                         known.add(normalized)
                         accept(song)
                     }
@@ -541,7 +561,28 @@ object LocalMediaRepository {
     private fun String?.cleanTag(): String? =
         takeUnless { it.isNullOrBlank() || it == "<unknown>" }
 
-    private val mediaRevision = AtomicLong()
+    // StateFlow coalesces bursts of scanner notifications; the ViewModel
+    // observes it only while the application is visible.
+    private val mediaRevision = MutableStateFlow(0L)
+    internal val mediaChanges = mediaRevision.asStateFlow()
+    private fun invalidateMedia() { mediaRevision.update { it + 1L } }
+
+    private data class RawSnapshot(val scope: ScanKey, val token: String?, val generation: String?, val rows: List<Song>)
+    // All reads run within localSongsCache's single-flight mutex.
+    @Volatile private var rawSnapshot: RawSnapshot? = null
+
+    /** A cheap foreground check catches missed MediaStore notifications. On
+     * older Android the ordinary time-limited snapshot is the fallback. */
+    internal suspend fun checkForMediaChanges(context: Context): Boolean = withContext(Dispatchers.IO) {
+        if (!hasStoragePermission(context)) return@withContext false
+        val key = scanKey(context)
+        val prior = rawSnapshot ?: return@withContext true
+        val token = LocalMediaDiskIndex.scope(context, key.treeUri, key.filterNonMusic, key.downloads)
+        if (token == null) return@withContext true
+        val changed = prior.scope != key.copy(revision = 0L) || prior.token != token
+        if (changed) invalidateMedia()
+        changed
+    }
     private val localSongsCache =
         LocalLibrarySnapshotCache<ScanKey, List<Song>>(120_000L, SystemClock::elapsedRealtime)
     private var observer: ContentObserver? = null
@@ -568,7 +609,7 @@ object LocalMediaRepository {
         runCatching {
             val listener = object : ContentObserver(null) {
                 override fun onChange(selfChange: Boolean) {
-                    mediaRevision.incrementAndGet()
+                    invalidateMedia()
                 }
             }
             context.applicationContext.contentResolver.registerContentObserver(
@@ -587,7 +628,7 @@ object LocalMediaRepository {
     )
 
     private fun scanKey(context: Context) = ScanKey(
-        mediaRevision.get(), hasStoragePermission(context), AppSettings.filterNonMusicAudio.value,
+        mediaRevision.value, hasStoragePermission(context), AppSettings.filterNonMusicAudio.value,
         AppSettings.localMusicFolderUri.value, Downloads.saved.value,
     )
 
@@ -601,7 +642,7 @@ object LocalMediaRepository {
 
     /** User-initiated refresh skips a still-fresh snapshot, without clearing the last UI result. */
     suspend fun refreshLocalMusic(context: Context, onProgress: ((List<Song>) -> Unit)? = null): List<Song>? {
-        mediaRevision.incrementAndGet()
+        invalidateMedia()
         return localMusic(context, keepOnFailure = true, onProgress = onProgress, forceScan = true)
     }
 
@@ -610,6 +651,8 @@ object LocalMediaRepository {
         if (!hasStoragePermission(context)) {
             localSongsCache.clear()
             projectedSnapshot = null
+            rawSnapshot = null
+            synchronized(aliasCache) { aliasCache.clear() }
             return@withContext emptyList()
         }
         observeMediaChanges(context)
@@ -637,15 +680,33 @@ object LocalMediaRepository {
 
     private suspend fun readMediaStore(context: Context, key: ScanKey, onProgress: ((List<Song>) -> Unit)?, forceScan:Boolean=false): List<Song>? {
         val token = LocalMediaDiskIndex.scope(context,key.treeUri,key.filterNonMusic,key.downloads)
+        val scope = key.copy(revision = 0L)
+        val previous = rawSnapshot?.takeIf { it.scope == scope }
+        // Provider generation is unchanged: keep the exact same RAM snapshot
+        // rather than decoding every SQLite row again after an observer burst.
         val stored = runCatching { LocalMediaDiskIndex.generation(context,token) }.getOrNull()
+        if (!forceScan && token != null && previous != null && previous.token == token && previous.generation == stored && stored != null) {
+            return previous.rows
+        }
         if (!forceScan && stored != null) {
             val rows = readDiskRows(context,stored,onProgress=onProgress)
             if (rows != null && LocalMediaDiskIndex.scope(context,key.treeUri,key.filterNonMusic,key.downloads)==token &&
-                runCatching { LocalMediaDiskIndex.generation(context,token) }.getOrNull()==stored) return rows
+                runCatching { LocalMediaDiskIndex.generation(context,token) }.getOrNull()==stored) {
+                val stable = if (previous != null && previous.rows == rows) previous.rows else rows
+                rawSnapshot = RawSnapshot(scope, token, stored, stable)
+                return stable
+            }
         }
         // A disk-space/database problem never prevents ordinary music access.
-        return readMediaStoreRows(context,key,token,useDisk=true,onProgress=onProgress)
-            ?: readMediaStoreRows(context,key,null,useDisk=false,onProgress=onProgress)
+        val rows = readMediaStoreRows(context,key,token,useDisk=true,onProgress=onProgress,previous=previous)
+            ?: readMediaStoreRows(context,key,null,useDisk=false,onProgress=onProgress,previous=previous)
+            ?: return null
+        val latest = LocalMediaDiskIndex.scope(context,key.treeUri,key.filterNonMusic,key.downloads)
+        val stableToken = token?.takeIf { it == latest }
+        val generation = runCatching { LocalMediaDiskIndex.generation(context,stableToken) }.getOrNull()
+        val stableRows = if (previous != null && (previous.rows === rows || previous.rows == rows)) previous.rows else rows
+        rawSnapshot = RawSnapshot(scope, stableToken, generation, stableRows)
+        return stableRows
     }
 
     private suspend fun readDiskRows(context: Context, generation: String, term: String = "",
@@ -673,7 +734,7 @@ object LocalMediaRepository {
     }
 
     private suspend fun readMediaStoreRows(context: Context, key: ScanKey, token: String?, useDisk: Boolean,
-                                           onProgress: ((List<Song>) -> Unit)? = null): List<Song>? {
+                                           onProgress: ((List<Song>) -> Unit)? = null, previous: RawSnapshot? = null): List<Song>? {
         val songs = ArrayList<Song>()
         val milestones = LocalProgressMilestones()
         val videoIdByUri = key.downloads.entries.associate { (id, uri) -> uri to id }
@@ -718,7 +779,9 @@ object LocalMediaRepository {
             if (!continuation.isActive) return@suspendCancellableCoroutine
             var writer: LocalMediaDiskIndex.Writer? = null
             val result = try {
-                if (useDisk) writer=LocalMediaDiskIndex.writer(context)
+                // On refresh defer writes until we know the snapshot changed.
+                // Cold imports retain the original bounded streaming writer.
+                if (useDisk && previous == null) writer=LocalMediaDiskIndex.writer(context)
                 val finished = context.contentResolver.query(
                     MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
                     AUDIO_PROJECTION,
@@ -764,6 +827,22 @@ object LocalMediaRepository {
                         writer?.add(song)
                         songs.add(song)
                         if(onProgress!=null && milestones.reached(songs.size))onProgress(songs.toList())
+                    }
+                    signal.throwIfCanceled()
+                    if (useDisk && previous != null) {
+                        val latest = LocalMediaDiskIndex.scope(context,key.treeUri,key.filterNonMusic,key.downloads)
+                        val stableToken = token?.takeIf { it == latest }
+                        if (stableToken != null && previous.generation != null && previous.rows == songs &&
+                            LocalMediaDiskIndex.rebindUnchanged(context, previous.token, previous.generation, stableToken)) {
+                            if (continuation.isActive) continuation.resume(previous.rows)
+                            return@suspendCancellableCoroutine
+                        }
+                        // Only changed catalogs need a new atomic generation.
+                        writer = LocalMediaDiskIndex.writer(context)
+                        songs.forEachIndexed { index, song ->
+                            if ((index and 255) == 0) signal.throwIfCanceled()
+                            writer?.add(song)
+                        }
                     }
                     val index=writer
                     if (index != null) {

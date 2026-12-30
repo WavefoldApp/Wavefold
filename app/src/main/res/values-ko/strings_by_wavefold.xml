@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="by_wavefold">By Wavefold</string>
+    <string name="wavefold_greeting_named">%1$s, %2$s</string>
+    <string name="by_wavefold_morning">아침</string>
+    <string name="by_wavefold_afternoon">오후</string>
+    <string name="by_wavefold_night">밤</string>
+    <string name="by_wavefold_dawn">새벽</string>
+    <string name="by_wavefold_for_you">나를 위한 음악</string>
+    <string name="by_wavefold_rediscover">다시 발견하기</string>
+    <string name="by_wavefold_discovery">라이브러리 탐색</string>
+    <string name="by_wavefold_daypart_description">로컬 감상 습관에 맞춘 매일의 선곡.</string>
+    <string name="by_wavefold_for_you_description">감상 및 즐겨찾기를 바탕으로 고른 음악.</string>
+    <string name="by_wavefold_rediscover_description">한동안 듣지 않았던 음악.</string>
+    <string name="by_wavefold_discovery_description">라이브러리에서 아직 듣지 않은 음악을 발견하세요.</string>
+    <string name="wavefold_greeting_dawn">좋은 새벽이에요</string>
+    <string name="wavefold_greeting_morning">좋은 아침이에요</string>
+    <string name="wavefold_greeting_afternoon">좋은 오후예요</string>
+    <string name="wavefold_greeting_night">좋은 저녁이에요</string>
+    <string name="wavefold_home_greeting">홈 인사말</string>
+    <string name="wavefold_home_greeting_description">홈 제목을 개인 인사말로 변경합니다.</string>
+    <string name="wavefold_day_atmosphere">하루의 분위기</string>
+    <string name="wavefold_day_atmosphere_description">시간대에 따라 부드러운 그라데이션이 변합니다.</string>
+</resources>

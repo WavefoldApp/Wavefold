@@ -1,0 +1,9 @@
+<resources>
+    <string name="onboarding_welcome_title">歡迎使用 Wavefold。</string>
+    <string name="onboarding_welcome_hint">為你的音樂收藏打造的播放器。</string>
+    <string name="onboarding_profile_heading">你的空間，你的風格。</string>
+    <string name="onboarding_library_heading">你的音樂庫從這裡開始。</string>
+    <string name="onboarding_optional_step">選用步驟</string>
+    <string name="onboarding_step_count">第 %1$d 步，共 %2$d 步</string>
+    <string name="onboarding_local_privacy">檔案保留在你的裝置上。無需帳戶或網路即可聆聽。</string>
+</resources>

@@ -10,4 +10,6 @@
     <string name="wavefold_update_stable">स्थिर चैनल</string>
     <string name="wavefold_update_channel">अपडेट चैनल</string>
     <string name="wavefold_update_channel_help">बीटा में परीक्षण और स्थिर अपडेट शामिल हैं। स्थिर चैनल को केवल स्थिर अपडेट मिलते हैं। चैनल बदलने से कभी पुराना संस्करण इंस्टॉल नहीं होता।</string>
+    <string name="wavefold_update_experimental">प्रायोगिक चैनल</string>
+    <string name="wavefold_update_experimental_help">प्रायोगिक चैनल को केवल नए डिज़ाइन वाली रिलीज़ मिलती हैं।</string>
 </resources>

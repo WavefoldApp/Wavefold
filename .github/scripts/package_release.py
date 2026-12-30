@@ -27,7 +27,22 @@ def release_notes(version):
             "- Settings retain their categories, remove internal dividers and use compact theme-aware switches.\n"
             "- Existing mini player and navigation are unchanged.\n"
             "- Experimental release only; back up your settings before switching channels. Real-device validation is still in progress.\n"
-        ) if version == "2.0.0-redesign.2" else ""
+        ) if version == "2.0.0-redesign.2" else (
+            "- By Wavefold: seven original editorial mix covers, personalized local recommendations, time-of-day greetings and gentle atmospheric gradients.\n"
+            "- Equal-sized recently played cards, symmetrical carousel previews, a custom unframed profile glyph and rounded, spaced collection and ranking rows.\n"
+            "- Replay Editorial: listening charts by period and floating track, artist, album and genre rankings.\n"
+            "- Recap Aurora: yearly artwork and visual stories, a matching playlist cover, plus a Home announcement that becomes a compact card above Statistics after viewing.\n"
+            "- Automatic local library refresh coalesces file changes, reuses unchanged indexes and keeps the current library visible during scans.\n"
+            "- Faster foreground update checks, correct Experimental channel selection and a redesigned update dialog.\n"
+            "- Correct full-screen artwork edges, animate the queue action into the center, and use simpler default player controls.\n"
+            "- Liked Songs accepts tracks through the like action only; retired rule-based smart playlists and Best Part are removed.\n"
+            "- Remove obsolete streaming sign-in UI and playback tracking while preserving local data compatibility.\n"
+            "- Redesigned three-step welcome flow with a restrained brand accent, existing profile media editor and the Library's Local Music cover. Account and folder setup remain optional.\n"
+            "- Use descriptive internal names for search, Recap artwork, Replay overview and By Wavefold mix resources without changing stored playlist identities.\n"
+            "- Use the same annual Recap palette in exported posters; fix malformed localized XML and validate every resource file.\n"
+            "- Updated translations for 25 languages and expanded regression coverage.\n"
+            "- Experimental release only; back up your settings before switching channels. Real-device validation is still in progress.\n"
+        ) if version == "2.0.0-redesign.3" else ""
     )
     return (
         f"# Wavefold {version}\n\n{label}. Local music player for Android.\n\n"

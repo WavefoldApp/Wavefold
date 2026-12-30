@@ -1,0 +1,6 @@
+<resources>
+    <string name="local_search_all">Tutti</string>
+    <string name="local_search_hint">Cerca nella tua libreria</string>
+    <string name="local_search_explore">Esplora la tua libreria</string>
+    <string name="local_search_best">Miglior risultato</string>
+</resources>

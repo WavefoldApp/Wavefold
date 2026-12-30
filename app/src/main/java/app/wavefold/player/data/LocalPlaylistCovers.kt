@@ -78,17 +78,41 @@ internal object LocalPlaylistCovers {
         val bitmap = android.graphics.Bitmap.createBitmap(512, 512, android.graphics.Bitmap.Config.ARGB_8888)
         try {
             val canvas = android.graphics.Canvas(bitmap)
-            val cover = context.getDrawable(app.wavefold.player.R.drawable.wavefold_recap_cover)
-                ?: throw IOException("Missing recap artwork")
-            cover.setBounds(0, 0, 512, 512)
-            cover.draw(canvas)
-            val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
-                color = android.graphics.Color.WHITE
-                textAlign = android.graphics.Paint.Align.CENTER
-                typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
-                textSize = 86f
+            val edition = app.wavefold.player.data.stats.RecapEditionArtwork.forYear(year)
+            val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+            paint.shader = android.graphics.LinearGradient(
+                0f, 0f, 512f, 512f, intArrayOf(edition.dark, edition.light, edition.mid), null,
+                android.graphics.Shader.TileMode.CLAMP,
+            )
+            canvas.drawRect(0f, 0f, 512f, 512f, paint)
+            paint.shader = null
+            paint.color = edition.accent
+            paint.alpha = 78
+            paint.strokeWidth = 1.8f
+            paint.style = android.graphics.Paint.Style.STROKE
+            repeat(12) { strand ->
+                val path = android.graphics.Path()
+                repeat(65) { step ->
+                    val x = step / 64f
+                    val y = edition.contour(x, strand)
+                    if (step == 0) path.moveTo(x * 512f, y * 512f) else path.lineTo(x * 512f, y * 512f)
+                }
+                canvas.drawPath(path, paint)
             }
-            canvas.drawText(year.toString(), 256f, 428f, paint)
+            paint.style = android.graphics.Paint.Style.FILL
+            paint.color = android.graphics.Color.WHITE
+            paint.alpha = 255
+            context.getDrawable(app.wavefold.player.R.drawable.ic_logo)?.mutate()?.apply {
+                setTint(android.graphics.Color.WHITE)
+                setBounds(30, 30, 85, 66)
+                draw(canvas)
+            }
+            paint.textAlign = android.graphics.Paint.Align.LEFT
+            paint.typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
+            paint.textSize = 58f
+            canvas.drawText("Recap", 30f, 370f, paint)
+            paint.textSize = 100f
+            canvas.drawText(year.toString(), 25f, 468f, paint)
             return bitmap
         } catch (error: Exception) {
             bitmap.recycle()

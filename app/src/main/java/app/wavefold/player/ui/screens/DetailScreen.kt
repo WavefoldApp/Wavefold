@@ -1,5 +1,6 @@
 package app.wavefold.player.ui.screens
 
+import app.wavefold.player.ui.components.collectionRowFrame
 import app.wavefold.player.data.model.visibleSongs
 
 import app.wavefold.player.ui.components.trackArtSize
@@ -65,7 +66,6 @@ import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Folder
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -184,9 +184,7 @@ import androidx.compose.ui.text.TextStyle
 import app.wavefold.player.ui.components.LIBRARY_GRID_SPACING
 import app.wavefold.player.ui.components.MessageState
 import app.wavefold.player.ui.components.PAGE_GUTTER
-import app.wavefold.player.ui.components.NUMBERED_ROW_DIVIDER_INSET
 import app.wavefold.player.ui.components.RowMoreButton
-import app.wavefold.player.ui.components.ROW_DIVIDER_INSET
 import app.wavefold.player.ui.components.SHELF_CARD_WIDTH
 import app.wavefold.player.ui.components.SongRow
 import app.wavefold.player.ui.components.SearchPlayingBars
@@ -988,11 +986,7 @@ fun DetailScreen(
                     // already the largest thing on the page — Apple Music
                     // numbers those rows instead, and so does this.
                     val numbered = page.type == BrowseType.ALBUM
-                    // Albums, EPs and singles share ALBUM; saved Recaps and
-                    // automatic mixes share PLAYLIST. Keep artist search and
-                    // device-folder rows in their existing layout.
-                    val roundedTracks = !isArtist && (numbered || page.type == BrowseType.PLAYLIST)
-                    val rowShape = RoundedCornerShape(14.dp)
+                    // All music rows use the shared collection card shape.
                     val isCurrentRow = playingRowMatcher(queue, currentSong)
                     if (matches.isEmpty() && state.data.isNotEmpty()) {
                         item(key = "no-matches") {
@@ -1016,15 +1010,9 @@ fun DetailScreen(
                             },
                             onLongPress = { onSongLongPress(song) },
                             onSwipeToQueue = { onSongSwipe(song) },
-                            modifier = if (roundedTracks) Modifier.fillMaxWidth()
-                                .padding(horizontal = 12.dp, vertical = 3.dp)
-                                .clip(rowShape) else Modifier,
-                            // Paint the rounded card on the swiping foreground
-                            // so revealing the queue action does not leave a band.
-                            rowBackground = if (roundedTracks) {
-                                if (isCurrent) palette.elevated
-                                else androidx.compose.ui.graphics.lerp(palette.background, palette.elevated, .70f)
-                            } else Color.Transparent,
+                            // Keep the rounded swipe foreground opaque and tinted to the page.
+                            rowBackground = if (isCurrent) palette.elevated
+                                else androidx.compose.ui.graphics.lerp(palette.background, palette.elevated, .70f),
                             // The track's place on the release, not its place in
                             // what the filter — or a sort — left standing.
                             trackNumber = originalTrackNumbers[song.videoId].takeIf { numbered },
@@ -1034,17 +1022,9 @@ fun DetailScreen(
                             isPlaying = isCurrent && isPlaying,
                             activeTint = palette.accent,
                             searchPlayingStyle = true,
-                            lowCostScrolling = roundedTracks && song.localUri != null,
+                            lowCostScrolling = song.localUri != null,
                         )
-                        if (!roundedTracks && position < matches.lastIndex) {
-                            HorizontalDivider(
-                                modifier = Modifier.padding(
-                                    start = if (numbered) NUMBERED_ROW_DIVIDER_INSET else ROW_DIVIDER_INSET,
-                                ),
-                                thickness = 0.5.dp,
-                                color = palette.divider,
-                            )
-                        }
+
                     }
                 }
             }
@@ -1070,13 +1050,7 @@ fun DetailScreen(
                         isCurrent = isSuggestedCurrent(song),
                         isPlaying = isSuggestedCurrent(song) && isPlaying,
                     )
-                    if (index < suggested.lastIndex) {
-                        HorizontalDivider(
-                            modifier = Modifier.padding(start = ROW_DIVIDER_INSET),
-                            thickness = 0.5.dp,
-                            color = palette.divider,
-                        )
-                    }
+
                 }
             }
 
@@ -2305,9 +2279,9 @@ private fun CompactSongRow(
 ) {
     Row(
         modifier = Modifier
-            .fillMaxWidth()
+            .collectionRowFrame(androidx.compose.ui.graphics.lerp(palette.background, palette.elevated, .70f), horizontal = 0.dp)
             .longPressMenuClickable(onClick = onClick, onLongClick = onLongPress)
-            .padding(vertical = 4.dp),
+            .padding(horizontal = 8.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.trackArtSize(48.dp, song.isVideo)) {
@@ -2365,13 +2339,13 @@ private fun SuggestedSongRow(
 ) {
     Row(
         modifier = Modifier
-            .fillMaxWidth()
+            .collectionRowFrame(androidx.compose.ui.graphics.lerp(palette.background, palette.elevated, .70f), horizontal = 12.dp)
             .longPressMenuClickable(
                 onClick = onClick,
                 onLongClick = onLongPress,
                 liftPadding = PaddingValues(horizontal = PAGE_GUTTER),
             )
-            .padding(horizontal = PAGE_GUTTER, vertical = 4.dp),
+            .padding(horizontal = 12.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.trackArtSize(52.dp, song.isVideo)) {

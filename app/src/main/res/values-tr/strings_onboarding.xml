@@ -1,0 +1,9 @@
+<resources>
+    <string name="onboarding_welcome_title">Wavefold’a hoş geldin.</string>
+    <string name="onboarding_welcome_hint">Koleksiyonun için tasarlanmış bir oynatıcı.</string>
+    <string name="onboarding_profile_heading">Senin alanın. Senin kimliğin.</string>
+    <string name="onboarding_library_heading">Kitaplığın burada başlıyor.</string>
+    <string name="onboarding_optional_step">İsteğe bağlı adım</string>
+    <string name="onboarding_step_count">%1$d / %2$d</string>
+    <string name="onboarding_local_privacy">Dosyaların cihazında kalır. Hesap veya internet bağlantısı olmadan dinle.</string>
+</resources>

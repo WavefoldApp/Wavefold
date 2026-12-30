@@ -365,16 +365,11 @@ internal fun SheetTopBar(
 private fun PlaylistRow(playlist: UserPlaylist, selected: Boolean, onClick: () -> Unit) {
     Row(
         modifier = Modifier
-            .fillMaxWidth()
+            .collectionRowFrame(collectionRowFill())
             .clickable(onClick = onClick)
-            .padding(horizontal = 22.dp, vertical = 8.dp),
+            .padding(horizontal = 10.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (playlist.playlistId == app.wavefold.player.data.OfflinePlaylists.LIKED_ID ||
-            app.wavefold.player.data.OfflinePlaylists.isLikedPage(playlist.playlistId)
-        ) {
-            LikedMusicCollectionCover(Modifier.size(44.dp).clip(RoundedCornerShape(7.dp)))
-        } else {
         AsyncImage(
             model = playlist.thumbnailUrl.artworkAt(ROW_ART_PX),
             contentDescription = null,
@@ -384,7 +379,6 @@ private fun PlaylistRow(playlist: UserPlaylist, selected: Boolean, onClick: () -
                 .thumbnailBorder(RoundedCornerShape(7.dp))
                 .background(MaterialTheme.colorScheme.surfaceVariant),
         )
-        }
         Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {
             Text(
@@ -461,7 +455,7 @@ private fun NewPlaylistForm(
                     )
                     Text(
                         text = stringResource(
-                            if (offline) R.string.saved_on_this_device else R.string.saved_to_youtube_music_account,
+                            R.string.saved_on_this_device,
                         ),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,

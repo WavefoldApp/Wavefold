@@ -34,7 +34,6 @@
     <string name="on_device">Auf dem Gerät</string>
     <string name="playlists">Playlists</string>
     <string name="new_playlist">Neue Playlist</string>
-    <string name="saved_to_youtube_music">In YouTube Music gespeichert</string>
     <string name="sign_in">Anmelden</string>
     <string name="sign_out">Abmelden</string>
     <string name="signed_in">Angemeldet</string>
@@ -66,7 +65,6 @@
     <string name="artists">Künstler</string>
     <string name="albums">Alben</string>
     <string name="no_album_metadata">Keiner dieser Titel gibt an, zu welchem Album er gehört.</string>
-    <string name="search_empty">Durchsuche Millionen Songs auf YouTube Music.</string>
     <string name="recent_searches">Letzte Suchanfragen</string>
     <string name="clear">Löschen</string>
     <string name="search_hint">Künstler, Songs, Songtexte und mehr</string>
@@ -91,8 +89,6 @@
     <string name="testing">Wird getestet…</string>
     <string name="connected">Verbunden</string>
     <string name="account_integrations">Integrationen</string>
-    <string name="youtube_premium_audio">YouTube Premium-Audio</string>
-    <string name="youtube_premium_audio_subtitle">Ich habe Premium: das hochwertigere Opus mit ~256 kbps statt der üblichen 160 kbps streamen</string>
     <string name="account_scrobbling">Konto &amp; Scrobbling</string>
     <string name="rich_presence">Rich Presence</string>
     <string name="scrobbling">Scrobbling</string>
@@ -120,7 +116,6 @@
     <string name="open_releases_page">Release-Seite öffnen</string>
     <string name="whats_new">Neuerungen</string>
     <string name="log_copied">Protokoll kopiert · %1$d Zeilen</string>
-    <string name="sign_in_youtube_music">Bei YouTube Music anmelden</string>
     <string name="sign_in_discord">Bei Discord anmelden</string>
     <string name="personalized_recommendations">Erhalte personalisierte Empfehlungen</string>
     <string name="play_next">Als Nächstes wiedergeben</string>
@@ -301,7 +296,6 @@
     <string name="discord">Discord</string>
     <string name="discord_account">Discord-Konto</string>
     <string name="discord_button_variables">{song_name}, {artist_name} und {album_name} werden durch den aktuellen Titel ersetzt.</string>
-    <string name="discord_buttons_footer">{song_name}, {artist_name} und {album_name} werden durch den Titel ersetzt. Die erste Schaltfläche öffnet den Song in YouTube Music, die zweite öffnet dieses Projekt.</string>
     <string name="discord_presence_footer">Die Karte wird aktualisiert, wenn sich Titel, Position oder Wiedergabestatus ändern. Sie wird geleert, sobald die Wiedergabe stoppt.</string>
     <string name="discord_show_audio_quality">Audioqualität anzeigen</string>
     <string name="discord_show_audio_quality_subtitle">Hi-Res-, Lossless- und Dolby-Angaben auf der Statuskarte</string>
@@ -335,7 +329,6 @@
     <string name="wifi_only_download_refusal">Downloads sind auf WLAN beschränkt. Schalte das in den Einstellungen aus, um mobile Daten zu nutzen.</string>
     <string name="pinned_playlist_limit">Es können nur %1$d Playlists angeheftet werden</string>
     <string name="downloaded_playlist">Heruntergeladene Playlist</string>
-    <string name="library_sign_in_description">Melde dich mit deinem Google-Konto an, um deine gelikten Songs, Playlists und den YouTube-Music-Verlauf zu sehen.</string>
     <string name="downloads_progress">Downloads · %1$d%%</string>
     <string name="downloads_finished">Downloads · fertig</string>
     <string name="downloading_progress">Wird heruntergeladen · %1$d%%</string>
@@ -343,7 +336,6 @@
     <string name="saved_to_wavefold_folder">In Music/Wavefold gespeichert</string>
     <string name="nothing_downloading">Nichts wird heruntergeladen</string>
     <string name="nothing_to_explore">Gerade nichts zu entdecken</string>
-    <string name="no_youtube_music_results">Keine Ergebnisse von YouTube Music</string>
     <string name="library_empty">Noch nichts in deiner Bibliothek</string>
     <string name="history_sign_in_required">Melde dich an, um zu sehen, was du gehört hast</string>
     <string name="history_empty">Noch nichts gespielt</string>
@@ -351,7 +343,6 @@
     <string name="downloaded_playlist_empty">Von dieser Playlist ist nichts mehr auf diesem Gerät vorhanden</string>
     <string name="no_local_audio_found">Keine Audiodateien auf diesem Gerät gefunden</string>
     <string name="no_internet_connection">Keine Internetverbindung</string>
-    <string name="youtube_request_rejected">YouTube Music hat die Anfrage abgelehnt. Versuche, dich erneut anzumelden.</string>
     <string name="something_went_wrong">Etwas ist schiefgelaufen</string>
     <string name="unknown_artist">Unbekannter Künstler</string>
     <plurals name="downloads_failed_count">
@@ -462,7 +453,6 @@
     <string name="rich_presence_footer">Zeige auf deinem Discord-Profil, was du gerade hörst.</string>
     <string name="save_name">Namen speichern</string>
     <string name="saved_to_downloads">In Downloads gespeichert</string>
-    <string name="saved_to_youtube_music_account">In deinem YouTube-Music-Konto gespeichert</string>
     <string name="scrobble_delay">Scrobble-Verzögerung</string>
     <string name="scrobble_delay_subtitle">Wie weit in einen Song hinein gescrobbelt wird</string>
     <string name="scrobble_timing">Scrobble-Zeitpunkt</string>
@@ -483,7 +473,7 @@
     <string name="sleep_timer_custom">Benutzerdefiniert</string>
     <string name="start_sleep_timer">Timer starten</string>
     <string name="sources_no_lossless">Keine aktivierte Quelle kann verlustfreies Audio liefern. Füge ein eigenes Modul hinzu, um verfügbare verlustfreie Dateien ohne Transkodierung abzuspielen.</string>
-    <string name="sources_order_footer">Wenn eine Quelle einen Titel nicht hat oder nicht erreichbar ist, versucht Wavefold die nächste. Quellen über YouTube können dessen Aufnahme ersetzen, wenn sie eine bessere Version liefern.</string>
+    <string name="sources_order_footer">Wenn eine Quelle einen Titel nicht hat oder nicht erreichbar ist, versucht Wavefold die nächste.</string>
     <string name="sources_order_header">Quellen, in dieser Reihenfolge versucht</string>
     <string name="sources_quality_capped">Diese Verbindung ist unter Hohe Qualität eingestellt, daher werden Streams transkodiert, um dieses Limit einzuhalten. Downloads sind davon nicht betroffen.</string>
     <string name="jiosaavn_mismatch_warning">Kann die falsche Version eines Songs erwischen. Aktivieren auf eigene Gefahr.</string>
@@ -695,7 +685,6 @@
     <string name="swipe_plays_next">Ein gewischter Song wird als Nächstes gespielt</string>
     <string name="swipe_adds_to_queue">Wenn deaktiviert, fügt Wischen den Song ans Ende der Warteschlange hinzu</string>
     <string name="import_backup_warning">Dies ersetzt die Einstellungen und den Hörverlauf dieses Geräts durch den Inhalt der Datei. Exportiere zuerst die aktuellen Daten, wenn du sie behalten möchtest.</string>
-    <string name="youtube_music_account">YouTube-Music-Konto</string>
     <string name="tap_to_sign_in_google">Tippen, um sich mit Google anzumelden</string>
     <string name="export_succeeded">Einstellungen und %1$s exportiert</string>
     <string name="export_failed">Export fehlgeschlagen: %1$s</string>
@@ -875,7 +864,6 @@
 
     <string name="card_views_format">%1$s Aufrufe</string>
 
-    <string name="channel_session_unavailable">Noch keine Sitzung — bitte zuerst YouTube Music öffnen</string>
 
     <string name="channel_switch_instructions">Mit Avatar wechseln, dann \'Diesen Kanal nutzen\' tippen</string>
 
@@ -892,7 +880,6 @@
 
     <string name="current_profile">Aktuelles Profil</string>
 
-    <string name="default_youtube_profile">Standard-YouTube Music-Profil</string>
 
     <string name="dolby_atmos">Dolby Atmos</string>
 
@@ -1043,7 +1030,6 @@
 
     <string name="shelf_workout">Training</string>
 
-    <string name="shelf_youtube_charts">YouTube-Charts</string>
 
     <string name="sort_date_added_oldest">Hinzugefügt am (älteste zuerst)</string>
 
@@ -1091,9 +1077,7 @@
 
     <string name="auto_liked">Lieblingssongs</string>
 
-    <string name="auto_login_title">Auf dem Smartphone bei YouTube anmelden</string>
 
-    <string name="auto_login_subtitle">Öffne Wavefold auf deinem Smartphone, um dich anzumelden</string>
 
     <string name="auto_empty_recents_title">Keine kürzlich gespielten Songs</string>
 
@@ -1128,7 +1112,6 @@
     <string name="hide_home_videos_subtitle">Shelves of only videos go too. Search, artists and playlists still show them</string>
     <string name="hide_top_picks">Hide Top Picks for You</string>
     <string name="speed_dial">Kurzwahl</string>
-    <string name="speed_dial_subtitle">YouTubes „Nochmal anhören“ als Raster oben auf der Startseite zeigen</string>
     <string name="hide_home_chips">Hide Category Chips</string>
     <string name="hide_home_moods">Hide Find Your Mood</string>
     <string name="customize_home">Startseite anpassen</string>
@@ -1137,7 +1120,6 @@
     <string name="square_video_thumbnails">Square video thumbnails</string>
     <string name="square_video_thumbnails_subtitle">Show music videos as squares everywhere, including the player</string>
     <string name="prefer_music_only">Replace music videos with tracks</string>
-    <string name="prefer_music_only_subtitle">Play the audio track instead of the video. Installed addons are tried first, then the YouTube Music audio version; the next queue track is prepared ahead of time.</string>
     <string name="smart_version_alignment">Intelligente Audio-Ausrichtung</string>
     <string name="smart_version_alignment_subtitle">Analysiert Wellenformen, um genau die passende Wiedergabestelle zu finden</string>
 
@@ -1331,14 +1313,14 @@
     <string name="lossless_output_permission">Bluetooth-Codec prüfen</string>
     <string name="lossless_output_permission_detail">Geräte in der Nähe erlauben, damit LDAC- oder LHDC-Kopfhörer Lossless-Addons freischalten</string>
     <string name="cached_songs">Zwischengespeicherte Songs</string>
-    <string name="cached_songs_subtitle">Songs von YouTube und JioSaavn im Song-Cache</string>
-    <string name="cached_songs_empty">Noch keine zwischengespeicherten Songs. Songs, die du von YouTube oder JioSaavn abspielst, erscheinen hier.</string>
+    <string name="cached_songs_subtitle">Audio im Cache</string>
+    <string name="cached_songs_empty">Noch keine Titel im Cache</string>
     <string name="cached_song_partial">Teilweise</string>
     <string name="remove_from_cache">Aus dem Cache entfernen</string>
     <string name="cached_song_remove">Entfernen</string>
     <string name="removed_from_cache">Aus dem Song-Cache entfernt</string>
     <string name="show_cache_folder">Ordner für zwischengespeicherte Songs anzeigen</string>
-    <string name="show_cache_folder_subtitle">Fügt der Mediathek einen Ordner mit den YouTube- und JioSaavn-Songs im Song-Cache hinzu</string>
+    <string name="show_cache_folder_subtitle">Zwischengespeichertes Audio in der Mediathek anzeigen</string>
     <string name="song_cache_unlimited">Unbegrenzt</string>
     <string name="song_cache_unlimited_subtitle">Kein Limit. Zwischengespeicherte Audiodaten können wachsen, bis dein Speicher voll ist.</string>
     <string name="clear_song_cache_title">Song-Cache leeren?</string>
@@ -1352,28 +1334,21 @@
     <string name="recent_ep">Neue EP</string>
     <string name="recent_single">Neue Single</string>
     <string name="spotify">Spotify</string>
-    <string name="spotify_connect_subtitle">Melde dich an, um deine Playlists zu laden. Die Wiedergabe nutzt YouTube Music.</string>
     <string name="spotify_disconnect">Trennen</string>
     <string name="spotify_empty_playlists">Keine Playlists auf diesem Konto</string>
     <string name="spotify_empty_tracks">Diese Playlist enthält keine Titel</string>
     <string name="spotify_import_button">Importieren</string>
-    <string name="spotify_import_description">Füge einen öffentlichen Playlist-Link ein. Titel werden auf YouTube Music abgeglichen.</string>
-    <string name="spotify_import_description_local">Füge einen öffentlichen Playlist-Link ein. Titel werden auf YouTube Music abgeglichen und auf diesem Gerät gespeichert.</string>
     <string name="spotify_import_done">„%1$s“ importiert</string>
     <string name="spotify_import_empty_playlist">Keine Titel in dieser Playlist</string>
     <string name="spotify_import_failed">Playlist konnte nicht importiert werden: %1$s</string>
     <string name="spotify_import_fetching">Spotify-Playlist wird gelesen…</string>
     <string name="spotify_import_hint">open.spotify.com/playlist/…</string>
     <string name="spotify_import_invalid">Das ist kein Spotify-Playlist-Link.</string>
-    <string name="spotify_import_local_fallback">Konnte sie nicht auf YouTube Music anlegen, darum wurde „%1$s“ auf diesem Gerät gespeichert.</string>
     <string name="spotify_import_matching">Titel werden abgeglichen %1$d von %2$d</string>
-    <string name="spotify_import_none">Keiner dieser Titel wurde auf YouTube Music gefunden.</string>
     <string name="spotify_import_title">Spotify-Playlist importieren</string>
-    <string name="spotify_import_unmatched">%1$d Titel wurden auf YouTube Music nicht gefunden</string>
     <string name="spotify_library_subtitle">Deine Spotify-Playlists</string>
     <string name="spotify_sign_in">Bei Spotify anmelden</string>
     <string name="spotify_use_spdc_token">sp_dc-Token verwenden</string>
-    <string name="spotify_track_unavailable">Diesen Titel gab es nicht auf YouTube Music</string>
     <string name="artist_signatures">Künstlersignaturen</string>
     <string name="artist_signatures_subtitle">Zeigt eine handschriftliche Signatur, wenn Apple Music kein Titellogo hat</string>
     <string name="artist_signatures_url">Signatur-API-URL</string>
@@ -1400,10 +1375,6 @@
     <string name="onboarding_name_hint">Dein Name</string>
     <string name="onboarding_name_footer">Das ist dein lokaler Profilname. Du kannst ihn später ändern.</string>
     <string name="onboarding_next">Weiter</string>
-    <string name="onboarding_connect_title">Verbinde dein YouTube-Konto</string>
-    <string name="onboarding_connect_body">Melde dich an, um auf deine YouTube Music-Mediathek, Playlists und Mixe zuzugreifen. Lokale Musik funktioniert offline ohne Konto.</string>
-    <string name="onboarding_sign_in_google">Mit Google anmelden</string>
-    <string name="onboarding_skip_sign_in">Anmeldung überspringen</string>
     <string name="onboarding_back">Zurück</string>
     <string name="wear_os_section">Wavefold für Wear OS</string>
     <string name="wear_os_page_title">Wear OS</string>
@@ -1594,8 +1565,6 @@
     <string name="automix_art_transition_subtitle">Blendet Cover während AutoMix sanft zwischen Titeln über.</string>
     <string name="automix_mini_art_transition">Cover-Übergang im Mini-Player</string>
     <string name="automix_mini_art_transition_subtitle">Zeigt Cover-Übergänge im Mini-Player während AutoMix.</string>
-    <string name="show_best_part">Schaltfläche „Bester Teil“</string>
-    <string name="show_best_part_subtitle">Eine Schaltfläche auf dem Cover, die zur meistwiederholten Stelle des Songs springt</string>
     <string name="replay_year_open">Dein Replay %1$s öffnen</string>
     <string name="replay_year_building">Dein Jahr wird erstellt…</string>
     <string name="replay_year_opener_start">Dein</string>
@@ -1763,7 +1732,6 @@
     <string name="onboarding_profile_media_hint">Füge ein Foto und ein Banner hinzu oder überspringe diesen Schritt. Die Bilder bleiben auf diesem Gerät.</string>
     <string name="local_profile_photo_error">Dieses Bild lässt sich nicht öffnen. Versuche es mit einem kleineren Bild.</string>
     <string name="local_home_statistics_hint">Dein Hörverlauf und deine Hörgewohnheiten</string>
-    <string name="local_profile_youtube_account">YouTube Music-Konto</string>
     <string name="local_home_replay_year_loading">Dein Jahres-Replay wird geladen…</string>
     <string name="local_home_replay_year_empty">Für dieses Jahr gibt es hier noch keinen Hörverlauf. Höre Musik auf diesem Gerät oder importiere deinen Verlauf in den Einstellungen.</string>
 

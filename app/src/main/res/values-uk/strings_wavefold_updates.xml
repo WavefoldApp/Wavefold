@@ -10,4 +10,6 @@
     <string name="wavefold_update_stable">Стабільний канал</string>
     <string name="wavefold_update_channel">Канал оновлень</string>
     <string name="wavefold_update_channel_help">Бета-канал включає попередні та стабільні версії. Стабільний канал отримує лише стабільні оновлення. Зміна каналу не встановлює старішу версію.</string>
+    <string name="wavefold_update_experimental">Експериментальний канал</string>
+    <string name="wavefold_update_experimental_help">Експериментальний канал отримує лише версії з оновленим дизайном.</string>
 </resources>

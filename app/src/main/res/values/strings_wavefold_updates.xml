@@ -10,4 +10,6 @@
     <string name="wavefold_update_stable">Stable channel</string>
     <string name="wavefold_update_channel">Update channel</string>
     <string name="wavefold_update_channel_help">Beta includes pre-release and stable updates. Stable only receives stable updates. Changing channels never downgrades the app.</string>
+    <string name="wavefold_update_experimental">Experimental channel</string>
+    <string name="wavefold_update_experimental_help">Experimental only receives redesign releases.</string>
 </resources>

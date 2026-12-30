@@ -3,6 +3,17 @@ package app.wavefold.player.ui.screens
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalConfiguration
+import app.wavefold.player.data.settings.AppSettings
+import app.wavefold.player.data.stats.ByWavefoldTrack
+import app.wavefold.player.data.stats.byWavefoldRanking
+import app.wavefold.player.data.titleResource
+import app.wavefold.player.data.descriptionResource
+import app.wavefold.player.ui.theme.rememberWavefoldDay
+import java.time.ZoneId
+import java.util.Locale
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import app.wavefold.player.R
@@ -29,19 +40,28 @@ internal fun AutomaticMixesEffect(
     val context = LocalContext.current
     val state by library.collectAsStateWithLifecycle()
     val indexed = (state as? UiState.Success)?.data
+    val day = rememberWavefoldDay().date
+    val liked by OfflinePlaylists.liked.collectAsStateWithLifecycle()
+    val hideExplicit by AppSettings.hideExplicitContent.collectAsStateWithLifecycle()
+    val locale = LocalConfiguration.current.locales.get(0)?.toLanguageTag()
     LaunchedEffect(active) { if (active) onLoad() }
-    LaunchedEffect(active, indexed) {
+    LaunchedEffect(active, indexed, day, liked, hideExplicit, locale) {
         if (!active) return@LaunchedEffect
         if (indexed == null) {
             OfflinePlaylists.publishMixes(emptyList())
             return@LaunchedEffect
         }
-        val available = withContext(Dispatchers.Default) { indexed.filter { it.localUri != null }.associateBy { it.videoId } }
+        val available = withContext(Dispatchers.Default) {
+            indexed.asSequence().filter { song ->
+                !song.isPodcast && (!hideExplicit || song.isExplicit != true) &&
+                    song.localUri?.let { it.startsWith("content://") || it.startsWith("file://") } == true
+            }.associateBy { it.videoId }
+        }
         ListeningStats.localHomeRevision.collectLatest {
             delay(150)
             val scores = ListeningStats.localHomeScores(available.keys)
             val mixes = withContext(Dispatchers.Default) {
-                automaticMixRanking(scores).map { (kind, ids) ->
+                val originals = automaticMixRanking(scores).map { (kind, ids) ->
                     OfflinePlaylist(
                         id = OfflinePlaylists.MIX_PREFIX + kind,
                         title = context.getString(if (kind == "repeat") R.string.wavefold_loop_mix else R.string.wavefold_replay_mix),
@@ -49,6 +69,23 @@ internal fun AutomaticMixesEffect(
                         description = context.getString(if (kind == "repeat") R.string.wavefold_repeat_mix_description else R.string.wavefold_replay_mix_description),
                     )
                 }
+                val work = currentCoroutineContext()
+                val editorial = byWavefoldRanking(
+                    tracks = available.values.asSequence().map { song ->
+                        ByWavefoldTrack(song.videoId,
+                            (song.localAlbumArtist?.takeIf { it.isNotBlank() } ?: song.artist).trim().lowercase(Locale.ROOT),
+                            song.localUri?.let { it in liked } == true)
+                    },
+                    scores = scores, day = day, zone = ZoneId.systemDefault(), cancelCheck = { work.ensureActive() },
+                ).map { (kind, ids) ->
+                    OfflinePlaylist(
+                        id = OfflinePlaylists.BY_WAVEFOLD_PREFIX + kind.key,
+                        title = context.getString(kind.titleResource()),
+                        songs = ids.mapNotNull(available::get),
+                        description = context.getString(kind.descriptionResource()),
+                    )
+                }
+                originals + editorial
             }
             OfflinePlaylists.publishMixes(mixes)
         }

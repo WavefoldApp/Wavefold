@@ -1,0 +1,9 @@
+<resources>
+    <string name="onboarding_welcome_title">Välkommen till Wavefold.</string>
+    <string name="onboarding_welcome_hint">En spelare skapad för din samling.</string>
+    <string name="onboarding_profile_heading">Ditt utrymme. Din identitet.</string>
+    <string name="onboarding_library_heading">Ditt bibliotek börjar här.</string>
+    <string name="onboarding_optional_step">Valfritt steg</string>
+    <string name="onboarding_step_count">%1$d av %2$d</string>
+    <string name="onboarding_local_privacy">Dina filer stannar på din enhet. Lyssna utan konto eller internetanslutning.</string>
+</resources>

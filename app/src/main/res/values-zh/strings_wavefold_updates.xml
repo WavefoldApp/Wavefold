@@ -10,4 +10,6 @@
     <string name="wavefold_update_stable">稳定版渠道</string>
     <string name="wavefold_update_channel">更新渠道</string>
     <string name="wavefold_update_channel_help">测试版渠道包含测试版和稳定版更新。稳定版渠道仅接收稳定版更新。更改渠道不会安装较旧版本。</string>
+    <string name="wavefold_update_experimental">实验版渠道</string>
+    <string name="wavefold_update_experimental_help">实验版渠道仅接收重新设计的版本。</string>
 </resources>

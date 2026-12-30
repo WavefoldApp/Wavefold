@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="by_wavefold">By Wavefold</string>
+    <string name="wavefold_greeting_named">%1$s, %2$s</string>
+    <string name="by_wavefold_morning">Morgon</string>
+    <string name="by_wavefold_afternoon">Eftermiddag</string>
+    <string name="by_wavefold_night">Kväll</string>
+    <string name="by_wavefold_dawn">Sen natt</string>
+    <string name="by_wavefold_for_you">För dig</string>
+    <string name="by_wavefold_rediscover">Återupptäck</string>
+    <string name="by_wavefold_discovery">Utforska ditt bibliotek</string>
+    <string name="by_wavefold_daypart_description">Ett dagligt urval anpassat efter dina lokala lyssningsvanor.</string>
+    <string name="by_wavefold_for_you_description">Musik inspirerad av din lyssning och favoriter.</string>
+    <string name="by_wavefold_rediscover_description">Musik du inte har lyssnat på på ett tag.</string>
+    <string name="by_wavefold_discovery_description">Upptäck olyssnad musik i ditt bibliotek.</string>
+    <string name="wavefold_greeting_dawn">God natt</string>
+    <string name="wavefold_greeting_morning">God morgon</string>
+    <string name="wavefold_greeting_afternoon">God eftermiddag</string>
+    <string name="wavefold_greeting_night">God kväll</string>
+    <string name="wavefold_home_greeting">Hälsning på startsidan</string>
+    <string name="wavefold_home_greeting_description">Ersätter startsidan med en personlig hälsning.</string>
+    <string name="wavefold_day_atmosphere">Dagens atmosfär</string>
+    <string name="wavefold_day_atmosphere_description">Mjuka färgövergångar ändras med tiden på dagen.</string>
+</resources>

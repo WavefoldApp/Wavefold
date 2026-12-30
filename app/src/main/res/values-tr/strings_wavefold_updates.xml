@@ -10,4 +10,6 @@
     <string name="wavefold_update_stable">Kararlı kanal</string>
     <string name="wavefold_update_channel">Güncelleme kanalı</string>
     <string name="wavefold_update_channel_help">Beta kanalı ön sürümleri ve kararlı güncellemeleri içerir. Kararlı kanal yalnızca kararlı güncellemeleri alır. Kanal değiştirmek eski bir sürüm yüklemez.</string>
+    <string name="wavefold_update_experimental">Deneysel kanal</string>
+    <string name="wavefold_update_experimental_help">Deneysel kanal yalnızca yeniden tasarım sürümlerini alır.</string>
 </resources>

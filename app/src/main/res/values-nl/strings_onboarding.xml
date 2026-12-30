@@ -1,0 +1,9 @@
+<resources>
+    <string name="onboarding_welcome_title">Welkom bij Wavefold.</string>
+    <string name="onboarding_welcome_hint">Een speler gemaakt voor jouw verzameling.</string>
+    <string name="onboarding_profile_heading">Jouw ruimte. Jouw identiteit.</string>
+    <string name="onboarding_library_heading">Je bibliotheek begint hier.</string>
+    <string name="onboarding_optional_step">Optionele stap</string>
+    <string name="onboarding_step_count">%1$d van %2$d</string>
+    <string name="onboarding_local_privacy">Je bestanden blijven op je apparaat. Luister zonder account of internetverbinding.</string>
+</resources>

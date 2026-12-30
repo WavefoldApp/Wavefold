@@ -33,7 +33,6 @@
     <string name="on_device">设备内</string>
     <string name="playlists">播放列表</string>
     <string name="new_playlist">新建播放列表</string>
-    <string name="saved_to_youtube_music">已保存到 YouTube Music</string>
     <string name="sign_in">登录</string>
     <string name="sign_out">退出登录</string>
     <string name="signed_in">已登录</string>
@@ -62,7 +61,6 @@
     <string name="artists">艺人</string>
     <string name="albums">专辑</string>
     <string name="no_album_metadata">这些曲目均未标明所属专辑。</string>
-    <string name="search_empty">在 YouTube Music 上搜索数百万首歌曲。</string>
     <string name="recent_searches">最近搜索</string>
     <string name="clear">清除</string>
     <string name="search_hint">艺人、歌曲、歌词等</string>
@@ -86,8 +84,6 @@
     <string name="testing">测试中…</string>
     <string name="connected">已连接</string>
     <string name="account_integrations">集成</string>
-    <string name="youtube_premium_audio">YouTube Premium 音频</string>
-    <string name="youtube_premium_audio_subtitle">我有 Premium：串流更高音质的约 256 kbps Opus，而不是标准的 160 kbps</string>
     <string name="account_scrobbling">账号与Scrobbling</string>
     <string name="rich_presence">Rich Presence</string>
     <string name="scrobbling">Scrobbling</string>
@@ -115,7 +111,6 @@
     <string name="open_releases_page">打开发布页面</string>
     <string name="whats_new">新版本说明</string>
     <string name="log_copied">日志已复制 · %1$d 行</string>
-    <string name="sign_in_youtube_music">登录 YouTube Music</string>
     <string name="sign_in_discord">登录 Discord</string>
     <string name="personalized_recommendations">获取个性化推荐</string>
     <string name="play_next">下一首播放</string>
@@ -296,7 +291,6 @@
     <string name="discord">Discord</string>
     <string name="discord_account">Discord 账号</string>
     <string name="discord_button_variables">{song_name}、{artist_name} 和 {album_name} 会被替换为当前曲目的信息。</string>
-    <string name="discord_buttons_footer">{song_name}、{artist_name} 和 {album_name} 会被替换为该曲目的信息。第一个按钮会在 YouTube Music 中打开这首歌，第二个按钮会打开本项目。</string>
     <string name="discord_presence_footer">当曲目、播放进度或播放状态发生变化时，卡片会随之更新；播放停止时会清除。</string>
     <string name="discord_show_audio_quality">显示音质</string>
     <string name="discord_show_audio_quality_subtitle">在状态卡片上显示 Hi-Res、无损和 Dolby 规格</string>
@@ -330,7 +324,6 @@
     <string name="wifi_only_download_refusal">下载已限制为仅使用 Wi-Fi。请在设置中关闭此项以使用移动数据。</string>
     <string name="pinned_playlist_limit">最多只能固定 %1$d 个播放列表</string>
     <string name="downloaded_playlist">已下载的播放列表</string>
-    <string name="library_sign_in_description">登录 Google 账号即可查看你喜欢的歌曲、播放列表和 YouTube Music 历史记录。</string>
     <string name="downloads_progress">下载 · %1$d%%</string>
     <string name="downloads_finished">下载 · 已完成</string>
     <string name="downloading_progress">正在下载 · %1$d%%</string>
@@ -338,7 +331,6 @@
     <string name="saved_to_wavefold_folder">已保存到 Music/Wavefold</string>
     <string name="nothing_downloading">当前没有下载任务</string>
     <string name="nothing_to_explore">目前没有可探索的内容</string>
-    <string name="no_youtube_music_results">YouTube Music 没有搜索结果</string>
     <string name="library_empty">你的资料库还是空的</string>
     <string name="history_sign_in_required">登录后即可查看你的收听记录</string>
     <string name="history_empty">尚未播放过任何内容</string>
@@ -346,7 +338,6 @@
     <string name="downloaded_playlist_empty">此设备上已没有该播放列表中的任何内容</string>
     <string name="no_local_audio_found">此设备上未找到音频文件</string>
     <string name="no_internet_connection">无网络连接</string>
-    <string name="youtube_request_rejected">YouTube Music 拒绝了此请求，请尝试重新登录。</string>
     <string name="something_went_wrong">出了点问题</string>
     <string name="unknown_artist">未知艺人</string>
     <plurals name="downloads_failed_count">
@@ -448,7 +439,6 @@
     <string name="rich_presence_footer">在 Discord 个人资料中展示正在收听的音乐。</string>
     <string name="save_name">保存名称</string>
     <string name="saved_to_downloads">已保存到 Downloads</string>
-    <string name="saved_to_youtube_music_account">已保存到你的 YouTube Music 账号</string>
     <string name="scrobble_delay">Scrobble 延迟</string>
     <string name="scrobble_delay_subtitle">歌曲播放到什么进度时进行 Scrobble</string>
     <string name="scrobble_timing">Scrobble 时机</string>
@@ -469,7 +459,7 @@
     <string name="sleep_timer_custom">自定义</string>
     <string name="start_sleep_timer">开始计时</string>
     <string name="sources_no_lossless">已启用的来源均无法提供无损音频。添加自定义模块即可播放可用的无损文件，而无需转码。</string>
-    <string name="sources_order_footer">如果某个来源没有该曲目或无法访问，Wavefold 会尝试下一个来源。排在 YouTube 之前的来源如果返回更好的版本，可以替换其录音。</string>
+    <string name="sources_order_footer">如果某个来源没有该曲目或无法访问，Wavefold 会尝试下一个来源。</string>
     <string name="sources_order_header">来源，按此顺序尝试</string>
     <string name="sources_quality_capped">此连接的设置低于高品质，因此串流会被转码以符合该限制，下载不受影响。</string>
     <string name="jiosaavn_mismatch_warning">可能匹配到歌曲的错误版本。启用风险自负。</string>
@@ -676,7 +666,6 @@
     <string name="swipe_plays_next">滑动歌曲后将其设为下一首播放</string>
     <string name="swipe_adds_to_queue">关闭后，滑动会将歌曲添加到播放队列末尾</string>
     <string name="import_backup_warning">这将用文件中的内容替换此设备上的设置和收听记录。如果想保留当前数据，请先将其导出。</string>
-    <string name="youtube_music_account">YouTube Music 账号</string>
     <string name="tap_to_sign_in_google">点按以使用 Google 登录</string>
     <string name="export_succeeded">已导出设置和%1$s</string>
     <string name="export_failed">导出失败：%1$s</string>
@@ -854,7 +843,6 @@
 
     <string name="card_views_format">%1$s 次观看</string>
 
-    <string name="channel_session_unavailable">该页面暂无会话 — 请先打开 YouTube Music</string>
 
     <string name="channel_switch_instructions">通过头像切换，然后点击使用此频道</string>
 
@@ -871,7 +859,6 @@
 
     <string name="current_profile">当前个人资料</string>
 
-    <string name="default_youtube_profile">YouTube Music 默认个人资料</string>
 
     <string name="dolby_atmos">杜比全景声 （Dolby Atmos）</string>
 
@@ -1022,7 +1009,6 @@
 
     <string name="shelf_workout">健身运动</string>
 
-    <string name="shelf_youtube_charts">YouTube 排行榜</string>
 
     <string name="sort_date_added_oldest">添加日期（最旧优先）</string>
 
@@ -1070,9 +1056,7 @@
 
     <string name="auto_liked">喜欢的歌曲</string>
 
-    <string name="auto_login_title">在手机上登录 YouTube</string>
 
-    <string name="auto_login_subtitle">在手机上打开 Wavefold 以登录</string>
 
     <string name="auto_empty_recents_title">没有最近播放的歌曲</string>
 
@@ -1107,7 +1091,6 @@
     <string name="hide_home_videos_subtitle">Shelves of only videos go too. Search, artists and playlists still show them</string>
     <string name="hide_top_picks">Hide Top Picks for You</string>
     <string name="speed_dial">快速拨号</string>
-    <string name="speed_dial_subtitle">在首页顶部以网格显示 YouTube 的“再听一次”</string>
     <string name="hide_home_chips">Hide Category Chips</string>
     <string name="hide_home_moods">Hide Find Your Mood</string>
     <string name="customize_home">自定义首页</string>
@@ -1116,7 +1099,6 @@
     <string name="square_video_thumbnails">Square video thumbnails</string>
     <string name="square_video_thumbnails_subtitle">Show music videos as squares everywhere, including the player</string>
     <string name="prefer_music_only">Replace music videos with tracks</string>
-    <string name="prefer_music_only_subtitle">Play the audio track instead of the video. Installed addons are tried first, then the YouTube Music audio version; the next queue track is prepared ahead of time.</string>
     <string name="smart_version_alignment">智能音频对齐</string>
     <string name="smart_version_alignment_subtitle">分析音频波形，精确匹配对应的播放时刻</string>
 
@@ -1308,14 +1290,14 @@
     <string name="lossless_output_permission">检查蓝牙编解码器</string>
     <string name="lossless_output_permission_detail">允许“附近的设备”权限，LDAC 或 LHDC 耳机即可解锁仅限无损的插件</string>
     <string name="cached_songs">已缓存的歌曲</string>
-    <string name="cached_songs_subtitle">歌曲缓存中的 YouTube 和 JioSaavn 歌曲</string>
-    <string name="cached_songs_empty">还没有已缓存的歌曲。你从 YouTube 或 JioSaavn 播放的歌曲会显示在这里。</string>
+    <string name="cached_songs_subtitle">缓存中的音频</string>
+    <string name="cached_songs_empty">暂无缓存歌曲</string>
     <string name="cached_song_partial">部分</string>
     <string name="remove_from_cache">从缓存中移除</string>
     <string name="cached_song_remove">移除</string>
     <string name="removed_from_cache">已从歌曲缓存中移除</string>
     <string name="show_cache_folder">显示已缓存歌曲文件夹</string>
-    <string name="show_cache_folder_subtitle">在资料库中添加一个文件夹，列出歌曲缓存中保存的 YouTube 和 JioSaavn 歌曲</string>
+    <string name="show_cache_folder_subtitle">在资料库显示缓存音频</string>
     <string name="song_cache_unlimited">无限制</string>
     <string name="song_cache_unlimited_subtitle">无上限。缓存的音频会一直增长，直到存储空间用完。</string>
     <string name="clear_song_cache_title">清除歌曲缓存？</string>
@@ -1329,28 +1311,21 @@
     <string name="recent_ep">最近的 EP</string>
     <string name="recent_single">最近的单曲</string>
     <string name="spotify">Spotify</string>
-    <string name="spotify_connect_subtitle">登录以载入你的播放列表。播放使用 YouTube Music。</string>
     <string name="spotify_disconnect">断开连接</string>
     <string name="spotify_empty_playlists">此账号没有播放列表</string>
     <string name="spotify_empty_tracks">此播放列表没有歌曲</string>
     <string name="spotify_import_button">导入</string>
-    <string name="spotify_import_description">粘贴公开播放列表链接。歌曲将在 YouTube Music 上匹配。</string>
-    <string name="spotify_import_description_local">粘贴公开播放列表链接。歌曲将在 YouTube Music 上匹配并保存到本设备。</string>
     <string name="spotify_import_done">已导入“%1$s”</string>
     <string name="spotify_import_empty_playlist">此播放列表中没有歌曲</string>
     <string name="spotify_import_failed">无法导入播放列表：%1$s</string>
     <string name="spotify_import_fetching">正在读取 Spotify 播放列表…</string>
     <string name="spotify_import_hint">open.spotify.com/playlist/…</string>
     <string name="spotify_import_invalid">这不是 Spotify 播放列表链接。</string>
-    <string name="spotify_import_local_fallback">无法在 YouTube Music 上创建，因此“%1$s”已保存到本设备。</string>
     <string name="spotify_import_matching">正在匹配歌曲 %1$d / %2$d</string>
-    <string name="spotify_import_none">这些歌曲都未在 YouTube Music 上找到。</string>
     <string name="spotify_import_title">导入 Spotify 播放列表</string>
-    <string name="spotify_import_unmatched">%1$d 首歌曲未在 YouTube Music 上找到</string>
     <string name="spotify_library_subtitle">你的 Spotify 播放列表</string>
     <string name="spotify_sign_in">使用 Spotify 登录</string>
     <string name="spotify_use_spdc_token">使用 sp_dc 令牌</string>
-    <string name="spotify_track_unavailable">在 YouTube Music 上找不到该歌曲</string>
     <string name="search_source_addons">插件</string>
     <string name="search_addons_none">未启用任何插件。请在“设置 → 音源”中添加。</string>
     <string name="app_icon">应用图标</string>
@@ -1371,10 +1346,6 @@
     <string name="onboarding_name_hint">你的名字</string>
     <string name="onboarding_name_footer">这是本地个人资料的名称，之后可以更改。</string>
     <string name="onboarding_next">下一步</string>
-    <string name="onboarding_connect_title">连接你的 YouTube 账号</string>
-    <string name="onboarding_connect_body">登录后可访问 YouTube Music 音乐库、播放列表和合辑。本地音乐无需账号，即可离线播放。</string>
-    <string name="onboarding_sign_in_google">使用 Google 登录</string>
-    <string name="onboarding_skip_sign_in">跳过登录</string>
     <string name="onboarding_back">返回</string>
     <string name="wear_os_section">适用于 Wear OS 的 Wavefold</string>
     <string name="wear_os_page_title">Wear OS</string>
@@ -1570,8 +1541,6 @@
     <string name="automix_art_transition_subtitle">AutoMix 期间在曲目之间平滑过渡封面。</string>
     <string name="automix_mini_art_transition">迷你播放器封面过渡</string>
     <string name="automix_mini_art_transition_subtitle">AutoMix 期间在迷你播放器中显示封面过渡。</string>
-    <string name="show_best_part">精彩片段按钮</string>
-    <string name="show_best_part_subtitle">封面上的按钮，可跳转到歌曲中被重复播放最多的部分</string>
     <string name="replay_year_open">打开你的 %1$s 年度回顾</string>
     <string name="replay_year_building">正在生成你的年度回顾…</string>
     <string name="replay_year_opener_start">你在 Wavefold 的</string>
@@ -1734,7 +1703,6 @@
     <string name="onboarding_profile_media_hint">添加头像和封面，或跳过此步骤。图片仅保存在此设备上。</string>
     <string name="local_profile_photo_error">无法打开这张图片，请尝试使用较小的图片。</string>
     <string name="local_home_statistics_hint">你的收听记录与习惯</string>
-    <string name="local_profile_youtube_account">YouTube Music 帐号</string>
     <string name="local_home_replay_year_loading">正在加载年度 Replay…</string>
     <string name="local_home_replay_year_empty">此设备上还没有今年的收听记录。可以在这里听音乐，或在设置中导入历史记录。</string>
 

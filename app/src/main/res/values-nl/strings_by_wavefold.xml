@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="by_wavefold">By Wavefold</string>
+    <string name="wavefold_greeting_named">%1$s, %2$s</string>
+    <string name="by_wavefold_morning">Ochtend</string>
+    <string name="by_wavefold_afternoon">Middag</string>
+    <string name="by_wavefold_night">Avond</string>
+    <string name="by_wavefold_dawn">Late nacht</string>
+    <string name="by_wavefold_for_you">Voor jou</string>
+    <string name="by_wavefold_rediscover">Herontdek</string>
+    <string name="by_wavefold_discovery">Ontdek je bibliotheek</string>
+    <string name="by_wavefold_daypart_description">Een dagelijkse selectie afgestemd op je lokale luistergewoonten.</string>
+    <string name="by_wavefold_for_you_description">Muziek geïnspireerd door je luistergeschiedenis en favorieten.</string>
+    <string name="by_wavefold_rediscover_description">Muziek die je al een tijdje niet hebt gehoord.</string>
+    <string name="by_wavefold_discovery_description">Ontdek nog niet beluisterde muziek in je bibliotheek.</string>
+    <string name="wavefold_greeting_dawn">Goedenacht</string>
+    <string name="wavefold_greeting_morning">Goedemorgen</string>
+    <string name="wavefold_greeting_afternoon">Goedemiddag</string>
+    <string name="wavefold_greeting_night">Goedenavond</string>
+    <string name="wavefold_home_greeting">Begroeting op Home</string>
+    <string name="wavefold_home_greeting_description">Vervangt Home door een persoonlijke begroeting.</string>
+    <string name="wavefold_day_atmosphere">Dagsfeer</string>
+    <string name="wavefold_day_atmosphere_description">Zachte kleurverlopen veranderen met het tijdstip.</string>
+</resources>

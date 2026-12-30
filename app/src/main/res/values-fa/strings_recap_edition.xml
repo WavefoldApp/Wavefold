@@ -1,0 +1,9 @@
+<resources>
+    <string name="wavefold_recap_edition_finish_title">سال %1$d خود را همراه داشته باشید</string>
+    <string name="wavefold_recap_edition_share">اشتراک‌گذاری مرور سال</string>
+    <string name="wavefold_recap_home_new">جدید</string>
+    <string name="wavefold_recap_home_headline">سال تو با موسیقی.</string>
+    <string name="wavefold_recap_home_subtitle">داستانی فقط برای تو.</string>
+    <string name="wavefold_recap_home_open">دیدن مرور سال من</string>
+    <string name="wavefold_recap_home_revisit">سال موسیقی خود را دوباره تجربه کن</string>
+</resources>

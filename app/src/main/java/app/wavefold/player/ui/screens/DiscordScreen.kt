@@ -234,7 +234,7 @@ fun DiscordScreen(
     }
 }
 
-/** Who this posts as. Same frame as [AccountCard], with Discord's status dot. */
+/** Who this posts as. Uses the account summary frame, with Discord's status dot. */
 @Composable
 private fun DiscordAccountCard(
     connected: Boolean,

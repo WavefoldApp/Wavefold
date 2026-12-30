@@ -1,0 +1,9 @@
+<resources>
+    <string name="wavefold_recap_edition_finish_title">%1$d 年を持ち歩こう</string>
+    <string name="wavefold_recap_edition_share">Recap を共有</string>
+    <string name="wavefold_recap_home_new">新着</string>
+    <string name="wavefold_recap_home_headline">音楽で振り返る一年。</string>
+    <string name="wavefold_recap_home_subtitle">あなただけの物語。</string>
+    <string name="wavefold_recap_home_open">自分のRecapを見る</string>
+    <string name="wavefold_recap_home_revisit">音楽の一年をもう一度</string>
+</resources>

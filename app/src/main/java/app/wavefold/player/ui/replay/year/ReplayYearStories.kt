@@ -52,7 +52,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -61,7 +60,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
@@ -75,29 +73,25 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.wavefold.player.R
 import app.wavefold.player.data.model.Song
 import app.wavefold.player.data.settings.AppSettings
-import app.wavefold.player.ui.player.MeshGradientBackground
-import app.wavefold.player.ui.player.rememberArtworkColors
+import app.wavefold.player.data.stats.RecapEditionArtwork
+import app.wavefold.player.ui.player.MeshPalette
 import app.wavefold.player.ui.replay.BACK_ZONE
 import app.wavefold.player.ui.replay.Segment
 import app.wavefold.player.ui.replay.StoryFrame
-import app.wavefold.player.ui.replay.rotated
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Semaphore
-import kotlinx.coroutines.sync.withPermit
-import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.abs
 
 /**
- * The Replay year story: the year told as a run of loud, animated cards, each
- * scored with the best part of a song that belongs to it.
+ * The annual Recap story: animated editorial cards scored with an excerpt
+ * from a locally available song that belongs to each card.
  *
  * It keeps everything the ordinary Replay story taught (see
  * [app.wavefold.player.ui.replay.ReplayStories]): the fixed 9:16 frame, the
- * artwork mesh rotated to a new colour per card, tap right for on and left for
+ * annual Aurora motif, tap right for on and left for
  * back, hold to stop the clock, swipe, the share button on every card. What it
  * adds is motion and sound: the cards don't slide past, they arrive, and each
- * card's big moment is timed to land with its clip's chorus.
+ * card uses an excerpt from its locally available song.
  *
  * The one clock per card ([SlideClock]) drives every animation on it and the
  * progress bar both, so holding the card freezes the scene and the audio
@@ -139,29 +133,9 @@ fun ReplayYearStories(
     val player = remember { YearClipPlayer(context.applicationContext, scope) }
     DisposableEffect(player) { onDispose { player.release() } }
     LaunchedEffect(muted) { player.muted = muted }
-    val starts = remember { mutableStateMapOf<String, BestPartStart>() }
-
-    // Every card's best part is looked up at once, three at a time and in the
-    // order the cards are told, so the first ones are ready first. The story
-    // waits for the opening card's (or [BUILD_MAX_MS], whichever is sooner)
-    // behind a short "building" screen; the rest arrive while it plays.
     LaunchedEffect(year) {
-        val songs = slides.mapNotNull { year.clips[it] }.distinctBy { it.videoId }
-        val gate = Semaphore(LOOKUPS_AT_ONCE)
-        songs.forEach { song ->
-            BestParts.known(song.videoId)?.let { starts[song.videoId] = it }
-            launch {
-                if (song.videoId in starts) return@launch
-                gate.withPermit { starts[song.videoId] = BestParts.startFor(context.applicationContext, song) }
-            }
-        }
-        val first = year.clips[slides.first()]
-        val began = System.currentTimeMillis()
-        withTimeoutOrNull(BUILD_MAX_MS) {
-            while (first != null && first.videoId !in starts) delay(50)
-        }
-        clipOf(player, first, starts, slides.first())?.let(player::prime)
-        delay((BUILD_MIN_MS - (System.currentTimeMillis() - began)).coerceAtLeast(0))
+        year.clips[slides.first()]?.let { player.clipFor(it, 0L) }?.let(player::prime)
+        delay(BUILD_MIN_MS)
         ready = true
     }
 
@@ -169,12 +143,12 @@ fun ReplayYearStories(
 
     LaunchedEffect(index, ready, playlistPage) {
         if (playlistPage || !ready) return@LaunchedEffect
-        player.play(clipOf(player, year.clips[slide], starts, slide))
+        player.play(year.clips[slide]?.let { player.clipFor(it, 0L) })
         // The next card's clip waits on the deck that is still fading this one's
         // predecessor out, then loads; by the time this card ends it is ready.
         slides.getOrNull(index + 1)?.let { next ->
             delay(PRIME_AFTER_MS)
-            player.prime(clipOf(player, year.clips[next], starts, next))
+            player.prime(year.clips[next]?.let { player.clipFor(it, 0L) })
         }
     }
     val finished = index == slides.lastIndex && progress >= 1f
@@ -232,16 +206,18 @@ fun ReplayYearStories(
         androidx.activity.compose.BackHandler(onBack = back)
         ReplayRecapPlaylistPage(
             year = year.year,
+            trackCount = year.data.playlistTrackCount,
             label = savePlaylistLabel,
             message = savePlaylistMessage,
             onSave = onSavePlaylist,
+            onShare = if (year.canShare(YearSlide.SUMMARY)) { { onShare(YearSlide.SUMMARY) } } else null,
             onBack = back,
             onClose = onClose,
         )
         return
     }
 
-    val palette = paletteFor(year, slide)
+    val palette = paletteFor(year)
 
     Box(
         Modifier
@@ -282,7 +258,7 @@ fun ReplayYearStories(
                         )
                     },
             ) {
-                YearBackdrop(slide, palette)
+                RecapEditionBackdrop(year.year, Modifier.fillMaxSize(), slide.ordinal)
 
                 if (!ready) {
                     Building()
@@ -359,26 +335,6 @@ private fun transitionInto(slide: YearSlide, forward: Boolean, reduceMotion: Boo
         else -> (slideInHorizontally(tween(enterMs)) { if (forward) it else -it } + fadeIn(tween(enterMs / 2))) togetherWith
             (slideOutHorizontally(tween(exitMs)) { if (forward) -it / 3 else it / 3 } + fadeOut(tween(exitMs)))
     }
-}
-
-/**
- * The clip for [slide], started early enough that the chorus's first word lands
- * on the card's reveal. Its best part is whatever is known by now; a song still
- * being looked up starts at the fallback.
- */
-private fun clipOf(
-    player: YearClipPlayer,
-    song: Song?,
-    starts: Map<String, BestPartStart>,
-    slide: YearSlide,
-): YearClipPlayer.Clip? {
-    song ?: return null
-    val best = starts[song.videoId] ?: BestParts.known(song.videoId)
-        ?: BestPartStart(BestPart.fallbackMs(0), BestPartStart.Source.FALLBACK)
-    // The best part starts a quarter-second before its line is sung (see
-    // BestPart.snap), so the word itself is at startMs + 250.
-    val seek = (best.startMs + SNAP_LEAD_MS - slide.revealAtMs).coerceAtLeast(0)
-    return player.clipFor(song, seek)
 }
 
 @Composable
@@ -461,7 +417,7 @@ private fun YearChrome(
         Spacer(Modifier.height(14.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                text = "Replay $year",
+                text = stringResource(R.string.wavefold_recap_title, year),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.W700,
                 color = Color.White,
@@ -484,28 +440,13 @@ private fun YearChrome(
     }
 }
 
-/** The same backdrop as the ordinary Replay story, card for card. */
+/** One edition palette shared with the playlist art, independent of artwork availability. */
 @Composable
-private fun YearBackdrop(slide: YearSlide, palette: app.wavefold.player.ui.player.MeshPalette) {
-    MeshGradientBackground(palette = palette, trackKey = slide.name, animated = false)
-    Box(
-        Modifier
-            .fillMaxSize()
-            .background(
-                Brush.verticalGradient(
-                    0.0f to Color.Black.copy(alpha = 0.45f),
-                    0.35f to Color.Black.copy(alpha = 0.10f),
-                    1.0f to Color.Black.copy(alpha = 0.34f),
-                ),
-            ),
-    )
-}
-
-/** The colours [slide] is drawn in: its song's artwork, turned to the card's own hue. */
-@Composable
-private fun paletteFor(year: ReplayYear, slide: YearSlide): app.wavefold.player.ui.player.MeshPalette {
-    val artwork = year.clips[slide]?.thumbnailUrl ?: year.data.summary.songs.firstOrNull()?.song?.thumbnailUrl
-    return rememberArtworkColors(artwork).rotated(slide.hue)
+private fun paletteFor(year: ReplayYear): MeshPalette {
+    return remember(year.year) {
+        val theme = RecapEditionArtwork.forYear(year.year)
+        MeshPalette(listOf(Color(theme.dark), Color(theme.mid), Color(theme.light), Color(theme.accent)))
+    }
 }
 
 /**
@@ -515,10 +456,10 @@ private fun paletteFor(year: ReplayYear, slide: YearSlide): app.wavefold.player.
  */
 @Composable
 internal fun YearCardStill(year: ReplayYear, slide: YearSlide, modifier: Modifier = Modifier) {
-    val palette = paletteFor(year, slide)
+    val palette = paletteFor(year)
     val clock = remember { SlideClock({ PAGE_MS }, reduceMotion = false) }
     Box(modifier.background(Color(0xFF17171A))) {
-        YearBackdrop(slide, palette)
+        RecapEditionBackdrop(year.year, Modifier.fillMaxSize(), slide.ordinal)
         androidx.compose.runtime.CompositionLocalProvider(LocalSlideClock provides clock) {
             YearSlideContent(slide, year, palette)
         }
@@ -544,7 +485,7 @@ private fun writeMuted(context: Context, muted: Boolean) {
     runCatching { prefs(context).edit().putBoolean("muted", muted).apply() }
 }
 
-/** How long a card holds before moving on. About the length of a chorus. */
+/** How long a card holds before moving on. Shared by the progress clock and local excerpt. */
 private const val PAGE_MS = 15_000f
 
 /** The "building" screen shows at least this long, so it reads as a moment rather than a flicker… */
@@ -553,7 +494,5 @@ private const val BUILD_MIN_MS = 1_200L
 /** …and never longer than this, whatever is still being looked up. */
 private const val BUILD_MAX_MS = 2_500L
 
-private const val LOOKUPS_AT_ONCE = 3
 private const val PRIME_AFTER_MS = 1_200L
-private const val SNAP_LEAD_MS = 250L
 private const val SWIPE_PX = 120f

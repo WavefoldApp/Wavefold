@@ -50,7 +50,7 @@ internal data class FrozenRecap(
         songs = songs.map { it.ranked() }, artists = artists, albums = albums, genres = genres,
         hourOfDay = hours, busiestDay = busiestDay, busiestDayMs = busiestDayMs, distinctSongs = songs.size,
         distinctArtists = artists.size, distinctAlbums = albums.size, since = since, dailyListening = dayMs,
-    ), dayMs, monthTops.map { ReplayMonthTop(YearMonth.parse(it.month), it.song.ranked()) }, busiestDaySong?.song())
+    ), dayMs, monthTops.map { ReplayMonthTop(YearMonth.parse(it.month), it.song.ranked()) }, busiestDaySong?.song(), playlist.size)
 
     fun playlistTracks(): List<Song> = playlist.map { it.song() }
 

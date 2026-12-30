@@ -1,0 +1,9 @@
+<resources>
+    <string name="onboarding_welcome_title">Ласкаво просимо до Wavefold.</string>
+    <string name="onboarding_welcome_hint">Програвач, створений для твоєї колекції.</string>
+    <string name="onboarding_profile_heading">Твій простір. Твій стиль.</string>
+    <string name="onboarding_library_heading">Твоя бібліотека починається тут.</string>
+    <string name="onboarding_optional_step">Необов’язковий крок</string>
+    <string name="onboarding_step_count">%1$d з %2$d</string>
+    <string name="onboarding_local_privacy">Файли залишаються на твоєму пристрої. Слухай без облікового запису та інтернету.</string>
+</resources>

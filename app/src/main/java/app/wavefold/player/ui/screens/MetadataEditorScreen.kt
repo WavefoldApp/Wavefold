@@ -204,7 +204,7 @@ private fun label(f:LocalMetadataEdit.Field)=when(f){
     LocalMetadataEdit.Field.ARTIST->R.string.metadata_editor_artist
     LocalMetadataEdit.Field.ALBUM->R.string.song_info_album
     LocalMetadataEdit.Field.ALBUM_ARTIST->R.string.metadata_editor_album_artist
-    LocalMetadataEdit.Field.GENRE->R.string.smart_playlist_genre
+    LocalMetadataEdit.Field.GENRE->R.string.wavefold_metadata_genre
     LocalMetadataEdit.Field.DATE->R.string.song_info_release_date
     LocalMetadataEdit.Field.TRACK->R.string.sort_track_number
     LocalMetadataEdit.Field.DISC->R.string.metadata_editor_disc

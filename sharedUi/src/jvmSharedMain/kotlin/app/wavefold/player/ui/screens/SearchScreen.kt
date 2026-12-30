@@ -1,5 +1,7 @@
 package app.wavefold.player.ui.screens
 
+import app.wavefold.player.ui.components.collectionRowFrame
+import app.wavefold.player.ui.components.collectionRowFill
 import app.wavefold.player.ui.components.ExplicitContentTitle
 
 import app.wavefold.player.ui.components.trackArtSize
@@ -48,7 +50,6 @@ import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.automirrored.rounded.PlaylistAdd
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -83,7 +84,6 @@ import app.wavefold.player.data.model.EntityType
 import app.wavefold.player.ui.components.MessageState
 import app.wavefold.player.ui.components.PAGE_GUTTER
 import app.wavefold.player.ui.components.RowMoreButton
-import app.wavefold.player.ui.components.ROW_DIVIDER_INSET
 import app.wavefold.player.ui.components.SearchField
 import app.wavefold.player.ui.components.SongRow
 import app.wavefold.player.ui.components.SearchPlayingBars
@@ -308,7 +308,7 @@ fun SearchScreen(
                     }
                 }
                 results == null -> if (history.isEmpty()) {
-                    item { MessageState(stringResource(Res.string.search_empty)) }
+                    item { MessageState(stringResource(Res.string.search_library_empty)) }
                 } else {
                     recentSearches(
                         history = history,
@@ -393,13 +393,7 @@ fun SearchScreen(
                                     onLongPress = onBrowseLongPress?.let { { it(row.item) } },
                                 )
                             }
-                            if (index < section.rows.lastIndex) {
-                                HorizontalDivider(
-                                    modifier = Modifier.padding(start = ROW_DIVIDER_INSET),
-                                    thickness = 0.5.dp,
-                                    color = MaterialTheme.colorScheme.outline,
-                                )
-                            }
+
                         }
                     }
                     if (loadingMore) {
@@ -497,13 +491,7 @@ private fun LazyListScope.librarySearchResults(
                     searchPlayingStyle = true,
                     showSourceQuality = addons,
                 )
-                if (index < tracks.lastIndex) {
-                    HorizontalDivider(
-                        modifier = Modifier.padding(start = ROW_DIVIDER_INSET),
-                        thickness = 0.5.dp,
-                        color = MaterialTheme.colorScheme.outline,
-                    )
-                }
+
             }
         }
     }
@@ -702,13 +690,7 @@ private fun LazyListScope.searchTypeaheadDropdown(
         typeaheadResults.mapNotNull { (it as? SearchResult.Track)?.song ?: (it as? SearchResult.TopTrack)?.song },
         currentSong,
     )
-    item(key = "typeahead:divider") {
-        HorizontalDivider(
-            modifier = Modifier.padding(start = PAGE_GUTTER, end = PAGE_GUTTER),
-            thickness = 0.5.dp,
-            color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f),
-        )
-    }
+    item(key = "typeahead:gap") { Spacer(Modifier.height(8.dp)) }
     items(typeaheadResults, key = { result ->
         when (result) {
             is SearchResult.Track -> "ta:track:${result.song.videoId}"
@@ -754,11 +736,11 @@ private fun TypeaheadSongRow(
     isCurrent: Boolean = false,
     isPlaying: Boolean = false,
 ) {
-    SwipeToQueueBox(onSwipeToQueue = onSwipeToQueue, modifier = Modifier.fillMaxWidth()) {
+    SwipeToQueueBox(onSwipeToQueue = onSwipeToQueue, modifier = Modifier.collectionRowFrame()) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(MaterialTheme.colorScheme.background)
+                .background(collectionRowFill())
                 .longPressMenuClickable(
                     onClick = onClick,
                     onLongClick = onLongPress,
@@ -949,12 +931,11 @@ private fun RecentSearchEntityRow(
 ) {
     SwipeToQueueBox(
         onSwipeToQueue = onSwipeToQueue,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.collectionRowFrame(),
     ) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(MaterialTheme.colorScheme.background)
+            modifier = (if (onSwipeToQueue == null) Modifier.collectionRowFrame() else Modifier.fillMaxWidth())
+                .background(collectionRowFill())
                 .longPressMenuClickable(
                     onClick = onClick,
                     onLongClick = onLongPress,
@@ -1019,14 +1000,14 @@ private fun RecentSearchEntityRow(
 private fun BrowseRow(item: BrowseItem, onClick: () -> Unit, onLongPress: (() -> Unit)? = null) {
     Row(
         modifier = Modifier
-            .fillMaxWidth()
+            .collectionRowFrame(collectionRowFill())
             .longPressMenuClickable(
                 onClick = onClick,
                 onLongClick = onLongPress,
                 liftPadding = PaddingValues(horizontal = PAGE_GUTTER),
             )
             .contextClick(onLongPress)
-            .padding(horizontal = PAGE_GUTTER, vertical = 8.dp),
+            .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         AsyncImage(

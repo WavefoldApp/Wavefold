@@ -1,0 +1,9 @@
+<resources>
+    <string name="wavefold_recap_edition_finish_title">קחו את שנת %1$d איתכם</string>
+    <string name="wavefold_recap_edition_share">שיתוף הסיכום השנתי</string>
+    <string name="wavefold_recap_home_new">חדש</string>
+    <string name="wavefold_recap_home_headline">השנה שלך במוזיקה.</string>
+    <string name="wavefold_recap_home_subtitle">סיפור שהוא רק שלך.</string>
+    <string name="wavefold_recap_home_open">לצפייה בסיכום שלי</string>
+    <string name="wavefold_recap_home_revisit">לחוות מחדש את שנת המוזיקה שלך</string>
+</resources>

@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,7 +25,6 @@ import app.wavefold.player.data.model.Song
 import app.wavefold.player.data.model.UiState
 import app.wavefold.player.data.model.playingRowMatcher
 import app.wavefold.player.ui.components.MessageState
-import app.wavefold.player.ui.components.ROW_DIVIDER_INSET
 import app.wavefold.player.ui.components.SongRow
 import app.wavefold.player.ui.components.songListSkeleton
 
@@ -110,13 +108,7 @@ fun HistoryScreen(
                         isPlaying = isCurrentRow(song) && isPlaying,
                         searchPlayingStyle = true,
                     )
-                    if (index < songs.lastIndex) {
-                        HorizontalDivider(
-                            modifier = Modifier.padding(start = ROW_DIVIDER_INSET),
-                            thickness = 0.5.dp,
-                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
-                        )
-                    }
+
                 }
             }
         }

@@ -15,7 +15,7 @@
 </div>
 
 > [!IMPORTANT]
-> Esta é a branch experimental Aurora Editorial. Sua pré-release atual é `v2.0.0-redesign.2`, independente dos canais Beta e Estável. Um build aprovado não substitui testes em aparelhos reais. Faça backup das configurações da biblioteca antes de alternar canais.
+> Esta é a branch experimental Aurora Editorial. Sua pré-release atual é `v2.0.0-redesign.3`, independente dos canais Beta e Estável. Um build aprovado não substitui testes em aparelhos reais. Faça backup das configurações da biblioteca antes de alternar canais.
 
 ## Escopo atual
 
@@ -23,6 +23,7 @@ Wavefold é um player Android focado em arquivos locais. A reprodução não req
 
 ### Reprodução e áudio
 
+- **Primeira abertura:** configuração local em três etapas, com foto, banner e seleção da pasta opcionais.
 - **Offline:** importe músicas de suas pastas e reproduza-as sem conexão com a internet.
 - **Formatos:** MP3, FLAC, WAV, AAC e ALAC, entre outros, de acordo com os decodificadores e a saída compatível com o dispositivo.
 - **Controles:** reprodução em segundo plano, fila, continuidade da última sessão, controles de mídia do Android e saídas suportadas, como Bluetooth e USB DAC.
@@ -32,7 +33,7 @@ Wavefold é um player Android focado em arquivos locais. A reprodução não req
 
 - **Seu acervo:** organize faixas, artistas, álbuns, EPs, singles, playlists e pastas personalizadas.
 - **Organização:** fixe ou arquive playlists, alterne entre grade e lista e reorganize coleções.
-- **Mixes inteligentes:** mixes de escuta e playlists locais baseadas em regras.
+- **By Wavefold:** mixes editoriais automáticos com capas próprias, baseados na biblioteca local, no horário e no histórico de escuta.
 - **Metadados:** edite informações de uma música ou de várias faixas, com revisão antes de gravar.
 
 - **Reprodução local:** as músicas permanecem no dispositivo. A conversão de arquivos fica no aplicativo separado Wavefold Converter.
@@ -40,7 +41,7 @@ Wavefold é um player Android focado em arquivos locais. A reprodução não req
 ### Uma experiência pessoal
 
 - **Diário musical e estatísticas:** acompanhe seu histórico de escuta por período.
-- **Recap:** reveja seu ano musical e salve a playlist da retrospectiva quando disponível.
+- **Recap:** reveja seu ano musical com arte anual e um card compacto na Home após a primeira visualização. Salve a playlist da retrospectiva quando disponível.
 - **Perfil local:** personalize sua identidade e acompanhe a evolução das insígnias de membro.
 - **Backup:** exporte e restaure os dados compatíveis da biblioteca e preferências; os arquivos de áudio não são incluídos.
 
@@ -51,7 +52,7 @@ A linha atual não inclui YouTube Music, Spotify, Ouvir Junto ou Conectar ao PC.
 - **Discord Rich Presence (Social SDK oficial):** compartilhamento opcional da faixa local atual, artista e progresso pelo app Discord instalado; qualidade de áudio e link do projeto opcionais. É um recurso em desenvolvimento para builds com SDK, ainda não validado em release pública.
 - **Last.fm e ListenBrainz:** scrobbling opcional com contas autorizadas pelo usuário, sem dependência para reprodução local.
 
-**Atualizações:** escolha Estável (apenas versões estáveis) ou Beta (versões estáveis e pré-lançamentos beta). A escolha fica salva localmente; a troca nunca oferece uma versão anterior.
+**Atualizações:** escolha Estável (apenas versões estáveis), Beta (versões estáveis e pré-lançamentos beta) ou Experimental (pré-lançamentos de redesign). A escolha fica salva localmente; a troca nunca oferece uma versão anterior.
 
 **Complementos:** complementos compatíveis e opcionais usam a identidade do Wavefold. Complementos abertos continuam podendo ser importados pelos endereços existentes. No editor de complementos, escolha **Importar .json** para abrir um arquivo UTF-8 de endereço (até 256 KB), por exemplo `{"url":"https://addon.example.com"}`. As chaves `baseUrl` e `manifestUrl` também são aceitas. Confira o endereço e toque em Testar ou Salvar; o JSON local não instala código executável nem altera configurações de autenticação. Um manifesto sem endereço precisa da URL do servidor. A autenticação exclusiva do BitChord não é suportada; complementos protegidos exigem um serviço de verificação Wavefold configurado explicitamente (não incluído no build público).
 
@@ -126,7 +127,7 @@ Leia [CONTRIBUTING.md](../../CONTRIBUTING.md) e [SECURITY.md](../../SECURITY.md)
 
 ## Publicação
 
-- `re-design`: builds experimentais e tags de redesign, como `v2.0.0-redesign.2`.
+- `re-design`: builds experimentais e tags de redesign, como `v2.0.0-redesign.3`.
 - `dev`: testes de desenvolvimento e tags beta, como `v2.0.0-beta`, `v2.0.0-beta.1`.
 - `main`: releases estáveis, como `v2.0.0`.
 

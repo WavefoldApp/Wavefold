@@ -1,5 +1,8 @@
 package app.wavefold.player.data
 
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
@@ -34,4 +37,13 @@ internal class LocalLibrarySnapshotCache<K, V : Any>(
 internal fun localDurationText(ms: Long): String {
     val totalSeconds = ms / 1_000
     return "${totalSeconds / 60}:${(totalSeconds % 60).toString().padStart(2, '0')}"
+}
+
+/** Wait briefly for copy/scanner bursts and retain only the latest hint while
+ * a scan is running. Unlike collectLatest, this never interrupts a scan. */
+internal suspend fun Flow<Long>.collectLibraryRefreshHints(refresh: suspend (Long) -> Unit) {
+    conflate().collect { revision ->
+        delay(450L)
+        refresh(revision)
+    }
 }

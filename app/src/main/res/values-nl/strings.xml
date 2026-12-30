@@ -96,8 +96,6 @@
     <string name="offline_liked_empty">Favorieten op dit apparaat verschijnen hier</string>
     <string name="on_device">Op apparaat</string>
     <string name="onboarding_back">Terug</string>
-    <string name="onboarding_connect_body">Meld je aan voor je YouTube Music-bibliotheek, afspeellijsten en mixes. Lokale muziek werkt offline zonder account.</string>
-    <string name="onboarding_connect_title">Verbind je YouTube-account</string>
     <string name="onboarding_music_folder_change">Map wijzigen</string>
     <string name="onboarding_music_folder_choose">Map kiezen</string>
     <string name="onboarding_music_folder_hint">Kies een muziekmap inclusief submappen. Dit kan ook later. WhatsApp-audio valt buiten de automatische scan.</string>
@@ -113,8 +111,6 @@
     <string name="onboarding_profile_media">Maak het persoonlijk</string>
     <string name="onboarding_profile_media_hint">Voeg een foto en banner toe of sla dit over. Ze blijven op dit apparaat.</string>
     <string name="onboarding_profile_skip">Voor nu overslaan</string>
-    <string name="onboarding_sign_in_google">Inloggen met Google</string>
-    <string name="onboarding_skip_sign_in">Aanmelding overslaan</string>
     <string name="open_local_user_profile">Profiel openen</string>
     <string name="open_playlist">Afspeellijst openen</string>
     <string name="pause">Pauzeren</string>

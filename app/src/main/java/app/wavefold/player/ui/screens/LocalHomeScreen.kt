@@ -7,6 +7,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -17,6 +19,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.pager.HorizontalPager
@@ -44,6 +49,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
@@ -52,6 +58,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import app.wavefold.player.R
 import app.wavefold.player.data.LocalMediaRepository
+import app.wavefold.player.data.OfflinePlaylists
+import app.wavefold.player.data.OfflinePlaylist
+import app.wavefold.player.data.stats.ByWavefoldMix
+import app.wavefold.player.data.stats.WavefoldDayPart
+import app.wavefold.player.ui.theme.rememberWavefoldDay
 import app.wavefold.player.data.model.Song
 import app.wavefold.player.data.model.ShelfItem
 import app.wavefold.player.data.model.UiState
@@ -83,7 +94,7 @@ internal fun LocalHomeScreen(
     onAllowAudio: () -> Unit,
     onOpenLibrary: () -> Unit,
     onOpenStatistics: () -> Unit,
-    replayYear: ReplayYearBadge?,
+    recapRevisit: ReplayYearBadge?,
     recapAnnouncement: ReplayYearBadge?,
     onPlay: (List<Song>, Int, String) -> Unit,
     onSongLongPress: (Song) -> Unit,
@@ -133,6 +144,24 @@ internal fun LocalHomeScreen(
         homeLayout.arrange(listOf(HomeSectionPref(LocalHomeKind.RECENT.layoutKey(), LocalHomeKind.RECENT.name))).isNotEmpty()
     }
 
+    val day = rememberWavefoldDay()
+    val greet by AppSettings.homeGreeting.collectAsStateWithLifecycle()
+    val name = rememberLocalProfileName()
+    val phrase = stringResource(when (day.part) {
+        WavefoldDayPart.DAWN -> R.string.wavefold_greeting_dawn
+        WavefoldDayPart.MORNING -> R.string.wavefold_greeting_morning
+        WavefoldDayPart.AFTERNOON -> R.string.wavefold_greeting_afternoon
+        WavefoldDayPart.NIGHT -> R.string.wavefold_greeting_night
+    })
+    val greeting = if (name.isBlank()) phrase else stringResource(R.string.wavefold_greeting_named, phrase, name)
+    val automatic by OfflinePlaylists.automaticMixes.collectAsStateWithLifecycle()
+    val editorial = remember(automatic, day.part) {
+        automatic.filter { OfflinePlaylists.isByWavefoldPage(it.browseId) }
+            .sortedBy { playlist ->
+                val kind = ByWavefoldMix.entries.firstOrNull { playlist.id == OfflinePlaylists.BY_WAVEFOLD_PREFIX + it.key }
+                if (kind?.part == day.part) -1 else kind?.ordinal ?: Int.MAX_VALUE
+            }
+    }
     val colors = MaterialTheme.colorScheme
     // The root only paints a backdrop (not a Surface), so its ambient content
     // color can be black even in dark mode. Use the actual page color pair.
@@ -144,11 +173,13 @@ internal fun LocalHomeScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item(key = "local:heading") {
-                HomeBrandHeader(replayYear, title = stringResource(R.string.home))
+                HomeBrandHeader(title = if (greet) greeting else stringResource(R.string.home),
+                    titleMaxLines = if (greet) 2 else 1)
             }
-            recapAnnouncement?.let { badge ->
-                item(key = "local:recap-announcement:${badge.year}") {
-                    RecapAnnouncementBanner(badge)
+            (recapAnnouncement ?: recapRevisit)?.let { badge ->
+                item(key = "local:recap:${badge.year}") {
+                    if (recapAnnouncement != null) RecapAnnouncementBanner(badge)
+                    else RecapRevisitCard(badge)
                 }
             }
             item(key = "local:statistics") {
@@ -171,9 +202,9 @@ internal fun LocalHomeScreen(
                     Icon(WavefoldIcons.ChevronRight, contentDescription = null, tint = colors.onSurfaceVariant)
                 }
             }
-            if (showRecent && recentTracks.isNotEmpty()) item(key = "local:aurora-feature") {
+            if (showRecent && recentTracks.isNotEmpty()) item(key = "local:recent-feature") {
                 val section = stringResource(R.string.local_home_recent)
-                AuroraRecentCarousel(
+                RecentListeningCarousel(
                     songs = recentTracks,
                     label = section,
                     showPlaying = { song -> localHomeTrackIsPlaying(
@@ -183,7 +214,10 @@ internal fun LocalHomeScreen(
                     onLongClick = onSongLongPress,
                 )
             }
-            if (mixCards.isNotEmpty()) item(key = "local:aurora-mixes") {
+            if (hasAudio && editorial.isNotEmpty()) item(key = "local:by-wavefold") {
+                ByWavefoldShelf(editorial, onOpenMix)
+            }
+            if (hasAudio && mixCards.isNotEmpty()) item(key = "local:mixes") {
                 Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(stringResource(R.string.wavefold_auto_mixes), style = MaterialTheme.typography.titleLarge, color = colors.onBackground)
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -215,7 +249,7 @@ internal fun LocalHomeScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                showRecent && recentTracks.isEmpty() && mixCards.isEmpty() -> item(key = "local:empty") {
+                showRecent && recentTracks.isEmpty() && mixCards.isEmpty() && editorial.isEmpty() -> item(key = "local:empty") {
                     MessageState(
                         message = stringResource(R.string.local_home_empty),
                         actionLabel = stringResource(R.string.local_home_open_library),
@@ -228,40 +262,46 @@ internal fun LocalHomeScreen(
     }
 }
 
-// Original Wavefold banner with brand-red gradient, no cover decoding or
-// continuously animated assets. Flexible height respects the system font size.
+/** Separate editorial shelf; the library's existing mixes are unchanged. */
 @Composable
-private fun RecapAnnouncementBanner(badge:ReplayYearBadge) {
-    val shape=RoundedCornerShape(24.dp)
-    Row(
-        modifier=Modifier.fillMaxWidth().padding(horizontal=24.dp)
-            .clip(shape)
-            .background(Brush.horizontalGradient(listOf(Color(0xff651126),Color(0xffa91d35),Color(0xff80152b))))
-            .clickable(role=Role.Button,onClick=badge.onOpen)
-            .padding(horizontal=18.dp,vertical=19.dp),
-        verticalAlignment=Alignment.CenterVertically,
-        horizontalArrangement=Arrangement.spacedBy(14.dp),
-    ) {
-        Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)) {
-            Text(stringResource(R.string.wavefold_recap_title,badge.year),
-                color=Color.White,style=MaterialTheme.typography.headlineSmall)
-            Text(stringResource(R.string.replay_year_opener_detail),
-                color=Color(0xfffce9ed),style=MaterialTheme.typography.bodyMedium)
-        }
-        Box(Modifier.size(48.dp).clip(RoundedCornerShape(50))
-            .background(Color.White.copy(alpha=.18f)),
-            contentAlignment=Alignment.Center) {
-            Icon(Icons.Rounded.PlayArrow,contentDescription=null,tint=Color.White,
-                modifier=Modifier.size(29.dp))
+private fun ByWavefoldShelf(playlists: List<OfflinePlaylist>, onOpen: (ShelfItem) -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(stringResource(R.string.by_wavefold), Modifier.padding(horizontal = 20.dp),
+            style = MaterialTheme.typography.titleLarge, color = colors.onBackground)
+        LazyRow(
+            contentPadding = PaddingValues(horizontal = 20.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            items(playlists, key = { it.id }) { playlist ->
+                val count = androidx.compose.ui.res.pluralStringResource(
+                    R.plurals.song_count_plural, playlist.songs.size, playlist.songs.size,
+                )
+                val item = ShelfItem(title = playlist.title, subtitle = count,
+                    thumbnailUrl = OfflinePlaylists.artwork(playlist), browseId = playlist.browseId, videoId = null)
+                Column(
+                    Modifier.width(148.dp).clip(RoundedCornerShape(16.dp))
+                        .clickable(role = Role.Button) { onOpen(item) },
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    AsyncImage(item.thumbnailUrl, null,
+                        Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(16.dp))
+                            .background(colors.surfaceVariant),
+                        contentScale = ContentScale.Crop)
+                    Text(item.title, style = MaterialTheme.typography.titleMedium, color = colors.onBackground,
+                        maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(count, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+                }
+            }
         }
     }
 }
 
 /** Play the selected historical track in its original recency queue.
- * A visible 36dp peek at the next page signals the horizontal swipe.
+ * Equal visible 36dp peeks on both sides signal the horizontal swipe.
  * With only one track, use the normal full-width margins. */
 @Composable
-private fun AuroraRecentCarousel(
+private fun RecentListeningCarousel(
     songs: List<Song>,
     label: String,
     showPlaying: (Song) -> Boolean,
@@ -273,13 +313,13 @@ private fun AuroraRecentCarousel(
     HorizontalPager(
         state = pagerState,
         modifier = Modifier.fillMaxWidth(),
-        contentPadding = PaddingValues(start = 20.dp, end = if (songs.size > 1) 48.dp else 20.dp),
+        contentPadding = PaddingValues(horizontal = if (songs.size > 1) 48.dp else 20.dp),
         pageSpacing = 12.dp,
         key = { songs[it].videoId },
         userScrollEnabled = songs.size > 1,
     ) { index ->
         val song = songs[index]
-        AuroraFeaturedTrack(song, label,
+        RecentListeningCard(song, label,
             modifier = Modifier.fillMaxWidth(),
             showPlaying = showPlaying(song),
             onClick = { onPlay(index) }, onLongClick = { onLongClick(song) })
@@ -288,7 +328,7 @@ private fun AuroraRecentCarousel(
 
 /** A real listening-history pick, not a simulated recommendation or online feed. */
 @Composable
-private fun AuroraFeaturedTrack(
+private fun RecentListeningCard(
     song: Song,
     label: String,
     onClick: () -> Unit,
@@ -297,25 +337,35 @@ private fun AuroraFeaturedTrack(
     showPlaying: Boolean = false,
 ) {
     val colors = MaterialTheme.colorScheme
-    Row(modifier.clip(RoundedCornerShape(24.dp))
-        .background(colors.surface).combinedClickable(role = Role.Button, onClick = onClick, onLongClick = onLongClick)
-        .padding(10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Box(Modifier.weight(1.08f).aspectRatio(1f).clip(RoundedCornerShape(18.dp)).background(colors.surfaceVariant),
-            contentAlignment = Alignment.Center) {
-            val url = song.thumbnailUrl?.takeIf { it.startsWith("content://") || it.startsWith("file://") }
-            if (url == null) Icon(WavefoldIcons.MusicNote, null, tint = colors.onSurfaceVariant)
-            else AsyncImage(url, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-            if (showPlaying) SearchPlayingBars(Modifier.align(Alignment.Center))
-        }
-        Column(Modifier.weight(1f).padding(vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(label, color = colors.primary, style = MaterialTheme.typography.labelMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Text(song.title, color = colors.onSurface, style = MaterialTheme.typography.headlineMedium, maxLines = 3, overflow = TextOverflow.Ellipsis)
-            Text(song.artist, color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            IconButton(
-                onClick = onClick,
-                modifier = Modifier.align(Alignment.End),
-            ) {
-                Icon(Icons.Rounded.PlayArrow, stringResource(R.string.play), tint = colors.primary)
+    val fontScale = LocalDensity.current.fontScale
+    // Pager pages receive the same width; their height must depend on that
+    // width and accessibility settings, never title length or artwork shape.
+    BoxWithConstraints(modifier) {
+        val coverSize = ((maxWidth - 32.dp) * .49f).coerceIn(0.dp, 208.dp)
+        val cardHeight = maxOf(194.dp, coverSize + 20.dp) + 100.dp * (fontScale - 1f).coerceIn(0f, 1.5f)
+        Row(Modifier.fillMaxWidth().height(cardHeight).clip(RoundedCornerShape(24.dp))
+            .background(colors.surface).combinedClickable(role = Role.Button, onClick = onClick, onLongClick = onLongClick)
+            .padding(10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Box(Modifier.size(coverSize).clip(RoundedCornerShape(18.dp)).background(colors.surfaceVariant),
+                contentAlignment = Alignment.Center) {
+                val url = song.thumbnailUrl?.takeIf { it.startsWith("content://") || it.startsWith("file://") }
+                if (url == null) Icon(WavefoldIcons.MusicNote, null, tint = colors.onSurfaceVariant)
+                else AsyncImage(url, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                if (showPlaying) SearchPlayingBars(Modifier.align(Alignment.Center))
+            }
+            Column(Modifier.weight(1f).fillMaxHeight().padding(vertical = 4.dp)) {
+                Text(label, color = colors.primary, style = MaterialTheme.typography.labelMedium,
+                    maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Spacer(Modifier.height(5.dp))
+                Text(song.title, color = colors.onSurface, style = MaterialTheme.typography.headlineSmall,
+                    maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Spacer(Modifier.height(4.dp))
+                Text(song.artist, color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Spacer(Modifier.weight(1f))
+                IconButton(onClick = onClick, modifier = Modifier.align(Alignment.End)) {
+                    Icon(Icons.Rounded.PlayArrow, stringResource(R.string.play), tint = colors.primary)
+                }
             }
         }
     }

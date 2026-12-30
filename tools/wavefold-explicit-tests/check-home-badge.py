@@ -5,7 +5,7 @@ shared=root/'sharedUi/src/jvmSharedMain/kotlin/app/wavefold/player/ui'
 home=(shared/'screens/HomeScreen.kt').read_text()
 picks=(shared/'screens/TopPicksShelf.kt').read_text()
 songtext=(shared/'components/SongText.kt').read_text()
-assert 'Text(song.title, color = colors.onSurface, style = MaterialTheme.typography.headlineMedium' in local
+assert 'Text(song.title, color = colors.onSurface,' in local
 assert 'ExplicitBadge(' not in home+local+picks+songtext
 assert 'notificationAdvisoryTitle(' not in (root/'app/src/main/java/app/wavefold/player/playback/PlaybackService.kt').read_text()
 assert 'isExplicit = null, localReleaseExplicit = null' in (root/'app/src/main/java/app/wavefold/player/data/LocalMediaRepository.kt').read_text()

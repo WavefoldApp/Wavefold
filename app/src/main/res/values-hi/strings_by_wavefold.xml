@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="by_wavefold">By Wavefold</string>
+    <string name="wavefold_greeting_named">%1$s, %2$s</string>
+    <string name="by_wavefold_morning">सुबह</string>
+    <string name="by_wavefold_afternoon">दोपहर</string>
+    <string name="by_wavefold_night">शाम</string>
+    <string name="by_wavefold_dawn">देर रात</string>
+    <string name="by_wavefold_for_you">आपके लिए</string>
+    <string name="by_wavefold_rediscover">फिर से खोजें</string>
+    <string name="by_wavefold_discovery">अपनी लाइब्रेरी खोजें</string>
+    <string name="by_wavefold_daypart_description">आपकी स्थानीय सुनने की आदतों के अनुसार दैनिक चयन।</string>
+    <string name="by_wavefold_for_you_description">आपके सुनने और पसंदीदा गीतों से प्रेरित संगीत।</string>
+    <string name="by_wavefold_rediscover_description">ऐसा संगीत जो आपने लंबे समय से नहीं सुना।</string>
+    <string name="by_wavefold_discovery_description">अपनी लाइब्रेरी में अभी तक न सुना संगीत खोजें।</string>
+    <string name="wavefold_greeting_dawn">शुभ रात्रि</string>
+    <string name="wavefold_greeting_morning">सुप्रभात</string>
+    <string name="wavefold_greeting_afternoon">शुभ दोपहर</string>
+    <string name="wavefold_greeting_night">शुभ संध्या</string>
+    <string name="wavefold_home_greeting">होम अभिवादन</string>
+    <string name="wavefold_home_greeting_description">होम शीर्षक की जगह व्यक्तिगत अभिवादन दिखाएँ।</string>
+    <string name="wavefold_day_atmosphere">दिन का माहौल</string>
+    <string name="wavefold_day_atmosphere_description">दिन के समय के साथ हल्के रंग बदलते हैं।</string>
+</resources>

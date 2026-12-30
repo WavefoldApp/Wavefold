@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="by_wavefold">By Wavefold</string>
+    <string name="wavefold_greeting_named">%1$s، %2$s</string>
+    <string name="by_wavefold_morning">صبح</string>
+    <string name="by_wavefold_afternoon">بعدازظهر</string>
+    <string name="by_wavefold_night">شب</string>
+    <string name="by_wavefold_dawn">بامداد</string>
+    <string name="by_wavefold_for_you">برای شما</string>
+    <string name="by_wavefold_rediscover">کشف دوباره</string>
+    <string name="by_wavefold_discovery">کتابخانه‌تان را کشف کنید</string>
+    <string name="by_wavefold_daypart_description">گزینش روزانه متناسب با عادت‌های شنیدن محلی.</string>
+    <string name="by_wavefold_for_you_description">موسیقی بر اساس شنیده‌ها و علاقه‌مندی‌های شما.</string>
+    <string name="by_wavefold_rediscover_description">آهنگ‌هایی که مدتی نشنیده‌اید.</string>
+    <string name="by_wavefold_discovery_description">موسیقی شنیده‌نشده کتابخانه‌تان را کشف کنید.</string>
+    <string name="wavefold_greeting_dawn">بامداد بخیر</string>
+    <string name="wavefold_greeting_morning">صبح بخیر</string>
+    <string name="wavefold_greeting_afternoon">بعدازظهر بخیر</string>
+    <string name="wavefold_greeting_night">شب بخیر</string>
+    <string name="wavefold_home_greeting">خوشامدگویی خانه</string>
+    <string name="wavefold_home_greeting_description">عنوان خانه را با خوشامدگویی شخصی جایگزین می‌کند.</string>
+    <string name="wavefold_day_atmosphere">حال‌وهوای روز</string>
+    <string name="wavefold_day_atmosphere_description">گرادیان‌های ملایم با زمان روز تغییر می‌کنند.</string>
+</resources>

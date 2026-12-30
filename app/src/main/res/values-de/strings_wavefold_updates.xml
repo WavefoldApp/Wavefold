@@ -10,4 +10,6 @@
     <string name="wavefold_update_stable">Stabiler Kanal</string>
     <string name="wavefold_update_channel">Update-Kanal</string>
     <string name="wavefold_update_channel_help">Beta enthält Vorabversionen und stabile Updates. Stabil erhält nur stabile Updates. Beim Kanalwechsel wird keine ältere Version installiert.</string>
+    <string name="wavefold_update_experimental">Experimenteller Kanal</string>
+    <string name="wavefold_update_experimental_help">Experimentell erhält nur Versionen mit neuem Design.</string>
 </resources>

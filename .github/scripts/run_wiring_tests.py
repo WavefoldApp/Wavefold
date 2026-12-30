@@ -6,7 +6,7 @@ import sys
 ROOT=Path(__file__).resolve().parents[2]
 GROUPS={
     "library":("artist-tests","audit-tests","collection-tests","conversion-tests","cover-tests","diary-tests","discography-tests","import-tests","metadata-tests","queue-tests","smart-tests"),
-    "interface":("anniversary-tests","aurora-tests","home-tests","localization-tests","lockscreen-tests","menu-tests","nav-tests","player-icon-tests","profile-tests","replay-tests","settings-tests","settings167-tests","shortcut-tests"),
+    "interface":("anniversary-tests","local-ui-tests","home-tests","localization-tests","lockscreen-tests","menu-tests","nav-tests","player-icon-tests","profile-tests","replay-tests","settings-tests","settings167-tests","shortcut-tests"),
     "privacy":("cleanup-tests","explicit-tests","no-party-tests","retired-services-tests"),
 }
 def main(group):

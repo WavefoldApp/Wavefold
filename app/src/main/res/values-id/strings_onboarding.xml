@@ -1,0 +1,9 @@
+<resources>
+    <string name="onboarding_welcome_title">Selamat datang di Wavefold.</string>
+    <string name="onboarding_welcome_hint">Pemutar yang dibuat untuk koleksimu.</string>
+    <string name="onboarding_profile_heading">Ruangmu. Identitasmu.</string>
+    <string name="onboarding_library_heading">Pustakamu dimulai di sini.</string>
+    <string name="onboarding_optional_step">Langkah opsional</string>
+    <string name="onboarding_step_count">%1$d dari %2$d</string>
+    <string name="onboarding_local_privacy">Berkasmu tetap di perangkat. Dengarkan tanpa akun atau koneksi internet.</string>
+</resources>

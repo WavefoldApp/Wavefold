@@ -1,0 +1,9 @@
+<resources>
+    <string name="onboarding_welcome_title">Wavefold में आपका स्वागत है।</string>
+    <string name="onboarding_welcome_hint">आपके संगीत संग्रह के लिए बना प्लेयर।</string>
+    <string name="onboarding_profile_heading">आपकी जगह। आपकी पहचान।</string>
+    <string name="onboarding_library_heading">आपकी लाइब्रेरी यहाँ शुरू होती है।</string>
+    <string name="onboarding_optional_step">वैकल्पिक चरण</string>
+    <string name="onboarding_step_count">%2$d में से %1$d</string>
+    <string name="onboarding_local_privacy">आपकी फ़ाइलें आपके डिवाइस पर रहती हैं। बिना खाते या इंटरनेट के सुनें।</string>
+</resources>

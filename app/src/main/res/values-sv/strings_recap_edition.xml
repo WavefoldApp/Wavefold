@@ -1,0 +1,9 @@
+<resources>
+    <string name="wavefold_recap_edition_finish_title">Ta ditt %1$d med dig</string>
+    <string name="wavefold_recap_edition_share">Dela Recap</string>
+    <string name="wavefold_recap_home_new">Nytt</string>
+    <string name="wavefold_recap_home_headline">Ditt år i musik.</string>
+    <string name="wavefold_recap_home_subtitle">En berättelse bara för dig.</string>
+    <string name="wavefold_recap_home_open">Visa min Recap</string>
+    <string name="wavefold_recap_home_revisit">Återupplev ditt år i musik</string>
+</resources>

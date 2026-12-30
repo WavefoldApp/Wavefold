@@ -10,4 +10,6 @@
     <string name="wavefold_update_stable">Canal estável</string>
     <string name="wavefold_update_channel">Canal de atualização</string>
     <string name="wavefold_update_channel_help">Beta inclui atualizações de teste e estáveis. Estável recebe apenas atualizações estáveis. Mudar de canal nunca instala uma versão anterior.</string>
+    <string name="wavefold_update_experimental">Canal experimental</string>
+    <string name="wavefold_update_experimental_help">Experimental recebe apenas as versões de redesign.</string>
 </resources>

@@ -1,0 +1,17 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="512dp" android:height="512dp"
+    android:viewportWidth="128" android:viewportHeight="128">
+    <path android:pathData="M0,0H128V128H0Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:startX="7" android:startY="0" android:endX="120" android:endY="128"
+                android:startColor="#FF282B52" android:centerColor="#FF5B63B5" android:endColor="#FFB5A4F0" android:type="linear"/>
+        </aapt:attr>
+    </path>
+    <path android:fillColor="#FFFFFFFF" android:fillAlpha="0.65" android:pathData="M64,23L75,51L105,64L75,76L64,106L52,76L23,64L52,51Z"/>
+    <path android:fillColor="#59000000" android:pathData="M0,106Q40,62 82,92T128,73V128H0Z"/>
+    <path android:fillColor="#20FFFFFF" android:pathData="M0,116C38,85 84,123 128,82L128,128H0Z"/>
+    <group android:scaleX="0.42" android:scaleY="0.42" android:translateX="-2.34" android:translateY="-3.6">
+        <path android:fillColor="#FFFFFFFF" android:pathData="M27 42c0-7 5-12 12-12h31.4c5.6 0 9.4 3.2 10.7 8l.9 3.6q.3 1.4-1.1 1.4H68c-4.1 0-7.7 1.5-11 4L44 57.8c-2.4 1.8-4.6 2.2-7 2.2h-2c-5 0-8-3-8-8Zm58 15v9c0 7-5 12-12 12H41c-5 0-9-3-10-8l-.7-2.8q-.4-1.4 1-.9c5.7 2.1 10.9 1.4 16.7-2.3L62 52c2.5-2 5.2-3 8-3h7c5 0 8 3 8 8Z"/>
+    </group>
+</vector>

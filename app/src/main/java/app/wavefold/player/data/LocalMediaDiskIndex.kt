@@ -45,6 +45,21 @@ internal object LocalMediaDiskIndex {
         return store.state(ACTIVE)?.split(":",limit=2)?.takeIf { it.size == 2 && it[0] == token }?.get(1)
     }
 
+    /** Update just the active generation's scope token after an exact row
+     * comparison. Never partially replace a generation or reuse a stale one. */
+    fun rebindUnchanged(context: Context, oldToken: String?, generation: String, newToken: String): Boolean {
+        if (oldToken == null) return false
+        val database = db(context).writableDatabase
+        val expected = "$oldToken:$generation"
+        val replacement = "$newToken:$generation"
+        return database.compileStatement("UPDATE state SET value=? WHERE name=? AND value=?").use { statement ->
+            statement.bindString(1, replacement)
+            statement.bindString(2, ACTIVE)
+            statement.bindString(3, expected)
+            statement.executeUpdateDelete() == 1
+        }
+    }
+
     class Writer internal constructor(private val store: LocalMetadataDatabase) {
         val generation: String = UUID.randomUUID().toString()
         private val pending = ArrayList<Song>(PAGE_SIZE)

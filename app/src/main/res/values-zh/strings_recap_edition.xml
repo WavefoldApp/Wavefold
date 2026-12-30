@@ -1,0 +1,9 @@
+<resources>
+    <string name="wavefold_recap_edition_finish_title">带上你的 %1$d 年</string>
+    <string name="wavefold_recap_edition_share">分享年度回顾</string>
+    <string name="wavefold_recap_home_new">全新</string>
+    <string name="wavefold_recap_home_headline">你的音乐年度。</string>
+    <string name="wavefold_recap_home_subtitle">专属于你的故事。</string>
+    <string name="wavefold_recap_home_open">查看我的年度回顾</string>
+    <string name="wavefold_recap_home_revisit">重温你的音乐年度</string>
+</resources>

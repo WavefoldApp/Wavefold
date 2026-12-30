@@ -156,6 +156,7 @@ object ListeningStats {
                 totalPlays = old.totalPlays + score.totalPlays,
                 recentPlays = old.recentPlays + score.recentPlays,
                 monthPlays = old.monthPlays + score.monthPlays,
+                dayPartPlays = mergeDayPartCounts(old.dayPartPlays, score.dayPartPlays),
             )
         }
         fun accumulate(entry: TrackEntry) {
@@ -171,6 +172,7 @@ object ListeningStats {
                     monthPlays = entry.days.entries.sumOf {
                         if (it.key in monthCutoff..todayKey) it.value.plays.toLong() else 0L
                     },
+                    dayPartPlays = entry.dayPartPlays,
                 ),
             )
         }
@@ -261,7 +263,14 @@ object ListeningStats {
             if (track.artistId == null) track.artistId = song.artistId
             if (track.art == null) track.art = song.thumbnailUrl
             if (song.isPodcast) track.podcast = true
-            if (countsAsPlay) track.plays++
+            if (countsAsPlay) {
+                track.plays++
+                if (!song.isPodcast && song.localUri != null) {
+                    val part = WavefoldDayPart.atHour(at.hour).ordinal
+                    track.dayPartPlays = mergeDayPartCounts(track.dayPartPlays,
+                        List(WavefoldDayPart.entries.size) { if (it == part) 1L else 0L })
+                }
+            }
 
             // Day-level sub-bucket for the track.
             val trackDay = bucket.trackDays.computeIfAbsent(dayKey) { DayStats() }
@@ -1196,6 +1205,8 @@ data class TrackEntry(
     var days: MutableMap<String, DayStats> = mutableMapOf(),
     /** Played as a podcast episode — see [Song.isPodcast]. Once set, never cleared. */
     var podcast: Boolean = false,
+    // Optional additive per-track counters; older monthly files decode empty.
+    var dayPartPlays: List<Long> = emptyList(),
 ) {
     /**
      * Whether Replay should keep this off its charts and count only its
@@ -1214,6 +1225,7 @@ data class TrackEntry(
         plays += other.plays
         last = maxOf(last, other.last)
         podcast = podcast || other.podcast
+        dayPartPlays = mergeDayPartCounts(dayPartPlays, other.dayPartPlays)
         if (album == null) album = other.album
         if (albumId == null) albumId = other.albumId
         if (artistId == null) artistId = other.artistId
@@ -1353,6 +1365,8 @@ data class ReplayYearData(
     val monthTops: List<ReplayMonthTop>,
     /** The song played most on [ReplaySummary.busiestDay], when the months kept per-day counts. */
     val busiestDaySong: Song?,
+    /** Actual number of unique tracks in the frozen annual playlist. */
+    val playlistTrackCount: Int = 0,
 )
 
 /** One month's top song. */

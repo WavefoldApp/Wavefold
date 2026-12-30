@@ -10,4 +10,6 @@
     <string name="wavefold_update_stable">القناة المستقرة</string>
     <string name="wavefold_update_channel">قناة التحديث</string>
     <string name="wavefold_update_channel_help">تتضمن قناة بيتا الإصدارات التجريبية والمستقرة. تتلقى القناة المستقرة الإصدارات المستقرة فقط. لا يؤدي تغيير القناة إلى تثبيت إصدار أقدم.</string>
+    <string name="wavefold_update_experimental">القناة التجريبية</string>
+    <string name="wavefold_update_experimental_help">تتلقى القناة التجريبية إصدارات إعادة التصميم فقط.</string>
 </resources>

@@ -99,7 +99,7 @@ if (discordSdkIncluded) {
 
 android {
     namespace = "app.wavefold.player"
-    // InnerTubeX's AAR requires compiling against 37; targetSdk (runtime behaviour) stays 36.
+    // Compile against SDK 37; targetSdk (runtime behaviour) stays 36.
     compileSdk { version = release(37) { minorApiLevel = 0 } }
 
     // Automix's models stay in src/main/assets (the desktop build and the
@@ -410,9 +410,7 @@ dependencies {
     implementation("com.halilibo.compose-richtext:richtext-ui-material3:0.20.0")
     implementation("com.halilibo.compose-richtext:richtext-commonmark:0.20.0")
 
-    // ---- Innertube (YouTube Music) client: Ktor + kotlinx.serialization ----
-    // Ktor and serialization are held at InnerTubeX's versions (below) so the
-    // upgrade it forces is explicit rather than resolved behind our backs.
+    // ---- Shared networking and JSON serialization ----
     implementation("io.ktor:ktor-client-core:3.6.2")
     implementation("io.ktor:ktor-client-okhttp:3.5.2")
     implementation("io.ktor:ktor-client-content-negotiation:3.6.2")

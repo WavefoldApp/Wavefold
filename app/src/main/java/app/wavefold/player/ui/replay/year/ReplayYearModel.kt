@@ -33,9 +33,8 @@ enum class YearSlide {
     /**
      * How far into the card its big moment lands, in ms.
      *
-     * The clip is started early by this much less the moment the chorus's
-     * first word is sung, so the reveal and the hook arrive together. The
-     * two countdown cards hold their reveal back for the suspense.
+     * This is presentation timing only; local excerpts start at zero. The
+     * two countdown cards hold their reveal back for suspense.
      */
     val revealAtMs: Long
         get() = when (this) {
@@ -45,14 +44,7 @@ enum class YearSlide {
             else -> 1_600L
         }
 
-    /** Where the card's palette is turned on the colour wheel, as the Replay story does. */
-    val hue: Float
-        get() = HUES[ordinal]
 
-    private companion object {
-        // Irregular steps for the reason in storyHue: an even walk looks like a demo.
-        val HUES = floatArrayOf(0f, 40f, 75f, 120f, 160f, 205f, 235f, 270f, 300f, 330f, 20f, 100f, 180f)
-    }
 }
 
 /** What the clock dial says about when someone listens. */

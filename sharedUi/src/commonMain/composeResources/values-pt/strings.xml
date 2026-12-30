@@ -152,7 +152,6 @@
     <string name="downloaded">Baixado</string>
     <string name="explore">Explorar</string>
     <string name="library">Biblioteca</string>
-    <string name="library_sign_in_description">Faça login em sua conta do Google para ver suas músicas curtidas, playlists e histórico do YouTube Music.</string>
     <string name="new_playlist">Nova playlist</string>
     <string name="on_device">No dispositivo</string>
     <string name="personalized_recommendations">Receba recomendações personalizadas</string>
@@ -166,9 +165,7 @@
     <string name="recent_searches">Pesquisas recentes</string>
     <string name="replay_subtitle">Suas músicas, artistas, álbuns e gêneros mais ouvidos</string>
     <string name="retry">Tentar novamente</string>
-    <string name="saved_to_youtube_music">Salva no YouTube Music</string>
     <string name="search">Pesquisar</string>
-    <string name="search_empty">Pesquise milhões de músicas no YouTube Music.</string>
     <string name="search_hint">Artistas, músicas, letras e mais</string>
     <string name="selected">Selecionado</string>
     <string name="share">Compartilhar</string>
@@ -197,10 +194,8 @@
     <string name="shelf_top_tunes_right_now">Mais ouvidas do momento</string>
     <string name="shelf_trending">Em alta</string>
     <string name="shelf_trending_community_playlists">Playlists em alta da comunidade</string>
-    <string name="shelf_youtube_charts">Paradas do YouTube</string>
     <string name="show_all">Ver tudo</string>
     <string name="sign_in">Entrar</string>
-    <string name="sign_in_youtube_music">Entrar no YouTube Music</string>
     <string name="subscriptions">Inscrições</string>
     <string name="your_replay">Seu Replay</string>
     <string name="your_listening_experience">Sua experiência de escuta</string>
@@ -220,12 +215,9 @@
     <string name="queue_selection_remove">Remover</string>
     <string name="queue_add_all_to_playlist">Adicionar todas à playlist</string>
     <string name="mixes_yours">Seus mixes</string>
-    <string name="mixes_none">Ainda não há mixes. Continue ouvindo e o YouTube Music criará alguns para você.</string>
     <string name="home_chip_empty">Nada por aqui no momento.</string>
     <string name="saved_on_this_device">Salva neste aparelho</string>
 
-    <string name="best_part">Melhor trecho</string>
-    <string name="best_part_description">Pular para o melhor trecho</string>
     <string name="watch_output">Relógio</string>
     <string name="watch_output_subtitle">Tocar no alto-falante do relógio ou nos fones conectados a ele</string>
     <string name="connect_output_subtitle">BitChord para computador · Mesma rede</string>

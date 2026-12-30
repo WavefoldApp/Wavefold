@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="by_wavefold">By Wavefold</string>
+    <string name="wavefold_greeting_named">%1$s, %2$s</string>
+    <string name="by_wavefold_morning">Buổi sáng</string>
+    <string name="by_wavefold_afternoon">Buổi chiều</string>
+    <string name="by_wavefold_night">Buổi tối</string>
+    <string name="by_wavefold_dawn">Đêm khuya</string>
+    <string name="by_wavefold_for_you">Dành cho bạn</string>
+    <string name="by_wavefold_rediscover">Khám phá lại</string>
+    <string name="by_wavefold_discovery">Khám phá thư viện</string>
+    <string name="by_wavefold_daypart_description">Tuyển tập hằng ngày theo thói quen nghe nhạc cục bộ.</string>
+    <string name="by_wavefold_for_you_description">Nhạc dựa trên lượt nghe và bài hát yêu thích.</string>
+    <string name="by_wavefold_rediscover_description">Nhạc bạn đã lâu chưa nghe.</string>
+    <string name="by_wavefold_discovery_description">Khám phá nhạc chưa phát trong thư viện.</string>
+    <string name="wavefold_greeting_dawn">Chúc ngủ ngon</string>
+    <string name="wavefold_greeting_morning">Chào buổi sáng</string>
+    <string name="wavefold_greeting_afternoon">Chào buổi chiều</string>
+    <string name="wavefold_greeting_night">Chào buổi tối</string>
+    <string name="wavefold_home_greeting">Lời chào trang chủ</string>
+    <string name="wavefold_home_greeting_description">Thay tiêu đề trang chủ bằng lời chào cá nhân.</string>
+    <string name="wavefold_day_atmosphere">Không khí trong ngày</string>
+    <string name="wavefold_day_atmosphere_description">Chuyển màu nhẹ nhàng theo giờ trong ngày.</string>
+</resources>

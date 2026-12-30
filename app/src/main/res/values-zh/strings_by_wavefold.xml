@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="by_wavefold">By Wavefold</string>
+    <string name="wavefold_greeting_named">%1$s，%2$s</string>
+    <string name="by_wavefold_morning">早晨</string>
+    <string name="by_wavefold_afternoon">下午</string>
+    <string name="by_wavefold_night">夜晚</string>
+    <string name="by_wavefold_dawn">深夜</string>
+    <string name="by_wavefold_for_you">为你推荐</string>
+    <string name="by_wavefold_rediscover">重温旧曲</string>
+    <string name="by_wavefold_discovery">探索曲库</string>
+    <string name="by_wavefold_daypart_description">根据本地聆听习惯每日精选。</string>
+    <string name="by_wavefold_for_you_description">根据聆听记录和收藏精选。</string>
+    <string name="by_wavefold_rediscover_description">你已很久未听的音乐。</string>
+    <string name="by_wavefold_discovery_description">探索曲库中尚未播放的音乐。</string>
+    <string name="wavefold_greeting_dawn">凌晨好</string>
+    <string name="wavefold_greeting_morning">早上好</string>
+    <string name="wavefold_greeting_afternoon">下午好</string>
+    <string name="wavefold_greeting_night">晚上好</string>
+    <string name="wavefold_home_greeting">首页问候</string>
+    <string name="wavefold_home_greeting_description">使用个性化问候代替首页标题。</string>
+    <string name="wavefold_day_atmosphere">一天的氛围</string>
+    <string name="wavefold_day_atmosphere_description">柔和的渐变随时间变化。</string>
+</resources>

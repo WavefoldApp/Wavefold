@@ -96,8 +96,6 @@
     <string name="offline_liked_empty">Тут будуть улюблені композиції з пристрою</string>
     <string name="on_device">На пристрої</string>
     <string name="onboarding_back">Назад</string>
-    <string name="onboarding_connect_body">Увійдіть, щоб отримати доступ до медіатеки, списків і міксів YouTube Music. Локальна музика працює офлайн без облікового запису.</string>
-    <string name="onboarding_connect_title">Підключіть обліковий запис YouTube</string>
     <string name="onboarding_music_folder_change">Змінити папку</string>
     <string name="onboarding_music_folder_choose">Вибрати папку</string>
     <string name="onboarding_music_folder_hint">Виберіть папку музики разом із підпапками. Це можна зробити пізніше. Аудіо WhatsApp не додається під час автоматичного сканування.</string>
@@ -113,8 +111,6 @@
     <string name="onboarding_profile_media">Налаштуйте профіль</string>
     <string name="onboarding_profile_media_hint">Додайте фото й банер або пропустіть цей крок. Вони залишаться на пристрої.</string>
     <string name="onboarding_profile_skip">Поки пропустити</string>
-    <string name="onboarding_sign_in_google">Увійти через Google</string>
-    <string name="onboarding_skip_sign_in">Пропустити вхід</string>
     <string name="open_local_user_profile">Відкрити профіль</string>
     <string name="open_playlist">Відкрити список</string>
     <string name="pause">Призупинити</string>

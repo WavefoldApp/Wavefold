@@ -24,6 +24,32 @@ object WavefoldIcons {
     private const val STROKE = 2.2f
     private val stroke = SolidColor(Color.Black)
 
+    /** Standalone Wavefold profile glyph: rounded head, open folded shoulders, no badge. */
+    val Profile: ImageVector by lazy {
+        ImageVector.Builder(
+            name = "wavefold_profile",
+            defaultWidth = 24.dp, defaultHeight = 24.dp,
+            viewportWidth = 24f, viewportHeight = 24f,
+        ).apply {
+            path(stroke = stroke, strokeLineWidth = 1.85f,
+                strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
+                moveTo(12f, 2.9f)
+                curveTo(14.7f, 2.9f, 16.55f, 4.55f, 16.55f, 7.1f)
+                curveTo(16.55f, 9.7f, 14.7f, 11.5f, 12f, 11.5f)
+                curveTo(9.3f, 11.5f, 7.45f, 9.7f, 7.45f, 7.1f)
+                curveTo(7.45f, 4.55f, 9.3f, 2.9f, 12f, 2.9f)
+                close()
+                moveTo(3.8f, 20.7f)
+                lineTo(3.8f, 19.2f)
+                curveTo(3.8f, 16.4f, 6.3f, 14.35f, 9.55f, 14.15f)
+                lineTo(12f, 16.05f)
+                lineTo(14.45f, 14.15f)
+                curveTo(17.7f, 14.35f, 20.2f, 16.4f, 20.2f, 19.2f)
+                lineTo(20.2f, 20.7f)
+            }
+        }.build()
+    }
+
     /** Compact list and quotation-bubble shapes used by the player controls. */
     val Queue: ImageVector by lazy {
         ImageVector.Builder(

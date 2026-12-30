@@ -29,10 +29,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.layout.layout
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.graphics.CompositingStrategy
-import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
@@ -40,7 +36,6 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
@@ -50,8 +45,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -87,12 +80,12 @@ import kotlin.math.sin
 /**
  * One card of the year story, drawn over the backdrop the shell has already
  * laid down. Every card follows the same three beats: the line that sets it up,
- * the reveal at [YearSlide.revealAtMs] (which is when the clip's chorus lands),
+ * the reveal at [YearSlide.revealAtMs],
  * and the detail after it.
  */
 @Composable
 fun YearSlideContent(slide: YearSlide, year: ReplayYear, palette: MeshPalette) {
-    val accent = remember(palette) { accentOf(palette) }
+    val accent = palette.colors.lastOrNull() ?: Color.White
     val confetti = remember(palette) { confettiOf(palette) }
     Column(
         Modifier
@@ -101,8 +94,8 @@ fun YearSlideContent(slide: YearSlide, year: ReplayYear, palette: MeshPalette) {
             .padding(top = CHROME_HEIGHT + 6.dp, bottom = 72.dp),
     ) {
         when (slide) {
-            YearSlide.OPENER -> Opener(year, accent, confetti)
-            YearSlide.MINUTES -> Minutes(year, accent, confetti)
+            YearSlide.OPENER -> Opener(year, accent)
+            YearSlide.MINUTES -> Minutes(year, accent)
             YearSlide.BUSIEST_DAY -> BusiestDay(year, accent)
             YearSlide.CLOCK -> Clock(year, accent)
             YearSlide.GENRES -> Genres(year, accent)
@@ -150,57 +143,30 @@ private fun SetupLine(text: String, start: Long = 120) {
 // ── Cards ───────────────────────────────────────────────────────────────────
 
 @Composable
-private fun ColumnScope.Opener(year: ReplayYear, accent: Color, confetti: List<Color>) {
+private fun ColumnScope.Opener(year: ReplayYear, accent: Color) {
     val clock = LocalSlideClock.current
     val reveal = YearSlide.OPENER.revealAtMs
-    // The title first, set and timed like every other card's opening line.
+    val digits = year.year.toString()
+    Spacer(Modifier.height(12.dp))
     SetupLine(
         stringResource(R.string.replay_year_opener_start) + " " + year.year + " " +
             stringResource(R.string.replay_year_opener_end),
     )
-    Spacer(Modifier.height(12.dp))
-    // The year, slammed down a digit at a time onto a wall of the year's
-    // covers drifting past behind it, in whatever height the words above leave.
     BoxWithConstraints(
         Modifier.fillMaxWidth().weight(1f),
-        contentAlignment = Alignment.Center,
+        contentAlignment = Alignment.CenterStart,
     ) {
-        // Keep all four digits readable on compact displays and large font scales.
         val digitSize = with(LocalDensity.current) {
-            minOf(112f, (maxWidth / 3.1f).toSp().value, (maxHeight * 0.72f).toSp().value)
+            minOf(146f, (maxWidth * 0.72f).toSp().value, (maxHeight * 0.45f).toSp().value)
                 .coerceAtLeast(1f).sp
         }
-        CoverWall(year, start = 60L, modifier = Modifier.matchParentSize())
-        // A pool of shade under the digits, so they read over any artwork.
-        Box(
-            Modifier
-                .matchParentSize()
-                .background(
-                    Brush.radialGradient(
-                        0f to Color.Black.copy(alpha = 0.62f),
-                        0.55f to Color.Black.copy(alpha = 0.24f),
-                        0.82f to accent.copy(alpha = 0.08f),
-                        1f to Color.Transparent,
-                    ),
-                ),
-        )
-        Burst(at = reveal, colors = confetti, modifier = Modifier.matchParentSize())
-        Row(Modifier.shake(clock, reveal)) {
-            year.year.toString().forEachIndexed { index, digit ->
-                Text(
-                    text = digit.toString(),
-                    style = huge(digitSize).copy(
-                        fontFamily = YearDigits,
-                        shadow = Shadow(Color.Black.copy(alpha = 0.6f), Offset(0f, 6f), blurRadius = 28f),
-                    ),
-                    color = Color.White,
-                    modifier = Modifier.slam(clock, start = 380L + index * 190L, from = 3.2f),
-                )
-            }
+        Column {
+            Text(digits.take(2), style = huge(digitSize), color = Color.White,
+                modifier = Modifier.enter(clock, start = 380L, duration = 540L, fromY = 20.dp))
+            Text(digits.drop(2), style = huge(digitSize), color = accent,
+                modifier = Modifier.enter(clock, start = 620L, duration = 540L, fromY = 20.dp))
         }
     }
-    Spacer(Modifier.height(12.dp))
-    // Underneath the year, once it has landed.
     Text(
         stringResource(R.string.replay_year_opener_detail),
         style = Detail.copy(fontWeight = FontWeight.W500),
@@ -210,169 +176,51 @@ private fun ColumnScope.Opener(year: ReplayYear, accent: Color, confetti: List<C
     Spacer(Modifier.height(8.dp))
 }
 
-/**
- * The year's covers as a tilted wall: three rows drifting in turn left and
- * right, wider than the card so it runs off both edges, and fading out at the
- * top and bottom. The rows sweep in from their own sides at [start] while the
- * whole wall settles back from a little too close.
- *
- * Each row is the same few covers over and over, so it loops without a seam:
- * it moves by less than one run of covers, then starts again where the next
- * run is identical. All the movement is read in layers off the slide's clock,
- * so nothing here recomposes as it drifts.
- */
 @Composable
-private fun CoverWall(year: ReplayYear, start: Long, modifier: Modifier) {
-    val clock = LocalSlideClock.current
-    val summary = year.data.summary
-    val rows = remember(summary) {
-        val art = (summary.songs.mapNotNull { it.song.thumbnailUrl } + summary.albums.mapNotNull { it.artworkUrl })
-            .distinct()
-            .take(WALL_ROWS * 7)
-        if (art.isEmpty()) {
-            emptyList()
-        } else {
-            List(WALL_ROWS) { r ->
-                val own = art.filterIndexed { i, _ -> i % WALL_ROWS == r }
-                own.ifEmpty { art.drop(r % art.size) + art.take(r % art.size) }
-            }
-        }
-    }
-    if (rows.isEmpty()) return
-    Box(
-        modifier
-            // Wider than the card by a margin each side, so the tilt never shows a
-            // corner. Outside the layer below, which would otherwise clip it back
-            // to the column's own width.
-            .layout { measurable, constraints ->
-                val bleed = WALL_BLEED.roundToPx()
-                val width = constraints.maxWidth + bleed * 2
-                val placeable = measurable.measure(constraints.copy(minWidth = width, maxWidth = width))
-                layout(constraints.maxWidth, placeable.height) { placeable.place(-bleed, 0) }
-            }
-            // Faded out top and bottom: drawn offscreen, then cut by a gradient.
-            .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-            .drawWithContent {
-                drawContent()
-                drawRect(
-                    Brush.verticalGradient(
-                        0f to Color.Transparent,
-                        0.2f to Color.Black,
-                        0.8f to Color.Black,
-                        1f to Color.Transparent,
-                    ),
-                    blendMode = BlendMode.DstIn,
-                )
-            },
-    ) {
-        Column(
-            verticalArrangement = Arrangement.spacedBy(WALL_GAP, Alignment.CenterVertically),
-            modifier = Modifier
-                .matchParentSize()
-                .graphicsLayer {
-                    rotationZ = -9f
-                    if (clock.reduceMotion) {
-                        alpha = 0.6f
-                        return@graphicsLayer
-                    }
-                    val p = easeOutCubic(window(clock.elapsed(), start, 1_500))
-                    val s = 1.18f - 0.18f * p
-                    scaleX = s
-                    scaleY = s
-                    alpha = 0.6f * easeOutCubic((p * 1.8f).coerceAtMost(1f))
-                },
-        ) {
-            rows.forEachIndexed { r, covers ->
-                // Most of the sweep is done a third of the way in, on its ease-out.
-                clock.beat(start + r * 120L + 360L, Haptic.Tick)
-                val leftward = r % 2 == 0
-                // Enough copies to cover the card twice over plus one run to loop through.
-                val shown = remember(covers) { List(covers.size + 10) { covers[it % covers.size] } }
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(WALL_GAP),
-                    modifier = Modifier
-                        .wrapContentWidth(Alignment.Start, unbounded = true)
-                        .graphicsLayer {
-                            val step = (WALL_COVER + WALL_GAP).toPx()
-                            val run = covers.size * step
-                            val t = clock.elapsed()
-                            val drift = if (clock.reduceMotion) 0f else (t * WALL_SPEED_DP * density / 1000f) % run
-                            // Rows enter from their own side, then keep drifting the same way.
-                            val sweep = if (clock.reduceMotion) {
-                                0f
-                            } else {
-                                (1f - easeOutCubic(window(t, start + r * 120L, 1_100))) * 340.dp.toPx()
-                            }
-                            translationX = if (leftward) sweep - drift - step else drift - run - sweep
-                        },
-                ) {
-                    shown.forEach { url ->
-                        Cover(
-                            url = url,
-                            fallbackText = "",
-                            size = WALL_COVER,
-                            shape = RoundedCornerShape(10.dp),
-                            px = CARD_ART_PX,
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-/**
- * SF Pro's Heavy cut, for the year alone. The app's own family stops at Bold
- * (its W900 falls back to that), which is too light for the one word the
- * story opens on.
- */
-private val YearDigits = FontFamily(Font(R.font.sf_pro_display_heavy, FontWeight.W900))
-
-private val WALL_COVER = 96.dp
-private val WALL_GAP = 10.dp
-private val WALL_BLEED = 90.dp
-private const val WALL_ROWS = 3
-private const val WALL_SPEED_DP = 16f
-
-@Composable
-private fun ColumnScope.Minutes(year: ReplayYear, accent: Color, confetti: List<Color>) {
+private fun ColumnScope.Minutes(year: ReplayYear, accent: Color) {
     val clock = LocalSlideClock.current
     val summary = year.data.summary
     val reveal = YearSlide.MINUTES.revealAtMs
     val countFor = 1_900L
     val landed = reveal + countFor
-    clock.beat(landed, Haptic.Slam)
     SetupLine(stringResource(R.string.replay_year_minutes_start))
-    Spacer(Modifier.weight(0.7f))
-    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterStart) {
-        OrbitRings(start = reveal, color = accent, modifier = Modifier.matchParentSize().aspectRatio(1f))
-        Burst(at = landed, colors = confetti, modifier = Modifier.matchParentSize())
-        Column(Modifier.shake(clock, landed)) {
-            val digits = grouped(summary.minutes).length
+    Spacer(Modifier.weight(.7f))
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val digits = grouped(summary.minutes).length.coerceAtLeast(1)
+        val numberSize = with(LocalDensity.current) {
+            minOf(104f, (maxWidth / (digits * .66f)).toSp().value).coerceAtLeast(1f).sp
+        }
+        Column {
             CountUp(
                 target = summary.minutes,
                 start = reveal,
                 duration = countFor,
-                style = huge(if (digits > 6) 84.sp else 104.sp),
-                modifier = Modifier
-                    .enter(clock, reveal, duration = 320, fromY = 0.dp, fromScale = 0.6f)
-                    .graphicsLayer {
-                        // A punch as the figure lands.
-                        val p = window(clock.elapsed(), landed, 360)
-                        val s = 1f + 0.14f * sin(p * PI.toFloat())
-                        scaleX = s
-                        scaleY = s
-                        transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0.5f)
-                    },
+                style = huge(numberSize),
+                color = accent,
+                modifier = Modifier.enter(clock, reveal, duration = 320, fromY = 12.dp),
                 format = ::grouped,
             )
             Text(
                 pluralStringResource(R.plurals.replay_year_minutes_word, summary.minutes.toInt().coerceAtLeast(0)),
-                style = huge(40.sp),
-                color = accent,
+                style = huge(38.sp),
+                color = Color.White,
                 modifier = Modifier.enter(clock, reveal + 250),
             )
         }
+    }
+    androidx.compose.foundation.Canvas(
+        Modifier.fillMaxWidth().height(62.dp).padding(top = 16.dp)
+            .enter(clock, reveal + 350L),
+    ) {
+        val path = androidx.compose.ui.graphics.Path()
+        repeat(61) { i ->
+            val x = i / 60f
+            val y = .5f + .35f * kotlin.math.sin(x * 6f * PI.toFloat()) *
+                kotlin.math.sin(x * PI.toFloat())
+            if (i == 0) path.moveTo(x * size.width, y * size.height)
+            else path.lineTo(x * size.width, y * size.height)
+        }
+        drawPath(path, color = accent, style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round))
     }
     Spacer(Modifier.weight(1f))
     val days = summary.minutes / 1_440.0
@@ -381,15 +229,15 @@ private fun ColumnScope.Minutes(year: ReplayYear, accent: Color, confetti: List<
     } else {
         stringResource(R.string.replay_year_minutes_hours_value, grouped(summary.hours))
     }
-    KineticText(
-        listOf(
-            HeadlineRun(stringResource(R.string.replay_year_minutes_days_start) + " ", bold = false),
-            HeadlineRun(amount, bold = true),
-            HeadlineRun(" " + stringResource(R.string.replay_year_minutes_days_end), bold = false),
-        ),
-        start = landed + 450,
-        style = Setup.copy(fontSize = 26.sp, lineHeight = 30.sp),
-    )
+    Column(
+        Modifier.fillMaxWidth().enter(clock, landed + 450L)
+            .background(Color.White.copy(alpha = .10f), RoundedCornerShape(24.dp))
+            .padding(20.dp),
+    ) {
+        Text(stringResource(R.string.replay_year_minutes_days_start), style = Detail)
+        Text(amount, style = Huge.copy(fontSize = 32.sp, letterSpacing = (-0.7).sp), color = accent)
+        Text(stringResource(R.string.replay_year_minutes_days_end), style = Detail)
+    }
 }
 
 @Composable
@@ -1013,23 +861,6 @@ private fun SummaryStat(label: String, value: String, start: Long, modifier: Mod
 }
 
 // ── Colour ──────────────────────────────────────────────────────────────────
-
-/**
- * The card's highlight: the most colourful of its four mesh colours, lifted
- * until it reads against the darkened backdrop. Sampled from the card's own
- * palette so every card's accent belongs to its backdrop.
- */
-internal fun accentOf(palette: MeshPalette): Color {
-    val hsl = FloatArray(3)
-    val best = palette.colors.maxByOrNull { color ->
-        ColorUtils.colorToHSL(color.toArgb(), hsl)
-        hsl[1] * (1f - kotlin.math.abs(hsl[2] - 0.5f))
-    } ?: return Color.White
-    ColorUtils.colorToHSL(best.toArgb(), hsl)
-    hsl[1] = hsl[1].coerceAtLeast(0.55f)
-    hsl[2] = 0.72f
-    return Color(ColorUtils.HSLToColor(hsl))
-}
 
 private fun confettiOf(palette: MeshPalette): List<Color> {
     val hsl = FloatArray(3)

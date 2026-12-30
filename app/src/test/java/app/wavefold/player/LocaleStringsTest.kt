@@ -81,7 +81,7 @@ class LocaleStringsTest(private val tag: String) {
         val required = if (partial) setOf("home", "library", "search", "settings",
             "local_music", "songs", "playlists", "play", "pause", "queue",
             "local_user_profile", "listening_statistics", "wavefold_credits",
-            "wavefold_recap_save", "wavefold_folders", "onboarding_connect_body")
+            "wavefold_recap_save", "wavefold_folders", "onboarding_profile_done")
             else baseKeys
         val missingKeys = required - translated
         assertTrue(

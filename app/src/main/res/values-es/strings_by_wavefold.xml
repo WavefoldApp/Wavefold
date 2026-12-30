@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="by_wavefold">By Wavefold</string>
+    <string name="wavefold_greeting_named">%1$s, %2$s</string>
+    <string name="by_wavefold_morning">Mañana</string>
+    <string name="by_wavefold_afternoon">Tarde</string>
+    <string name="by_wavefold_night">Noche</string>
+    <string name="by_wavefold_dawn">Madrugada</string>
+    <string name="by_wavefold_for_you">Para ti</string>
+    <string name="by_wavefold_rediscover">Redescubre</string>
+    <string name="by_wavefold_discovery">Explora tu biblioteca</string>
+    <string name="by_wavefold_daypart_description">Selección diaria adaptada a tus hábitos de escucha local.</string>
+    <string name="by_wavefold_for_you_description">Música inspirada en tus escuchas y favoritos.</string>
+    <string name="by_wavefold_rediscover_description">Música que no escuchas desde hace tiempo.</string>
+    <string name="by_wavefold_discovery_description">Descubre música aún no escuchada de tu biblioteca.</string>
+    <string name="wavefold_greeting_dawn">Buena madrugada</string>
+    <string name="wavefold_greeting_morning">Buenos días</string>
+    <string name="wavefold_greeting_afternoon">Buenas tardes</string>
+    <string name="wavefold_greeting_night">Buenas noches</string>
+    <string name="wavefold_home_greeting">Saludo en inicio</string>
+    <string name="wavefold_home_greeting_description">Sustituye Inicio por un saludo personal.</string>
+    <string name="wavefold_day_atmosphere">Ambiente del día</string>
+    <string name="wavefold_day_atmosphere_description">Los degradados suaves cambian según la hora.</string>
+</resources>

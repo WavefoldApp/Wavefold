@@ -1,0 +1,9 @@
+<resources>
+    <string name="onboarding_welcome_title">ברוכים הבאים ל-Wavefold.</string>
+    <string name="onboarding_welcome_hint">נגן שנוצר בשביל אוסף המוזיקה שלך.</string>
+    <string name="onboarding_profile_heading">המרחב שלך. הזהות שלך.</string>
+    <string name="onboarding_library_heading">הספרייה שלך מתחילה כאן.</string>
+    <string name="onboarding_optional_step">שלב אופציונלי</string>
+    <string name="onboarding_step_count">%1$d מתוך %2$d</string>
+    <string name="onboarding_local_privacy">הקבצים נשארים במכשיר שלך. אפשר להאזין ללא חשבון או חיבור לאינטרנט.</string>
+</resources>

@@ -1,0 +1,9 @@
+<resources>
+    <string name="onboarding_welcome_title">Te damos la bienvenida a Wavefold.</string>
+    <string name="onboarding_welcome_hint">Un reproductor hecho para tu colección.</string>
+    <string name="onboarding_profile_heading">Tu espacio. Tu identidad.</string>
+    <string name="onboarding_library_heading">Tu biblioteca empieza aquí.</string>
+    <string name="onboarding_optional_step">Paso opcional</string>
+    <string name="onboarding_step_count">%1$d de %2$d</string>
+    <string name="onboarding_local_privacy">Tus archivos permanecen en tu dispositivo. Escucha sin cuenta ni conexión a internet.</string>
+</resources>

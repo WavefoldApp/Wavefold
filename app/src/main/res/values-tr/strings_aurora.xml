@@ -1,6 +1,0 @@
-<resources>
-    <string name="aurora_search_all">Tümü</string>
-    <string name="aurora_search_hint">Kitaplığında ara</string>
-    <string name="aurora_search_explore">Kitaplığını keşfet</string>
-    <string name="aurora_search_best">En iyi sonuç</string>
-</resources>

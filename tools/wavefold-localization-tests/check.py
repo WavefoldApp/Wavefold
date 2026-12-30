@@ -37,7 +37,7 @@ for l in new:
     assert f'android:name="{l}"' in conf and f'AppLanguage("{l}",' in picker
 for p in roots[0].glob('values*/strings.xml'):
     e=read(p.parent)
-    assert 'onboarding_connect_body' in e
+    assert 'onboarding_profile_done' in e
     # Existing language labels are not required to be English-free in preview.
 settings=(r/'app/src/main/java/app/wavefold/player/ui/screens/SettingsSheet.kt').read_text().split('fun WavefoldCreditsScreen(')[1]
 for k in ['wavefold_credits_creator','wavefold_credits_contributors_note','wavefold_credits_license_note']:
