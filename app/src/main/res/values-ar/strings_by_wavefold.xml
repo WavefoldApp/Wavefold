@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="by_wavefold">By Wavefold</string>
+    <string name="wavefold_greeting_named">%1$s، %2$s</string>
+    <string name="by_wavefold_morning">الصباح</string>
+    <string name="by_wavefold_afternoon">بعد الظهر</string>
+    <string name="by_wavefold_night">المساء</string>
+    <string name="by_wavefold_dawn">آخر الليل</string>
+    <string name="by_wavefold_for_you">لك</string>
+    <string name="by_wavefold_rediscover">أعد الاكتشاف</string>
+    <string name="by_wavefold_discovery">استكشف مكتبتك</string>
+    <string name="by_wavefold_daypart_description">اختيارات يومية تناسب عادات الاستماع المحلية.</string>
+    <string name="by_wavefold_for_you_description">موسيقى مستوحاة من استماعك ومفضلاتك.</string>
+    <string name="by_wavefold_rediscover_description">موسيقى لم تستمع إليها منذ فترة.</string>
+    <string name="by_wavefold_discovery_description">اكتشف موسيقى لم تستمع إليها في مكتبتك.</string>
+    <string name="wavefold_greeting_dawn">ليلة سعيدة</string>
+    <string name="wavefold_greeting_morning">صباح الخير</string>
+    <string name="wavefold_greeting_afternoon">طاب نهارك</string>
+    <string name="wavefold_greeting_night">مساء الخير</string>
+    <string name="wavefold_home_greeting">تحية الرئيسية</string>
+    <string name="wavefold_home_greeting_description">استبدال عنوان الرئيسية بتحية شخصية.</string>
+    <string name="wavefold_day_atmosphere">أجواء اليوم</string>
+    <string name="wavefold_day_atmosphere_description">تدرجات ناعمة تتغير حسب وقت اليوم.</string>
+</resources>

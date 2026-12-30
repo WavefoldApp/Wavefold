@@ -1,0 +1,9 @@
+<resources>
+    <string name="wavefold_recap_edition_finish_title">Neem jouw %1$d met je mee</string>
+    <string name="wavefold_recap_edition_share">Recap delen</string>
+    <string name="wavefold_recap_home_new">Nieuw</string>
+    <string name="wavefold_recap_home_headline">Jouw jaar in muziek.</string>
+    <string name="wavefold_recap_home_subtitle">Een verhaal helemaal van jou.</string>
+    <string name="wavefold_recap_home_open">Bekijk mijn Recap</string>
+    <string name="wavefold_recap_home_revisit">Herbeleef jouw jaar in muziek</string>
+</resources>

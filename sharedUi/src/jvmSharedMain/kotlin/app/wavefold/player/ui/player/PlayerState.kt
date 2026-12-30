@@ -19,6 +19,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import app.wavefold.player.ui.graphics.forPixelAccess
 import coil3.PlatformContext
 import coil3.compose.LocalPlatformContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -103,6 +104,7 @@ fun rememberCanvasArtwork(song: Song): CanvasArtwork? {
  */
 internal fun playerCoverRequest(context: PlatformContext, artworkUrl: String?): ImageRequest.Builder =
     ImageRequest.Builder(context).data(artworkUrl).size(ART_PX)
+        .forPixelAccess()
         .memoryCacheKeyExtra(PLAYER_ART_MEMORY_CACHE_KEY_EXTRA, ART_PX.toString())
 
 /**

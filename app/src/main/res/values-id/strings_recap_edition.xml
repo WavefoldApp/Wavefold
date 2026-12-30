@@ -1,0 +1,9 @@
+<resources>
+    <string name="wavefold_recap_edition_finish_title">Bawa tahun %1$d bersamamu</string>
+    <string name="wavefold_recap_edition_share">Bagikan Recap</string>
+    <string name="wavefold_recap_home_new">Baru</string>
+    <string name="wavefold_recap_home_headline">Tahunmu dalam musik.</string>
+    <string name="wavefold_recap_home_subtitle">Cerita milikmu sendiri.</string>
+    <string name="wavefold_recap_home_open">Lihat Recap saya</string>
+    <string name="wavefold_recap_home_revisit">Hidupkan kembali tahun musikmu</string>
+</resources>

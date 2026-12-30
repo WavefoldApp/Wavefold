@@ -265,7 +265,7 @@ object SourceResolver {
      * YouTube, or null when none of them has the recording.
      *
      * A YouTube track keeps its bare video id rather than a
-     * [SourceRegistry.trackKey] — see [YouTubeSource] for why — so it reaches
+     * [SourceRegistry.trackKey] — for legacy track identifiers — so it reaches
      * playback as `bitchord://watch?v=…` and never passes through [resolve].
      * Without this, ordering a source above YouTube did nothing for anything
      * *queued* from YouTube: the library, a playlist, radio, the home feed —

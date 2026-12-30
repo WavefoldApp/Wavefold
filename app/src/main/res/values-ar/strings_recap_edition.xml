@@ -1,0 +1,9 @@
+<resources>
+    <string name="wavefold_recap_edition_finish_title">احتفظ بعامك %1$d معك</string>
+    <string name="wavefold_recap_edition_share">مشاركة الملخص</string>
+    <string name="wavefold_recap_home_new">جديد</string>
+    <string name="wavefold_recap_home_headline">عامك في الموسيقى.</string>
+    <string name="wavefold_recap_home_subtitle">قصة تخصك وحدك.</string>
+    <string name="wavefold_recap_home_open">عرض ملخصي</string>
+    <string name="wavefold_recap_home_revisit">استعد ذكريات عامك الموسيقي</string>
+</resources>

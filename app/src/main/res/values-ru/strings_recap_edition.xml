@@ -1,0 +1,9 @@
+<resources>
+    <string name="wavefold_recap_edition_finish_title">Возьмите свой %1$d год с собой</string>
+    <string name="wavefold_recap_edition_share">Поделиться итогами</string>
+    <string name="wavefold_recap_home_new">Новое</string>
+    <string name="wavefold_recap_home_headline">Твой год в музыке.</string>
+    <string name="wavefold_recap_home_subtitle">История только для тебя.</string>
+    <string name="wavefold_recap_home_open">Мой Recap</string>
+    <string name="wavefold_recap_home_revisit">Переживи свой музыкальный год снова</string>
+</resources>

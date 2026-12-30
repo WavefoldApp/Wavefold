@@ -1,0 +1,9 @@
+<resources>
+    <string name="wavefold_recap_edition_finish_title">เก็บปี %1$d ของคุณไว้กับตัว</string>
+    <string name="wavefold_recap_edition_share">แชร์ Recap</string>
+    <string name="wavefold_recap_home_new">ใหม่</string>
+    <string name="wavefold_recap_home_headline">ปีของคุณผ่านเสียงเพลง</string>
+    <string name="wavefold_recap_home_subtitle">เรื่องราวที่เป็นของคุณ</string>
+    <string name="wavefold_recap_home_open">ดู Recap ของฉัน</string>
+    <string name="wavefold_recap_home_revisit">ย้อนรำลึกปีแห่งเสียงเพลงของคุณ</string>
+</resources>

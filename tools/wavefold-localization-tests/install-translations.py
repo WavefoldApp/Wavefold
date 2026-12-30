@@ -26,39 +26,15 @@ def android_escape(s):return escape(s.replace("'", "\\'").replace('"','\\"'))
 features=table(HERE/'feature-translations.tsv', OLD+NEW)
 core=table(HERE/'core-translations.tsv',NEW)
 # Correct stale onboarding claims in every existing language.
-intro={
-'en':('This is your local profile name. You can change it later.','Sign in to access your YouTube Music library, playlists and mixes. Local music works offline without an account.'),
-'pt':('Esse é o nome do seu perfil local. Você pode alterá-lo depois.','Entre para acessar sua biblioteca, playlists e mixes do YouTube Music. As músicas locais funcionam offline, sem conta.'),
-'es':('Este es el nombre de tu perfil local. Puedes cambiarlo más tarde.','Inicia sesión para acceder a tu biblioteca, listas y mixes de YouTube Music. La música local funciona sin conexión ni cuenta.'),
-'fr':('C’est le nom de votre profil local. Vous pourrez le modifier plus tard.','Connectez-vous pour accéder à votre bibliothèque, vos playlists et mixes YouTube Music. La musique locale fonctionne hors ligne, sans compte.'),
-'de':('Das ist dein lokaler Profilname. Du kannst ihn später ändern.','Melde dich an, um auf deine YouTube Music-Mediathek, Playlists und Mixe zuzugreifen. Lokale Musik funktioniert offline ohne Konto.'),
-'it':('Questo è il nome del tuo profilo locale. Potrai cambiarlo in seguito.','Accedi alla libreria, alle playlist e ai mix di YouTube Music. La musica locale funziona offline, senza account.'),
-'pl':('To nazwa Twojego lokalnego profilu. Możesz ją później zmienić.','Zaloguj się, aby mieć dostęp do biblioteki, playlist i miksów YouTube Music. Muzyka lokalna działa offline bez konta.'),
-'ru':('Это имя вашего локального профиля. Его можно изменить позже.','Войдите, чтобы открыть медиатеку, плейлисты и миксы YouTube Music. Локальная музыка работает офлайн без аккаунта.'),
-'ja':('ローカルプロフィールの名前です。後から変更できます。','ログインすると YouTube Music のライブラリ、プレイリスト、ミックスを利用できます。端末の音楽はアカウントなしでオフライン再生できます。'),
-'ko':('로컬 프로필 이름입니다. 나중에 변경할 수 있습니다.','로그인하면 YouTube Music 라이브러리, 재생목록, 믹스를 이용할 수 있습니다. 로컬 음악은 계정 없이 오프라인으로 재생됩니다.'),
-'zh':('这是本地个人资料的名称，之后可以更改。','登录后可访问 YouTube Music 音乐库、播放列表和合辑。本地音乐无需账号，即可离线播放。'),
-'zh-rTW':('這是本機個人資料的名稱，之後可以更改。','登入後可存取 YouTube Music 音樂庫、播放清單及合輯。本機音樂無須帳戶即可離線播放。'),
-'id':('Ini nama profil lokal Anda. Anda dapat mengubahnya nanti.','Masuk untuk mengakses pustaka, playlist, dan mix YouTube Music. Musik lokal dapat diputar secara offline tanpa akun.'),
-'hi':('यह आपके स्थानीय प्रोफ़ाइल का नाम है। इसे बाद में बदल सकते हैं।','YouTube Music लाइब्रेरी, प्लेलिस्ट और मिक्स खोलने के लिए साइन इन करें। स्थानीय संगीत बिना खाते के ऑफ़लाइन चलता है।'),
-'he':('זה שם הפרופיל המקומי שלך. אפשר לשנות אותו בהמשך.','כדי לגשת לספרייה, לפלייליסטים ולמיקסים של YouTube Music, יש להתחבר. מוזיקה מקומית מתנגנת ללא חיבור וללא חשבון.'),
-'fa':('این نام نمایهٔ محلی شماست. بعداً می‌توانید آن را تغییر دهید.','برای دسترسی به کتابخانه، فهرست‌ها و میکس‌های YouTube Music وارد شوید. موسیقی محلی بدون اینترنت و حساب پخش می‌شود.'),
-'tr':('Bu yerel profil adınızdır. Daha sonra değiştirebilirsiniz.','YouTube Music kitaplığı, çalma listeleri ve miksler için oturum açın. Yerel müzik hesap olmadan çevrimdışı çalışır.'),
-'th':('นี่คือชื่อโปรไฟล์ในเครื่องของคุณ เปลี่ยนได้ในภายหลัง','ลงชื่อเข้าใช้เพื่อเข้าถึงคลัง เพลย์ลิสต์ และมิกซ์ YouTube Music เพลงในเครื่องเล่นแบบออฟไลน์ได้โดยไม่ต้องมีบัญชี'),
-'vi':('Đây là tên hồ sơ trên thiết bị. Bạn có thể đổi sau.','Đăng nhập để truy cập thư viện, danh sách phát và bản phối YouTube Music. Nhạc trên thiết bị phát ngoại tuyến mà không cần tài khoản.'),
-'sv':('Det här är ditt lokala profilnamn. Du kan ändra det senare.','Logga in för att komma åt bibliotek, spellistor och mixar i YouTube Music. Lokal musik fungerar offline utan konto.'),
-'nl':('Dit is je lokale profielnaam. Je kunt die later wijzigen.','Meld je aan voor je YouTube Music-bibliotheek, afspeellijsten en mixes. Lokale muziek werkt offline zonder account.'),
-'uk':('Це ім’я вашого локального профілю. Його можна змінити пізніше.','Увійдіть, щоб отримати доступ до медіатеки, списків і міксів YouTube Music. Локальна музика працює офлайн без облікового запису.'),
-'ar':('هذا اسم ملفك الشخصي المحلي. يمكنك تغييره لاحقًا.','سجّل الدخول للوصول إلى مكتبة YouTube Music وقوائم التشغيل والمزيجات. تعمل الموسيقى المحلية دون إنترنت أو حساب.')
-}
+intro={'en': 'This is your local profile name. You can change it later.', 'pt': 'Esse é o nome do seu perfil local. Você pode alterá-lo depois.', 'es': 'Este es el nombre de tu perfil local. Puedes cambiarlo más tarde.', 'fr': 'C’est le nom de votre profil local. Vous pourrez le modifier plus tard.', 'de': 'Das ist dein lokaler Profilname. Du kannst ihn später ändern.', 'it': 'Questo è il nome del tuo profilo locale. Potrai cambiarlo in seguito.', 'pl': 'To nazwa Twojego lokalnego profilu. Możesz ją później zmienić.', 'ru': 'Это имя вашего локального профиля. Его можно изменить позже.', 'ja': 'ローカルプロフィールの名前です。後から変更できます。', 'ko': '로컬 프로필 이름입니다. 나중에 변경할 수 있습니다.', 'zh': '这是本地个人资料的名称，之后可以更改。', 'zh-rTW': '這是本機個人資料的名稱，之後可以更改。', 'id': 'Ini nama profil lokal Anda. Anda dapat mengubahnya nanti.', 'hi': 'यह आपके स्थानीय प्रोफ़ाइल का नाम है। इसे बाद में बदल सकते हैं।', 'he': 'זה שם הפרופיל המקומי שלך. אפשר לשנות אותו בהמשך.', 'fa': 'این نام نمایهٔ محلی شماست. بعداً می\u200cتوانید آن را تغییر دهید.', 'tr': 'Bu yerel profil adınızdır. Daha sonra değiştirebilirsiniz.', 'th': 'นี่คือชื่อโปรไฟล์ในเครื่องของคุณ เปลี่ยนได้ในภายหลัง', 'vi': 'Đây là tên hồ sơ trên thiết bị. Bạn có thể đổi sau.', 'sv': 'Det här är ditt lokala profilnamn. Du kan ändra det senare.', 'nl': 'Dit is je lokale profielnaam. Je kunt die later wijzigen.', 'uk': 'Це ім’я вашого локального профілю. Його можна змінити пізніше.', 'ar': 'هذا اسم ملفك الشخصي المحلي. يمكنك تغييره لاحقًا.'}
 intro['zh-rHK']=intro['b+zh+Hant']=intro['zh-rTW']
-for lang, pair in intro.items():
+for lang, value in intro.items():
     if lang in NEW:
-        core[lang]['onboarding_name_footer'],core[lang]['onboarding_connect_body']=pair
+        core[lang]['onboarding_name_footer']=value
         continue
     p=APP/('values' if lang=='en' else f'values-{lang}')/'strings.xml'
     s=p.read_text()
-    for k,v in zip(('onboarding_name_footer','onboarding_connect_body'),pair):
+    for k,v in [('onboarding_name_footer',value)]:
         s,n=re.subn(r'(<string name="'+k+r'">).*?(</string>)',lambda m:m[1]+android_escape(v)+m[2],s,flags=re.S)
         assert n==1,(lang,k)
     p.write_text(s)

@@ -1,6 +1,0 @@
-<resources>
-    <string name="aurora_search_all">Tout</string>
-    <string name="aurora_search_hint">Rechercher dans votre bibliothèque</string>
-    <string name="aurora_search_explore">Explorez votre bibliothèque</string>
-    <string name="aurora_search_best">Meilleur résultat</string>
-</resources>

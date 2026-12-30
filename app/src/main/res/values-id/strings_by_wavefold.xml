@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="by_wavefold">By Wavefold</string>
+    <string name="wavefold_greeting_named">%1$s, %2$s</string>
+    <string name="by_wavefold_morning">Pagi</string>
+    <string name="by_wavefold_afternoon">Siang</string>
+    <string name="by_wavefold_night">Malam</string>
+    <string name="by_wavefold_dawn">Dini hari</string>
+    <string name="by_wavefold_for_you">Untukmu</string>
+    <string name="by_wavefold_rediscover">Temukan kembali</string>
+    <string name="by_wavefold_discovery">Jelajahi pustaka</string>
+    <string name="by_wavefold_daypart_description">Pilihan harian sesuai kebiasaan mendengarkan lokal.</string>
+    <string name="by_wavefold_for_you_description">Musik terinspirasi dari riwayat dengar dan favoritmu.</string>
+    <string name="by_wavefold_rediscover_description">Musik yang sudah lama tidak kamu dengar.</string>
+    <string name="by_wavefold_discovery_description">Temukan musik yang belum diputar di pustakamu.</string>
+    <string name="wavefold_greeting_dawn">Selamat dini hari</string>
+    <string name="wavefold_greeting_morning">Selamat pagi</string>
+    <string name="wavefold_greeting_afternoon">Selamat siang</string>
+    <string name="wavefold_greeting_night">Selamat malam</string>
+    <string name="wavefold_home_greeting">Sapaan beranda</string>
+    <string name="wavefold_home_greeting_description">Ganti judul beranda dengan sapaan pribadi.</string>
+    <string name="wavefold_day_atmosphere">Suasana harian</string>
+    <string name="wavefold_day_atmosphere_description">Gradien lembut berubah sesuai waktu.</string>
+</resources>

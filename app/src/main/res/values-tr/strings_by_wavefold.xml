@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="by_wavefold">By Wavefold</string>
+    <string name="wavefold_greeting_named">%1$s, %2$s</string>
+    <string name="by_wavefold_morning">Sabah</string>
+    <string name="by_wavefold_afternoon">Öğleden sonra</string>
+    <string name="by_wavefold_night">Akşam</string>
+    <string name="by_wavefold_dawn">Gece yarısı</string>
+    <string name="by_wavefold_for_you">Senin için</string>
+    <string name="by_wavefold_rediscover">Yeniden keşfet</string>
+    <string name="by_wavefold_discovery">Kitaplığını keşfet</string>
+    <string name="by_wavefold_daypart_description">Yerel dinleme alışkanlıklarına göre günlük seçki.</string>
+    <string name="by_wavefold_for_you_description">Dinlediklerin ve favorilerinden esinlenen müzikler.</string>
+    <string name="by_wavefold_rediscover_description">Uzun süredir dinlemediğin müzikler.</string>
+    <string name="by_wavefold_discovery_description">Kitaplığındaki dinlenmemiş müzikleri keşfet.</string>
+    <string name="wavefold_greeting_dawn">İyi geceler</string>
+    <string name="wavefold_greeting_morning">Günaydın</string>
+    <string name="wavefold_greeting_afternoon">İyi günler</string>
+    <string name="wavefold_greeting_night">İyi akşamlar</string>
+    <string name="wavefold_home_greeting">Ana ekran selamlaması</string>
+    <string name="wavefold_home_greeting_description">Ana ekran başlığını kişisel bir selamlamayla değiştirir.</string>
+    <string name="wavefold_day_atmosphere">Günün atmosferi</string>
+    <string name="wavefold_day_atmosphere_description">Yumuşak renk geçişleri günün saatine göre değişir.</string>
+</resources>

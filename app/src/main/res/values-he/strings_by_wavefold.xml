@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="by_wavefold">By Wavefold</string>
+    <string name="wavefold_greeting_named">%1$s, %2$s</string>
+    <string name="by_wavefold_morning">בוקר</string>
+    <string name="by_wavefold_afternoon">אחר הצהריים</string>
+    <string name="by_wavefold_night">ערב</string>
+    <string name="by_wavefold_dawn">לילה מאוחר</string>
+    <string name="by_wavefold_for_you">בשבילך</string>
+    <string name="by_wavefold_rediscover">לגלות מחדש</string>
+    <string name="by_wavefold_discovery">לגלות את הספרייה</string>
+    <string name="by_wavefold_daypart_description">מבחר יומי המותאם להרגלי ההאזנה המקומיים שלך.</string>
+    <string name="by_wavefold_for_you_description">מוזיקה בהשראת ההאזנות והמועדפים שלך.</string>
+    <string name="by_wavefold_rediscover_description">מוזיקה שלא האזנת לה זמן מה.</string>
+    <string name="by_wavefold_discovery_description">לגלות מוזיקה שטרם האזנת לה בספרייה.</string>
+    <string name="wavefold_greeting_dawn">לילה טוב</string>
+    <string name="wavefold_greeting_morning">בוקר טוב</string>
+    <string name="wavefold_greeting_afternoon">צהריים טובים</string>
+    <string name="wavefold_greeting_night">ערב טוב</string>
+    <string name="wavefold_home_greeting">ברכה במסך הבית</string>
+    <string name="wavefold_home_greeting_description">החלפת כותרת הבית בברכה אישית.</string>
+    <string name="wavefold_day_atmosphere">אווירת היום</string>
+    <string name="wavefold_day_atmosphere_description">מעברי צבע רכים משתנים לפי השעה.</string>
+</resources>

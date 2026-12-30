@@ -10,4 +10,6 @@
     <string name="wavefold_update_stable">ช่องเสถียร</string>
     <string name="wavefold_update_channel">ช่องทางอัปเดต</string>
     <string name="wavefold_update_channel_help">ช่องเบต้ารวมอัปเดตทดสอบและอัปเดตเสถียร ช่องเสถียรรับเฉพาะอัปเดตเสถียร การเปลี่ยนช่องทางจะไม่ติดตั้งเวอร์ชันเก่ากว่า</string>
+    <string name="wavefold_update_experimental">ช่องทดลอง</string>
+    <string name="wavefold_update_experimental_help">ช่องทดลองรับเฉพาะเวอร์ชันที่ปรับดีไซน์ใหม่</string>
 </resources>

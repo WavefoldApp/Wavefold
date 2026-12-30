@@ -255,7 +255,6 @@ fun SettingsScreen(
     // which caches the codec-list walk for the life of the process.
     val dolbyAtmosSupported = DeviceCodecs.playsDolbyAtmos
     val spatialAudio by AppSettings.spatialAudio.collectAsStateWithLifecycle()
-    val bestPart by AppSettings.showBestPart.collectAsStateWithLifecycle()
     val keepScreenOn by AppSettings.keepScreenOn.collectAsStateWithLifecycle()
     val reduceAnimation by AppSettings.reduceAnimation.collectAsStateWithLifecycle()
     val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
@@ -321,7 +320,6 @@ fun SettingsScreen(
     val swipeToPlayNext by AppSettings.swipeToPlayNext.collectAsStateWithLifecycle()
     val playerSwipeSkipsTracks by AppSettings.playerSwipeSkipsTracks.collectAsStateWithLifecycle()
     val dontRepeatSuggestions by AppSettings.dontRepeatSuggestions.collectAsStateWithLifecycle()
-    val preferMusicOnly by AppSettings.preferMusicOnly.collectAsStateWithLifecycle()
     val squareVideoThumbnails by AppSettings.squareVideoThumbnails.collectAsStateWithLifecycle()
     val hideRecents by AppSettings.hideRecents.collectAsStateWithLifecycle()
     val hideHomeVideos by AppSettings.hideHomeVideos.collectAsStateWithLifecycle()
@@ -1212,21 +1210,6 @@ fun SettingsScreen(
                     onClick = onCustomizeHome,
                 )
             }
-            val replaceVideosTitle = stringResource(R.string.prefer_music_only)
-            row(replaceVideosTitle, "video", "audio", "music video", "convert", "song", "replace", "track", settingId = R.string.prefer_music_only) {
-                SettingsRow(
-                    icon = SfIcons.Video,
-                    title = replaceVideosTitle,
-                    subtitle = stringResource(R.string.prefer_music_only_subtitle),
-                    trailing = {
-                        WavefoldSwitch(
-                            checked = preferMusicOnly,
-                            onCheckedChange = AppSettings::setPreferMusicOnly,
-                        )
-                    },
-                    onClick = { AppSettings.setPreferMusicOnly(!preferMusicOnly) },
-                )
-            }
             val onlineTrackTitle = stringResource(R.string.online_track_metadata)
             row(onlineTrackTitle, "metadata", "artists", "feat", "local", settingId = R.string.online_track_metadata) {
                 SettingsRow(icon = SfIcons.Info, title = onlineTrackTitle,
@@ -1274,6 +1257,20 @@ fun SettingsScreen(
                     onSelect = { AppSettings.setThemeMode(ThemeMode.entries[it]) },
                     modifier = Modifier.padding(start = ROW_INSET, end = ROW_INSET, bottom = 14.dp),
                 )
+            }
+            val greeting by AppSettings.homeGreeting.collectAsStateWithLifecycle()
+            val greetingTitle = stringResource(R.string.wavefold_home_greeting)
+            row(greetingTitle, settingId = R.string.wavefold_home_greeting) {
+                SettingsRow(icon = Icons.Rounded.Brightness4, title = greetingTitle,
+                    subtitle = stringResource(R.string.wavefold_home_greeting_description),
+                    trailing = { WavefoldSwitch(checked = greeting, onCheckedChange = AppSettings::setHomeGreeting) })
+            }
+            val atmosphere by AppSettings.dayAtmosphere.collectAsStateWithLifecycle()
+            val atmosphereTitle = stringResource(R.string.wavefold_day_atmosphere)
+            row(atmosphereTitle, settingId = R.string.wavefold_day_atmosphere) {
+                SettingsRow(icon = Icons.Rounded.Brightness4, title = atmosphereTitle,
+                    subtitle = stringResource(R.string.wavefold_day_atmosphere_description),
+                    trailing = { WavefoldSwitch(checked = atmosphere, onCheckedChange = AppSettings::setDayAtmosphere) })
             }
             val anniversary by app.wavefold.player.data.profile.MembershipAnniversaryStore.progress.collectAsStateWithLifecycle()
             val anniversaryTitle = stringResource(R.string.anniversary_celebrations)
@@ -2146,21 +2143,6 @@ fun SettingsScreen(
                     onClick = { AppSettings.setSmartVersionAlignment(!smartVersionAlignment) },
                 )
             }
-            val bestPartTitle = stringResource(R.string.show_best_part)
-            row(bestPartTitle, "best part", "chorus", "skip", "replayed", "highlight", settingId = R.string.show_best_part) {
-                SettingsRow(
-                    icon = SfIcons.MusicNote,
-                    title = bestPartTitle,
-                    subtitle = stringResource(R.string.show_best_part_subtitle),
-                    trailing = {
-                        WavefoldSwitch(
-                            checked = bestPart,
-                            onCheckedChange = AppSettings::setShowBestPart,
-                        )
-                    },
-                    onClick = { AppSettings.setShowBestPart(!bestPart) },
-                )
-            }
 
 
         }
@@ -2507,90 +2489,6 @@ private fun formatCacheSize(mb: Int): String {
     if (mb < 1024) return "$mb MB"
     val gb = mb / 1024f
     return if (gb == gb.toInt().toFloat()) "${gb.toInt()} GB" else "%.1f GB".format(Locale.ROOT, gb)
-}
-
-/** Who you're signed in as, straight from YouTube Music's account menu. */
-@Composable
-internal fun AccountCard(
-    signedIn: Boolean,
-    account: Account?,
-    onSignIn: () -> Unit,
-    onClick: (() -> Unit)? = null,
-    /** Sits inside a [SettingsGroup] that already supplies the card, so draws none of its own. */
-    grouped: Boolean = false,
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .then(
-                if (grouped) {
-                    Modifier
-                } else {
-                    Modifier
-                        .padding(horizontal = GROUP_INSET)
-                        .clip(GroupShape)
-                        .background(MaterialTheme.colorScheme.surfaceVariant)
-                },
-            )
-            .then(
-                when {
-                    signedIn && onClick != null -> Modifier.clickable(onClick = onClick)
-                    !signedIn -> Modifier.clickable(onClick = onSignIn)
-                    else -> Modifier
-                },
-            )
-            .padding(horizontal = 14.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (account?.thumbnailUrl != null) {
-            AsyncImage(
-                model = account.thumbnailUrl,
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.size(52.dp).clip(CircleShape).thumbnailBorder(CircleShape),
-            )
-        } else {
-            Box(
-                modifier = Modifier
-                    .size(52.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.outline),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    SfIcons.Person,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-        Spacer(Modifier.width(14.dp))
-        Column(Modifier.weight(1f)) {
-            Text(
-                text = account?.name
-                    ?: stringResource(if (signedIn) R.string.signed_in else R.string.not_signed_in),
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.onBackground,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Spacer(Modifier.height(2.dp))
-            Text(
-                text = account?.email?.takeIf { it.isNotBlank() }
-                    ?: stringResource(
-                        if (signedIn) R.string.youtube_music_account else R.string.tap_to_sign_in_google,
-                    ),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-        if (!signedIn) {
-            Spacer(Modifier.width(8.dp))
-            Chevron()
-        }
-    }
 }
 
 /**
@@ -3315,7 +3213,7 @@ private val groupedSettingsBlocks = listOf(
         R.string.player_theme, R.string.full_screen_cover_art, R.string.portrait_cover_art, R.string.animated_cover_art, R.string.animated_cover_cellular,
     )),
     SettingsBlock(SettingsCategory.PLAYER, R.string.settings_block_player_controls, listOf(
-        R.string.player_swipe_skips_tracks, R.string.hide_volume_bar, R.string.hide_player_handle, R.string.show_total_duration, R.string.show_queue_history, R.string.hide_song_status, R.string.show_best_part,
+        R.string.player_swipe_skips_tracks, R.string.hide_volume_bar, R.string.hide_player_handle, R.string.show_total_duration, R.string.show_queue_history, R.string.hide_song_status,
     )),
     SettingsBlock(SettingsCategory.PLAYER, R.string.settings_block_player_display, listOf(
         R.string.hide_status_bar_in_player, R.string.keep_screen_on,
@@ -3333,7 +3231,7 @@ private val groupedSettingsBlocks = listOf(
         R.string.local_artist_albums_preview, R.string.show_cache_folder, R.string.wavefold_import_local, R.string.wavefold_audit_title,
     )),
     SettingsBlock(SettingsCategory.SOURCES, R.string.settings_block_catalog_sources, listOf(
-        R.string.source, R.string.direct_source_stream, R.string.prefer_music_only,
+        R.string.source, R.string.direct_source_stream,
     )),
     SettingsBlock(SettingsCategory.CONTENT_PREFERENCES, R.string.settings_block_home_content, listOf(
         R.string.customize_home, R.string.online_track_metadata, R.string.auto_write_track_credits,
@@ -3348,7 +3246,7 @@ private val groupedSettingsBlocks = listOf(
         R.string.sync_downloaded_playlists, R.string.download_liked_songs,
     )),
     SettingsBlock(SettingsCategory.APPEARANCE, R.string.settings_block_app_style, listOf(
-        R.string.theme, R.string.anniversary_celebrations, R.string.font, R.string.app_icon,
+        R.string.theme, R.string.wavefold_day_atmosphere, R.string.wavefold_home_greeting, R.string.anniversary_celebrations, R.string.font, R.string.app_icon,
     )),
     SettingsBlock(SettingsCategory.APPEARANCE, R.string.settings_block_navigation_style, listOf(
         R.string.liquid_glass, R.string.glass_performance, R.string.progressive_blur, R.string.compact_bar_on_scroll, R.string.haptic_feedback, R.string.full_screen_detail_cover, R.string.disable_blend_effects,

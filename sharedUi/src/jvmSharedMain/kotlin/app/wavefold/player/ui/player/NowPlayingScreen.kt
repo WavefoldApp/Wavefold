@@ -15,6 +15,8 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
@@ -244,8 +246,6 @@ private val THUMB_SIZE = 54.dp
 private val HEADER_HEIGHT = 60.dp
 private val ART_TITLE_GAP = 20.dp
 
-/** How much lower the sleeve's foot (stats, Best Part) sits over full-screen art than on the card. */
-private val BANNER_FOOT_DROP = 26.dp
 /**
  * How long the sleeve takes to travel the whole way between the full player and
  * the queue's header.
@@ -1996,7 +1996,7 @@ fun NowPlayingScreen(
     // layouts end on, and the only thing in the landscape player's left column
     // besides the sleeve.
     val queueAutoplayBadgePresence = rememberQueueAutoplayBadgePresence(queueOpen, autoplayEnabled)
-    val playerActions: @Composable () -> Unit = {
+    val playerActions: @Composable (Boolean) -> Unit = { centerQueue ->
         PlayerActionRow(
             lyricsOpen = lyricsOpen,
             queueOpen = queueOpen,
@@ -2007,22 +2007,32 @@ fun NowPlayingScreen(
             onOpenOutput = openAudioOutput,
             onListenTogether = onListenTogether,
             onOpenListenTogetherMembers = openListenTogetherMembers,
+            centerQueue = centerQueue,
+            queueProgress = { if (reduceAnimation && !queueDragging) (if (queueOpen) 1f else 0f) else queueSlide.floatValue },
         )
         // Keep the current output caption visible in every state, except on
         // a phone on its side: its left column is only a phone's width tall,
         // and the sleeve needs that room more than the caption does. A
         // tablet's landscape has room for both.
         if (!(sideways && !fullscreenInPlace)) {
-            Spacer(Modifier.height(18.dp))
-            Box(
-                modifier = Modifier.fillMaxWidth().height(20.dp),
-                contentAlignment = Alignment.TopCenter,
+            AnimatedVisibility(
+                visible = !centerQueue || !queueOpen,
+                enter = fadeIn(tween(160)) + expandVertically(tween(220)),
+                exit = fadeOut(tween(120)) + shrinkVertically(tween(220)),
             ) {
-                OutputCaption(
-                    accountName = accountName,
-                    onOpenOutput = openAudioOutput,
-                    onOpenMembers = openListenTogetherMembers,
-                )
+                Column {
+                    Spacer(Modifier.height(18.dp))
+                    Box(
+                        modifier = Modifier.fillMaxWidth().height(20.dp),
+                        contentAlignment = Alignment.TopCenter,
+                    ) {
+                        OutputCaption(
+                            accountName = accountName,
+                            onOpenOutput = { if (!centerQueue || !queueOpen) openAudioOutput() },
+                            onOpenMembers = { if (!centerQueue || !queueOpen) openListenTogetherMembers() },
+                        )
+                    }
+                }
             }
         }
     }
@@ -2784,27 +2794,10 @@ fun NowPlayingScreen(
                                         ),
                                 )
                             }
-                            // The stats belong to the player, not to the sleeve, so
-                            // they leave it along with the rest of the player.
-                            SleeveNerdStats(
-                                song = song,
-                                modifier = Modifier
-                                    .align(Alignment.BottomCenter)
-                                    // Inside the left column and above its row
-                                    // when the sleeve runs under both.
-                                    .padding(overlayPadding)
-                                    .padding(horizontal = 10.dp, vertical = 8.dp)
-                                    // Faded with the player rather than flown with
-                                    // the sleeve: the cover in the bar has none.
-                                    .graphicsLayer { alpha = if (panelOpen) 0f else dockFade() },
-                                bestPart = { BestPartPill(
-                                    song, position, playerHaze, onSeek,
-                                    overlayOpen = { overlayOpen.value },
-                                ) },
-                            )
+
                         }
                     },
-                    actions = playerActions,
+                    actions = { playerActions(false) },
                     mainPane = { compact ->
                         LandscapeMainPane(
                             compact = compact,
@@ -3021,7 +3014,7 @@ fun NowPlayingScreen(
                 //
                 // And a source of the player's frost, under the sleeve and the
                 // clip: the banner dissolves into this towards its bottom edge,
-                // and glass over that stretch (the Best Part button, a menu)
+                // and glass over that stretch (a menu)
                 // found nothing behind it but the frost's flat charcoal.
                 Box(
                     Modifier
@@ -4313,34 +4306,7 @@ fun NowPlayingScreen(
                                 ),
                             contentAlignment = Alignment.Center,
                         ) {
-                            // Measured stats stay on the sleeve's bottom centre. They
-                            // fade away with Spotify's lower control deck rather than
-                            // following the compact credits to the bottom edge.
-                            WhileShown({ !collapsePastHalf }) {
-                                SleeveNerdStats(
-                                    song = song,
-                                    modifier = Modifier
-                                        .align(Alignment.BottomCenter)
-                                        .padding(horizontal = 10.dp, vertical = 8.dp)
-                                        .graphicsLayer {
-                                            alpha = (1f - p() * 2f) * spotifyChromeAlpha
-                                            // Full screen, the art runs on past the
-                                            // card's foot (the banner dissolving there,
-                                            // or a Canvas to the screen's edges), so
-                                            // the foot sits lower, nearer the title.
-                                            translationY = BANNER_FOOT_DROP.toPx() * if (spotifyCanvasPresentation) {
-                                                1f - p()
-                                            } else {
-                                                bannerShown()
-                                            }
-                                        },
-                                    // Under the stats, or in their place with them off.
-                                    bestPart = { BestPartPill(
-                                    song, position, playerHaze, onSeek,
-                                    overlayOpen = { overlayOpen.value },
-                                ) },
-                                )
-                            }
+
                         }
 
                         // The music video, across the player's whole width — the
@@ -4968,10 +4934,27 @@ fun NowPlayingScreen(
                         Spacer(Modifier.height(run / 2 + lift))
                     }
 
-                    playerActions()
-                    Spacer(Modifier.height(18.dp))
                     }
                     }
+                    }
+                    // The queue button is in a separate persistent action deck.
+                    // Transport disappears in the queue, but this same glyph
+                    // remains mounted and follows queueSlide into the center.
+                    val actionDeckReveal = remember { Animatable(1f) }
+                    SlidingPlayerDeck(
+                        visible = queueOpen || queueDragging || (
+                            !lyricPicker.picking && (!lyricsOpen || lyricsControlsOpen) &&
+                                (!spotifyCanvasPresentation || spotifyCanvasControlsOpen || mixing)
+                        ),
+                        reveal = actionDeckReveal,
+                    ) {
+                        Column(
+                            Modifier.widthIn(max = PLAYER_MAX_WIDTH).fillMaxWidth(),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            playerActions(true)
+                            Spacer(Modifier.height(18.dp))
+                        }
                     }
                     }
                     }

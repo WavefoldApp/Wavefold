@@ -152,7 +152,6 @@ import app.wavefold.player.data.TrackLog
 import app.wavefold.player.data.discord.WavefoldDiscordPresence
 import app.wavefold.player.data.discord.WavefoldDiscordPayload
 import app.wavefold.player.data.discord.discordAudioQualityLine
-import app.wavefold.player.data.innertube.PlaybackTracker
 import app.wavefold.player.data.stats.ListeningRecorder
 import app.wavefold.player.data.innertube.PlayerClient
 import app.wavefold.player.data.innertube.StreamResolver
@@ -1011,7 +1010,6 @@ class PlaybackService : MediaLibraryService() {
     private var mediaSourceFactory: DefaultMediaSourceFactory? = null
 
     /** Last sampled position of the playing track, in seconds. */
-    private var lastPositionSeconds = 0L
 
     /** When the current track was chosen, for the time-to-first-audio log. */
     private var trackSelectedAt: Long? = null
@@ -1321,7 +1319,6 @@ class PlaybackService : MediaLibraryService() {
                 audibleMediaId = exoPlayer.currentMediaItem?.mediaId
                 consecutiveErrorSkips = 0
             }
-            if (isPlaying) registerCurrentPlay()
             // Nothing to read ahead for while paused, and a pause is often
             // the last thing that happens before the process goes idle.
             if (isPlaying) prefetchAround(exoPlayer) else cancelPrefetch()
@@ -1574,13 +1571,6 @@ class PlaybackService : MediaLibraryService() {
                     manifestTracked.remove(id)
                 }
                 SmartTrackBuffer.forget(endedId)
-                // The queue ran dry, so no transition will ever close the last
-                // track out. Without this its history entry keeps whatever
-                // watchtime the 30-second sampler happened to have reported and
-                // is never marked finished — so the one play most likely to be
-                // a full, deliberate listen is the one recorded as abandoned.
-                PlaybackTracker.onPlaybackFinished(lastPositionSeconds)
-                lastPositionSeconds = 0
                 // The last track finished with nothing after it, so no
                 // transition will ever close it out. Scrobble it now.
                 val lastSong = listenBrainzSong
@@ -3484,7 +3474,6 @@ class PlaybackService : MediaLibraryService() {
         // The new item has a different id, so the transition callback must be
         // told to treat it as the same listen, not a new track to record.
         swappingMediaId = targetVideoId
-        PlaybackTracker.onVersionSwapped(song.videoId, targetVideoId)
 
         // Create the target song with the appropriate flags
         val targetSong = song.copy(
@@ -4897,10 +4886,6 @@ class PlaybackService : MediaLibraryService() {
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
 
-    private fun registerCurrentPlay() {
-        player?.currentMediaItem?.mediaId?.takeUnless(SharedRoomAudio::isId)?.let(PlaybackTracker::onPlaying)
-    }
-
     /**
      * Everything that has to happen when a different song becomes the one
      * playing: history, scrobbles, ListenBrainz, the sleep timer, read-ahead
@@ -5050,11 +5035,6 @@ class PlaybackService : MediaLibraryService() {
             about = mediaItem?.mediaId,
         )
 
-        // currentPosition already belongs to the new item by now, so
-        // the outgoing track is closed out on the last sampled value.
-        PlaybackTracker.onTrackChanged(lastPositionSeconds)
-        lastPositionSeconds = 0
-
         // Scrobbling: stop old song, start new song
         scrobbleManager?.onSongStop()
         // And the local record, which needs the transition even when the track
@@ -5110,7 +5090,6 @@ class PlaybackService : MediaLibraryService() {
             pauseActiveForSleep()
             SleepTimer.cancel()
         }
-        if (exoPlayer.isPlaying) registerCurrentPlay()
         saveQueueSnapshot(exoPlayer)
         convertVideosAround(exoPlayer)
         prefetchAround(exoPlayer)
@@ -8425,12 +8404,7 @@ class PlaybackService : MediaLibraryService() {
         AudioCache.cancel()
     }
 
-    /**
-     * Feeds played-seconds to [PlaybackTracker]. The tracker can't read the
-     * player itself — ExoPlayer is confined to this thread — and a history
-     * entry with no watchtime behind it barely registers as a listen, so the
-     * sampling has to come from here.
-     */
+    /** Samples local listening and checkpoints playback while audio is playing. */
     private fun reportProgress() {
         scope.launch {
             // Whether the last tick counted listening on a remote speaker: see below.
@@ -8442,10 +8416,6 @@ class PlaybackService : MediaLibraryService() {
                 // has been silent since the last crossfade.
                 val player = this@PlaybackService.player
                 if (player != null && player.isPlaying) {
-                    lastPositionSeconds = player.currentPosition / 1000
-                    player.currentMediaItem?.mediaId?.takeUnless(SharedRoomAudio::isId)?.let {
-                        PlaybackTracker.onProgress(it, lastPositionSeconds)
-                    }
                     // The device's own listening record — see [ListeningRecorder],
                     // which counts wall-clock time between ticks rather than
                     // reading the position. This loop is the only place in the app
@@ -9755,13 +9725,6 @@ class PlaybackService : MediaLibraryService() {
         smartBufferUri = null
         trackAnalyzer.release()
         loudnessRetryJob?.cancel()
-        // The YouTube Music history entry for whatever was playing, closed out
-        // on the same terms as the ListenBrainz submit below: a swipe-away never
-        // fires STATE_ENDED, and the tracker's own scope outlives this service,
-        // so the ping still goes out after the service scope is cancelled.
-        PlaybackTracker.onPlaybackFinished(
-            player?.currentPosition?.div(1000) ?: lastPositionSeconds,
-        )
         // Also the last chance to close out the track that was playing — a
         // swipe-away or stop never fires STATE_ENDED, so the session would
         // otherwise end with an un-scrobbled song. This must not ride on the
@@ -11770,7 +11733,7 @@ class PlaybackService : MediaLibraryService() {
     }
 
     private fun createLoginPromptItem(): MediaItem =
-        createInfoItem("msg:login_required", getString(R.string.auto_login_title), getString(R.string.auto_login_subtitle))
+        createInfoItem("msg:login_required", getString(R.string.auto_unavailable_title), getString(R.string.auto_unavailable_subtitle))
 
     private fun createInfoItem(mediaId: String, title: String, subtitle: String? = null): MediaItem =
         MediaItem.Builder()
@@ -11953,7 +11916,7 @@ class PlaybackService : MediaLibraryService() {
             putString(MediaConstants.EXTRAS_KEY_ERROR_RESOLUTION_ACTION_LABEL_COMPAT, getString(R.string.sign_in))
             putParcelable(MediaConstants.EXTRAS_KEY_ERROR_RESOLUTION_ACTION_INTENT_COMPAT, sessionActivity())
         }
-        reportCarError(getString(R.string.auto_login_title), SessionError.ERROR_SESSION_AUTHENTICATION_EXPIRED, extras)
+        reportCarError(getString(R.string.auto_unavailable_title), SessionError.ERROR_SESSION_AUTHENTICATION_EXPIRED, extras)
     }
 
     @Volatile private var lastSignInPromptAt = Long.MIN_VALUE / 2

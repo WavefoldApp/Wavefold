@@ -122,6 +122,22 @@ private fun Context.profileImage(key: String): File? =
     }
 
 @Composable
+internal fun rememberLocalProfileName(): String {
+    val context = LocalContext.current.applicationContext
+    val prefs = remember(context) { context.profilePreferences() }
+    var name by remember(prefs) { mutableStateOf(prefs.getString(NAME_KEY, "").orEmpty()) }
+    DisposableEffect(prefs) {
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key == NAME_KEY || key == null) name = prefs.getString(NAME_KEY, "").orEmpty()
+        }
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+        name = prefs.getString(NAME_KEY, "").orEmpty()
+        onDispose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+    }
+    return name
+}
+
+@Composable
 internal fun rememberLocalProfilePhoto(): File? = rememberLocalProfileImage(PHOTO_KEY)
 
 @Composable
@@ -268,7 +284,6 @@ internal fun LocalUserProfileScreen(
     summary: ReplaySummary?,
     onOpenStatistics: () -> Unit,
     onOpenMembershipBadges: () -> Unit,
-    onManageAccount: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val appContext = context.applicationContext
@@ -581,9 +596,6 @@ internal fun LocalUserProfileScreen(
                     }
                 }
             }
-            if (onManageAccount != null) {
-                TextButton(onClick = onManageAccount) { Text(stringResource(R.string.local_profile_youtube_account)) }
-            }
         }
     }
 }
@@ -605,16 +617,11 @@ private fun <T> ProfileListeningCard(
         contentColor = colors.onSurface,
         shadowElevation = 1.dp,
     ) {
-        Column(Modifier.padding(horizontal = 16.dp, vertical = 16.dp)) {
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(title, color = colors.onSurface, style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(bottom = 12.dp))
-            entries.forEachIndexed { index, entry ->
-                if (index > 0) {
-                    Box(Modifier.fillMaxWidth().padding(start = 60.dp, top = 9.dp, bottom = 9.dp)
-                        .height(1.dp).background(colors.outlineVariant.copy(alpha = .45f)))
-                }
-                row(entry)
-            }
+                fontWeight = FontWeight.SemiBold)
+            entries.forEach { entry -> row(entry) }
         }
     }
 }

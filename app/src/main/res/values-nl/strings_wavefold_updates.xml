@@ -10,4 +10,6 @@
     <string name="wavefold_update_stable">Stabiel kanaal</string>
     <string name="wavefold_update_channel">Updatekanaal</string>
     <string name="wavefold_update_channel_help">Bèta bevat voorlopige en stabiele updates. Het stabiele kanaal ontvangt alleen stabiele updates. Wisselen van kanaal installeert nooit een oudere versie.</string>
+    <string name="wavefold_update_experimental">Experimenteel kanaal</string>
+    <string name="wavefold_update_experimental_help">Experimenteel ontvangt alleen herontwerpversies.</string>
 </resources>

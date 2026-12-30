@@ -387,8 +387,9 @@ internal fun DecodedCover(result: DecodedAutoMixCover, modifier: Modifier, fillE
     val context = LocalPlatformContext.current
     val painter = result.painter ?: remember(result.image, context) { result.image.asPainter(context) }
     val bitmap = if (fillEdges) remember(result.image) { result.image.toImageBitmap() } else null
+    val edges = rememberArtworkEdgePalette(bitmap)
     val edgeModifier = if (bitmap != null) Modifier.drawWithContent {
-        drawArtworkEdgeFill(bitmap)
+        drawArtworkEdgeFill(bitmap, edges)
         drawContent()
     } else Modifier
     Image(painter, contentDescription = null, modifier = modifier.then(edgeModifier), contentScale = ContentScale.Fit)
@@ -398,6 +399,7 @@ internal fun DecodedCover(result: DecodedAutoMixCover, modifier: Modifier, fillE
 internal fun AutoMixPlayerCover(art: PlayerArtwork, frames: AutoMixCoverFrames?, modifier: Modifier) {
     AutoMixCover(frames, modifier, blur = true, fillEdges = true) { artworkModifier ->
         var bitmap by remember(art) { mutableStateOf<ImageBitmap?>(null) }
+        val edges = rememberArtworkEdgePalette(bitmap)
         AsyncImage(
             model = art.request,
             contentDescription = null,
@@ -408,7 +410,7 @@ internal fun AutoMixPlayerCover(art: PlayerArtwork, frames: AutoMixCoverFrames?,
                 bitmap = image?.toImageBitmap()
             },
             modifier = artworkModifier.drawWithContent {
-                bitmap?.let { drawArtworkEdgeFill(it) }
+                bitmap?.let { drawArtworkEdgeFill(it, edges) }
                 drawContent()
             },
         )

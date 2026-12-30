@@ -1,0 +1,9 @@
+<resources>
+    <string name="wavefold_recap_edition_finish_title">अपना %1$d साथ ले जाएँ</string>
+    <string name="wavefold_recap_edition_share">रिकैप शेयर करें</string>
+    <string name="wavefold_recap_home_new">नया</string>
+    <string name="wavefold_recap_home_headline">संगीत में आपका साल।</string>
+    <string name="wavefold_recap_home_subtitle">एक कहानी सिर्फ़ आपकी।</string>
+    <string name="wavefold_recap_home_open">मेरा रिकैप देखें</string>
+    <string name="wavefold_recap_home_revisit">संगीत में अपना साल फिर जिएँ</string>
+</resources>

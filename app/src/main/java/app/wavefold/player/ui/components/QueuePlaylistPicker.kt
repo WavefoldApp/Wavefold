@@ -69,7 +69,7 @@ fun QueuePlaylistPicker(
     val choices = if (device) {
         val playlists by OfflinePlaylists.playlists.collectAsState()
         remember(playlists, context) {
-            playlists.filter { !it.isProtectedCollection && (!it.isLiked || selected.all(::usesDevicePlaylist)) }.map { playlist ->
+            playlists.filter { it.allowsManualAdd }.map { playlist ->
                 UserPlaylist(
                     playlistId = playlist.id,
                     title = playlist.title,
@@ -136,7 +136,7 @@ private fun addToDevicePlaylists(
     picked: List<UserPlaylist>,
     songs: List<Song>,
 ): Triple<Int, Int, Int> {
-    val selectable = OfflinePlaylists.playlists.value.filterNot { it.isProtectedCollection }.map { it.id }.toSet()
+    val selectable = OfflinePlaylists.playlists.value.filter { it.allowsManualAdd }.map { it.id }.toSet()
     val ids = picked.map { it.playlistId }.distinct().filter { it in selectable }
     if (ids.isEmpty()) return Triple(0, 0, songs.size)
     val held = OfflinePlaylists.playlists.value.filter { it.id in ids }

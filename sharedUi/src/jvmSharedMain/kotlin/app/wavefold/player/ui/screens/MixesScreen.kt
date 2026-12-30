@@ -45,14 +45,13 @@ import app.wavefold.player.data.model.UiState
 import app.wavefold.player.data.model.artworkAt
 import app.wavefold.player.sharedui.resources.Res
 import app.wavefold.player.sharedui.resources.ic_logo
-import app.wavefold.player.sharedui.resources.mixes_none
+import app.wavefold.player.sharedui.resources.home_chip_empty
 import app.wavefold.player.sharedui.resources.mixes_yours
 import app.wavefold.player.sharedui.resources.retry
 import app.wavefold.player.ui.components.MessageState
 import app.wavefold.player.ui.components.PAGE_GUTTER
 import app.wavefold.player.ui.components.PullToRefresh
 import app.wavefold.player.ui.components.ShelfRow
-import app.wavefold.player.ui.components.SignInBanner
 import app.wavefold.player.ui.components.contextClick
 import app.wavefold.player.ui.components.feedSkeleton
 import app.wavefold.player.ui.components.longPressMenuClickable
@@ -122,7 +121,7 @@ fun MixesScreen(
             // Every mix here is made from an account's listening; signed out
             // there is nothing to show but the way in.
             if (!signedIn) {
-                item(key = "sign-in") { SignInBanner(onSignIn = onSignIn) }
+                item(key = "empty") { MessageState(stringResource(Res.string.home_chip_empty)) }
                 return@LazyColumn
             }
             when (state) {
@@ -132,7 +131,7 @@ fun MixesScreen(
                 }
                 is UiState.Success -> {
                     if (sections == null || sections.isEmpty) {
-                        item(key = "empty") { MessageState(stringResource(Res.string.mixes_none)) }
+                        item(key = "empty") { MessageState(stringResource(Res.string.home_chip_empty)) }
                     } else {
                         if (sections.stations.isNotEmpty()) {
                             item(key = "stations") {

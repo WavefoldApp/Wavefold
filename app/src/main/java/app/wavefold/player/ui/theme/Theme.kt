@@ -7,6 +7,7 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
@@ -172,11 +173,21 @@ fun WavefoldTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     font: AppFont = AppFont.DEFAULT,
     artworkColors: Color? = null,
+    dayTint: Color = Color.Transparent,
     content: @Composable () -> Unit,
 ) {
     val usesArabicScript = LocalConfiguration.current.locales.get(0)?.language in setOf("fa", "ar")
+    val base = if (darkTheme) DarkColors else LightColors
+    val scheme = artworkColors?.let { appArtworkScheme(base, it, darkTheme) } ?: base.copy(
+        background = dayBlend(base.background, dayTint, 0.04f),
+        surface = dayBlend(base.surface, dayTint, 0.06f),
+        surfaceVariant = dayBlend(base.surfaceVariant, dayTint, 0.08f),
+        surfaceContainer = dayBlend(base.surfaceContainer, dayTint, 0.06f),
+        surfaceContainerHighest = dayBlend(base.surfaceContainerHighest, dayTint, 0.08f),
+    )
+    CompositionLocalProvider(LocalDayAtmosphere provides dayTint) {
     MaterialTheme(
-        colorScheme = artworkColors?.let { appArtworkScheme(if(darkTheme)DarkColors else LightColors,it,darkTheme) } ?: if (darkTheme) DarkColors else LightColors,
+        colorScheme = scheme,
         typography = when {
             usesArabicScript -> VazirmatnTypography
             font == AppFont.LEGACY -> LegacyTypography
@@ -184,6 +195,7 @@ fun WavefoldTheme(
         },
         content = content,
     )
+    }
 }
 
 /**

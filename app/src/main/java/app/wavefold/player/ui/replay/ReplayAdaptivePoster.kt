@@ -5,6 +5,9 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.LinearGradient
+import android.graphics.Path
+import android.graphics.Shader
 import android.graphics.RectF
 import android.text.Layout
 import android.text.StaticLayout
@@ -12,6 +15,7 @@ import android.text.TextPaint
 import android.text.TextUtils
 import app.wavefold.player.R
 import app.wavefold.player.data.stats.ReplaySummary
+import app.wavefold.player.data.stats.RecapEditionArtwork
 import app.wavefold.player.ui.replay.year.ListeningPersonality
 import app.wavefold.player.ui.replay.year.ReplayYear
 import app.wavefold.player.ui.replay.year.YearSlide
@@ -31,6 +35,7 @@ private data class PosterRow(
 private data class PosterGroup(val title: String, val rows: List<PosterRow>)
 private data class PosterContent(
     val heading: String, val hero: String, val groups: List<PosterGroup>, val cover: String?, val hue: Float = 0f,
+    val recapEdition: RecapEditionArtwork? = null,
 )
 
 private fun Context.chart(title: Int, rows: List<ReplayRow>) = PosterGroup(getString(title), rows.map {
@@ -129,7 +134,8 @@ internal suspend fun renderAdaptiveYearPoster(
             hero=formatListening(c,s.totalMs); groups=listOf(trackRows,artistRows)
         }
     }
-    return adaptivePoster(c,PosterContent(title,hero,groups,year.clips[slide]?.thumbnailUrl ?: song?.thumbnailUrl,slide.hue),aspect)
+    return adaptivePoster(c, PosterContent(title, hero, groups, year.clips[slide]?.thumbnailUrl ?: song?.thumbnailUrl,
+        recapEdition = RecapEditionArtwork.forYear(year.year)), aspect)
 }
 
 private suspend fun adaptivePoster(context: Context, content: PosterContent, aspect: ReplayImageAspect): Bitmap = coroutineScope {
@@ -142,7 +148,9 @@ private suspend fun adaptivePoster(context: Context, content: PosterContent, asp
         val type = Fonts(context)
         val short = minOf(aspect.width,aspect.height).toFloat()
         val margin = short * .055f
-        drawBackdrop(canvas,covers[content.cover],content.hue,aspect.height.toFloat(),aspect.width.toFloat())
+        val edition = content.recapEdition
+        if (edition != null) drawRecapEditionPosterBackdrop(canvas, edition, aspect.width.toFloat(), aspect.height.toFloat())
+        else drawBackdrop(canvas,covers[content.cover],content.hue,aspect.height.toFloat(),aspect.width.toFloat())
         val white=Color.WHITE
         val muted=0xD8FFFFFF.toInt()
         drawTextBlock(canvas,content.heading,type.body(short*.034f,muted,true),margin,margin,
@@ -227,4 +235,28 @@ private fun drawTextBlock(canvas: Canvas, value: String, paint: Paint, x: Float,
     canvas.clipRect(x,y,x+width,y+height)
     drawLayout(canvas,layout,x,y)
     canvas.restore()
+}
+
+
+/** Recap posters keep their annual artwork at every export aspect ratio. */
+private fun drawRecapEditionPosterBackdrop(canvas: Canvas, edition: RecapEditionArtwork, width: Float, height: Float) {
+    val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    paint.shader = LinearGradient(0f, 0f, width, height,
+        intArrayOf(edition.dark, edition.mid, edition.light), null, Shader.TileMode.CLAMP)
+    canvas.drawRect(0f, 0f, width, height, paint)
+    paint.shader = null
+    paint.color = edition.accent
+    paint.alpha = 45
+    paint.style = Paint.Style.STROKE
+    paint.strokeWidth = minOf(width, height) * .0016f
+    repeat(11) { strand ->
+        val path = Path()
+        repeat(65) { step ->
+            val x = step / 64f
+            val y = edition.contour(x, strand)
+            if (step == 0) path.moveTo(0f, y * height)
+            else path.lineTo(x * width, y * height)
+        }
+        canvas.drawPath(path, paint)
+    }
 }

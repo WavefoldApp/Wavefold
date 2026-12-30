@@ -9,7 +9,7 @@ detail=(base/'ui/screens/DetailScreen.kt').read_text()
 shared=root/'sharedUi/src/jvmSharedMain/kotlin/app/wavefold/player/ui'
 home=(shared/'screens/HomeScreen.kt').read_text()
 covers=(shared/'components/BuiltInPlaylistCovers.kt').read_text()
-assert 'val automaticLocalMusicCards = listOf(' in main and 'automaticLocalMusicCards + ownPlaylistCards + smartCards + localPlaylistItems' in main
+assert 'val automaticLocalMusicCards = listOf(' in main and 'automaticLocalMusicCards + ownPlaylistCards + localPlaylistItems' in main
 assert 'if (appForeground && selectedTab == TAB_LIBRARY) viewModel.loadLibrarySongs()' in main
 assert 'deviceItems = if (savedDownloads.isNotEmpty()) libraryDeviceItems(downloadedReleases, downloadedMusicCount) else emptyList()' in main
 links=lib[lib.index('fun libraryLinks('):lib.index('fun libraryDeviceItems(')]

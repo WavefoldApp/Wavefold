@@ -1,5 +1,8 @@
 package app.wavefold.player.ui.screens
 
+import app.wavefold.player.ui.components.collectionRowFrame
+import app.wavefold.player.ui.components.collectionRowFill
+import app.wavefold.player.ui.components.CollectionRowGap
 import app.wavefold.player.sharedui.resources.*
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -50,7 +53,6 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -144,8 +146,6 @@ fun LibraryScreen(
     /** The big "Library" heading; the desktop's pages carry none. */
     showTitle: Boolean = true,
     onNewDevicePlaylist: (() -> Unit)? = null,
-    onNewSmartPlaylist: (() -> Unit)? = null,
-    smartPlaylistLabel: String? = null,
     showAccountPrompt: Boolean = true,
     orderCollections: (HomeShelf) -> HomeShelf = { it },
     canReorderCollections: (HomeShelf) -> Boolean = { false },
@@ -217,8 +217,6 @@ fun LibraryScreen(
                         onItemLongPress = onShelfItemLongPress,
                         onNewPlaylist = onNewDevicePlaylist ?: onNewPlaylist,
                         createOnDevice=onNewDevicePlaylist!=null,
-                        onNewSmartPlaylist = onNewSmartPlaylist,
-                        smartPlaylistLabel = smartPlaylistLabel,
 
                         onImportDevicePlaylist = onImportDevicePlaylist,
                         onShowAll = { onShowAll(emptyPlaylists) },
@@ -227,13 +225,6 @@ fun LibraryScreen(
                     )
                 }
                 addExtraPlaylistShelves()
-                if (showAccountPrompt) item {
-                    MessageState(
-                        message = stringResource(Res.string.library_sign_in_description),
-                        actionLabel = stringResource(Res.string.sign_in),
-                        onAction = onSignIn,
-                    )
-                }
                 return@LazyColumn
             }
             when (state) {
@@ -256,8 +247,6 @@ fun LibraryScreen(
                                 onItemClick = onShelfItemClick,
                                 onItemLongPress = onShelfItemLongPress,
                                 onNewPlaylist = onNewPlaylist,
-                                onNewSmartPlaylist = onNewSmartPlaylist,
-                        smartPlaylistLabel = smartPlaylistLabel,
 
                         onImportDevicePlaylist = onImportDevicePlaylist,
                                 onShowAll = { onShowAll(emptyPlaylists) },
@@ -277,8 +266,6 @@ fun LibraryScreen(
                                     onItemClick = onShelfItemClick,
                                     onItemLongPress = onShelfItemLongPress,
                                     onNewPlaylist = onNewPlaylist,
-                                    onNewSmartPlaylist = onNewSmartPlaylist,
-                        smartPlaylistLabel = smartPlaylistLabel,
 
                         onImportDevicePlaylist = onImportDevicePlaylist,
                                     onShowAll = { onShowAll(pinnedFirst) },
@@ -312,21 +299,19 @@ fun LibraryScreen(
 data class LibraryLink(val item: ShelfItem, val icon: ImageVector, val logo: DrawableResource? = null)
 
 /**
- * The folders as a plain list — icon, name, chevron, hairlines between — the
- * way a music app's library has always opened, rather than as cards that all
- * look alike because none of them has artwork.
+ * Folder links use rounded, separately spaced collection rows.
  */
 @Composable
 private fun LibraryLinkList(links: List<LibraryLink>, onClick: (ShelfItem) -> Unit) {
     Column(Modifier.padding(top = 4.dp, bottom = 22.dp)) {
-        links.forEachIndexed { index, link ->
+        links.forEach { link ->
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
-                    .fillMaxWidth()
+                    .collectionRowFrame(collectionRowFill())
                     .heightIn(min = 54.dp)
                     .clickable { onClick(link.item) }
-                    .padding(horizontal = PAGE_GUTTER),
+                    .padding(horizontal = 12.dp),
             ) {
                 if (link.logo != null) {
                     // A mark, not a glyph: white on dark, black on light, with
@@ -361,13 +346,7 @@ private fun LibraryLinkList(links: List<LibraryLink>, onClick: (ShelfItem) -> Un
                     modifier = Modifier.size(20.dp),
                 )
             }
-            if (index < links.lastIndex) {
-                HorizontalDivider(
-                    modifier = Modifier.padding(start = PAGE_GUTTER + LINK_ICON_SIZE + LINK_ICON_GAP),
-                    thickness = 0.5.dp,
-                    color = MaterialTheme.colorScheme.outline,
-                )
-            }
+
         }
     }
 }
@@ -386,8 +365,6 @@ private fun PlaylistShelf(
     onItemClick: (ShelfItem) -> Unit,
     onItemLongPress: (ShelfItem) -> Unit,
     onNewPlaylist: (() -> Unit)?,
-    onNewSmartPlaylist: (() -> Unit)? = null,
-    smartPlaylistLabel: String? = null,
 
     onImportDevicePlaylist: (() -> Unit)? = null,
     createOnDevice:Boolean=false,
@@ -401,21 +378,15 @@ private fun PlaylistShelf(
             if (onNewPlaylist != null) NewShelfCard(
                 icon = WavefoldIcons.Plus,
                 label = stringResource(Res.string.new_playlist),
-                subtitle = stringResource(if(createOnDevice)Res.string.saved_on_this_device else Res.string.saved_to_youtube_music),
-                onClick = onNewPlaylist, listLayout = listLayout, modifier = if (listLayout) Modifier.fillMaxWidth() else Modifier.width(SHELF_CARD_WIDTH),
-            )
-            if (onNewSmartPlaylist != null && smartPlaylistLabel != null) NewShelfCard(
-                icon = WavefoldIcons.Plus,
-                label = smartPlaylistLabel,
                 subtitle = stringResource(Res.string.saved_on_this_device),
-                onClick = onNewSmartPlaylist, listLayout = listLayout, modifier = if (listLayout) Modifier.fillMaxWidth() else Modifier.width(SHELF_CARD_WIDTH),
+                onClick = onNewPlaylist, listLayout = listLayout, modifier = if (listLayout) Modifier.fillMaxWidth() else Modifier.width(SHELF_CARD_WIDTH),
             )
             if(onImportDevicePlaylist!=null) NewShelfCard(icon=WavefoldIcons.Download,
                 label=if(java.util.Locale.getDefault().language=="pt") "Importar playlist" else "Import playlist",
                 subtitle="M3U · CSV",onClick=onImportDevicePlaylist, listLayout = listLayout, modifier = if (listLayout) Modifier.fillMaxWidth() else Modifier.width(SHELF_CARD_WIDTH))
     }
     val creationCards: @Composable () -> Unit = {
-        if (listLayout) Column { creationActions() }
+        if (listLayout) Column(verticalArrangement = Arrangement.spacedBy(CollectionRowGap)) { creationActions() }
         else Row(horizontalArrangement = Arrangement.spacedBy(LIBRARY_GRID_SPACING)) { creationActions() }
     }
 
@@ -474,7 +445,7 @@ internal fun LibraryGridShelf(
             onShowAll = onShowAll.takeIf { shelf.items.size + extraCount > LIBRARY_ROW_MAX_ITEMS },
         )
         if (listLayout) {
-            Column(Modifier.fillMaxWidth().padding(horizontal = PAGE_GUTTER)) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = PAGE_GUTTER), verticalArrangement = Arrangement.spacedBy(CollectionRowGap)) {
                 leadingCard?.invoke()
                 visibleItems.forEachIndexed { index, item ->
                     androidx.compose.runtime.key(cardKeys[index]) {
@@ -570,7 +541,7 @@ fun LibraryGridPage(
             state = gridState,
             contentPadding = contentPadding,
             horizontalArrangement = Arrangement.spacedBy(LIBRARY_GRID_SPACING),
-            verticalArrangement = Arrangement.spacedBy(if (listLayout) 4.dp else 20.dp),
+            verticalArrangement = Arrangement.spacedBy(if (listLayout) CollectionRowGap else 20.dp),
             modifier = Modifier.padding(horizontal = PAGE_GUTTER),
         ) {
             item(key = "wavefold:shelf-search", span = { GridItemSpan(maxLineSpan) }) {
@@ -586,7 +557,7 @@ fun LibraryGridPage(
                     NewShelfCard(
                         icon = WavefoldIcons.Plus,
                         label = stringResource(Res.string.new_playlist),
-                        subtitle = stringResource(if(createOnDevice)Res.string.saved_on_this_device else Res.string.saved_to_youtube_music),
+                        subtitle = stringResource(Res.string.saved_on_this_device),
                         onClick = onNewPlaylist,
                         modifier = Modifier.fillMaxWidth(),
                         listLayout = listLayout,

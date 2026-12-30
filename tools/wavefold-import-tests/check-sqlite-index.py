@@ -41,6 +41,17 @@ with tempfile.TemporaryDirectory(prefix="wavefold-index-") as tmp:
             (instr(search_title,?)>0 OR instr(search_artist,?)>0 OR instr(search_album,?)>0) ORDER BY pos LIMIT 256""",
             (gen,-1,f"track {n-1:07d}",f"track {n-1:07d}",f"track {n-1:07d}")).fetchall()
         assert hit==[(n-1,)]
+        # Unrelated MediaStore changes or a manual no-op refresh must only
+        # update the token, not reconstruct the whole catalog generation.
+        before=sql.total_changes
+        t_rebind=time.monotonic()
+        with sql:
+            assert sql.execute("UPDATE state SET value=? WHERE name=? AND value=?",(f"device-next:{gen}","active_media",f"device:{gen}")).rowcount==1
+            assert sql.execute("UPDATE state SET value=? WHERE name=? AND value=?",(f"stale:{gen}","active_media",f"device:{gen}")).rowcount==0
+        assert sql.total_changes-before==1
+        assert sql.execute("SELECT count(*) FROM tracks WHERE generation=?",(gen,)).fetchone()[0]==n
+        with sql: sql.execute("UPDATE state SET value=? WHERE name=? AND value=?",(f"device:{gen}","active_media",f"device-next:{gen}"))
+        print(f"n={n} unchangedRebindSec={time.monotonic()-t_rebind:.4f} rowsRewritten=0",flush=True)
         print(f"n={n} complete+searchSec={time.monotonic()-start:.3f} finalPageAndSearchSec={time.monotonic()-t:.3f}",flush=True)
     # Aborted staging generation cannot replace completed one.
     with sql: sql.executemany(insert,[row(i,"aborted") for i in range(5)])
@@ -60,6 +71,9 @@ cat=(base/"LocalCatalogueAdvisory.kt").read_text()
 vm=Path("app/src/main/java/app/wavefold/player/ui/MainViewModel.kt").read_text()
 assert 'const val PAGE_SIZE = 256' in idx and 'pos>?' in idx and 'generation<>?' in idx
 assert 'LocalMediaDiskIndex.generation(context,token)' in repo and 'index.commit(token?.takeIf { it == latest })' in repo
+assert 'rebindUnchanged' in idx and 'previous.rows == songs' in repo and 'previous.rows' in repo
+assert 'mediaChanges.collectLibraryRefreshHints' in vm and 'observeLocalLibraryWhileVisible()' in vm
+assert 'checkForMediaChanges' in vm and 'refreshOpenDevicePages(songs, requestedFolder, requestedFilter)' in vm
 assert 'suspend fun searchLocalIndex' in repo and 'invokeOnCancellation { signal.cancel() }' in repo
 assert 'LocalMediaDiskIndex.generation(context,token) }.getOrNull()!=generation' in repo
 assert 'ordered.asSequence().chunked(256)' in vm

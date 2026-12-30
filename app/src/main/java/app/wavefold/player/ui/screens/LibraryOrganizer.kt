@@ -1,5 +1,7 @@
 package app.wavefold.player.ui.screens
 
+import app.wavefold.player.ui.components.collectionRowFrame
+import app.wavefold.player.ui.components.collectionRowFill
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -311,7 +313,7 @@ private fun FolderEditor(
     }
 }
 
-/** An unboxed destination row, matching the original playlist chooser. */
+/** Rounded destination row consistent with the library collection list. */
 @Composable
 private fun FolderOption(
     label: String, icon: ImageVector, onClick: () -> Unit,
@@ -320,8 +322,8 @@ private fun FolderOption(
 ) {
     val theme = MaterialTheme.colorScheme
     val ink = if (danger) theme.error else theme.onBackground
-    Row(Modifier.fillMaxWidth().clickable(enabled = enabled, onClick = onClick)
-        .padding(horizontal = 4.dp, vertical = 10.dp),
+    Row(Modifier.collectionRowFrame(collectionRowFill(), horizontal = 0.dp).clickable(enabled = enabled, onClick = onClick)
+        .padding(horizontal = 10.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         if (folder != null) {
             val spec = FolderColors.parse(folder.color) ?: FolderColors.legacy.getValue("blue")
@@ -367,7 +369,7 @@ private fun OrganizePlaylistDialog(title: String, id: String, state: LibraryOrga
                         selected = !archived && state.placements[id] == folder.id, folder = folder)
                 }
                 FolderOption(stringResource(R.string.wavefold_new_folder), SfIcons.Add, onCreate)
-                HorizontalDivider(Modifier.padding(vertical = 8.dp), thickness = 0.5.dp)
+                Spacer(Modifier.height(12.dp))
                 FolderOption(stringResource(if (archived) R.string.wavefold_restore_playlist else R.string.wavefold_archive_playlist), SfIcons.YourData, {
                     if (archived) LibraryOrganizationStore.restore(id) else LibraryOrganizationStore.archive(id)
                     onDismiss()

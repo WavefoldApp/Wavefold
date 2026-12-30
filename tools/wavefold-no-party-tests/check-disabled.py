@@ -38,7 +38,9 @@ assert 'LocalMediaRepository' in main
 # Recap banner sits between the header and statistics. Old Replay route retained.
 home=(java/'ui/screens/LocalHomeScreen.kt').read_text()
 assert home.index('item(key = "local:heading")') < home.index('RecapAnnouncementBanner(badge)') < home.index('item(key = "local:statistics")')
-assert 'replayYear = replayYearBadge.takeUnless { showRecapAnnouncement }' in main
+assert 'recapRevisit = replayYearBadge.takeIf { RecapBannerPolicy.compactVisible(yearForBadge, recapViewed) }' in main
+assert 'HomeBrandHeader(replayYear' not in home
+assert home.index('RecapRevisitCard(badge)') < home.index('item(key = "local:statistics")')
 assert 'recapAnnouncement = replayYearBadge.takeIf { showRecapAnnouncement }' in main
 assert 'RecapBannerPolicy.markViewed' in main and 'navigator.push(AppRoute.Replay)' in main
 menu=(java/'ui/components/SongActionsMenu.kt').read_text()

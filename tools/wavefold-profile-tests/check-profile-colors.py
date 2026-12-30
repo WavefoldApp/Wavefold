@@ -7,7 +7,7 @@ card=s.split("private fun <T> ProfileListeningCard(",1)[1].split("private fun Pr
 row=s.split("private fun ProfileListeningRow(",1)[1].split("private fun ProfileStatistic(",1)[0]
 assert "color = colors.surfaceContainer" in card and "contentColor = colors.onSurface" in card
 assert "RoundedCornerShape(28.dp)" in card and "shadowElevation = 1.dp" in card
-assert "if (entries.isEmpty()) return" in card and "entries.forEachIndexed" in card
+assert "if (entries.isEmpty()) return" in card and "entries.forEach" in card
 assert "Text(title, color = colors.onSurface" in card and "Text(title, color = colors.onSurface" in row
 assert "ExplicitContentTitle(title, explicit, MaterialTheme.typography.bodyLarge," in row and "colors.onSurface, badgeColor = colors.onSurfaceVariant" in row
 assert "Text(subtitle, color = colors.onSurfaceVariant" in row and "Text(count, color = colors.onSurfaceVariant" in row

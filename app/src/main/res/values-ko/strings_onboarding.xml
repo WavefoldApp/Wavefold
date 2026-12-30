@@ -1,0 +1,9 @@
+<resources>
+    <string name="onboarding_welcome_title">Wavefold에 오신 것을 환영합니다.</string>
+    <string name="onboarding_welcome_hint">나만의 음악 컬렉션을 위한 플레이어.</string>
+    <string name="onboarding_profile_heading">나의 공간. 나만의 개성.</string>
+    <string name="onboarding_library_heading">라이브러리는 여기서 시작됩니다.</string>
+    <string name="onboarding_optional_step">선택 단계</string>
+    <string name="onboarding_step_count">%2$d단계 중 %1$d단계</string>
+    <string name="onboarding_local_privacy">파일은 기기에 보관됩니다. 계정이나 인터넷 연결 없이 음악을 감상하세요.</string>
+</resources>

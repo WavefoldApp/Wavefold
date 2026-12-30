@@ -96,8 +96,6 @@
     <string name="offline_liked_empty">تظهر هنا المفضلات على هذا الجهاز</string>
     <string name="on_device">على الجهاز</string>
     <string name="onboarding_back">رجوع</string>
-    <string name="onboarding_connect_body">سجّل الدخول للوصول إلى مكتبة YouTube Music وقوائم التشغيل والمزيجات. تعمل الموسيقى المحلية دون إنترنت أو حساب.</string>
-    <string name="onboarding_connect_title">ربط حساب YouTube</string>
     <string name="onboarding_music_folder_change">تغيير المجلد</string>
     <string name="onboarding_music_folder_choose">اختيار مجلد</string>
     <string name="onboarding_music_folder_hint">اختر مجلد الموسيقى ومجلداته الفرعية. يمكنك اختياره لاحقًا. تُستبعد ملفات WhatsApp الصوتية من الفحص التلقائي.</string>
@@ -113,8 +111,6 @@
     <string name="onboarding_profile_media">خصّص ملفك</string>
     <string name="onboarding_profile_media_hint">أضف صورة وغلافًا أو تخطّ هذه الخطوة. سيبقيان على هذا الجهاز.</string>
     <string name="onboarding_profile_skip">تخطّي الآن</string>
-    <string name="onboarding_sign_in_google">تسجيل الدخول باستخدام Google</string>
-    <string name="onboarding_skip_sign_in">تخطّي تسجيل الدخول</string>
     <string name="open_local_user_profile">فتح الملف الشخصي</string>
     <string name="open_playlist">فتح قائمة التشغيل</string>
     <string name="pause">إيقاف مؤقت</string>

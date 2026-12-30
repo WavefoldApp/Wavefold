@@ -171,8 +171,6 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.wavefold.player.auth.DiscordLoginScreen
-import app.wavefold.player.auth.WebSessionMode
-import app.wavefold.player.auth.YtMusicLoginScreen
 import app.wavefold.player.data.AppUpdateChecker
 import app.wavefold.player.data.LibraryOrganizationStore
 import app.wavefold.player.ui.screens.rememberLibraryOrganizer
@@ -215,7 +213,6 @@ import app.wavefold.player.data.settings.BitPerfectMode
 import app.wavefold.player.ui.AddonBlockedAlert
 import app.wavefold.player.data.settings.LibrarySort
 import app.wavefold.player.data.settings.ThemeMode
-import app.wavefold.player.ui.components.AccountProfileSelector
 import app.wavefold.player.ui.components.DacVolumeHud
 import app.wavefold.player.ui.components.DacVolumeKeys
 import app.wavefold.player.ui.components.LocalPlayingBarsMotion
@@ -308,10 +305,6 @@ import app.wavefold.player.ui.components.LocalPlaylistEditTarget
 import app.wavefold.player.data.LocalPlaylistCovers
 import app.wavefold.player.data.BuiltinCollectionArtwork
 import app.wavefold.player.data.spotify.LocalPlaylistStore
-import app.wavefold.player.data.SmartPlaylists
-import app.wavefold.player.ui.screens.SmartPlaylistsEffect
-import app.wavefold.player.ui.screens.SmartPlaylistEditor
-import app.wavefold.player.ui.screens.smartPlaylistCards
 import app.wavefold.player.ui.components.BrowseTarget
 import app.wavefold.player.ui.components.ArtistPickerMenu
 import app.wavefold.player.ui.components.SongInfoMenu
@@ -442,7 +435,7 @@ import app.wavefold.player.data.settings.LibraryViewType
 import app.wavefold.player.data.settings.LocalMusicSort
 import app.wavefold.player.ui.screens.HomeScreen
 import app.wavefold.player.ui.screens.LocalHomeScreen
-import app.wavefold.player.ui.screens.AuroraSearchScreen
+import app.wavefold.player.ui.screens.LocalSearchScreen
 import app.wavefold.player.ui.screens.LocalUserProfileScreen
 import app.wavefold.player.ui.screens.rememberLocalProfilePhoto
 import app.wavefold.player.ui.screens.setLocalProfileName
@@ -543,7 +536,7 @@ class MainActivity : AppCompatActivity() {
             val controller = rememberMediaController()
             val accountReady by AppSettings.onboardingComplete.collectAsStateWithLifecycle()
             MembershipAnniversaryObserver(accountReady)
-            WavefoldTheme(darkTheme = darkTheme, font = appFont) {
+            WavefoldTheme(darkTheme = darkTheme, font = appFont, dayTint = app.wavefold.player.ui.theme.rememberDayTint()) {
                 // The glass surfaces sample this layer, and a layer records only
                 // what is drawn into it — which, for Wavefold, is a page that
                 // paints no background of its own. Everywhere a page is not
@@ -553,7 +546,7 @@ class MainActivity : AppCompatActivity() {
                 // and text came through it untouched. The window's background is
                 // the floor the pages have always been drawn against, so it is
                 // laid down here too and the recording is opaque like the screen.
-                val windowBackground = MaterialTheme.colorScheme.background
+                val windowBackground = app.wavefold.player.ui.theme.wavefoldPageBrush()
                 val paintBackdrop: ContentDrawScope.() -> Unit = remember(windowBackground) {
                     {
                         drawRect(windowBackground)
@@ -781,7 +774,6 @@ private fun WavefoldApp(
      * What the in-app browser is open for, or null while it is closed —
      * signing in, or picking a channel in YouTube Music's own Accounts list.
      */
-    var webSession by remember { mutableStateOf<WebSessionMode?>(null) }
     // Replay: the page (a route on the back stack — see [AppNavigator]), the
     // stories over it, and the share sheet over those. Closing one has to
     // reveal what it was opened from.
@@ -823,7 +815,6 @@ private fun WavefoldApp(
     var showHomeLayoutEditor by remember { mutableStateOf(false) }
     var showAppLanguage by remember { mutableStateOf(false) }
     var showTranslationLanguage by remember { mutableStateOf(false) }
-    var showAccountSelector by remember { mutableStateOf(false) }
     var showListenBrainzLogin by remember { mutableStateOf(false) }
     var showLastfmLogin by remember { mutableStateOf(false) }
     var showResonanceLogin by remember { mutableStateOf(false) }
@@ -928,7 +919,6 @@ private fun WavefoldApp(
     var browseRenameInSheet by remember { mutableStateOf(false) }
     var localPlaylistEditId by rememberSaveable { mutableStateOf<String?>(null) }
     // Null means closed; the empty string starts a fresh rule set.
-    var smartPlaylistEditId by rememberSaveable { mutableStateOf<String?>(null) }
     /** The playlist being rearranged, or null when the reorder page is shut. */
     var reorderTarget by remember { mutableStateOf<UserPlaylist?>(null) }
     /** Its entries as YouTube has them now — fetched fresh when the sheet opens. */
@@ -1065,10 +1055,9 @@ private fun WavefoldApp(
     val topPicksLoading by viewModel.topPicksLoading.collectWavefoldState()
 
     // The top bar's icon is the quiet, always-there nudge; this is the
-    // once-per-launch popup version of the same news. `updateDialogShown`
-    // rides out configuration changes on rememberSaveable so a rotation
-    // doesn't bring it back — only a fresh launch does.
-    var updateDialogShown by rememberSaveable { mutableStateOf(false) }
+    // once-per-version popup. Remember the offered version across rotation,
+    // but a newly published version can appear within the same app session.
+    var lastUpdateDialogVersion by rememberSaveable { mutableStateOf<String?>(null) }
     var showUpdateDialog by remember { mutableStateOf(false) }
     val updateAvailable by viewModel.updateAvailable.collectWavefoldState()
 
@@ -1082,8 +1071,8 @@ private fun WavefoldApp(
     LaunchedEffect(updateNotice) {
         if (updateNotice == null) {
             showUpdateDialog = false
-        } else if (!updateDialogShown) {
-            updateDialogShown = true
+        } else if (lastUpdateDialogVersion != updateNotice.version) {
+            lastUpdateDialogVersion = updateNotice.version
             showUpdateDialog = true
         }
     }
@@ -1103,9 +1092,6 @@ private fun WavefoldApp(
     val signedIn = youtubeEnabled && accountSignedIn
     val account by viewModel.account.collectWavefoldState()
     val selectedChannelName by viewModel.selectedChannelName.collectWavefoldState()
-    val googleAccounts by viewModel.googleAccounts.collectWavefoldState()
-    val activeAccountId by viewModel.activeAccountId.collectWavefoldState()
-    val activeProfileId by viewModel.activeProfileId.collectWavefoldState()
     val historyState = collectFilteredExplicit(viewModel.history, hideExplicit) { rawHistoryState -> rawHistoryState.mapVisible { it.visibleSongs(hideExplicit) } }
     val historyTimestamps by viewModel.historyTimestamps.collectWavefoldState()
     val lyrics by viewModel.lyrics.collectWavefoldState()
@@ -1168,7 +1154,7 @@ private fun WavefoldApp(
         active = appForeground && (selectedTab == TAB_LIBRARY || selectedTab == TAB_HOME) && topDetail == null && route == null,
         onLoad = viewModel::loadLibrarySongs,
     )
-    val offlinePlaylistGroups = remember(offlinePlaylists) { offlinePlaylists.filterNot { it.isRecap }.map { it.toGroup() } }
+    val offlinePlaylistGroups = remember(offlinePlaylists) { offlinePlaylists.filterNot { it.isRecap || it.isSmart }.map { it.toGroup() } }
     val ownPlaylistChoices = offlinePlaylistChoices(offlinePlaylists)
     val ownPlaylistCards = wavefoldPlaylistCards(offlinePlaylists)
     val recapCards = wavefoldRecapCards(offlinePlaylists)
@@ -1247,19 +1233,8 @@ private fun WavefoldApp(
     // in the app's own store, and sit on the same shelf as the downloaded ones.
     val localPlaylists by LocalPlaylistStore.playlists.collectWavefoldState()
     val localPlaylistItems = importedPlaylistCards(localPlaylists)
-    val smartPlaylists by SmartPlaylists.collections.collectWavefoldState()
-    val smartProgress by SmartPlaylists.progress.collectWavefoldState()
-    SmartPlaylistsEffect(
-        library = viewModel.localLibrarySongs,
-        active = appForeground && (
-            route is AppRoute.LibraryShowAll || route == null &&
-                (selectedTab == TAB_LIBRARY && topDetail == null || SmartPlaylists.isPage(topDetail?.browseId))
-            ),
-        onLoad = viewModel::loadLibrarySongs,
-    )
-    val smartCards = smartPlaylistCards(smartPlaylists, smartProgress)
     val organizer = rememberLibraryOrganizer(
-        automaticLocalMusicCards + ownPlaylistCards + smartCards + localPlaylistItems, mixCards, recapCards, libraryState, signedIn,
+        automaticLocalMusicCards + ownPlaylistCards + localPlaylistItems, mixCards, recapCards, libraryState, signedIn,
     )
     // What a browse id is recorded under in Downloads.collections, when it names
     // a release downloaded whole — see BrowseTarget.downloadId. A downloaded
@@ -1293,10 +1268,6 @@ private fun WavefoldApp(
         if (openPage.songs !is UiState.Loading && OfflinePlaylists.isOfflinePlaylist(openPage.browseId)) {
             viewModel.reloadLocalDetail(openPage.browseId)
         }
-    }
-    LaunchedEffect(topDetail?.browseId, smartPlaylists, smartProgress != null) {
-        val open = topDetail?.browseId
-        if (open != null && SmartPlaylists.isPage(open)) viewModel.reloadLocalDetail(open)
     }
     LaunchedEffect(localMusicFolderUri, filterNonMusicAudio) {
         val open = topDetail?.browseId
@@ -3309,7 +3280,7 @@ private fun WavefoldApp(
     Box(
         Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
+            .background(app.wavefold.player.ui.theme.wavefoldPageBrush())
             // Nothing of the page under a portrait player that is fully up:
             // that player is its own window, opaque from edge to edge, and
             // this one drawing on behind it — the page, the glass bar and the
@@ -3519,9 +3490,6 @@ private fun WavefoldApp(
                                         replayLandingPage = ReplayStoryPage.INTRO
                                         navigator.push(AppRoute.Replay)
                                     },
-                                    onManageAccount = if (youtubeEnabled) {
-                                        { navigator.push(AppRoute.AccountScrobbling) }
-                                    } else null,
                                 )
                             } else if (pageRoute == AppRoute.Replay) {
                                 ReplayScreen(
@@ -3958,7 +3926,7 @@ private fun WavefoldApp(
                                             replayLandingPage = ReplayStoryPage.INTRO
                                             navigator.push(AppRoute.Replay)
                                         },
-                                        replayYear = replayYearBadge.takeUnless { showRecapAnnouncement },
+                                        recapRevisit = replayYearBadge.takeIf { RecapBannerPolicy.compactVisible(yearForBadge, recapViewed) },
                                         recapAnnouncement = replayYearBadge.takeIf { showRecapAnnouncement },
                                         onPlay = { songs, index, title ->
                                             playFrom(songs, index, QueueSource(title, PlaybackSourceType.HOME))
@@ -3974,7 +3942,7 @@ private fun WavefoldApp(
                                     isPlaying = player.isPlaying,
                                     title = stringResource(R.string.listen_now),
                                     signedIn = signedIn,
-                                    onSignIn = { webSession = WebSessionMode.SIGN_IN },
+                                    onSignIn = {},
                                     onItemClick = { item, shelfTitle ->
                                         val song = shelfSong(item)
                                         // Hoisted because ShelfItem lives in :shared, and
@@ -4021,7 +3989,6 @@ private fun WavefoldApp(
                                     onMoodsShowAll = { navigator.push(AppRoute.Moods) },
                                     // Nothing on Home is seen while the greeting covers it.
                                     artworkMotion = artworkMotion,
-                                    replayYear = replayYearBadge,
                                     homeLayout = homeLayout,
                                     onTopPickLongPress = { pick ->
                                         pick.browseId?.let { browseId ->
@@ -4084,10 +4051,10 @@ private fun WavefoldApp(
                                 )
                                 TAB_SEARCH -> if (searchSource == SearchSource.LIBRARY) {
                                     val localCatalogue by viewModel.localLibrarySongs.collectWavefoldState()
-                                    AuroraSearchScreen(
+                                    LocalSearchScreen(
                                         query = query, onQueryChange = viewModel::onQueryChange, onSubmit = viewModel::submitSearch,
                                         library = localCatalogue, hideExplicit = hideExplicit,
-                                        playlists = (ownPlaylistCards + smartCards + mixCards + recapCards).filterNot { it.browseId in organizer.state.archived },
+                                        playlists = (ownPlaylistCards + mixCards + recapCards).filterNot { it.browseId in organizer.state.archived },
                                         currentSong = player.song, isPlaying = player.isPlaying, listState = searchListState,
                                         contentPadding = listPadding, topPadding = topBarHeight() + 4.dp,
                                         focusRequested = searchFocusRequested, onFocusHandled = { searchFocusRequested = false },
@@ -4235,18 +4202,11 @@ private fun WavefoldApp(
                                     showField = false,
                                     // The settings page's own two-state selector, so the
                                     // app has one look for "pick one of these".
-                                    sourceSwitcher = if (youtubeEnabled || addonsEnabled) ({
-                                        val sources = SearchSource.entries.filter {
-                                            when (it) {
-                                                SearchSource.YOUTUBE -> youtubeEnabled
-                                                SearchSource.ADDONS -> addonsEnabled
-                                                SearchSource.LIBRARY -> true
-                                            }
-                                        }
+                                    sourceSwitcher = if (addonsEnabled) ({
+                                        val sources = listOf(SearchSource.LIBRARY, SearchSource.ADDONS)
                                         if (sources.size > 1) SegmentedControl(
                                             options = sources.map { source -> when (source) {
-                                                SearchSource.YOUTUBE -> stringResource(R.string.search_source_youtube)
-                                                SearchSource.LIBRARY -> stringResource(R.string.library)
+                                                SearchSource.YOUTUBE, SearchSource.LIBRARY -> stringResource(R.string.library)
                                                 SearchSource.ADDONS -> stringResource(R.string.search_source_addons)
                                             } },
                                             selectedIndex = sources.indexOf(searchSource).coerceAtLeast(0),
@@ -4310,7 +4270,7 @@ private fun WavefoldApp(
                                     },
                                     onItemLongPress = onShelfLongPress,
                                     onRetry = viewModel::loadMixes,
-                                    onSignIn = { webSession = WebSessionMode.SIGN_IN },
+                                    onSignIn = {},
                                     refreshing = MainViewModel.Feed.MIXES in refreshing,
                                     onRefresh = { viewModel.refresh(MainViewModel.Feed.MIXES) },
                                     pullState = mixesPull,
@@ -4329,7 +4289,7 @@ private fun WavefoldApp(
                                     onNewPlaylist = { creatingPlaylist = true },
                                     onImportDevicePlaylist = if (youtubeEnabled) ({ showPlaylistImportDialog = true }) else null,
                                     onShowAll = { shelf -> navigator.push(AppRoute.LibraryShowAll(shelf)) },
-                                    onSignIn = { webSession = WebSessionMode.SIGN_IN },
+                                    onSignIn = {},
                                     onRetry = viewModel::loadLibrary,
                                     refreshing = MainViewModel.Feed.LIBRARY in refreshing,
                                     onRefresh = {
@@ -4355,11 +4315,6 @@ private fun WavefoldApp(
                                     reorderCollections = organizer::reorder,
                                     listLayout = libraryCollectionView == LibraryViewType.LIST,
                                     onNewDevicePlaylist = { creatingOfflinePlaylist = true },
-                                    onNewSmartPlaylist = {
-                                        smartPlaylistEditId = ""
-                                        if (!LocalMediaRepository.hasStoragePermission(context)) mediaPermissionLauncher.launch(mediaPermission)
-                                    },
-                                    smartPlaylistLabel = stringResource(R.string.smart_playlist_create),
                                     showAccountPrompt = youtubeEnabled,
                                 )
                             }
@@ -4554,6 +4509,11 @@ private fun WavefoldApp(
                                 )
                             }
                         } else null,
+                        // A lone, empty Home avatar is a simple glyph, not a glass circle
+                        // containing another circular avatar. Other page controls retain their glass.
+                        plainActions = selectedTab == TAB_HOME && route == null &&
+                            detail == null && selectedMoodGenre == null && localProfilePhoto == null &&
+                            (!youtubeEnabled || account?.thumbnailUrl == null),
                         actions = {
                             // This is intentionally scoped to Listen together: the
                             // round-trip time is meaningful while coordinating a
@@ -5902,7 +5862,7 @@ private fun WavefoldApp(
                 creatingOfflinePlaylist = false
             }
             val choices = remember(offlinePlaylists) {
-                offlinePlaylists.filterNot { it.isProtectedCollection }.map { playlist ->
+                offlinePlaylists.filter { it.allowsManualAdd }.map { playlist ->
                     UserPlaylist(
                         playlistId = playlist.id,
                         title = playlist.title,
@@ -6027,7 +5987,6 @@ private fun WavefoldApp(
             // to rename and delete — all but Liked, which is the app's.
             val offlineEditable = OfflinePlaylists.get(target.browseId)?.takeUnless { it.isLiked || it.isProtectedCollection }
             val protectedCollection = OfflinePlaylists.isProtectedPage(target.browseId)
-            val smartEditable = SmartPlaylists.definition(target.browseId)
             // A playlist imported onto this device (signed out, or YouTube
             // refused it) is the user's to rename and delete as well.
             val importEditable = localPlaylists.firstOrNull { it.browseId == target.browseId }
@@ -6193,10 +6152,10 @@ private fun WavefoldApp(
                 onEditCover = target.browseId?.takeIf(BuiltinCollectionArtwork::supports)?.let { id ->
                     { browseActions = null; localPlaylistEditId = id }
                 },
-                onEditLocalPlaylist = (smartEditable?.browseId ?: offlineEditable?.browseId ?: importEditable?.browseId)?.let { id ->
+                onEditLocalPlaylist = (offlineEditable?.browseId ?: importEditable?.browseId)?.let { id ->
                     {
                         browseActions = null
-                        if (SmartPlaylists.isPage(id)) smartPlaylistEditId = id else localPlaylistEditId = id
+                        localPlaylistEditId = id
                     }
                 },
                 onReorder = playlist?.let { p ->
@@ -6231,15 +6190,6 @@ private fun WavefoldApp(
                         browseActions = null
                         viewModel.deletePlaylist(p)
                     }
-                } ?: smartEditable?.let { p ->
-                    {
-                        browseActions = null
-                        if (SmartPlaylists.delete(p.browseId)) {
-                            if (detail?.browseId == p.browseId) viewModel.closeDetail()
-                            AppSettings.unpinPlaylist(p.browseId)
-                            LibraryOrganizationStore.forget(p.browseId)
-                        }
-                    }
                 } ?: offlineEditable?.let { p ->
                     {
                         browseActions = null
@@ -6263,16 +6213,6 @@ private fun WavefoldApp(
                         browseActions = null
                         scope.launch { Downloads.deleteCollection(context, id) }
                     }
-                },
-            )
-        }
-        smartPlaylistEditId?.let { id ->
-            val target = SmartPlaylists.definition(id)
-            if (id.isEmpty() || target != null) SmartPlaylistEditor(
-                target = target,
-                onDismiss = { smartPlaylistEditId = null },
-                onSave = { title, rules ->
-                    SmartPlaylists.save(id.takeIf(String::isNotEmpty), title, rules) != null
                 },
             )
         }
@@ -6378,8 +6318,6 @@ private fun WavefoldApp(
             ) { it },
         ) {
             OnboardingScreen(
-                signedIn = signedIn,
-                youtubeEnabled = youtubeEnabled,
                 initialName = remember {
                     ListenTogether.nickname().ifBlank { account?.name.orEmpty() }
                 },
@@ -6387,7 +6325,6 @@ private fun WavefoldApp(
                     setLocalProfileName(context, name)
                     ListenTogether.setNickname(name)
                 },
-                onSignIn = { webSession = WebSessionMode.SIGN_IN },
                 onFinish = {
                     MembershipAnniversaryStore.registerCreation(context)
                     AppSettings.setOnboardingComplete()
@@ -6395,101 +6332,9 @@ private fun WavefoldApp(
             )
         }
 
-        // ---- Google sign-in (full screen WebView) ----
-        webSession?.takeIf { youtubeEnabled }?.let { mode ->
-            BackHandler { webSession = null }
-            // Raised by "Use this channel", read by the browser as "take the
-            // session from the page as it now stands". A counter rather than a
-            // flag so a second tap, after a failed first one, is still a new
-            // request rather than a value that was already true.
-            var captureRequest by remember(mode) { mutableIntStateOf(0) }
-            var captureFailed by remember(mode) { mutableStateOf(false) }
-            var pageReady by remember(mode) { mutableStateOf(false) }
-            var confirmingProfile by remember(mode) { mutableStateOf(false) }
-            Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                Column(Modifier.fillMaxSize()) {
-                    Row(
-                        Modifier
-                            .fillMaxWidth()
-                            .statusBarsPadding()
-                            .padding(horizontal = 8.dp, vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        IconButton(onClick = { webSession = null }) {
-                            Icon(
-                                Icons.Rounded.Close,
-                                contentDescription = stringResource(R.string.close),
-                                tint = MaterialTheme.colorScheme.onBackground,
-                            )
-                        }
-                        Column(Modifier.weight(1f)) {
-                            Text(
-                                text = when (mode) {
-                                    WebSessionMode.SIGN_IN -> stringResource(R.string.sign_in_youtube_music)
-                                    WebSessionMode.SWITCH_CHANNEL -> stringResource(R.string.choose_profile)
-                                },
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.onBackground,
-                            )
-                            if (pageReady) {
-                                Text(
-                                    text = if (captureFailed) {
-                                         stringResource(R.string.profile_unavailable)
-                                     } else {
-                                         stringResource(R.string.switch_profile_hint)
-                                    },
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 2,
-                                )
-                            }
-                        }
-                        if (pageReady) {
-                            TextButton(onClick = {
-                                captureFailed = false
-                                confirmingProfile = true
-                                captureRequest++
-                            }, enabled = !confirmingProfile) {
-                                Text(
-                                    if (confirmingProfile) stringResource(R.string.checking)
-                                    else stringResource(R.string.use_this_profile),
-                                )
-                            }
-                        }
-                    }
-                    YtMusicLoginScreen(
-                        mode = mode,
-                        initialCookie = if (mode == WebSessionMode.SWITCH_CHANNEL) {
-                            googleAccounts.firstOrNull { it.accountId == activeAccountId }?.cookie
-                        } else null,
-                        captureRequest = captureRequest,
-                        onPageReady = { pageReady = it },
-                        onCaptureUnavailable = {
-                            confirmingProfile = false
-                            captureFailed = true
-                        },
-                        onCaptured = { session ->
-                            viewModel.onWebSession(session, mode) { accepted ->
-                                confirmingProfile = false
-                                if (accepted) {
-                                    webSession = null
-                                    if (mode == WebSessionMode.SIGN_IN) {
-                                        navigator.clear()
-                                        selectedTab = TAB_LIBRARY
-                                    }
-                                } else {
-                                    captureFailed = true
-                                }
-                            }
-                        },
-                    )
-                }
-            }
-        }
-
         val anniversary by MembershipAnniversaryStore.progress.collectWavefoldState()
         MembershipAnniversaryConfetti(
-            anniversary, onboardingComplete && !onboardingVisible && webSession == null &&
+            anniversary, onboardingComplete && !onboardingVisible &&
                 appForeground && !showNowPlaying && selectedTab==TAB_HOME && route==null && detail==null
         )
 
@@ -6586,30 +6431,6 @@ private fun WavefoldApp(
                     folderMenuOpen = false
                 },
                 onDismiss = { folderMenuOpen = false },
-            )
-        }
-
-        if (showAccountSelector) {
-            BackHandler { showAccountSelector = false }
-            AccountProfileSelector(
-                accounts = googleAccounts,
-                activeAccountId = activeAccountId,
-                activeProfileId = activeProfileId,
-                hazeState = hazeState,
-                onSelect = { selected, profile -> viewModel.selectProfile(selected.accountId, profile.profileId) },
-                onAddAccount = {
-                    showAccountSelector = false
-                    webSession = WebSessionMode.SIGN_IN
-                },
-                onRemoveAccount = { selected ->
-                    viewModel.removeAccount(selected.accountId)
-                    showAccountSelector = false
-                },
-                onOpenSettings = {
-                    showAccountSelector = false
-                    navigator.push(AppRoute.Settings)
-                },
-                onDismiss = { showAccountSelector = false },
             )
         }
 
@@ -7356,6 +7177,8 @@ private fun UpdateDialogHost(
     UpdateAvailableDialog(
         version = update.version,
         notes = update.notes,
+        apkSize = update.apkSize,
+        hasApk = update.apkUrl != null,
         hazeState = hazeState,
         // A download in progress keeps running behind the closed
         // sheet — only the sheet itself goes away. The top bar's
@@ -7512,7 +7335,7 @@ private fun LastfmSignInHost(hazeState: HazeState, onClose: () -> Unit) {
  */
 // Separate composable to keep the navigation root below the JVM method limit.
 @Composable
-private fun offlinePlaylistChoices(offlinePlaylists: List<OfflinePlaylist>) = offlinePlaylists.filterNot { it.isLiked || it.isProtectedCollection }.map { playlist ->
+private fun offlinePlaylistChoices(offlinePlaylists: List<OfflinePlaylist>) = offlinePlaylists.filter { it.allowsManualAdd }.map { playlist ->
         UserPlaylist(
             playlistId = playlist.browseId,
             title = playlist.title,
@@ -7525,7 +7348,7 @@ private fun offlinePlaylistChoices(offlinePlaylists: List<OfflinePlaylist>) = of
 private fun wavefoldPlaylistCards(offlinePlaylists: List<OfflinePlaylist>): List<ShelfItem> {
     val context = LocalContext.current
     val artwork by BuiltinCollectionArtwork.covers.collectWavefoldState()
-    return offlinePlaylists.filterNot { it.isRecap }.map { playlist ->
+    return offlinePlaylists.filterNot { it.isRecap || it.isSmart }.map { playlist ->
         ShelfItem(
             title = playlist.title,
             subtitle = stringResource(R.string.local_playlist_subtitle, playlist.songs.size),
@@ -7544,7 +7367,7 @@ private fun wavefoldRecapCards(offlinePlaylists: List<OfflinePlaylist>) = offlin
     }
 
 @Composable
-private fun wavefoldMixCards(automaticMixes: List<OfflinePlaylist>) = automaticMixes.map { playlist ->
+private fun wavefoldMixCards(automaticMixes: List<OfflinePlaylist>) = automaticMixes.filterNot { OfflinePlaylists.isByWavefoldPage(it.browseId) }.map { playlist ->
         ShelfItem(title = playlist.title,
             subtitle = androidx.compose.ui.res.pluralStringResource(R.plurals.song_count_plural, playlist.songs.size, playlist.songs.size),
             thumbnailUrl = OfflinePlaylists.artwork(playlist), videoId = null, browseId = playlist.browseId)

@@ -85,7 +85,8 @@ assert 'wavefold_recap_first_next_year' in empty and 'wavefold_recap_empty_expla
 assert 'onSave' not in empty and 'onShare' not in empty
 assert 'R.drawable.wavefold_recap_cover_centered' in empty
 assert 'android:translateX="-12.3" android:translateY="-8.9"' in Path('app/src/main/res/drawable/wavefold_recap_cover_centered.xml').read_text()
-assert 'onShare' not in page and 'pointerInput' not in page
+assert 'if (onShare != null)' in page and 'pointerInput' not in page
+assert 'onShare(YearSlide.SUMMARY)' in story
 assert 'verticalScroll(rememberScrollState())' in page
 assert 'Modifier.align(Alignment.BottomStart)' not in story
 assert 'if (index != slides.lastIndex) goTo(index + 1)' in story

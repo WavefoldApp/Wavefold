@@ -34,6 +34,8 @@ data class OfflinePlaylist(
     val isAutomatic: Boolean get() = id.startsWith(OfflinePlaylists.MIX_PREFIX)
     val isSmart: Boolean get() = id.startsWith(SmartPlaylists.ID_PREFIX)
     val isProtectedCollection: Boolean get() = isRecap || isAutomatic || isSmart
+    /** Favorites are populated exclusively by the like action, not playlist insertion. */
+    val allowsManualAdd: Boolean get() = !isLiked && !isProtectedCollection
 }
 
 /**
@@ -53,6 +55,8 @@ object OfflinePlaylists {
     const val LIKED_ID = "liked"
     const val RECAP_PREFIX = "recap:"
     const val MIX_PREFIX = "mix:"
+    const val BY_WAVEFOLD_PREFIX = MIX_PREFIX + "by-wavefold:"
+    fun isByWavefoldPage(browseId: String?): Boolean = browseId?.startsWith(PREFIX + BY_WAVEFOLD_PREFIX) == true
 
     private val _automaticMixes = MutableStateFlow<List<OfflinePlaylist>>(emptyList())
     val automaticMixes = _automaticMixes.asStateFlow()
@@ -111,7 +115,7 @@ object OfflinePlaylists {
 
     fun get(browseId: String?): OfflinePlaylist? {
         val id = browseId?.takeIf { it.startsWith(PREFIX) }?.removePrefix(PREFIX) ?: return null
-        if (SmartPlaylists.isPage(browseId)) return SmartPlaylists.get(browseId)
+        if (SmartPlaylists.isPage(browseId)) return null // Legacy rule data is backup-only.
         return (_playlists.value + _automaticMixes.value).firstOrNull { it.id == id }
     }
 
@@ -164,22 +168,21 @@ object OfflinePlaylists {
      * [AddResult.added] counts the playlists that took at least one of them.
      */
     fun add(ids: Collection<String>, songs: List<Song>): AddResult {
+        if (ids.isEmpty() || ids.all { it == LIKED_ID || protectedId(it) }) return AddResult(0, 0)
         val incoming = songs.filter { it.playlistKey().isNotBlank() }.distinctBy { it.playlistKey() }
         var added = 0
         var alreadyThere = 0
         mutate { list ->
             list.map { playlist ->
-                if (playlist.id !in ids || playlist.isProtectedCollection) return@map playlist
-                val eligible = if (playlist.isLiked) incoming.filter { it.localUri != null } else incoming
+                if (playlist.id !in ids || !playlist.allowsManualAdd) return@map playlist
                 val known = playlist.songs.mapTo(HashSet()) { it.playlistKey() }
-                val fresh = eligible.filter { known.add(it.playlistKey()) }.map { it.stored() }
+                val fresh = incoming.filter { known.add(it.playlistKey()) }.map { it.stored() }
                 if (fresh.isEmpty()) {
                     alreadyThere++
                     return@map playlist
                 }
                 added++
-                // Liked keeps its newest first, as a like from the menu does.
-                playlist.copy(songs = if (playlist.isLiked) fresh + playlist.songs else playlist.songs + fresh)
+                playlist.copy(songs = playlist.songs + fresh)
             }
         }
         return AddResult(added, alreadyThere)
@@ -218,11 +221,10 @@ object OfflinePlaylists {
         if (this::appContext.isInitialized) {
             "android.resource://${appContext.packageName}/${app.wavefold.player.R.drawable.wavefold_liked_cover}"
         } else null
-    } else if (playlist.isSmart) {
-        if (this::appContext.isInitialized) "android.resource://${appContext.packageName}/${app.wavefold.player.R.drawable.wavefold_smart_playlist_cover}" else null
     } else if (playlist.isAutomatic) {
         if (this::appContext.isInitialized) {
-            val cover = if (playlist.id == MIX_PREFIX + "repeat") app.wavefold.player.R.drawable.wavefold_loop_mix_cover
+            val editorial = app.wavefold.player.data.stats.ByWavefoldMix.entries.firstOrNull { playlist.id == BY_WAVEFOLD_PREFIX + it.key }
+            val cover = editorial?.coverResource() ?: if (playlist.id == MIX_PREFIX + "repeat") app.wavefold.player.R.drawable.wavefold_loop_mix_cover
                 else app.wavefold.player.R.drawable.wavefold_replay_mix_cover
             "android.resource://${appContext.packageName}/$cover"
         } else null

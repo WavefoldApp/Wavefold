@@ -1,0 +1,9 @@
+<resources>
+    <string name="wavefold_recap_edition_finish_title">나의 %1$d년을 간직하세요</string>
+    <string name="wavefold_recap_edition_share">Recap 공유</string>
+    <string name="wavefold_recap_home_new">새 소식</string>
+    <string name="wavefold_recap_home_headline">음악으로 돌아보는 한 해.</string>
+    <string name="wavefold_recap_home_subtitle">나만의 이야기.</string>
+    <string name="wavefold_recap_home_open">내 Recap 보기</string>
+    <string name="wavefold_recap_home_revisit">음악과 함께한 한 해를 다시 만나세요</string>
+</resources>

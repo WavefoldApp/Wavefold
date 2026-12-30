@@ -9,7 +9,7 @@ import org.junit.Test
 
 /** Official Wavefold channel, version and release asset selection. No network needed. */
 class UpdateRepoChoiceTest {
-    private fun release(version: String, pre: Boolean = version.contains("-beta"), draft: Boolean = false,
+    private fun release(version: String, pre: Boolean = version.contains("-beta") || version.contains("-redesign."), draft: Boolean = false,
                         repo: String = "WavefoldApp/Wavefold", digest: String = "sha256:" + "a".repeat(64),
                         assetVersion: String = version, suffix: String = ""): String {
         val name = "Wavefold-${assetVersion}${suffix}.apk"
@@ -52,6 +52,21 @@ class UpdateRepoChoiceTest {
         val redesign = release("3.0.0-redesign.1", pre = true)
         assertNull(chooseChannel("2.0.0", UpdateChannel.STABLE, redesign))
         assertNull(chooseChannel("2.0.0-beta.3", UpdateChannel.BETA, redesign))
+    }
+
+    @Test fun redesignUsesItsOwnChannelAndNumericSequence() {
+        assertEquals(UpdateChannel.EXPERIMENTAL, AppUpdateChecker.resolveChannel(null, "2.0.0-redesign.1"))
+        assertEquals(UpdateChannel.EXPERIMENTAL, AppUpdateChecker.resolveChannel("BETA", "2.0.0-redesign.1"))
+        assertEquals(UpdateChannel.STABLE, AppUpdateChecker.resolveChannel("STABLE", "2.0.0-redesign.1", "redesign"))
+        assertEquals("2.0.0-redesign.10", choose("2.0.0-redesign.1", release("2.0.0-redesign.2"),
+            release("2.0.0-redesign.10"), release("2.0.0-beta.99"), release("2.0.1"))?.version)
+        assertNull(choose("2.0.0-redesign.10", release("2.0.0-redesign.2")))
+        assertNull(choose("2.0.0-redesign.1", release("2.0.0-redesign.2", pre = false),
+            release("2.0.0-redesign.3", draft = true), release("2.0.0-redesign.0")))
+        assertNull(chooseChannel("2.0.0-redesign.2", UpdateChannel.BETA, release("2.0.0-beta.3")))
+        assertEquals("2.0.1-beta", chooseChannel("2.0.0-redesign.2", UpdateChannel.BETA, release("2.0.1-beta"))?.version)
+        assertEquals("Wavefold-2.0.0-redesign.2_arm64-v8a.apk", choose("2.0.0-redesign.1",
+            release("2.0.0-redesign.2", suffix = "_arm64-v8a"))?.asset?.name)
     }
 
     @Test fun stableNeverReceivesBeta() {

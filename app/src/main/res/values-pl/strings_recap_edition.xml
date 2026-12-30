@@ -1,0 +1,9 @@
+<resources>
+    <string name="wavefold_recap_edition_finish_title">Zabierz swój %1$d ze sobą</string>
+    <string name="wavefold_recap_edition_share">Udostępnij podsumowanie</string>
+    <string name="wavefold_recap_home_new">Nowość</string>
+    <string name="wavefold_recap_home_headline">Twój rok w muzyce.</string>
+    <string name="wavefold_recap_home_subtitle">Historia tylko dla Ciebie.</string>
+    <string name="wavefold_recap_home_open">Zobacz mój Recap</string>
+    <string name="wavefold_recap_home_revisit">Przeżyj swój rok w muzyce jeszcze raz</string>
+</resources>

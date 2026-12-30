@@ -10,4 +10,6 @@
     <string name="wavefold_update_stable">ערוץ יציב</string>
     <string name="wavefold_update_channel">ערוץ עדכונים</string>
     <string name="wavefold_update_channel_help">ערוץ בטא כולל גרסאות מוקדמות ויציבות. הערוץ היציב מקבל גרסאות יציבות בלבד. שינוי ערוץ לעולם אינו מתקין גרסה קודמת.</string>
+    <string name="wavefold_update_experimental">ערוץ ניסיוני</string>
+    <string name="wavefold_update_experimental_help">הערוץ הניסיוני מקבל רק גרסאות עיצוב מחדש.</string>
 </resources>

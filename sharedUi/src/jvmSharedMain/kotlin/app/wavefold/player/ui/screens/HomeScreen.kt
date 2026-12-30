@@ -1,5 +1,7 @@
 package app.wavefold.player.ui.screens
 
+import app.wavefold.player.ui.components.collectionRowFill
+import app.wavefold.player.ui.components.CollectionRowShape
 import app.wavefold.player.ui.components.ExplicitHomeSubtitle
 
 import app.wavefold.player.ui.components.trackArtSize
@@ -103,7 +105,6 @@ import app.wavefold.player.ui.components.SearchPlayingBars
 import app.wavefold.player.ui.components.LocalMusicCollectionCover
 import app.wavefold.player.ui.components.DownloadsCollectionCover
 import app.wavefold.player.ui.components.LikedMusicCollectionCover
-import app.wavefold.player.ui.components.SignInBanner
 import app.wavefold.player.ui.components.feedMoreSkeleton
 import app.wavefold.player.ui.components.feedSkeleton
 import app.wavefold.player.ui.components.recentlyPlayedSkeleton
@@ -231,17 +232,6 @@ fun HomeScreen(
         ) {
             if (title != null) {
                 item { HomeBrandHeader(replayYear) }
-            }
-            if (!signedIn && onSignIn != null) {
-                item {
-                    // Read in this item, so a scroll starting or ending
-                    // recomposes the banner alone.
-                    SignInBanner(
-                        onSignIn = onSignIn,
-                        modifier = Modifier.padding(bottom = 8.dp),
-                        motion = LocalArtworkMotion.current && !listState.isScrollInProgress,
-                    )
-                }
             }
             if (onChipSelect != null && chips.isNotEmpty()) {
                 item(key = "home-chips") {
@@ -679,6 +669,7 @@ fun HomeBrandHeader(
     replayYear: ReplayYearBadge? = null,
     modifier: Modifier = Modifier,
     title: String? = null,
+    titleMaxLines: Int = 1,
 ) {
     val style = MaterialTheme.typography.displayLarge
     val logoHeight = 26.dp
@@ -705,7 +696,7 @@ fun HomeBrandHeader(
             )
             }
             Spacer(Modifier.width(12.dp))
-            Text(title ?: stringResource(Res.string.listen_now), style = style, color = MaterialTheme.colorScheme.onBackground, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(title ?: stringResource(Res.string.listen_now), style = style, color = MaterialTheme.colorScheme.onBackground, modifier = Modifier.weight(1f), maxLines = titleMaxLines, overflow = TextOverflow.Ellipsis)
             if (replayYear != null) {
                 Spacer(Modifier.width(14.dp))
                 ReplayYearButton(replayYear, height = logoHeight * 0.68f)
@@ -942,7 +933,7 @@ internal fun localizeShelfSubtitle(subtitle: String): String {
         trimmed.equals("YouTube Charts", ignoreCase = true) ||
             trimmed.equals("Bảng xếp hạng YouTube", ignoreCase = true) ||
             trimmed.equals("YouTube チャート", ignoreCase = true) ->
-            stringResource(Res.string.shelf_youtube_charts)
+            stringResource(Res.string.shelf_top_tunes_right_now)
         else -> subtitle
     }
 }
@@ -1124,7 +1115,7 @@ internal fun NewShelfCard(
     artwork: (@Composable (Modifier) -> Unit)? = null,
 ) {
     if (listLayout) {
-        Row(modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 5.dp),
+        Row(modifier.fillMaxWidth().clip(CollectionRowShape).background(collectionRowFill()).clickable(onClick = onClick).padding(horizontal = 10.dp, vertical = 7.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Box(Modifier.size(56.dp).clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surfaceVariant),
                 contentAlignment = Alignment.Center) {
@@ -1237,7 +1228,7 @@ internal fun ShelfCard(
     val click = modifier.longPressMenuClickable(onClick = onClick, onLongClick = onLongPress, reorder = reorder)
         .contextClick(onLongPress).then(dragVisual)
     if (listLayout) {
-        Row(click.fillMaxWidth().padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically,
+        Row(click.fillMaxWidth().clip(CollectionRowShape).background(collectionRowFill()).padding(horizontal = 10.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Box(Modifier.size(56.dp)) { ShelfCardArtwork(item, isCurrent, isPlaying) }
             Column(Modifier.weight(1f)) { ShelfCardLabels(item, isPinned, badgeOnSubtitle = false) }

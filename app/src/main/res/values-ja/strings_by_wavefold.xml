@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="by_wavefold">By Wavefold</string>
+    <string name="wavefold_greeting_named">%1$s、%2$s</string>
+    <string name="by_wavefold_morning">朝</string>
+    <string name="by_wavefold_afternoon">午後</string>
+    <string name="by_wavefold_night">夜</string>
+    <string name="by_wavefold_dawn">深夜</string>
+    <string name="by_wavefold_for_you">あなたへ</string>
+    <string name="by_wavefold_rediscover">再発見</string>
+    <string name="by_wavefold_discovery">ライブラリを探索</string>
+    <string name="by_wavefold_daypart_description">ローカルの再生傾向に合わせた毎日のセレクション。</string>
+    <string name="by_wavefold_for_you_description">再生履歴やお気に入りから選んだ音楽。</string>
+    <string name="by_wavefold_rediscover_description">しばらく聴いていない音楽。</string>
+    <string name="by_wavefold_discovery_description">ライブラリの未再生曲を発見。</string>
+    <string name="wavefold_greeting_dawn">こんばんは</string>
+    <string name="wavefold_greeting_morning">おはようございます</string>
+    <string name="wavefold_greeting_afternoon">こんにちは</string>
+    <string name="wavefold_greeting_night">こんばんは</string>
+    <string name="wavefold_home_greeting">ホームのあいさつ</string>
+    <string name="wavefold_home_greeting_description">ホームの見出しを個人向けのあいさつに変更。</string>
+    <string name="wavefold_day_atmosphere">一日の雰囲気</string>
+    <string name="wavefold_day_atmosphere_description">時間帯に合わせて柔らかなグラデーションが変化します。</string>
+</resources>

@@ -1,5 +1,7 @@
 package app.wavefold.player.ui.screens
 
+import app.wavefold.player.ui.components.collectionRowFrame
+import app.wavefold.player.ui.components.CollectionRowShape
 import app.wavefold.player.data.model.visibleSongs
 import app.wavefold.player.data.settings.AppSettings
 
@@ -43,7 +45,6 @@ import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -90,7 +91,6 @@ import app.wavefold.player.ui.components.LIBRARY_GRID_SPACING
 import app.wavefold.player.ui.components.LocalStaticScrollChrome
 import app.wavefold.player.ui.components.MessageState
 import app.wavefold.player.ui.components.PAGE_GUTTER
-import app.wavefold.player.ui.components.ROW_DIVIDER_INSET
 import app.wavefold.player.ui.components.SearchPlayingBars
 import app.wavefold.player.ui.components.LocalPlayingCollectionId
 import app.wavefold.player.ui.components.LikedMusicCollectionCover
@@ -310,7 +310,6 @@ internal fun LazyListScope.localFolderItems(
         folder.onCreatePlaylist?.let { create ->
             item(key = "folder-new-playlist") {
                 NewPlaylistRow(palette, onClick = create)
-                FolderDivider(palette)
             }
         }
     }
@@ -386,7 +385,7 @@ internal fun LazyListScope.localFolderItems(
                     lowCostScrolling = LocalStaticScrollChrome.current,
                     activeTint = palette.accent,
                     subtitleColor = palette.onBackgroundVariant,
-                    rowBackground = Color.Transparent,
+                    rowBackground = androidx.compose.ui.graphics.lerp(palette.background, palette.elevated, .70f),
                     // Every row here is on the device already.
                     downloadedTint = null,
                     onClick = { songClick(index) },
@@ -397,7 +396,6 @@ internal fun LazyListScope.localFolderItems(
                         { RowDownloadButton(song, palette) { download(listOf(song)) } }
                     },
                 )
-                if (index < songs.lastIndex) FolderDivider(palette)
             }
         }
 
@@ -409,7 +407,6 @@ internal fun LazyListScope.localFolderItems(
         } else {
             items(groups, key = { it.browseId }) { group ->
                 ArtistRow(group, palette, onClick = { groupClick(group) }, onLongPress = { groupHold(group) })
-                FolderDivider(palette)
             }
         }
 
@@ -433,7 +430,6 @@ internal fun LazyListScope.localFolderItems(
                     onClick = groupClick,
                     onLongPress = { groupHold(group) },
                 )
-                FolderDivider(palette)
             }
         }
     }
@@ -455,9 +451,9 @@ private fun NewPlaylistRow(palette: ArtworkPalette, onClick: () -> Unit) {
     val shape = RoundedCornerShape(8.dp)
     Row(
         modifier = Modifier
-            .fillMaxWidth()
+            .collectionRowFrame(androidx.compose.ui.graphics.lerp(palette.background, palette.elevated, .70f))
             .clickable(onClick = onClick)
-            .padding(horizontal = PAGE_GUTTER, vertical = 8.dp),
+            .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
@@ -513,21 +509,12 @@ private fun LazyListScope.gridRows(
     }
 }
 
-@Composable
-private fun FolderDivider(palette: ArtworkPalette) {
-    HorizontalDivider(
-        modifier = Modifier.padding(start = ROW_DIVIDER_INSET),
-        thickness = 0.5.dp,
-        color = palette.divider,
-    )
-}
-
 /** Tinted behind a card that is part of the Downloads selection. */
 @Composable
 private fun selectionFill(selected: Boolean): Color =
     if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.14f) else Color.Transparent
 
-private val CARD_SHAPE = RoundedCornerShape(12.dp)
+private val CARD_SHAPE = CollectionRowShape
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -543,6 +530,7 @@ private fun SongGridCard(
     Column(
         modifier = Modifier
             .clip(CARD_SHAPE)
+            .background(androidx.compose.ui.graphics.lerp(palette.background, palette.elevated, .70f))
             .background(selectionFill(selected))
             .longPressMenuClickable(onClick = onClick, onLongClick = onLongPress)
             .padding(4.dp),
@@ -619,13 +607,13 @@ private fun ArtistRow(
 ) {
     Row(
         modifier = Modifier
-            .fillMaxWidth()
+            .collectionRowFrame(androidx.compose.ui.graphics.lerp(palette.background, palette.elevated, .70f))
             .longPressMenuClickable(
                 onClick = onClick,
                 onLongClick = onLongPress,
                 liftPadding = PaddingValues(horizontal = PAGE_GUTTER),
             )
-            .padding(horizontal = PAGE_GUTTER, vertical = 8.dp),
+            .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         ArtistAvatar(group, Modifier.size(52.dp))
@@ -651,6 +639,7 @@ private fun ArtistGridCard(
     Column(
         modifier = Modifier
             .clip(CARD_SHAPE)
+            .background(androidx.compose.ui.graphics.lerp(palette.background, palette.elevated, .70f))
             .longPressMenuClickable(onClick = onClick, onLongClick = onLongPress)
             .padding(4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -727,6 +716,7 @@ private fun AlbumGridCard(
     Column(
         modifier = Modifier
             .clip(CARD_SHAPE)
+            .background(androidx.compose.ui.graphics.lerp(palette.background, palette.elevated, .70f))
             .background(selectionFill(selected))
             .longPressMenuClickable(onClick = { onClick(group.copy(thumbnailUrl = art)) }, onLongClick = onLongPress)
             .padding(4.dp),
@@ -786,14 +776,14 @@ private fun AlbumRow(
     val shape = RoundedCornerShape(8.dp)
     Row(
         modifier = Modifier
-            .fillMaxWidth()
+            .collectionRowFrame(androidx.compose.ui.graphics.lerp(palette.background, palette.elevated, .70f))
             .background(selectionFill(selected))
             .longPressMenuClickable(
                 onClick = { onClick(group.copy(thumbnailUrl = art)) },
                 onLongClick = onLongPress,
                 liftPadding = PaddingValues(horizontal = PAGE_GUTTER),
             )
-            .padding(horizontal = PAGE_GUTTER, vertical = 8.dp),
+            .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.size(52.dp).clip(shape).thumbnailBorder(shape)) {

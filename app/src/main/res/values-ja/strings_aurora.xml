@@ -1,6 +1,0 @@
-<resources>
-    <string name="aurora_search_all">すべて</string>
-    <string name="aurora_search_hint">ライブラリを検索</string>
-    <string name="aurora_search_explore">ライブラリを探す</string>
-    <string name="aurora_search_best">最適な結果</string>
-</resources>

@@ -1,6 +1,0 @@
-<resources>
-    <string name="aurora_search_all">全部</string>
-    <string name="aurora_search_hint">搜索你的资料库</string>
-    <string name="aurora_search_explore">探索你的资料库</string>
-    <string name="aurora_search_best">最佳结果</string>
-</resources>

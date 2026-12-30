@@ -29,6 +29,7 @@ import app.wavefold.player.auth.profileId
 import app.wavefold.player.auth.sessionId
 import app.wavefold.player.auth.adjacentProfile
 import app.wavefold.player.data.AppUpdateChecker
+import app.wavefold.player.data.collectLibraryRefreshHints
 import app.wavefold.player.data.LocalMediaRepository
 import app.wavefold.player.data.LikeState
 import app.wavefold.player.data.YtMusicRepository
@@ -54,7 +55,6 @@ import app.wavefold.player.data.lyrics.LyricsSource
 import app.wavefold.player.data.settings.AppSettings
 import app.wavefold.player.ui.navigation.AppNavigator
 import app.wavefold.player.data.innertube.Innertube
-import app.wavefold.player.data.innertube.PlaybackTracker
 import app.wavefold.player.data.innertube.StreamResolver
 import app.wavefold.player.auth.CapturedSession
 import app.wavefold.player.auth.WebSessionMode
@@ -130,7 +130,6 @@ import app.wavefold.player.ui.screens.CACHE_FOLDER_BROWSE_ID
 import app.wavefold.player.data.LocalGroup
 import app.wavefold.player.data.LocalGroups
 import app.wavefold.player.data.OfflinePlaylists
-import app.wavefold.player.data.SmartPlaylists
 import app.wavefold.player.data.filterLocalSongs
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
@@ -1186,7 +1185,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private suspend fun addOne(playlist: UserPlaylist, song: Song): AddOutcome {
         if (OfflinePlaylists.isOfflinePlaylist(playlist.playlistId)) {
             val local = OfflinePlaylists.get(playlist.playlistId) ?: return AddOutcome.FAILED
-            if (local.isProtectedCollection || (local.isLiked && song.localUri == null)) return AddOutcome.FAILED
+            if (!local.allowsManualAdd) return AddOutcome.FAILED
             val result = OfflinePlaylists.add(listOf(local.id), listOf(song))
             return when {
                 result.added > 0 -> AddOutcome.ADDED
@@ -1732,10 +1731,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             // Wait until ViewModel construction (including job fields) completes.
             kotlinx.coroutines.yield()
             ProcessLifecycleOwner.get().lifecycle.currentStateFlow
-                .map { it.isAtLeast(Lifecycle.State.STARTED) }.distinctUntilChanged().collect { foreground ->
+                .map { it.isAtLeast(Lifecycle.State.STARTED) }.distinctUntilChanged().collectLatest { foreground ->
                     if (!foreground) {
                         resetLocalAdvisoryWork()
-                    } else onLocalCatalogueForeground()
+                    } else {
+                        onLocalCatalogueForeground()
+                        observeLocalLibraryWhileVisible()
+                    }
                 }
         }
         viewModelScope.launch {
@@ -1776,10 +1778,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
         // Resume or roll back an account switch that died mid-flight.
         if (SourceRegistry.youtubeEnabled) recoverPendingAccountTransition()
-        viewModelScope.launch {
-            // drop(1): the current value is just the count so far, not a play.
-            PlaybackTracker.registeredPlays.drop(1).collect { homeStale = true }
-        }
         viewModelScope.launch {
             BoundedContextRequests.snapshot.collect { snapshot ->
                 snapshot?.let(::applyBoundedContextSnapshot)
@@ -1831,7 +1829,16 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             // A leftover APK only means "Install Now" for the session that
             // downloaded it — see AppUpdateChecker.clearCache.
             AppUpdateChecker.clearCache(getApplication())
-            AppUpdateChecker.check()
+            // Check at every foreground entry and while the app stays open.
+            // Stop periodic network requests when Android backgrounds the app.
+            ProcessLifecycleOwner.get().lifecycle.currentStateFlow
+                .map { it.isAtLeast(Lifecycle.State.STARTED) }.distinctUntilChanged().collectLatest { foreground ->
+                    if (!foreground || !AppUpdateChecker.supported) return@collectLatest
+                    while (true) {
+                        AppUpdateChecker.check(automatic = true)
+                        delay(120_000L)
+                    }
+                }
         }
     }
 
@@ -2722,7 +2729,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     /** The launch entry point is independent of playback, tab and detail route. */
     fun onLocalCatalogueForeground() {
-        if(!LocalMediaRepository.hasStoragePermission(getApplication<Application>())) return
+        if(!LocalMediaRepository.hasStoragePermission(getApplication<Application>())) {
+            loadLibrarySongs()
+            return
+        }
         val library=(_librarySongs.value as? UiState.Success)?.data.orEmpty()
         if(library.isNotEmpty() && _localLibraryTrackCount.value != null && !localAdvisoryFolderDirty) requestLocalAdvisories(library)
         loadLibrarySongs()
@@ -2865,6 +2875,41 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     private var localLibraryLoadJob: Job? = null
 
+    /** One foreground-only refresh loop; scanner bursts never launch one
+     * import per file, and events arriving during a scan get another pass. */
+    private suspend fun observeLocalLibraryWhileVisible() = coroutineScope {
+        val context = getApplication<Application>()
+        launch {
+            LocalMediaRepository.mediaChanges.collectLibraryRefreshHints {
+                if (!LocalMediaRepository.hasStoragePermission(context)) return@collectLibraryRefreshHints
+                localLibraryLoadJob?.join()
+                loadLibrarySongs()
+                localLibraryLoadJob?.join()
+            }
+        }
+        launch {
+            // Probe Android's generation on resume and periodically. Only a
+            // granted tree needs a rare forced fallback for unindexed aliases.
+            var elapsed = 0L
+            while (true) {
+                if (LocalMediaRepository.checkForMediaChanges(context)) {
+                    localLibraryLoadJob?.join()
+                    loadLibrarySongs()
+                }
+                delay(30_000L)
+                elapsed += 30_000L
+                if (elapsed >= 180_000L) {
+                    elapsed = 0L
+                    if (AppSettings.localMusicFolderUri.value.isNotBlank() &&
+                        LocalMediaRepository.hasStoragePermission(context) && localLibraryLoadJob?.isActive != true) {
+                        localLibraryLoadJob = viewModelScope.launch { readLocalLibrary(force = true) }
+                        localLibraryLoadJob?.join()
+                    }
+                }
+            }
+        }
+    }
+
     /**
      * Reads the Local Music folder for the Library source. Re-read on every
      * switch to it, so files added since — or a permission granted since —
@@ -2910,7 +2955,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             _librarySongs.value = UiState.Error(text(R.string.storage_required_read))
             return
         }
-        val hadCompleteLibrary = _librarySongs.value is UiState.Success
+        val hadCompleteLibrary = _localLibraryTrackCount.value != null
+        val previousLibrary = (_librarySongs.value as? UiState.Success)?.data
         val requestedFolder = AppSettings.localMusicFolderUri.value
         val requestedFilter = AppSettings.filterNonMusicAudio.value
         // Initial scans show bounded immutable prefixes. A refresh of a
@@ -2947,9 +2993,30 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             else -> UiState.Success(songs)
         }
         if (songs != null) {
+            if (songs !== previousLibrary) refreshOpenDevicePages(songs, requestedFolder, requestedFilter)
             val replace = force || localAdvisoryFolderDirty
             localAdvisoryFolderDirty = false
             requestLocalAdvisories(songs,priority=replace)
+        }
+    }
+
+    private suspend fun refreshOpenDevicePages(songs: List<Song>, folder: String, filter: Boolean) {
+        val pages = _detailStack.value.filter { LocalGroups.isDeviceMusicPage(it.browseId) && it.songs !is UiState.Loading }
+        if (pages.isEmpty()) return
+        val rows = withContext(Dispatchers.Default) {
+            pages.associate { page ->
+                page.browseId to if (page.browseId == "local:all") songs else LocalGroups.songsOf(page.browseId, songs)
+            }
+        }
+        if (folder != AppSettings.localMusicFolderUri.value || filter != AppSettings.filterNonMusicAudio.value ||
+            !LocalMediaRepository.hasStoragePermission(getApplication<Application>())) return
+        // Guard each page object independently so an in-flight navigation,
+        // manual refresh, or metadata edit cannot be overwritten by this pass.
+        _detailStack.value = _detailStack.value.map { page ->
+            if (pages.none { it === page }) page else {
+                val updated = rows[page.browseId].orEmpty()
+                page.copy(songs = if (updated.isEmpty()) UiState.Error(text(R.string.no_tracks_here)) else UiState.Success(updated))
+            }
         }
     }
 
@@ -3052,7 +3119,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 }
 
                 if (request.filter.requiresAuth && !_signedIn.value) {
-                    _results.value = UiState.Error(text(R.string.library_sign_in_description))
+                    _results.value = UiState.Error(text(R.string.auto_unavailable_title))
                     return@collectLatest
                 }
 
@@ -3517,7 +3584,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             // YouTube or Apple ever lends it a cover. It takes the cover and
             // credit its own card had instead.
             if (local is UiState.Success) {
-                if (!SmartPlaylists.isPage(browseId)) requestLocalAdvisories(local.data,priority=true)
+                requestLocalAdvisories(local.data,priority=true)
                 val record = Downloads.recordIdOf(browseId)?.let { Downloads.collections.value[it] }
                 val group = if (LocalGroups.folderOf(browseId) != null) {
                     withContext(Dispatchers.Default) { LocalGroups.groupOf(browseId, local.data) }
@@ -3700,12 +3767,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             return copy(
                 title = playlist.title,
                 thumbnailUrl = OfflinePlaylists.artwork(playlist),
-                subtitle = if (playlist.isSmart) getApplication<Application>().let { ctx ->
-                    val progress = SmartPlaylists.progress.value
-                    if (progress != null && playlist.songs.isEmpty()) ctx.getString(R.string.smart_playlist_updating, progress)
-                    else ctx.resources.getQuantityString(R.plurals.song_count_plural, playlist.songs.size, playlist.songs.size)
-                } else subtitle,
-                description = if (playlist.isSmart) text(R.string.smart_playlist_detail_desc) else playlist.description.takeIf(String::isNotBlank),
+                subtitle = subtitle,
+                description = playlist.description.takeIf(String::isNotBlank),
             )
         }
         val store = LocalPlaylistStore
@@ -3723,7 +3786,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun reloadLocalDetail(browseId: String) {
         viewModelScope.launch {
             val state = localPageState(browseId) ?: return@launch
-            if (state is UiState.Success && !SmartPlaylists.isPage(browseId)) requestLocalAdvisories(state.data,priority=true)
+            if (state is UiState.Success) requestLocalAdvisories(state.data,priority=true)
             _detailStack.value = _detailStack.value.map {
                 if (it.browseId == browseId) {
                     it.copy(songs = state).withLocalPlaylistPresentation()
@@ -3750,11 +3813,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             // A playlist deleted while its page was still reachable — from
             // "Playing from", say — is an empty page, not a YouTube lookup.
             val playlist = OfflinePlaylists.get(browseId) ?: return UiState.Error(text(R.string.no_tracks_here))
-            if (playlist.isSmart) {
-                return if (playlist.songs.isNotEmpty()) UiState.Success(playlist.songs)
-                else if (SmartPlaylists.progress.value != null) UiState.Loading
-                else UiState.Error(text(R.string.smart_playlist_empty))
-            }
             val present = LocalMediaRepository.present(context, playlist.songs).associateBy { it.localUri }
             // Keep read-back tags, not just the existence check. The old path
             // silently discarded the enriched copy of every local playlist row.
@@ -4482,7 +4540,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         message?.contains("resolve host", true) == true ||
             message?.contains("Unable to resolve", true) == true -> text(R.string.no_internet_connection)
         message?.contains("401") == true || message?.contains("403") == true ->
-            text(R.string.youtube_request_rejected)
+            text(R.string.something_went_wrong)
         else -> message ?: text(R.string.something_went_wrong)
     }
 

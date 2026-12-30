@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="by_wavefold">By Wavefold</string>
+    <string name="wavefold_greeting_named">%1$s, %2$s</string>
+    <string name="by_wavefold_morning">เช้า</string>
+    <string name="by_wavefold_afternoon">บ่าย</string>
+    <string name="by_wavefold_night">กลางคืน</string>
+    <string name="by_wavefold_dawn">ดึก</string>
+    <string name="by_wavefold_for_you">สำหรับคุณ</string>
+    <string name="by_wavefold_rediscover">ค้นพบอีกครั้ง</string>
+    <string name="by_wavefold_discovery">สำรวจคลังเพลง</string>
+    <string name="by_wavefold_daypart_description">รายการเพลงรายวันตามพฤติกรรมการฟังในเครื่อง</string>
+    <string name="by_wavefold_for_you_description">เพลงที่มาจากประวัติการฟังและรายการโปรด</string>
+    <string name="by_wavefold_rediscover_description">เพลงที่คุณไม่ได้ฟังมาระยะหนึ่ง</string>
+    <string name="by_wavefold_discovery_description">ค้นหาเพลงที่ยังไม่เคยฟังในคลังของคุณ</string>
+    <string name="wavefold_greeting_dawn">ราตรีสวัสดิ์</string>
+    <string name="wavefold_greeting_morning">สวัสดีตอนเช้า</string>
+    <string name="wavefold_greeting_afternoon">สวัสดีตอนบ่าย</string>
+    <string name="wavefold_greeting_night">สวัสดีตอนกลางคืน</string>
+    <string name="wavefold_home_greeting">คำทักทายหน้าแรก</string>
+    <string name="wavefold_home_greeting_description">แทนชื่อหน้าแรกด้วยคำทักทายส่วนตัว</string>
+    <string name="wavefold_day_atmosphere">บรรยากาศตามเวลา</string>
+    <string name="wavefold_day_atmosphere_description">ไล่สีอย่างนุ่มนวลตามช่วงเวลา</string>
+</resources>

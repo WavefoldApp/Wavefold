@@ -5,6 +5,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
+import android.os.SystemClock
 import android.provider.Settings
 import androidx.core.content.FileProvider
 import androidx.core.content.pm.PackageInfoCompat
@@ -20,6 +21,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -27,6 +31,8 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonPrimitive
 import okhttp3.Call
+import okhttp3.Callback
+import okhttp3.Response
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.File
@@ -94,25 +100,39 @@ object AppUpdateChecker {
 
     internal fun usesBetaChannel(version: String): Boolean =
         version.endsWith("-preview") || Regex("-beta(?:\\.?[1-9][0-9]*)?$").containsMatchIn(version)
-    enum class UpdateChannel { STABLE, BETA }
+    enum class UpdateChannel { STABLE, BETA, EXPERIMENTAL }
 
     private const val CHANNEL_PREFS = "wavefold_updates"
     private const val CHANNEL_KEY = "release_channel"
+    private const val CHANNEL_FAMILY_KEY = "release_channel_family"
+    private const val MIN_AUTOMATIC_CHECK_GAP_MS = 60_000L
+    private var lastCheckAt: Long? = null
+    @Volatile private var nextAutomaticCheckAt = 0L
 
-    internal fun defaultChannel(version: String): UpdateChannel =
-        if (usesBetaChannel(version)) UpdateChannel.BETA else UpdateChannel.STABLE
+    private fun isExperimental(version: String) = WavefoldReleaseVersion.parse(version)?.kind == WavefoldReleaseVersion.Kind.EXPERIMENTAL
 
-    internal fun resolveChannel(saved: String?, version: String): UpdateChannel =
-        UpdateChannel.entries.firstOrNull { it.name == saved } ?: defaultChannel(version)
+    internal fun defaultChannel(version: String): UpdateChannel = when {
+        isExperimental(version) -> UpdateChannel.EXPERIMENTAL
+        usesBetaChannel(version) -> UpdateChannel.BETA
+        else -> UpdateChannel.STABLE
+    }
+
+    internal fun resolveChannel(saved: String?, version: String, savedFamily: String? = null): UpdateChannel {
+        // Earlier releases couldn't select Experimental at all. Don't carry
+        // their Stable/Beta preference into a manually installed redesign.
+        if (isExperimental(version) && savedFamily != "redesign" && saved != UpdateChannel.EXPERIMENTAL.name)
+            return UpdateChannel.EXPERIMENTAL
+        return UpdateChannel.entries.firstOrNull { it.name == saved } ?: defaultChannel(version)
+    }
 
     private val _channel = MutableStateFlow(defaultChannel(BuildConfig.VERSION_NAME))
     val channel = _channel.asStateFlow()
 
     /** Restore the user's explicit selection before the automatic startup check. */
     fun init(context: Context) {
-        val saved = context.getSharedPreferences(CHANNEL_PREFS, Context.MODE_PRIVATE)
-            .getString(CHANNEL_KEY, null)
-        _channel.value = resolveChannel(saved, BuildConfig.VERSION_NAME)
+        val prefs = context.getSharedPreferences(CHANNEL_PREFS, Context.MODE_PRIVATE)
+        val saved = prefs.getString(CHANNEL_KEY, null)
+        _channel.value = resolveChannel(saved, BuildConfig.VERSION_NAME, prefs.getString(CHANNEL_FAMILY_KEY, null))
     }
 
     /** A channel change is not an installation and must never downgrade the app.
@@ -130,7 +150,8 @@ object AppUpdateChecker {
                 _download.value = DownloadState.Idle
                 _checkState.value = CheckState.Idle
                 context.getSharedPreferences(CHANNEL_PREFS, Context.MODE_PRIVATE)
-                    .edit().putString(CHANNEL_KEY, channel.name).apply()
+                    .edit().putString(CHANNEL_KEY, channel.name)
+                    .putString(CHANNEL_FAMILY_KEY, if (isExperimental(BuildConfig.VERSION_NAME)) "redesign" else "regular").apply()
                 _channel.value = channel
             }
             checkLocked()
@@ -169,17 +190,51 @@ object AppUpdateChecker {
         val asset: UpdateAsset?,
     )
 
-    suspend fun check() = withContext(Dispatchers.IO) {
+    suspend fun check(automatic: Boolean = false) = withContext(Dispatchers.IO) {
         if (!checkLock.tryLock()) return@withContext
         try {
+            val now = SystemClock.elapsedRealtime()
+            if (automatic && (now < nextAutomaticCheckAt || lastCheckAt?.let { now - it < MIN_AUTOMATIC_CHECK_GAP_MS } == true)) return@withContext
             checkLocked()
         } finally {
             checkLock.unlock()
         }
     }
 
+    /** Cancel only the foreground release enquiry, never the APK transfer. */
+    private suspend fun fetchReleases(): String = suspendCancellableCoroutine { continuation ->
+        val call = updateClient.newCall(Request.Builder().url(RELEASE_API)
+            .header("Accept", "application/vnd.github+json")
+            .header("X-GitHub-Api-Version", "2022-11-28")
+            .header("Cache-Control", "no-cache") // Revalidate intermediary caches too.
+            .build())
+        continuation.invokeOnCancellation { call.cancel() }
+        call.enqueue(object : Callback {
+            override fun onFailure(call: Call, e: IOException) {
+                if (continuation.isActive) continuation.resumeWithException(e)
+            }
+            override fun onResponse(call: Call, response: Response) {
+                val result = runCatching {
+                    response.use {
+                        if (!it.isSuccessful) {
+                            if (it.code == 429 || (it.code == 403 && it.header("X-RateLimit-Remaining") == "0")) {
+                                val retry = it.header("Retry-After")?.toLongOrNull()?.times(1000L)
+                                    ?: it.header("X-RateLimit-Reset")?.toLongOrNull()?.times(1000L)?.minus(System.currentTimeMillis())
+                                    ?: 300_000L
+                                nextAutomaticCheckAt = SystemClock.elapsedRealtime() + retry.coerceIn(60_000L, 3_600_000L)
+                            }
+                            throw IOException("Release check failed: HTTP ${it.code}")
+                        }
+                        it.body.string().takeIf(String::isNotBlank) ?: throw IOException("Empty release response")
+                    }
+                }
+                if (continuation.isActive) result.fold({ continuation.resume(it) }, { continuation.resumeWithException(it) })
+            }
+        })
+    }
+
     /** Caller holds [checkLock], serializing checks and channel changes. */
-    private fun checkLocked() {
+    private suspend fun checkLocked() {
         try {
             if (!supported) {
                 _available.value = null
@@ -191,11 +246,9 @@ object AppUpdateChecker {
                 if (downloadJob?.isCompleted == false || _download.value is DownloadState.Ready) return
                 _checkState.value = CheckState.Checking
             }
-            val body = updateClient.newCall(Request.Builder().url(RELEASE_API)
-                .header("Accept", "application/vnd.github+json").build()).execute().use { response ->
-                if (!response.isSuccessful) throw IOException("Release check failed: HTTP ${response.code}")
-                response.body?.string() ?: throw IOException("Empty release response")
-            }
+            lastCheckAt = SystemClock.elapsedRealtime()
+            val body = fetchReleases()
+            nextAutomaticCheckAt = 0L
             val parsed = json.parseToJsonElement(body) as? JsonArray ?: throw IOException("Invalid release response")
             val candidate = findWavefoldUpdate(parsed, BuildConfig.VERSION_NAME, Build.SUPPORTED_ABIS.toList(), _channel.value)
             val asset = candidate?.asset
@@ -212,8 +265,8 @@ object AppUpdateChecker {
             _checkState.value = if (_available.value != null) CheckState.Available else CheckState.Idle
             throw e
         } catch (_: Exception) {
-            _available.value = null
-            _checkState.value = CheckState.Failed
+            // Do not hide an already verified offer on a transient failure.
+            _checkState.value = if (_available.value != null) CheckState.Available else CheckState.Failed
         }
     }
 
@@ -224,15 +277,30 @@ object AppUpdateChecker {
         abis: List<String>,
         channel: UpdateChannel = defaultChannel(current),
     ): Candidate? {
-        val releaseTag = Regex("v(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-beta(?:\\.[1-9][0-9]*)?)?")
-        val allowBeta = channel == UpdateChannel.BETA
-        return newest(releases.filterIsInstance<JsonObject>().mapNotNull { release ->
+        val installed = WavefoldReleaseVersion.parse(current, allowLegacy = true) ?: return null
+        val publicReleases = releases.filterIsInstance<JsonObject>()
+        val installedPublished = publicReleases.firstOrNull { it["tag_name"]?.jsonPrimitive?.contentOrNull == "v$current" }
+            ?.get("published_at")?.jsonPrimitive?.contentOrNull
+        return newest(publicReleases.mapNotNull { release ->
             val tag = release["tag_name"]?.jsonPrimitive?.contentOrNull ?: return@mapNotNull null
-            if (!releaseTag.matches(tag) || release["draft"]?.jsonPrimitive?.contentOrNull != "false") return@mapNotNull null
+            if (!tag.startsWith("v") || release["draft"]?.jsonPrimitive?.contentOrNull != "false") return@mapNotNull null
             val version = tag.removePrefix("v")
-            val pre = version.contains("-beta")
-            if (release["prerelease"]?.jsonPrimitive?.contentOrNull != pre.toString() || (pre && !allowBeta)) return@mapNotNull null
-            if (!isNewer(version, current)) return@mapNotNull null
+            val parsed = WavefoldReleaseVersion.parse(version) ?: return@mapNotNull null
+            val pre = parsed.kind != WavefoldReleaseVersion.Kind.STABLE
+            if (release["prerelease"]?.jsonPrimitive?.contentOrNull != pre.toString()) return@mapNotNull null
+            val allowed = when (channel) {
+                UpdateChannel.STABLE -> parsed.kind == WavefoldReleaseVersion.Kind.STABLE
+                UpdateChannel.BETA -> parsed.kind == WavefoldReleaseVersion.Kind.BETA || parsed.kind == WavefoldReleaseVersion.Kind.STABLE
+                UpdateChannel.EXPERIMENTAL -> parsed.kind == WavefoldReleaseVersion.Kind.EXPERIMENTAL
+            }
+            if (!allowed || !isNewer(version, current)) return@mapNotNull null
+            // Independent branch counters do not imply Android versionCode
+            // ordering. In particular old beta.3 is not a redesign.2 update.
+            if (installed.kind == WavefoldReleaseVersion.Kind.EXPERIMENTAL &&
+                parsed.kind != installed.kind && parsed.sameBase(installed)) {
+                val published = release["published_at"]?.jsonPrimitive?.contentOrNull ?: return@mapNotNull null
+                if (installedPublished == null || published <= installedPublished) return@mapNotNull null
+            }
             // The published filenames and download URL must agree exactly with the tag.
             val validNames = (abis.filter { it in setOf("arm64-v8a", "armeabi-v7a", "x86_64") }
                 .map { "$PHONE_PREFIX${version}_$it.apk" } + "$PHONE_PREFIX$version.apk").toSet()
@@ -605,24 +673,9 @@ object AppUpdateChecker {
     internal fun isExpectedPackage(archivePackage: String?, ownPackage: String): Boolean =
         archivePackage != null && archivePackage == ownPackage
 
-    private data class ParsedVersion(val parts: List<Int>, val rank: Int, val beta: Long)
-
-    private fun parseVersion(raw: String): ParsedVersion {
-        val base = raw.substringBefore('-')
-        val suffix = raw.substringAfter('-', "")
-        val rank = if (suffix.isEmpty()) 2 else if (suffix.startsWith("beta")) 1 else 0
-        val beta = suffix.removePrefix("beta").removePrefix(".").toLongOrNull() ?: 0L
-        return ParsedVersion(base.split(".").map { it.toIntOrNull() ?: 0 }, rank, beta)
-    }
-
     internal fun isNewer(latest: String, current: String): Boolean {
-        val l = parseVersion(latest)
-        val c = parseVersion(current)
-        for (i in 0 until maxOf(l.parts.size, c.parts.size)) {
-            val a = l.parts.getOrElse(i) { 0 }
-            val b = c.parts.getOrElse(i) { 0 }
-            if (a != b) return a > b
-        }
-        return l.rank > c.rank || (l.rank == c.rank && l.rank == 1 && l.beta > c.beta)
+        val l = WavefoldReleaseVersion.parse(latest, allowLegacy = true) ?: return false
+        val c = WavefoldReleaseVersion.parse(current, allowLegacy = true) ?: return false
+        return l > c
     }
 }

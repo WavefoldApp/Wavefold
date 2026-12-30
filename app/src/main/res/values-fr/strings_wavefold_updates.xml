@@ -10,4 +10,6 @@
     <string name="wavefold_update_stable">Canal stable</string>
     <string name="wavefold_update_channel">Canal de mise à jour</string>
     <string name="wavefold_update_channel_help">Le canal bêta inclut les versions préliminaires et stables. Le canal stable reçoit uniquement les versions stables. Changer de canal ne réinstalle jamais une version antérieure.</string>
+    <string name="wavefold_update_experimental">Canal expérimental</string>
+    <string name="wavefold_update_experimental_help">Le canal expérimental ne reçoit que les versions de refonte.</string>
 </resources>

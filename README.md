@@ -15,7 +15,7 @@
 </div>
 
 > [!IMPORTANT]
-> This is the experimental Aurora Editorial redesign branch. Its current prerelease is `v2.0.0-redesign.2`; it is independent of normal Beta and Stable updates. A successful build does not replace real-device testing. Back up your library settings before switching between channels.
+> This is the experimental Aurora Editorial redesign branch. Its current prerelease is `v2.0.0-redesign.3`; it is independent of normal Beta and Stable updates. A successful build does not replace real-device testing. Back up your library settings before switching between channels.
 
 ## Current scope
 
@@ -23,6 +23,7 @@ Wavefold is an Android music player focused on local files. Playback requires ne
 
 ### Playback and audio
 
+- **First launch:** a simple three-step local setup with optional profile media and music folder selection.
 - **Offline playback:** import music from your folders and listen without an internet connection.
 - **Formats:** MP3, FLAC, WAV, AAC and ALAC, among others, depending on the decoders and output supported by your device.
 - **Controls:** background playback, queue, last-session restoration, Android media controls and supported outputs such as Bluetooth and USB DACs.
@@ -32,14 +33,14 @@ Wavefold is an Android music player focused on local files. Playback requires ne
 
 - **Your collection:** organize tracks, artists, albums, EPs, singles, playlists and custom folders.
 - **Organization:** pin or archive playlists, switch between grid and list views, and rearrange collections.
-- **Smart mixes:** listening mixes and rule-based local playlists.
+- **By Wavefold:** automatic editorial mixes with original covers, based on the local library, time of day and listening history.
 - **Metadata:** edit one track or multiple tracks, with a review before saving changes.
 - **Local playback:** music files stay on your device. File conversion is handled by the separate Wavefold Converter app.
 
 ### A personal experience
 
 - **Music diary and statistics:** track your listening history across different time periods.
-- **Recap:** revisit your year in music and save the recap playlist when available.
+- **Recap:** revisit your year in music with annual artwork and a compact Home card after the first view. Save the recap playlist when available.
 - **Local profile:** personalize your identity and follow your membership badge progression.
 - **Backup:** export and restore compatible library data and preferences; audio files are not included.
 
@@ -50,7 +51,7 @@ The current development line does not include YouTube Music, Spotify, Listen Tog
 - **Discord Rich Presence (official Social SDK):** opt-in sharing of the current local track, artist and playback progress through the installed Discord app; optional audio quality and project link. This is an SDK-enabled development feature, not yet a verified public release.
 - **Last.fm and ListenBrainz:** optional scrobbling with user-authorized accounts, independently of local playback.
 
-**Updates:** choose Stable (stable releases only) or Beta (stable releases and beta prereleases). The choice is saved locally; switching never offers a downgrade.
+**Updates:** choose Stable (stable releases only), Beta (stable releases and beta prereleases), or Experimental (redesign prereleases). The choice is saved locally; switching never offers a downgrade.
 
 **Add-ons:** optional compatible add-ons use Wavefold's own client identity. Open add-ons can still be imported with their existing URLs. In the add-on editor, select **Import .json** to open a local UTF-8 address descriptor (up to 256 KB), for example `{"url":"https://addon.example.com"}`. The keys `baseUrl` and `manifestUrl` are also accepted. Review the address, then Test or Save; local JSON never installs executable code or changes authentication settings. A manifest without an address needs the server URL. BitChord-only authentication is not supported; protected Wavefold add-ons require an explicitly configured Wavefold verification service (not included in the public build).
 
@@ -125,7 +126,7 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md) before co
 
 ## Publishing
 
-- `re-design`: experimental builds and redesign tags, such as `v2.0.0-redesign.2`.
+- `re-design`: experimental builds and redesign tags, such as `v2.0.0-redesign.3`.
 - `dev`: development builds, tests and beta tags, such as `v2.0.0-beta`, `v2.0.0-beta.1`.
 - `main`: stable releases, such as `v2.0.0`.
 

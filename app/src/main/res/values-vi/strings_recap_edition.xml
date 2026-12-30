@@ -1,0 +1,9 @@
+<resources>
+    <string name="wavefold_recap_edition_finish_title">Mang năm %1$d theo bạn</string>
+    <string name="wavefold_recap_edition_share">Chia sẻ Recap</string>
+    <string name="wavefold_recap_home_new">Mới</string>
+    <string name="wavefold_recap_home_headline">Một năm âm nhạc của bạn.</string>
+    <string name="wavefold_recap_home_subtitle">Câu chuyện của riêng bạn.</string>
+    <string name="wavefold_recap_home_open">Xem Recap của tôi</string>
+    <string name="wavefold_recap_home_revisit">Sống lại một năm âm nhạc của bạn</string>
+</resources>

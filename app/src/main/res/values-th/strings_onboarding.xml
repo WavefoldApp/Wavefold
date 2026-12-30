@@ -1,0 +1,9 @@
+<resources>
+    <string name="onboarding_welcome_title">ยินดีต้อนรับสู่ Wavefold</string>
+    <string name="onboarding_welcome_hint">เครื่องเล่นที่สร้างมาเพื่อคลังเพลงของคุณ</string>
+    <string name="onboarding_profile_heading">พื้นที่ของคุณ ตัวตนของคุณ</string>
+    <string name="onboarding_library_heading">คลังเพลงของคุณเริ่มต้นที่นี่</string>
+    <string name="onboarding_optional_step">ขั้นตอนที่เลือกข้ามได้</string>
+    <string name="onboarding_step_count">%1$d จาก %2$d</string>
+    <string name="onboarding_local_privacy">ไฟล์จะอยู่บนอุปกรณ์ของคุณ ฟังได้โดยไม่ต้องมีบัญชีหรืออินเทอร์เน็ต</string>
+</resources>

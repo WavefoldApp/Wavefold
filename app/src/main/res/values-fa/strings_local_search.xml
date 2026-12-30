@@ -1,0 +1,6 @@
+<resources>
+    <string name="local_search_all">همه</string>
+    <string name="local_search_hint">جستجو در کتابخانهٔ شما</string>
+    <string name="local_search_explore">کتابخانه را کاوش کنید</string>
+    <string name="local_search_best">بهترین نتیجه</string>
+</resources>

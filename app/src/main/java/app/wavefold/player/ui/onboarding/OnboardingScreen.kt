@@ -7,23 +7,12 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -31,7 +20,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -40,19 +28,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -60,258 +40,127 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.wavefold.player.R
 import app.wavefold.player.data.LocalMediaRepository
 import app.wavefold.player.data.settings.AppSettings
-import app.wavefold.player.sharedui.resources.Res
-import app.wavefold.player.sharedui.resources.ic_google_g
-import app.wavefold.player.sharedui.resources.ic_logo
-import org.jetbrains.compose.resources.painterResource
-import app.wavefold.player.ui.icons.WavefoldIcons
 import app.wavefold.player.ui.screens.LocalProfileMediaEditor
-import app.wavefold.player.ui.player.MeshGradientBackground
-import app.wavefold.player.ui.player.MESH_CYCLE_MILLIS
-import app.wavefold.player.ui.player.MeshPalette
-import app.wavefold.player.ui.player.WelcomeMeshPalettes
-import app.wavefold.player.ui.player.cyclingMeshPalette
 
-/** First launch: name, optional profile media and music folder, then optional online connection. */
+/** A local-only setup: display name, optional media, optional library directory. */
 @Composable
 fun OnboardingScreen(
-    signedIn: Boolean,
-    youtubeEnabled: Boolean,
     initialName: String,
-    /** Saves the local display name, also used as the initial Listen Together name. */
     onNameChosen: (String) -> Unit,
-    /** Opens the Google sign-in. The caller finishes onboarding once it lands. */
-    onSignIn: () -> Unit,
     onFinish: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var page by rememberSaveable { mutableIntStateOf(PAGE_NAME) }
     var name by rememberSaveable { mutableStateOf(initialName) }
+    var savingMedia by remember { mutableStateOf(false) }
     val focusManager = LocalFocusManager.current
-
-    BackHandler(enabled = page != PAGE_NAME) {
-        page = when (page) {
-            PAGE_CONNECT -> PAGE_MUSIC_FOLDER
-            PAGE_MUSIC_FOLDER -> PAGE_PROFILE_MEDIA
-            else -> PAGE_NAME
-        }
+    val reducedMotion by AppSettings.reduceAnimation.collectAsStateWithLifecycle()
+    val colors = MaterialTheme.colorScheme
+    val back: () -> Unit = {
+        if (!savingMedia && page > PAGE_NAME) page -= 1
     }
-    val offerConnection = youtubeEnabled && !signedIn
-    val afterMusicFolder: () -> Unit = {
-        if (offerConnection) page = PAGE_CONNECT else onFinish()
-    }
-    // "Sign in with Google" goes through the app's own sign-in WebView, raised
-    // over this page; the account landing is what ends the welcome.
-    LaunchedEffect(offerConnection, page) {
-        if (!offerConnection && page == PAGE_CONNECT) onFinish()
-    }
-
-    // The mesh never settles on one palette: each crossfade is as long as the
-    // hold, so one runs straight into the next.
-    val palette = cyclingMeshPalette(if (page == PAGE_NAME) WelcomeMeshPalettes else ConnectPalettes)
-
-    Box(
-        modifier
-            .fillMaxSize()
-            .background(Color.Black)
-            // Swallows every touch the pages don't, so nothing reaches the app
-            // laid out underneath — and a tap on the backdrop puts the keyboard
-            // away, which is where a thumb goes to dismiss one.
-            .pointerInput(Unit) { detectTapGestures { focusManager.clearFocus() } },
-    ) {
-        MeshGradientBackground(
-            palette = palette,
-            trackKey = page,
-            continuous = true,
-            driftMillis = 6_000,
-            colorFadeMillis = MESH_CYCLE_MILLIS,
-        )
-        // The mesh carries its own light scrim for a player's controls; two
-        // full-width buttons and a paragraph want the foot of it a shade deeper.
-        Box(
-            Modifier
-                .fillMaxSize()
-                .background(
-                    Brush.verticalGradient(
-                        0f to Color.Black.copy(alpha = 0.05f),
-                        0.55f to Color.Transparent,
-                        1f to Color.Black.copy(alpha = 0.45f),
-                    ),
-                ),
-        )
-
-        AnimatedContent(
-            targetState = page,
-            transitionSpec = {
-                val forward = targetState > initialState
-                val slide = tween<IntOffset>(420)
-                (slideInHorizontally(slide) { if (forward) it / 3 else -it / 3 } + fadeIn(tween(320, 100)))
-                    .togetherWith(
-                        slideOutHorizontally(slide) { if (forward) -it / 3 else it / 3 } + fadeOut(tween(200)),
-                    )
-            },
-            label = "onboardingPage",
-            modifier = Modifier
-                .fillMaxSize()
-                .systemBarsPadding()
-                .imePadding(),
-        ) { shown ->
-            OnboardingPage {
-                when (shown) {
-                    PAGE_NAME -> NamePage(
-                        name = name,
-                        onNameChange = { name = it.take(NAME_LIMIT) },
-                        onNext = next@{
+    BackHandler(enabled = page != PAGE_NAME) { back() }
+    Box(modifier.fillMaxSize().background(colors.background).pointerInput(Unit) {
+        detectTapGestures { focusManager.clearFocus() }
+    }, contentAlignment = Alignment.TopCenter) {
+        Column(
+            Modifier.widthIn(max = 520.dp).fillMaxSize().systemBarsPadding()
+                .imePadding().padding(horizontal = 24.dp),
+        ) {
+            OnboardingProgress(page + 1, onBack = if (page != PAGE_NAME && !savingMedia) back else null,
+                firstPage = page == PAGE_NAME)
+            AnimatedContent(
+                targetState = page,
+                transitionSpec = {
+                    fadeIn(tween(if (reducedMotion) 0 else 180))
+                        .togetherWith(fadeOut(tween(if (reducedMotion) 0 else 130)))
+                },
+                label = "onboardingPage",
+                modifier = Modifier.weight(1f),
+            ) { shown ->
+                Column(Modifier.fillMaxSize()) {
+                    when (shown) {
+                        PAGE_NAME -> NamePage(name, { name = it.take(NAME_LIMIT) }) next@{
                             val chosen = name.trim()
                             if (chosen.isEmpty()) return@next
                             focusManager.clearFocus()
                             onNameChosen(chosen)
                             page = PAGE_PROFILE_MEDIA
-                        },
-                    )
-                    PAGE_PROFILE_MEDIA -> ProfileMediaPage(
-                        onBack = { page = PAGE_NAME },
-                        continueLabel = R.string.onboarding_next,
-                        onContinue = { page = PAGE_MUSIC_FOLDER },
-                    )
-                    PAGE_MUSIC_FOLDER -> MusicFolderPage(
-                        onBack = { page = PAGE_PROFILE_MEDIA },
-                        onContinue = afterMusicFolder,
-                        continueLabel = if (offerConnection) R.string.onboarding_next else R.string.onboarding_profile_done,
-                    )
-                    else -> ConnectPage(
-                        onBack = { page = PAGE_MUSIC_FOLDER },
-                        onSignIn = onSignIn,
-                        onSkip = onFinish,
-                    )
+                        }
+                        PAGE_PROFILE_MEDIA -> ProfileMediaPage(
+                            saving = savingMedia,
+                            onSavingChanged = { savingMedia = it },
+                            onContinue = { if (!savingMedia) page = PAGE_MUSIC_FOLDER },
+                        )
+                        else -> MusicFolderPage(onContinue = onFinish)
+                    }
                 }
             }
         }
     }
 }
 
-/** The column every page is laid out in, capped so a tablet doesn't stretch it. */
-@Composable
-private fun OnboardingPage(content: @Composable ColumnScope.() -> Unit) {
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-        Column(
-            Modifier
-                .fillMaxSize()
-                .widthIn(max = 520.dp)
-                .padding(horizontal = 28.dp),
-            content = content,
-        )
-    }
-}
-
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ColumnScope.NamePage(
-    name: String,
-    onNameChange: (String) -> Unit,
-    onNext: () -> Unit,
-) {
-    // With the keyboard up there is room for the title or the logo, not both;
-    // the title is the one that says where you are.
+private fun ColumnScope.NamePage(name: String, onNameChange: (String) -> Unit, onNext: () -> Unit) {
     val keyboardUp = WindowInsets.isImeVisible
-    AnimatedVisibility(
-        visible = !keyboardUp,
-        enter = fadeIn() + expandVertically(),
-        exit = fadeOut() + shrinkVertically(),
+    Column(
+        Modifier.weight(1f).verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Column {
-            Spacer(Modifier.height(56.dp))
-            Image(
-                painter = painterResource(Res.drawable.ic_logo),
-                contentDescription = null,
-                modifier = Modifier.size(width = 46.dp, height = 30.dp),
-            )
+        Spacer(Modifier.height(12.dp))
+        OnboardingHeading(stringResource(R.string.onboarding_welcome_title),
+            stringResource(R.string.onboarding_welcome_hint))
+        if (!keyboardUp) {
+            OnboardingBrandArtwork()
         }
+        Spacer(Modifier.height(10.dp))
+        OnboardingNameField(name, onNameChange, onNext)
+        Text(stringResource(R.string.onboarding_name_footer), color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodySmall)
+        Spacer(Modifier.height(12.dp))
     }
-    Spacer(Modifier.height(24.dp))
-    Title(stringResource(R.string.onboarding_title))
-
-    Spacer(Modifier.weight(1f))
-
-    Text(
-        text = stringResource(R.string.onboarding_name_prompt),
-        style = MaterialTheme.typography.titleMedium,
-        fontSize = 17.sp,
-        color = Color.White.copy(alpha = 0.78f),
-        modifier = Modifier.padding(start = 4.dp),
-    )
-    Spacer(Modifier.height(12.dp))
-    NameField(value = name, onValueChange = onNameChange, onDone = onNext)
-    Spacer(Modifier.height(10.dp))
-    Text(
-        text = stringResource(R.string.onboarding_name_footer),
-        style = MaterialTheme.typography.bodyMedium,
-        color = Color.White.copy(alpha = 0.55f),
-        modifier = Modifier.padding(horizontal = 4.dp),
-    )
-    Spacer(Modifier.height(28.dp))
-    PillButton(
-        label = stringResource(R.string.onboarding_next),
-        onClick = onNext,
-        enabled = name.isNotBlank(),
-        primary = true,
-    )
+    OnboardingAction(stringResource(R.string.onboarding_next), onNext, enabled = name.isNotBlank())
     Spacer(Modifier.height(16.dp))
 }
 
 @Composable
-private fun ColumnScope.ProfileMediaPage(onBack: () -> Unit, continueLabel: Int, onContinue: () -> Unit) {
-    var savingMedia by remember { mutableStateOf(false) }
-    Spacer(Modifier.height(12.dp))
-    BackButton(onBack)
+private fun ColumnScope.ProfileMediaPage(
+    saving: Boolean,
+    onSavingChanged: (Boolean) -> Unit,
+    onContinue: () -> Unit,
+) {
     Column(
         Modifier.weight(1f).verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Spacer(Modifier.height(4.dp))
-        Title(stringResource(R.string.onboarding_profile_media))
-        Text(
-            text = stringResource(R.string.onboarding_profile_media_hint),
-            style = MaterialTheme.typography.bodyLarge,
-            color = Color.White.copy(alpha = 0.8f),
-        )
-        LocalProfileMediaEditor(Modifier.fillMaxWidth()) { savingMedia = it }
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(12.dp))
+        OnboardingHeading(stringResource(R.string.onboarding_profile_heading),
+            stringResource(R.string.onboarding_profile_media_hint))
+        Spacer(Modifier.height(18.dp))
+        // The same component and pickers used by Edit Profile, not a duplicate editor.
+        LocalProfileMediaEditor(Modifier.fillMaxWidth(), onSavingChanged = onSavingChanged)
     }
-    PillButton(label = stringResource(continueLabel), onClick = onContinue, enabled = !savingMedia, primary = true)
-    Spacer(Modifier.height(8.dp))
-    PillButton(
-        label = stringResource(R.string.onboarding_profile_skip),
-        onClick = onContinue,
-        enabled = !savingMedia,
-        primary = false,
-    )
-    Spacer(Modifier.height(12.dp))
+    Text(stringResource(R.string.onboarding_optional_step), Modifier.fillMaxWidth().padding(bottom = 12.dp),
+        color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center,
+        style = MaterialTheme.typography.bodySmall)
+    OnboardingAction(stringResource(R.string.onboarding_next), onContinue, enabled = !saving)
+    Spacer(Modifier.height(16.dp))
 }
 
 @Composable
-private fun ColumnScope.MusicFolderPage(onBack: () -> Unit, onContinue: () -> Unit, continueLabel: Int) {
+private fun ColumnScope.MusicFolderPage(onContinue: () -> Unit) {
     val context = LocalContext.current
     val folderUri by AppSettings.localMusicFolderUri.collectAsStateWithLifecycle()
     val folderLabel = remember(folderUri) { LocalMediaRepository.selectedFolderLabel(folderUri) }
@@ -344,230 +193,32 @@ private fun ColumnScope.MusicFolderPage(onBack: () -> Unit, onContinue: () -> Un
             if (recorded) AppSettings.setLocalMusicFolderUri(folder.toString())
         }
     }
-    Spacer(Modifier.height(16.dp))
-    BackButton(onBack)
     Column(
         Modifier.weight(1f).verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+        verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
+        Spacer(Modifier.height(12.dp))
+        OnboardingHeading(stringResource(R.string.onboarding_library_heading),
+            stringResource(R.string.onboarding_music_folder_hint))
         Spacer(Modifier.height(8.dp))
-        Title(stringResource(R.string.onboarding_music_folder_title))
-        Text(
-            stringResource(R.string.onboarding_music_folder_hint),
-            style = MaterialTheme.typography.bodyLarge,
-            color = Color.White.copy(alpha = 0.78f),
+        OnboardingLibraryCard(
+            selected = folderLabel,
+            onChoose = { picker.launch(null) },
         )
-        if (folderLabel != null) {
-            Text(stringResource(R.string.onboarding_music_folder_selected, folderLabel),
-                color = Color.White, style = MaterialTheme.typography.titleMedium)
-        }
+        OnboardingPrivacyCard()
         if (rejected) {
             Text(stringResource(R.string.onboarding_music_folder_unavailable),
-                color = Color.White, style = MaterialTheme.typography.bodyMedium)
+                color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
         }
     }
-    PillButton(
-        label = stringResource(if (folderLabel != null) R.string.onboarding_music_folder_change else R.string.onboarding_music_folder_choose),
-        onClick = { picker.launch(null) },
-        primary = folderLabel == null,
-    )
-    Spacer(Modifier.height(10.dp))
-    PillButton(
-        label = stringResource(if (folderLabel != null) continueLabel else R.string.onboarding_music_folder_later),
-        onClick = proceed,
-        primary = folderLabel != null,
+    OnboardingAction(
+        stringResource(if (folderLabel != null) R.string.onboarding_profile_done else R.string.onboarding_music_folder_later),
+        proceed, primary = folderLabel != null,
     )
     Spacer(Modifier.height(16.dp))
-}
-
-@Composable
-private fun ColumnScope.ConnectPage(
-    onBack: () -> Unit,
-    onSignIn: () -> Unit,
-    onSkip: () -> Unit,
-) {
-    Spacer(Modifier.height(16.dp))
-    BackButton(onBack)
-    Spacer(Modifier.height(20.dp))
-    Title(stringResource(R.string.onboarding_connect_title))
-    Spacer(Modifier.height(14.dp))
-    Text(
-        text = stringResource(R.string.onboarding_connect_body),
-        style = MaterialTheme.typography.bodyLarge,
-        fontSize = 17.sp,
-        lineHeight = 23.sp,
-        color = Color.White.copy(alpha = 0.72f),
-    )
-
-    Spacer(Modifier.weight(1f))
-
-    PillButton(
-        label = stringResource(R.string.onboarding_sign_in_google),
-        onClick = onSignIn,
-        primary = true,
-        leading = {
-            Image(
-                painter = painterResource(Res.drawable.ic_google_g),
-                contentDescription = null,
-                modifier = Modifier.size(20.dp),
-            )
-        },
-    )
-    Spacer(Modifier.height(12.dp))
-    PillButton(
-        label = stringResource(R.string.onboarding_skip_sign_in),
-        onClick = onSkip,
-        primary = false,
-    )
-    Spacer(Modifier.height(16.dp))
-}
-
-/** Replay's heading, scaled up: the one line each page exists to say. */
-@Composable
-private fun Title(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.displayLarge.copy(
-            fontSize = 40.sp,
-            lineHeight = 44.sp,
-            letterSpacing = (-1.2).sp,
-        ),
-        color = Color.White,
-    )
-}
-
-/**
- * The name, set in the heading's own face and weight so what you type reads
- * as part of the page rather than a form on top of it.
- */
-@Composable
-private fun NameField(value: String, onValueChange: (String) -> Unit, onDone: () -> Unit) {
-    val style = MaterialTheme.typography.displayLarge.copy(
-        fontSize = 26.sp,
-        lineHeight = 30.sp,
-        letterSpacing = (-0.6).sp,
-        color = Color.White,
-    )
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .height(64.dp)
-            .clip(CircleShape)
-            .background(Color.White.copy(alpha = 0.14f))
-            .padding(horizontal = 24.dp),
-        contentAlignment = Alignment.CenterStart,
-    ) {
-        if (value.isEmpty()) {
-            Text(
-                text = stringResource(R.string.onboarding_name_hint),
-                style = style,
-                color = Color.White.copy(alpha = 0.38f),
-                maxLines = 1,
-            )
-        }
-        BasicTextField(
-            value = value,
-            onValueChange = onValueChange,
-            singleLine = true,
-            textStyle = style,
-            cursorBrush = SolidColor(Color.White),
-            keyboardOptions = KeyboardOptions(
-                capitalization = KeyboardCapitalization.Words,
-                autoCorrectEnabled = false,
-                imeAction = ImeAction.Next,
-            ),
-            keyboardActions = KeyboardActions(onNext = { onDone() }),
-            modifier = Modifier.fillMaxWidth(),
-        )
-    }
-}
-
-/**
- * A full-width capsule. Primary is white on the mesh, the way Apple Music's
- * own welcome sheet does it; secondary is the same shape in frosted white, so
- * the pair reads as a choice rather than a button and an afterthought.
- */
-@Composable
-private fun PillButton(
-    label: String,
-    onClick: () -> Unit,
-    primary: Boolean,
-    enabled: Boolean = true,
-    leading: (@Composable () -> Unit)? = null,
-) {
-    val interaction = remember { MutableInteractionSource() }
-    val pressed by interaction.collectIsPressedAsState()
-    val scale by animateFloatAsState(if (pressed) 0.97f else 1f, spring(stiffness = 900f), label = "pillScale")
-    val alpha by animateFloatAsState(if (enabled) 1f else 0.4f, tween(180), label = "pillAlpha")
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .height(56.dp)
-            .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
-                this.alpha = alpha
-            }
-            .clip(CircleShape)
-            .background(if (primary) Color.White else Color.White.copy(alpha = 0.16f))
-            .clickable(
-                interactionSource = interaction,
-                indication = null,
-                enabled = enabled,
-                onClick = onClick,
-            ),
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (leading != null) {
-            leading()
-            Spacer(Modifier.width(10.dp))
-        }
-        Text(
-            text = label,
-            style = MaterialTheme.typography.titleMedium,
-            fontSize = 17.sp,
-            fontWeight = FontWeight.W700,
-            color = if (primary) Color.Black else Color.White,
-            textAlign = TextAlign.Center,
-            maxLines = 1,
-        )
-    }
-}
-
-@Composable
-private fun BackButton(onClick: () -> Unit) {
-    Box(
-        Modifier
-            .size(40.dp)
-            .clip(CircleShape)
-            .background(Color.White.copy(alpha = 0.16f))
-            .clickable(onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(
-            imageVector = WavefoldIcons.ChevronRight,
-            contentDescription = stringResource(R.string.onboarding_back),
-            tint = Color.White,
-            modifier = Modifier
-                .size(18.dp)
-                .graphicsLayer { scaleX = -1f },
-        )
-    }
 }
 
 private const val PAGE_NAME = 0
 private const val PAGE_PROFILE_MEDIA = 1
 private const val PAGE_MUSIC_FOLDER = 2
-private const val PAGE_CONNECT = 3
-
-/** Long enough for a full name; the party server keeps the first 80. */
 private const val NAME_LIMIT = 40
-
-/** The account page keeps leaning into YouTube's red while it moves. */
-private val ConnectPalettes = listOf(
-    MeshPalette(listOf(Color(0xFFFF1E3C), Color(0xFFC2185B), Color(0xFFFF8F3D), Color(0xFF4A1C8C))),
-    MeshPalette(listOf(Color(0xFFE53935), Color(0xFFFF6E40), Color(0xFFAD1457), Color(0xFF311B92))),
-    MeshPalette(listOf(Color(0xFFFF3D00), Color(0xFFD81B60), Color(0xFF8E24AA), Color(0xFFB71C1C))),
-    MeshPalette(listOf(Color(0xFFF50057), Color(0xFFFF9100), Color(0xFFC51162), Color(0xFF4527A0))),
-)

@@ -1,0 +1,9 @@
+<resources>
+    <string name="wavefold_recap_edition_finish_title">%1$d yılını yanında taşı</string>
+    <string name="wavefold_recap_edition_share">Recap paylaş</string>
+    <string name="wavefold_recap_home_new">Yeni</string>
+    <string name="wavefold_recap_home_headline">Müzikle geçen yılın.</string>
+    <string name="wavefold_recap_home_subtitle">Sana özel bir hikâye.</string>
+    <string name="wavefold_recap_home_open">Recap’imi görüntüle</string>
+    <string name="wavefold_recap_home_revisit">Müzikle geçen yılını yeniden yaşa</string>
+</resources>

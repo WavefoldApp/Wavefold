@@ -1,6 +1,0 @@
-<resources>
-    <string name="aurora_search_all">Alla</string>
-    <string name="aurora_search_hint">Sök i ditt bibliotek</string>
-    <string name="aurora_search_explore">Utforska ditt bibliotek</string>
-    <string name="aurora_search_best">Bästa resultat</string>
-</resources>

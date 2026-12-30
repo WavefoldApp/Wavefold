@@ -10,4 +10,6 @@
     <string name="wavefold_update_stable">Stabil kanal</string>
     <string name="wavefold_update_channel">Uppdateringskanal</string>
     <string name="wavefold_update_channel_help">Beta innehåller förhandsversioner och stabila uppdateringar. Den stabila kanalen får bara stabila uppdateringar. Ett kanalbyte installerar aldrig en äldre version.</string>
+    <string name="wavefold_update_experimental">Experimentell kanal</string>
+    <string name="wavefold_update_experimental_help">Experimentell tar endast emot omdesignversioner.</string>
 </resources>
