@@ -84,14 +84,14 @@ for width in (280, 320, 360, 384, 411, 600, 840):
         assert seen == list(range(count))
 assert 'key = { songs[it].videoId }' in carousel and 'userScrollEnabled = songs.size > 1' in carousel
 feature = home.split('private fun RecentListeningCard(', 1)[1]
-assert 'modifier = Modifier.align(Alignment.End)' in feature and 'height(cardHeight)' in feature
-assert 'size(coverSize)' in feature and 'Spacer(Modifier.weight(1f))' in feature and 'fontScale' in feature
-assert 'val coverSize = ((maxWidth - 36.dp) * .42f).coerceIn(0.dp, 164.dp)' in feature
+assert 'IconButton(onClick = onClick, modifier = Modifier.align(Alignment.BottomEnd).size(48.dp))' in feature and 'height(cardHeight)' in feature
+assert 'size(coverSize)' in feature and 'recentCardHeight(' in carousel and 'rememberTextMeasurer()' in carousel
+assert 'val coverSize = ((pageWidth - 36.dp) * .42f).coerceIn(0.dp, 164.dp)' in carousel
 assert '.padding(12.dp), verticalAlignment = Alignment.Top' in feature
-assert 'Column(Modifier.weight(1f).fillMaxHeight())' in feature
-assert 'maxOf(220.dp, coverSize + 24.dp)' in feature
-assert '148.dp * (fontScale - 1f).coerceAtLeast(0f)' in feature
-assert 'style = MaterialTheme.typography.titleLarge,\n                    maxLines = 3, overflow = TextOverflow.Ellipsis' in feature
+assert 'Box(Modifier.weight(1f).fillMaxHeight())' in feature
+assert '220.dp' not in feature and '220.dp' not in carousel
+assert 'songs.maxOf' in carousel and 'measure(song.title' in carousel and 'measure(song.artist' in carousel
+assert 'style = MaterialTheme.typography.titleLarge,\n                        maxLines = 3, overflow = TextOverflow.Ellipsis' in feature
 assert 'recentCardPalette(colors.background, colors.surface, colors.surfaceContainerHighest, colors.onSurface)' in feature
 assert '.background(palette.fill)' in feature and 'Modifier.border(1.dp, it, shape)' in feature
 palette = (app / 'ui/theme/RecentCardPalette.kt').read_text()
@@ -184,6 +184,9 @@ dialog = update.split('fun UpdateAvailableDialog(', 1)[1].split('internal fun Up
 assert 'RoundedCornerShape(28.dp)' in dialog and 'UpdateCardAction(' in dialog
 assert 'AlertRule(' not in dialog and 'AlertAction(' not in dialog
 assert 'Formatter.formatShortFileSize' in dialog and 'onInstall' in dialog
+assert 'Dialog(onDismissRequest = onDismiss' in dialog and 'colors.surface.copy(alpha = 1f)' in dialog
+assert 'optimizedHazeEffect' not in dialog and 'decorFitsSystemWindows = true' in dialog
+assert 'weight(1f, fill = false).verticalScroll' in dialog and 'actions()' in dialog
 assert 'PlaybackQualityLabel(' not in player
 assert 'val hidePlayerHandle by' in player and 'if (!hidePlayerHandle)' in player
 assert 'val fullBleedArt by PlayerSettings.fullBleedArtwork' in player

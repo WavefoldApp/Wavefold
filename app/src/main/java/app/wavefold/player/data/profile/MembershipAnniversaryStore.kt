@@ -2,6 +2,11 @@ package app.wavefold.player.data.profile
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.media.AudioManager
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.ProcessLifecycleOwner
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
@@ -9,6 +14,7 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import app.wavefold.player.AppIcon
 import app.wavefold.player.data.stats.ListeningStats
+import app.wavefold.player.data.settings.AppSettings
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import java.time.Duration
@@ -32,6 +38,7 @@ internal object MembershipAnniversaryStore {
     private const val TEMP_ICON_YEAR = "anniversary_icon_year"
     private const val NEXT_WAKE = "celebration_next_wake"
     private const val WORK = "wavefold-anniversary-icon-expiration"
+    private const val LAUNCHER_WORK = "wavefold-safe-launcher-icon-update"
     val backupKeys = AnniversaryBackup.keys
     private val current = MutableStateFlow(AnniversaryProgress())
     val progress = current.asStateFlow()
@@ -132,10 +139,12 @@ internal object MembershipAnniversaryStore {
         if (!activeBirthday && p.contains(TEMP_ICON_YEAR)) p.edit().remove(TEMP_ICON_YEAR).apply()
         val seasonal = currentSeason.value?.launcherIcon()
         val desired = if (activeBirthday) selectedNormalIcon(context).anniversaryEdition(reward?.launcherVariant,dayYear) else seasonal
-        if (desired != null) {
-            if (!p.contains(NORMAL_ICON)) p.edit().putString(NORMAL_ICON, selectedNormalIcon(context).name).apply()
-            if (AppIcon.current(context) != desired) AppIcon.applyTemporary(context, desired)
-        } else restoreNormalIcon(context)
+        val normal = selectedNormalIcon(context)
+        // Persist the original manual choice before requesting a temporary
+        // alias. Failed, deferred, or interrupted writes must not lose it.
+        if (!p.contains(NORMAL_ICON)) p.edit().putString(NORMAL_ICON, normal.name).apply()
+        val target = desired ?: normal
+        if (!AppIcon.isOnlyActive(context, target)) enqueueLauncherUpdate(context)
         currentSeasonalIcon.value = seasonal?.takeUnless { activeBirthday }?.let { icon ->
             when (icon) {
                 AppIcon.SeasonChristmas -> app.wavefold.player.R.drawable.ic_wf_season_christmas_internal_art
@@ -145,7 +154,7 @@ internal object MembershipAnniversaryStore {
                 else -> null
             }
         }
-        if (schedule) scheduleExpiration(context, fromWorker)
+        if (schedule) runCatching { scheduleExpiration(context, fromWorker) }
         write(p, value.copy(themeYear = value.themeYear?.takeIf { it == dayYear }))
     }
 
@@ -188,12 +197,35 @@ internal object MembershipAnniversaryStore {
         refresh(context)
     }
 
-    private fun restoreNormalIcon(context: Context) {
+    // UI/startup/date observers update the in-app celebration immediately,
+    // but never mutate activity aliases while the player is visible.
+    fun enqueueLauncherUpdate(context: Context) {
+        runCatching {
+            val request = OneTimeWorkRequestBuilder<SafeLauncherIconWorker>()
+                .setInitialDelay(15L, TimeUnit.SECONDS).build()
+            WorkManager.getInstance(context).enqueueUniqueWork(
+                LAUNCHER_WORK, ExistingWorkPolicy.KEEP, request,
+            )
+        }
+    }
+
+    @Synchronized fun reconcileLauncher(context: Context): Boolean {
+        // A package-replaced broadcast must not create a membership before onboarding.
+        if (!AppSettings.onboardingComplete.value) {
+            return AppIcon.isOnlyActive(context, AppIcon.Default) ||
+                AppIcon.applyTemporary(context, AppIcon.Default)
+        }
         val p = prefs(context)
-        val saved = selectedNormalIcon(context)
-        if (AppIcon.current(context) != saved) AppIcon.applyTemporary(context, saved)
-        if (p.contains(NORMAL_ICON) || p.contains(TEMP_ICON_YEAR))
-            p.edit().remove(NORMAL_ICON).remove(TEMP_ICON_YEAR).apply()
+        val today = LocalDate.now()
+        val dayYear = origin(context, today)?.anniversaryYear(today)
+        val value = read(p, dayYear)
+        val normal = selectedNormalIcon(context)
+        val activeBirthday = dayYear != null && value.celebrations && value.reward != null &&
+            p.value(TEMP_ICON_YEAR)?.toIntOrNull() == dayYear
+        val target = (if (activeBirthday) normal.anniversaryEdition(value.reward?.launcherVariant, dayYear)
+            else SeasonalCelebration.on(today)?.launcherIcon()) ?: normal
+        if (!p.contains(NORMAL_ICON)) p.edit().putString(NORMAL_ICON, normal.name).apply()
+        return AppIcon.applyTemporary(context, target)
     }
 
     private fun scheduleExpiration(context: Context, fromWorker: Boolean) {
@@ -207,8 +239,8 @@ internal object MembershipAnniversaryStore {
         val millis = Duration.between(Instant.now(), at).toMillis()
         val request = OneTimeWorkRequestBuilder<AnniversaryExpirationWorker>()
             .setInitialDelay(millis.coerceAtLeast(1000L), TimeUnit.MILLISECONDS).build()
-        p.edit().putString(NEXT_WAKE, key).apply()
         WorkManager.getInstance(context).enqueueUniqueWork(WORK, if (fromWorker) ExistingWorkPolicy.APPEND_OR_REPLACE else ExistingWorkPolicy.REPLACE, request)
+        p.edit().putString(NEXT_WAKE, key).apply()
     }
 
     @Synchronized fun scheduledRefresh(context: Context) {
@@ -236,5 +268,24 @@ class AnniversaryExpirationWorker(context: Context, params: WorkerParameters) : 
     override suspend fun doWork(): Result {
         MembershipAnniversaryStore.scheduledRefresh(applicationContext)
         return Result.success()
+    }
+}
+
+/** Defers icon changes until the Activity is no longer visible and music
+ * is not playing. The launcher artwork never takes down the active player. */
+class SafeLauncherIconWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
+    override suspend fun doWork(): Result {
+        val idle = withContext(Dispatchers.Main) {
+            !ProcessLifecycleOwner.get().lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED) &&
+                runCatching {
+                    val audio = applicationContext.getSystemService(AudioManager::class.java)
+                    audio != null && !audio.isMusicActive
+                }.getOrDefault(false)
+        }
+        if (!idle) return Result.retry()
+        val applied = runCatching { MembershipAnniversaryStore.reconcileLauncher(applicationContext) }.getOrDefault(false)
+        // Let a later app resume/date boundary retry a failed package-manager
+        // operation instead of spinning indefinitely on a broken OEM launcher.
+        return if (applied || runAttemptCount >= 4) Result.success() else Result.retry()
     }
 }

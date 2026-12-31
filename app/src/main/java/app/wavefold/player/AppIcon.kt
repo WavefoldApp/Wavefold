@@ -2,6 +2,7 @@ package app.wavefold.player
 
 import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 
@@ -196,13 +197,20 @@ enum class AppIcon(val alias: String, val iconRes: Int, val labelRes: Int, val p
         app.wavefold.player.compat.LegacyComponentIds.component(context, alias)
 
     companion object {
-        fun current(context: Context): AppIcon {
-            val pm = context.packageManager
-            return entries.firstOrNull {
-                pm.getComponentEnabledSetting(it.component(context)) ==
-                    PackageManager.COMPONENT_ENABLED_STATE_ENABLED
-            } ?: Default
+        @Suppress("DEPRECATION")
+        private fun enabled(context: Context): Set<AppIcon> {
+            val launchers = context.packageManager.queryIntentActivities(
+                Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).setPackage(context.packageName),
+                0,
+            ).mapNotNull { it.activityInfo?.name }.toSet()
+            return entries.filterTo(linkedSetOf()) { it.component(context).className in launchers }
         }
+
+        fun current(context: Context): AppIcon =
+            runCatching { enabled(context).firstOrNull() }.getOrNull() ?: Default
+
+        internal fun isOnlyActive(context: Context, icon: AppIcon): Boolean =
+            runCatching { enabled(context) == setOf(icon) }.getOrDefault(false)
 
         /** Write only aliases that need changing, atomically on newer Android. */
         fun apply(context: Context, icon: AppIcon) {
@@ -211,30 +219,37 @@ enum class AppIcon(val alias: String, val iconRes: Int, val labelRes: Int, val p
             else store.selectNormalIcon(context, icon)
         }
 
-        internal fun applyTemporary(context: Context, icon: AppIcon) {
+        internal fun applyTemporary(context: Context, icon: AppIcon): Boolean {
             val pm = context.packageManager
-            fun isActive(option: AppIcon): Boolean = when (pm.getComponentEnabledSetting(option.component(context))) {
-                PackageManager.COMPONENT_ENABLED_STATE_ENABLED -> true
-                PackageManager.COMPONENT_ENABLED_STATE_DEFAULT -> option == Default
-                else -> false
-            }
-            val changes = (listOf(icon) + entries.filterNot { it == icon }).mapNotNull { option ->
-                val desired = option == icon
-                if (desired == isActive(option)) null else option.component(context) to
-                    if (desired) PackageManager.COMPONENT_ENABLED_STATE_ENABLED
-                    else PackageManager.COMPONENT_ENABLED_STATE_DISABLED
-            }
-            if (changes.isEmpty()) return
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                pm.setComponentEnabledSettings(changes.map { (component, state) ->
-                    PackageManager.ComponentEnabledSetting(component, state, PackageManager.DONT_KILL_APP)
-                })
-            } else {
-                // On Android 8–12 enable the new alias before disabling the old one.
-                changes.forEach { (component, state) ->
-                    pm.setComponentEnabledSetting(component, state, PackageManager.DONT_KILL_APP)
+            fun state(enabled: Boolean) = if (enabled) PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+                else PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+            val atomic: ((Map<AppIcon, Boolean>) -> Unit)? =
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    { changes ->
+                        pm.setComponentEnabledSettings(changes.map { (option, enabled) ->
+                            PackageManager.ComponentEnabledSetting(
+                                option.component(context), state(enabled), PackageManager.DONT_KILL_APP,
+                            )
+                        })
+                    }
+                } else null
+            val applied = LauncherAliasTransition.apply(
+                desired = icon,
+                readEnabled = { enabled(context) },
+                setEnabled = { option, enabled ->
+                    pm.setComponentEnabledSetting(option.component(context), state(enabled), PackageManager.DONT_KILL_APP)
+                },
+                atomic = atomic,
+            )
+            // An interrupted older installation can have no launchable alias.
+            // Repair only that state; don't replace a working custom icon.
+            if (!applied) runCatching {
+                if (enabled(context).isEmpty()) {
+                    pm.setComponentEnabledSetting(Default.component(context),
+                        PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP)
                 }
             }
+            return applied
         }
     }
 }

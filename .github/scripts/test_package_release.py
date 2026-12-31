@@ -69,7 +69,10 @@ class PackagePolicy(unittest.TestCase):
         redesign5 = package_release.release_notes("2.0.0-redesign.5")
         for marker in ("seasonal mixes", "rolling three-month mix", "floating preview", "complete square rounded", "Real-device validation is still in progress"):
             self.assertIn(marker, redesign5)
-        for notes in (beta, stable, redesign, redesign2, redesign3, redesign4, redesign5):
+        redesign6 = package_release.release_notes("2.0.0-redesign.6")
+        for marker in ("launcher icon", "festive icon changes", "launchable fallback", "opaque", "measured content", "Real-device validation is still in progress"):
+            self.assertIn(marker, redesign6)
+        for notes in (beta, stable, redesign, redesign2, redesign3, redesign4, redesign5, redesign6):
             self.assertIn("Signature and integrity verified", notes)
             self.assertNotIn("![", notes)
             self.assertNotIn("BitChord", notes)

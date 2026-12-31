@@ -10,7 +10,7 @@ manifest=ET.parse(root/"app/src/main/AndroidManifest.xml").getroot()
 ns="{http://schemas.android.com/apk/res/android}"
 aliases=[a for a in manifest.findall("./application/activity-alias") if "LauncherAnniversary" in a.get(ns+"name","")]
 assert len(aliases)==49
-assert all(a.get(ns+"enabled")=="false" and a.get(ns+"targetActivity")==".MainActivity" for a in aliases)
+assert all(a.get(ns+"enabled")=="false" and a.get(ns+"targetActivity")==".LauncherEntryActivity" for a in aliases)
 assert len({a.get(ns+"icon") for a in aliases})==49
 for alias in aliases:
     name=alias.get(ns+"icon").split("/")[1]
@@ -33,10 +33,10 @@ for file in strings:
     assert keys<=set(texts),file
     assert "%1$d" in texts["anniversary_year"],file
 store=(source/"data/profile/MembershipAnniversaryStore.kt").read_text()
-assert "selectAnniversaryIcon" in store and "restoreNormalIcon" in store
+assert "selectAnniversaryIcon" in store and "reconcileLauncher" in store
 assert "OneTimeWorkRequestBuilder" in store and "next.atStartOfDay(zone)" in store
 assert "Period" not in store.split("scheduleExpiration(context: Context, fromWorker: Boolean)")[1]
-assert "selectNormalIcon" in store and 'p.edit().remove(NORMAL_ICON).remove(TEMP_ICON_YEAR)' in store
+assert "selectNormalIcon" in store and 'putString(NORMAL_ICON, normal.name)' in store
 activity=(source/"MainActivity.kt").read_text()
 assert "registerCreation(context)" in activity
 assert "MembershipAnniversaryObserver(accountReady)" in activity
@@ -76,7 +76,7 @@ assert legacy.get(ns+"icon") == "@mipmap/ic_launcher" and legacy.get(ns+"roundIc
 assert "SeasonalCelebration.RECAP" not in store and "AppIcon.SeasonRecap" not in store
 assert not list(res.rglob("*season_recap*"))
 assert "recapYear(day: LocalDate)" in (source/"data/profile/SeasonalCelebration.kt").read_text()
-assert 'restoreNormalIcon(context)' in store and '&& !it.isSeasonal' in store
+assert 'fun reconcileLauncher(context: Context)' in store and '&& !it.isSeasonal' in store
 print("PASS: Recap launcher art retired; legacy migration alias kept, local Recap availability unchanged.")
 
 # Badge is an interactive, localized duration popup; keep the visual mark unadorned.
@@ -97,3 +97,25 @@ for f in membership_files:
     strings={s.get('name'):s.text for s in ET.parse(f).getroot()}
     assert required.issubset(strings) and '%1$d' in strings['membership_prism_number'],f
 print('PASS: root drawer above navigation, sticky handle, all 25 localized gemstone name sets.')
+
+# Every mutable launcher alias is isolated from the stable player task.
+launchers = [a for a in manifest.findall("./application/activity-alias")
+             if ".Launcher" in a.get(ns+"name", "")]
+assert len(launchers) == 122
+assert all(a.get(ns+"targetActivity") == ".LauncherEntryActivity" for a in launchers)
+assert sum(a.get(ns+"enabled") == "true" for a in launchers) == 1
+assert len({a.get(ns+"name") for a in launchers}) == len(launchers)
+entry = next(a for a in manifest.findall("./application/activity")
+             if a.get(ns+"name") == ".LauncherEntryActivity")
+assert entry.get(ns+"taskAffinity") == "" and entry.get(ns+"noHistory") == "true"
+assert entry.get(ns+"excludeFromRecents") == "true"
+assert entry.get(ns+"exported") == "false"
+entry_source = (source/"LauncherEntryActivity.kt").read_text()
+assert "MainActivity::class.java" in entry_source and "FLAG_ACTIVITY_NEW_TASK" in entry_source
+assert "finish()" in entry_source and "ACTION_MY_PACKAGE_REPLACED" in entry_source
+assert "SafeLauncherIconWorker" in store and "ExistingWorkPolicy.KEEP" in store
+refresh = store.split("fun refresh(")[1].split("fun celebrateHome(")[0]
+assert "AppIcon.applyTemporary" not in refresh
+assert "isMusicActive" in store and "Lifecycle.State.STARTED" in store
+assert "AppIcon.isOnlyActive" in refresh and "enqueueLauncherUpdate" in refresh
+print("PASS: stable player task, deferred launcher writes, safe upgrade recovery.")

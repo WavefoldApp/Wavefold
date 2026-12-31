@@ -48,6 +48,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
@@ -307,19 +309,46 @@ private fun RecentListeningCarousel(
 ) {
     if (songs.isEmpty()) return
     val pagerState = rememberPagerState(pageCount = { songs.size })
-    HorizontalPager(
-        state = pagerState,
-        modifier = Modifier.fillMaxWidth(),
-        contentPadding = PaddingValues(horizontal = HomeCardInset),
-        pageSpacing = 12.dp,
-        key = { songs[it].videoId },
-        userScrollEnabled = songs.size > 1,
-    ) { index ->
-        val song = songs[index]
-        RecentListeningCard(song, label,
+    val density = LocalDensity.current
+    val typography = MaterialTheme.typography
+    val measurer = rememberTextMeasurer()
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val pageWidth = (maxWidth - HomeCardInset * 2).coerceAtLeast(0.dp)
+        val coverSize = ((pageWidth - 36.dp) * .42f).coerceIn(0.dp, 164.dp)
+        val cardHeight = remember(songs, label, pageWidth, coverSize, typography, density, measurer) {
+            with(density) {
+                val textWidth = (pageWidth - 36.dp - coverSize).roundToPx().coerceAtLeast(0)
+                val artistWidth = (textWidth - 52.dp.roundToPx()).coerceAtLeast(0)
+                val cover = coverSize.roundToPx()
+                val play = 48.dp.roundToPx()
+                val padding = 12.dp.roundToPx() * 2
+                val spacing = 5.dp.roundToPx() + 4.dp.roundToPx()
+                fun measure(text: String, style: androidx.compose.ui.text.TextStyle, width: Int, lines: Int) =
+                    measurer.measure(text, style, overflow = TextOverflow.Ellipsis,
+                        maxLines = lines, constraints = Constraints(maxWidth = width)).size.height
+                val labelHeight = measure(label, typography.labelMedium, textWidth, 2)
+                songs.maxOf { song ->
+                    recentCardHeight(cover, labelHeight,
+                        measure(song.title, typography.titleLarge, textWidth, 3),
+                        measure(song.artist, typography.bodyMedium, artistWidth, 2),
+                        play, spacing, padding)
+                }.toDp()
+            }
+        }
+        HorizontalPager(
+            state = pagerState,
             modifier = Modifier.fillMaxWidth(),
-            showPlaying = showPlaying(song),
-            onClick = { onPlay(index) }, onLongClick = { onLongClick(song) })
+            contentPadding = PaddingValues(horizontal = HomeCardInset),
+            pageSpacing = 12.dp,
+            key = { songs[it].videoId },
+            userScrollEnabled = songs.size > 1,
+        ) { index ->
+            val song = songs[index]
+            RecentListeningCard(song, label, coverSize, cardHeight,
+                modifier = Modifier.fillMaxWidth(),
+                showPlaying = showPlaying(song),
+                onClick = { onPlay(index) }, onLongClick = { onLongClick(song) })
+        }
     }
 }
 
@@ -328,6 +357,8 @@ private fun RecentListeningCarousel(
 private fun RecentListeningCard(
     song: Song,
     label: String,
+    coverSize: androidx.compose.ui.unit.Dp,
+    cardHeight: androidx.compose.ui.unit.Dp,
     onClick: () -> Unit,
     onLongClick: () -> Unit,
     modifier: Modifier = Modifier.fillMaxWidth(),
@@ -336,15 +367,7 @@ private fun RecentListeningCard(
     val colors = MaterialTheme.colorScheme
     val palette = recentCardPalette(colors.background, colors.surface, colors.surfaceContainerHighest, colors.onSurface)
     val shape = RoundedCornerShape(24.dp)
-    val fontScale = LocalDensity.current.fontScale
-    // Pager pages receive the same width; their height must depend on that
-    // width and accessibility settings, never title length or artwork shape.
-    BoxWithConstraints(modifier) {
-        // Reserve more horizontal space for names, especially unbroken titles.
-        // Both the square artwork and text start at the same inset.
-        val coverSize = ((maxWidth - 36.dp) * .42f).coerceIn(0.dp, 164.dp)
-        val cardHeight = maxOf(220.dp, coverSize + 24.dp) +
-            148.dp * (fontScale - 1f).coerceAtLeast(0f)
+    Box(modifier) {
         Row(Modifier.fillMaxWidth().height(cardHeight).clip(shape)
             .background(palette.fill)
             .then(palette.outline?.let { Modifier.border(1.dp, it, shape) } ?: Modifier)
@@ -357,17 +380,19 @@ private fun RecentListeningCard(
                 else AsyncImage(url, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                 if (showPlaying) SearchPlayingBars(Modifier.align(Alignment.Center))
             }
-            Column(Modifier.weight(1f).fillMaxHeight()) {
-                Text(label, color = colors.primary, style = MaterialTheme.typography.labelMedium,
-                    maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Spacer(Modifier.height(5.dp))
-                Text(song.title, color = colors.onSurface, style = MaterialTheme.typography.titleLarge,
-                    maxLines = 3, overflow = TextOverflow.Ellipsis)
-                Spacer(Modifier.height(4.dp))
-                Text(song.artist, color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium,
-                    maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Spacer(Modifier.weight(1f))
-                IconButton(onClick = onClick, modifier = Modifier.align(Alignment.End)) {
+            Box(Modifier.weight(1f).fillMaxHeight()) {
+                Column(Modifier.fillMaxWidth()) {
+                    Text(label, color = colors.primary, style = MaterialTheme.typography.labelMedium,
+                        maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Spacer(Modifier.height(5.dp))
+                    Text(song.title, color = colors.onSurface, style = MaterialTheme.typography.titleLarge,
+                        maxLines = 3, overflow = TextOverflow.Ellipsis)
+                    Spacer(Modifier.height(4.dp))
+                    Text(song.artist, modifier = Modifier.fillMaxWidth().padding(end = 52.dp),
+                        color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium,
+                        maxLines = 2, overflow = TextOverflow.Ellipsis)
+                }
+                IconButton(onClick = onClick, modifier = Modifier.align(Alignment.BottomEnd).size(48.dp)) {
                     Icon(Icons.Rounded.PlayArrow, stringResource(R.string.play), tint = colors.primary)
                 }
             }

@@ -6330,7 +6330,7 @@ private fun WavefoldApp(
         // ---- Update available (once per launch; no blocking anniversary dialog) ----
         if (showUpdateDialog && onboardingComplete) {
             updateNotice?.let { update ->
-                UpdateDialogHost(update, hazeState, onClose = { showUpdateDialog = false })
+                UpdateDialogHost(update, onClose = { showUpdateDialog = false })
             }
         }
 
@@ -7159,7 +7159,6 @@ private fun Float?.orZero(): Float = this ?: 0f
 @Composable
 private fun UpdateDialogHost(
     update: AppUpdateChecker.UpdateInfo,
-    hazeState: HazeState,
     onClose: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -7168,7 +7167,6 @@ private fun UpdateDialogHost(
         notes = update.notes,
         apkSize = update.apkSize,
         hasApk = update.apkUrl != null,
-        hazeState = hazeState,
         // A download in progress keeps running behind the closed
         // sheet — only the sheet itself goes away. The top bar's
         // update icon reopens it onto whatever state it reached.

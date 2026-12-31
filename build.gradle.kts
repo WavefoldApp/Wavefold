@@ -8,7 +8,7 @@
  * No "v" in the name — the in-app updater reads it as a number; the "v" is the
  * release tag's alone.
  */
-extra["wavefoldVersionCode"] = 176
+extra["wavefoldVersionCode"] = 177
 extra["wavefoldVersionName"] = "2.0.0"
 
 /*
@@ -17,7 +17,7 @@ extra["wavefoldVersionName"] = "2.0.0"
  * an explicitly empty value is reserved for a stable release.
  * Phone and Wear OS use the same version name and code.
  */
-extra["wavefoldReleaseSuffix"] = providers.gradleProperty("wavefold.versionSuffix").orElse("redesign.5").get().also { suffix ->
+extra["wavefoldReleaseSuffix"] = providers.gradleProperty("wavefold.versionSuffix").orElse("redesign.6").get().also { suffix ->
     require(suffix.isEmpty() || Regex("(?:beta(?:\\.[1-9][0-9]*)?|redesign\\.[1-9][0-9]*)").matches(suffix)) { "Invalid Wavefold release suffix" }
 }
 
